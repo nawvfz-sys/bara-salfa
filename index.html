@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff4dc">
 <title>ألعاب الاستراحة</title>
-<meta name="description" content="أربع ألعاب جماعية للجلسات: برا السالفة، توب ١٠، المافيا، قول بس لا تقول. غرفة بكود واحد وكل واحد من جواله.">
+<meta name="description" content="خمس ألعاب جماعية للجلسات: برا السالفة، توب ١٠، المافيا، قول بس لا تقول، ولا كلمة. غرفة بكود واحد وكل واحد من جواله.">
 <link rel="icon" href="shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +42,7 @@ h1 span{display:inline-block}
 .mafia .meta b{background:transparent}
 .qool{--c:#7b5cff;--t:#fff}
 .qool .meta b{background:transparent}
+.wala{--c:#ff8a3d;--t:#2a1608}
 .how{margin-top:26px;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:5px 5px 0 var(--line)}
 .how h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:26px;margin:0 0 4px}
 .how ol{margin:4px 0;padding-inline-start:20px}
@@ -52,9 +53,9 @@ h1 span{display:inline-block}
   h1 span{animation:pop .6s cubic-bezier(.2,.9,.3,1.4) both}
   h1 span:nth-child(2){animation-delay:.08s}
   .dice i{animation:bob 2.6s ease-in-out infinite}
-  .dice i:nth-child(2){animation-delay:.2s}.dice i:nth-child(3){animation-delay:.4s}.dice i:nth-child(4){animation-delay:.6s}
+  .dice i:nth-child(2){animation-delay:.2s}.dice i:nth-child(3){animation-delay:.4s}.dice i:nth-child(4){animation-delay:.6s}.dice i:nth-child(5){animation-delay:.8s}
   .g{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
-  .g:nth-child(2){animation-delay:.07s}.g:nth-child(3){animation-delay:.14s}.g:nth-child(4){animation-delay:.21s}
+  .g:nth-child(2){animation-delay:.07s}.g:nth-child(3){animation-delay:.14s}.g:nth-child(4){animation-delay:.21s}.g:nth-child(5){animation-delay:.28s}
   .g .art{transition:transform .3s cubic-bezier(.2,.9,.3,1.4)}
   .g:hover .art{transform:rotate(-6deg) scale(1.06)}
   .live{animation:pulse 1.6s ease-in-out infinite}
@@ -71,7 +72,7 @@ h1 span{display:inline-block}
 <body>
 <main>
 <div class="hero">
-  <div class="dice" aria-hidden="true"><i style="background:#ffc93c"></i><i style="background:#24c2a8"></i><i style="background:#e0313f"></i><i style="background:#7b5cff"></i></div>
+  <div class="dice" aria-hidden="true"><i style="background:#ffc93c"></i><i style="background:#24c2a8"></i><i style="background:#e0313f"></i><i style="background:#7b5cff"></i><i style="background:#ff8a3d"></i></div>
   <h1><span>ألعاب</span> <span>الاستراحة</span></h1>
   <p class="sub">اختاروا لعبة. واحد يسوي غرفة، والباقي يدخلون بالكود من جوالاتهم.</p>
 </div>
@@ -92,6 +93,10 @@ h1 span{display:inline-block}
   <a class="g qool" href="qool/" data-k="qb">
     <div><h2>قول بس لا تقول</h2><p>وصّف الكلمة لفريقك بدون الكلمات الممنوعة، والوقت يجري.</p><div class="meta"><b>فريقين</b><b>مؤقت</b></div></div>
     <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#1a1433" stroke-width="6" stroke-linejoin="round"><path d="M18 22h120a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H70l-28 24v-24H18A14 14 0 0 1 4 88V36a14 14 0 0 1 14-14z" fill="#fff"/><circle cx="160" cy="92" r="48" fill="#ff4d6d"/></g><path d="M126 92h68" stroke="#fff" stroke-width="12" stroke-linecap="round"/><g fill="#1a1433"><circle cx="46" cy="62" r="8"/><circle cx="78" cy="62" r="8"/><circle cx="110" cy="62" r="8"/></g></svg>
+  </a>
+  <a class="g wala" href="wala/" data-k="wk">
+    <div><h2>ولا كلمة</h2><p>مثّل اللي على جوالك وفريقك يخمّن، بس ولا كلمة!</p><div class="meta"><b>فريقين</b><b>تمثيل</b></div></div>
+    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="92" cy="78" r="58" fill="#fff"/><path d="M62 66q8-8 16 0M106 66q8-8 16 0" fill="none"/><path d="M70 104h44" fill="none"/><rect x="83" y="76" width="18" height="52" rx="9" fill="#ffc93c"/><rect x="150" y="18" width="62" height="46" rx="12" fill="#d7263d"/><path d="M164 32l34 18M198 32l-34 18" stroke="#fff"/></g></svg>
   </a>
 </nav>
 
