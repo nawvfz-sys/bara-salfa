@@ -46,3 +46,11 @@ button{transition:transform .08s ease,box-shadow .08s ease,background-color .2s,
 @keyframes fxShine{0%{transform:translateX(-120%)}35%,100%{transform:translateX(120%)}}
 @keyframes fxToast{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
 @keyframes fxShake{20%{transform:translateX(-6px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+
+/* رابط الغرفة: ظاهر وقابل للتحديد */
+.roomlink{font:600 14px/1.4 ui-monospace,Menlo,Consolas,monospace;word-break:break-all;user-select:all;-webkit-user-select:all;
+  background:color-mix(in srgb,currentColor 7%,transparent);border:2px dashed color-mix(in srgb,currentColor 35%,transparent);border-radius:12px;padding:8px 10px;margin:8px 0 4px;text-align:center}
+.sharerow{display:flex;gap:10px;align-items:stretch}
+.sharerow #bShare{flex:1;margin-top:6px}
+.sharerow #bSend{margin-top:6px;flex:none}
+.roomlink.hi{border-style:solid;border-color:currentColor;background:color-mix(in srgb,currentColor 14%,transparent)}

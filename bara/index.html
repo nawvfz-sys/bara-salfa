@@ -256,7 +256,7 @@ function catPicker(){const left=c=>CATS[c].w.length-new Set(used[c]||[]).size;co
 <div class="cats">${CATS.map((c,i)=>`<button data-cat="${i}" ${ok?"":"disabled"}><span>${c.n}</span><small>باقي ${left(i)}</small></button>`).join("")}<button class="all" data-cat="-1" ${ok?"":"disabled"}>فئة عشوائية</button></div></div>`}
 
 function vLobby(){const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
-${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><button class="wide" id="bShare">انسخ رابط الغرفة</button></div>`:""}
+${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>`:""}
 ${isHost?catPicker():`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يختار الفئة</p></div>`}
 <h2>اللعيبة (${s.players.length})</h2>${playersCard()}${scoreCard()}${hostEnd()}`}
 
@@ -325,7 +325,7 @@ app.addEventListener("click",e=>{
   if(id==="bCreate")return go("create");
   if(id==="bJoin"){code=null;return go("join")}
   if(id==="bResume"){const last=ls.get("bs_last",null);if(!last)return;if(last.host){H=ls.get("bs_host",null);if(!H)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code)}return}
-  if(id==="bShare"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب برا السالفة، كود الغرفة ${st.code}\n${link}`;if(navigator.share){navigator.share({text:t}).catch(()=>{})}else{navigator.clipboard?.writeText(t).then(()=>toast("انسخ الرابط"),()=>toast(link))}return}
+  if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب برا السالفة، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
   if(d.kick&&isHost){removeP(d.kick);return commit()}
   if(d.cat!=null&&isHost)return startRound(+d.cat);
   if(id==="tapShow"){L.seen[r]="show";return render()}
