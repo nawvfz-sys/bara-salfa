@@ -1,0 +1,82 @@
+/* طبقة موحدة لكل الألعاب: أصوات خفيفة، اهتزاز، حركة الانتقال، قصاصات الفوز، شريط الرجوع للألعاب */
+(()=>{
+const KEY="games_sound";
+const FX=window.FX={on:localStorage.getItem(KEY)!=="0",view:null};
+let ctx=null;
+function ac(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){ctx=null}return ctx}
+function tone(f,d,type,vol,when,to){
+  if(!FX.on)return;const c=ac();if(!c)return;
+  try{const t=c.currentTime+(when||0),o=c.createOscillator(),g=c.createGain();
+    o.type=type||"sine";o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+    g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.06,t+.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
+}
+const S={
+  tap(){tone(620,.06,"triangle",.035)},
+  whoosh(){tone(260,.22,"sine",.05,0,780)},
+  go(){tone(523,.12,"triangle",.06);tone(784,.18,"triangle",.06,.1)},
+  alert(){tone(740,.1,"square",.03);tone(988,.14,"square",.03,.12)},
+  drum(){[0,.07,.14,.21].forEach((w,i)=>tone(120+i*10,.08,"triangle",.08,w));tone(660,.3,"triangle",.06,.32,880)},
+  night(){tone(330,.5,"sine",.06,0,165);tone(247,.6,"sine",.04,.2,124)},
+  morning(){[784,988,1175].forEach((f,i)=>tone(f,.14,"sine",.05,i*.09))},
+  win(){[523,659,784,1047,1319].forEach((f,i)=>tone(f,.22,"triangle",.06,i*.09))},
+  good(){tone(880,.09,"triangle",.06);tone(1320,.16,"triangle",.06,.08)},
+  bad(){tone(220,.28,"sawtooth",.04,0,110)}
+};
+FX.sound=n=>S[n]&&S[n]();
+FX.buzz=p=>{if(FX.on)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+
+/* قصاصات احتفال */
+FX.confetti=(n=140)=>{
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const cv=document.createElement("canvas");cv.className="fx-conf";document.body.append(cv);
+  const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
+  const g=cv.getContext("2d");g.scale(dpr,dpr);
+  const cols=["#ffc93c","#e2462f","#24c2a8","#7b5cff","#ff4d6d","#ffffff"];
+  const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*13-4,
+    r:Math.random()*6+4,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0],s:Math.random()<.5}));
+  const t0=performance.now();
+  (function f(t){const e=t-t0;g.clearRect(0,0,W,H);
+    for(const p of P){p.vy+=.32;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;
+      g.save();g.translate(p.x,p.y);g.rotate(p.a);g.globalAlpha=Math.max(0,1-e/2600);g.fillStyle=p.c;
+      if(p.s)g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);else{g.beginPath();g.arc(0,0,p.r/2.4,0,7);g.fill()}g.restore()}
+    if(e<2700)requestAnimationFrame(f);else cv.remove()})(t0);
+};
+
+const PH={roles:"whoosh",pick:"whoosh",ready:"whoosh",play:"go",night:"night",morning:"morning",vote:"alert",verdict:"drum",reveal:"drum",done:"win",over:"win"};
+const WIN={done:1,over:1};
+/* تنادى من render لما تتغير الشاشة */
+FX.change=(view,st,prev,host)=>{
+  FX.view=view;
+  if(!prev)return; // أول رسم
+  const app=document.getElementById("app");
+  if(app){app.classList.remove("fx-in");void app.offsetWidth;app.classList.add("fx-in");clearTimeout(FX._t);FX._t=setTimeout(()=>app.classList.remove("fx-in"),700)}
+  const ph=view==="room"&&st?st.phase:null;
+  if(ph&&PH[ph])FX.sound(PH[ph]);else FX.sound("whoosh");
+  if(ph&&!host)FX.buzz(ph==="vote"||ph==="night"?[60,50,60]:50);
+  if(ph&&WIN[ph])setTimeout(()=>FX.confetti(),250);
+};
+
+/* شريط "كل الألعاب" وزر الصوت في الصفحة الرئيسية لكل لعبة */
+const home=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
+function bar(){
+  const app=document.getElementById("app");if(!app)return;
+  const want=FX.view==="home";const have=app.querySelector(".fx-bar");
+  if(want&&!have){const d=document.createElement("div");d.className="fx-bar";
+    d.innerHTML=`<a href="../" aria-label="كل الألعاب">${home}كل الألعاب</a><button type="button" data-fx-snd aria-label="الصوت">${FX.on?"🔊":"🔇"}</button>`;
+    app.prepend(d)}
+}
+document.addEventListener("DOMContentLoaded",()=>{
+  const app=document.getElementById("app");if(!app)return;
+  new MutationObserver(bar).observe(app,{childList:true});bar();
+});
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-fx-snd]");if(!b)return;
+  FX.on=!FX.on;localStorage.setItem(KEY,FX.on?"1":"0");b.textContent=FX.on?"🔊":"🔇";if(FX.on){FX.sound("good");FX.buzz(20)}
+});
+/* نقرة خفيفة على كل زر */
+document.addEventListener("pointerdown",e=>{
+  ac();const b=e.target.closest("button,a.link,.fx-bar a");if(!b||b.disabled||b.hasAttribute("data-fx-snd"))return;
+  FX.sound("tap");FX.buzz(8);
+},{passive:true});
+})();

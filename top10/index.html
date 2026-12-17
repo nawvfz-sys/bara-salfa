@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#24c2a8">
+<title>توب ١٠</title>
+<meta name="description" content="لعبة توب ١٠ للجلسات: غرفة بكود واحد، وكل واحد يخمّن من جواله.">
+<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#24c2a8,#0f1a18);--card:light-dark(#fff,#1d2b28);--ink:light-dark(#14201e,#e9fbf6);--mute:light-dark(#3f5a55,#9fbfb7);--acc:#ff5a36;--line:light-dark(#14201e,#e9fbf6);--soft:light-dark(#e6fbf5,#24352f);--gold:#ffc93c}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(60px,env(safe-area-inset-bottom))}
+h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(54px,16vw,76px)}
+h2{font-size:28px;margin-bottom:8px}
+p{margin:6px 0 12px}
+.mute{color:var(--mute);font-size:15px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;box-shadow:5px 5px 0 var(--line)}
+button{font:700 18px Tajawal,sans-serif;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:10px 14px;min-height:50px;cursor:pointer;box-shadow:3px 3px 0 var(--line);touch-action:manipulation}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default;transform:none}
+.go{background:var(--acc);color:#fff;width:100%;font-size:22px;margin-top:8px}
+.wide{width:100%;margin-top:10px}
+input{font:600 19px Tajawal,sans-serif;width:100%;padding:12px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);min-height:54px;margin:6px 0}
+input:disabled{opacity:.5}
+label{font-weight:700;display:block;margin-top:8px}
+.hero{text-align:center;padding:6px 0 0}
+.hero svg{width:min(58%,220px);height:auto}
+.list{list-style:none;margin:0;padding:0}
+.list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:2px dashed color-mix(in srgb,var(--line) 22%,transparent)}
+.list li:last-child{border:0}
+.av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--card);display:grid;place-items:center;font-weight:800;font-size:15px}
+.nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.x{min-height:38px;padding:2px 12px;font-size:15px;box-shadow:none;border-width:2px}
+.tag{display:inline-block;background:var(--soft);border:2px solid var(--line);border-radius:999px;padding:2px 12px;font-weight:700;font-size:15px}
+.you{background:var(--acc);color:#fff;border-radius:8px;padding:0 7px;font-size:12px;margin-inline-start:6px;vertical-align:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.code{font-family:Lalezar,sans-serif;font-size:clamp(60px,20vw,96px);letter-spacing:.1em;text-align:center;direction:ltr;line-height:1;margin:4px 0}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.seg button{flex:1 1 auto;min-height:46px;padding:6px 10px;font-size:16px;box-shadow:none;border-width:2px}
+.seg button.on{background:var(--ink);color:var(--card)}
+.q{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(28px,8vw,38px);line-height:1.2;text-align:center;margin:2px 0}
+.src{text-align:center;color:var(--mute);font-size:14px;margin:4px 0 0}
+.board{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.board li{display:flex;align-items:center;gap:10px;border:2.5px solid var(--line);border-radius:14px;padding:6px 10px;min-height:48px;background:var(--soft)}
+.board li .rk{flex:none;width:34px;height:34px;border-radius:10px;background:var(--ink);color:var(--card);display:grid;place-items:center;font-family:Lalezar,sans-serif;font-size:21px}
+.board li .it{flex:1;font-weight:800;font-size:18px}
+.board li .by{font-size:13px;font-weight:700;border-radius:999px;padding:1px 9px;color:#fff;white-space:nowrap;max-width:45%;overflow:hidden;text-overflow:ellipsis}
+.board li.hid{background:transparent;border-style:dashed}
+.board li.hid .it{color:var(--mute);letter-spacing:.2em}
+.board li.miss{background:transparent}
+.board li.miss .it{color:var(--mute);font-weight:600}
+.board li.new{animation:flash 1.2s ease-out}
+@keyframes flash{0%{background:var(--gold);transform:scale(1.03)}100%{background:var(--soft);transform:none}}
+.gform{display:flex;gap:8px;align-items:center}
+.gform input{flex:1;margin:0}
+.gform button{flex:none;background:var(--acc);color:#fff;min-height:54px}
+.turn{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
+.timer{font-family:Lalezar,sans-serif;font-size:30px;min-width:2.2em;text-align:center;direction:ltr}
+.timer.low{color:var(--acc)}
+.tbar{height:8px;border-radius:9px;background:color-mix(in srgb,var(--line) 15%,transparent);overflow:hidden;margin-top:6px}
+.tbar i{display:block;height:100%;background:var(--ink);border-radius:9px}
+.tbar i.low{background:var(--acc)}
+.msg{text-align:center;font-weight:800;font-size:19px;border-radius:14px;padding:8px 10px;margin:10px 0;min-height:44px}
+.msg.ok{background:#1f9d55;color:#fff}
+.msg.no{background:var(--acc);color:#fff}
+.msg.dup{background:var(--gold);color:#14201e}
+.msg.info{background:var(--card);border:2px solid var(--line)}
+.strikes{letter-spacing:2px;color:var(--acc);font-weight:900}
+.log{list-style:none;margin:0;padding:0;font-size:15px}
+.log li{display:flex;gap:8px;align-items:center;padding:4px 0}
+.log li b{white-space:nowrap}
+.log li span{flex:1;overflow:hidden;text-overflow:ellipsis}
+.dot{flex:none;width:12px;height:12px;border-radius:50%;display:inline-block}
+.pts{font-family:Lalezar,sans-serif;font-size:26px}
+.plus{color:#1f9d55;font-weight:800;font-size:15px}
+.link{background:none;border:0;box-shadow:none;color:var(--ink);text-decoration:underline;padding:6px 4px;min-height:44px;font-weight:600;font-size:15px}
+.link:active{transform:none}
+.err{color:var(--acc);font-weight:700}
+.net{position:fixed;top:8px;inset-inline:0;margin:auto;width:max-content;background:var(--acc);color:#fff;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;z-index:9}
+.toast{position:fixed;inset-inline:16px;bottom:18px;max-width:520px;margin:auto;background:var(--ink);color:var(--card);border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;z-index:9}
+.wait{text-align:center;padding:22px 10px}
+.dots::after{content:"";animation:d 1.4s steps(4) infinite}
+@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.teams button{min-height:56px;color:#fff;border-color:var(--line)}
+.teams button.on{outline:4px solid var(--ink);outline-offset:2px}
+.fix{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.fix button{min-height:44px;font-size:16px;box-shadow:none;border-width:2px;padding:4px 12px}
+details summary{cursor:pointer;font-weight:800;padding:6px 0}
+@media(prefers-reduced-motion:reduce){.board li.new{animation:none}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
+</style>
+<link rel="stylesheet" href="../shared/fx.css">
+<script src="../shared/fx.js"></script>
+</head>
+<body>
+<main id="app"><div class="hero"><h1>توب ١٠</h1><p class="mute">جاري التحميل…</p></div></main>
+<script src="mqtt.min.js"></script>
+<script>
+{
+// ===== القوائم =====
+// كل عنصر: الاسم المعروض|طرق كتابة ثانية مقبولة. الترتيب من ١ إلى ١٠.
+const CATS={geo:"دول ومدن",sport:"رياضة وترفيه",din:"دين وثقافة وعلوم"};
+const LISTS=[
+{c:"geo",q:"أكبر ١٠ دول في العالم مساحة",s:"حسب المساحة الكلية",a:"روسيا|russia;كندا|canada;أمريكا|امريكا|الولايات المتحدة|الولايات المتحدة الأمريكية|usa|us|america;الصين|china;البرازيل|brazil;أستراليا|استراليا|australia;الهند|india;الأرجنتين|الارجنتين|argentina;كازاخستان|كزاخستان|قازاخستان|kazakhstan;الجزائر|algeria"},
+{c:"geo",q:"أكثر ١٠ دول سكانًا في العالم",s:"تقديرات الأمم المتحدة ٢٠٢٦",a:"الهند|india;الصين|china;أمريكا|امريكا|الولايات المتحدة|usa|america;إندونيسيا|اندونيسيا|اندنوسيا|indonesia;باكستان|pakistan;نيجيريا|nigeria;البرازيل|brazil;بنغلاديش|بنقلادش|بنجلاديش|بنغلادش|بنجلادش|bangladesh;روسيا|russia;إثيوبيا|اثيوبيا|الحبشة|ethiopia"},
+{c:"geo",q:"أكثر ١٠ دول عربية سكانًا",s:"تقديرات الأمم المتحدة ٢٠٢٦",a:"مصر|egypt;السودان|sudan;الجزائر|algeria;العراق|iraq;اليمن|yemen;المغرب|morocco;السعودية|المملكة|saudi;سوريا|سورية|syria;الصومال|somalia;تونس|tunisia"},
+{c:"geo",q:"أكبر ١٠ مدن في العالم سكانًا",s:"الأمم المتحدة ٢٠٢٥، المدينة مع ضواحيها",a:"جاكرتا|jakarta;دكا|داكا|dhaka;طوكيو|tokyo;القاهرة|cairo;نيودلهي|دلهي|نيو دلهي|delhi|new delhi;شنغهاي|شانغهاي|شنقهاي|شنجهاي|shanghai;قوانغتشو|غوانزو|قوانزو|جوانزو|غوانغتشو|كانتون|guangzhou;مانيلا|manila;كولكاتا|كلكتا|كالكوتا|kolkata|calcutta;سول|سيول|سيئول|seoul"},
+{c:"geo",q:"أكثر ١٠ مدن يزورها السياح في العالم",s:"يورومونيتور، عدد الزوار الدوليين ٢٠٢٥",a:"بانكوك|bangkok;هونغ كونغ|هونج كونج|هونق كونق|هونكونغ|هونكونق|hong kong;لندن|london;ماكاو|macau|macao;إسطنبول|اسطنبول|استنبول|istanbul;دبي|dubai;مكة|مكة المكرمة|mecca|makkah;أنطاليا|انطاليا|antalya;باريس|paris;كوالالمبور|كوالا لمبور|كوالالامبور|kuala lumpur"},
+{c:"geo",q:"أطول ١٠ أنهار في العالم",s:"حسب الطول",a:"النيل|nile;الأمازون|امازون|amazon;اليانغتسي|يانغتسي|يانجتسي|اليانجتسي|يانغزي|yangtze;المسيسيبي|مسيسيبي|مسيسبي|ميزوري|mississippi;ينيسي|الينيسي|yenisei;النهر الأصفر|الأصفر|هوانغ هو|yellow river;أوب|اوب|إرتيش|ارتيش|ob;بارانا|البارانا|parana;الكونغو|الكونقو|congo;آمور|امور|amur"},
+{c:"geo",q:"أكبر ١٠ جزر في العالم",s:"حسب المساحة (أستراليا قارة ما تنحسب)",a:"غرينلاند|جرينلاند|قرينلاند|greenland;غينيا الجديدة|new guinea;بورنيو|borneo;مدغشقر|madagascar;جزيرة بافن|بافن|بافين|baffin;سومطرة|sumatra;هونشو|honshu;جزيرة فيكتوريا|فيكتوريا|victoria island;بريطانيا العظمى|بريطانيا|great britain|britain;إلسمير|السمير|ellesmere"},
+{c:"geo",q:"أكبر ١٠ بحيرات في العالم",s:"حسب المساحة",a:"بحر قزوين|قزوين|caspian;سوبيريور|البحيرة العليا|superior;فيكتوريا|victoria;هورون|huron;ميشيغان|ميشيقان|ميشيجان|michigan;تنجانيقا|تنغانيقا|تنجانيكا|tanganyika;بايكال|بيكال|baikal;الدب العظيم|بحيرة الدب|great bear;ملاوي|مالاوي|نياسا|malawi;العبيد العظمى|بحيرة العبيد|great slave"},
+{c:"geo",q:"أكبر ١٠ دول أفريقية مساحة",s:"حسب المساحة",a:"الجزائر|algeria;الكونغو الديمقراطية|الكونغو|الكونقو|زائير|congo;السودان|sudan;ليبيا|libya;تشاد|chad;النيجر|niger;أنغولا|انغولا|انجولا|angola;مالي|mali;جنوب أفريقيا|جنوب افريقيا|south africa;إثيوبيا|اثيوبيا|ethiopia"},
+{c:"geo",q:"أكبر ١٠ دول آسيوية مساحة",s:"بدون روسيا",a:"الصين|china;الهند|india;كازاخستان|قازاخستان|كزاخستان;السعودية|المملكة|saudi;إندونيسيا|اندونيسيا;إيران|ايران|iran;منغوليا|منقوليا|mongolia;باكستان;تركيا|turkey;ميانمار|بورما|myanmar"},
+{c:"geo",q:"أكبر ١٠ دول في أمريكا الجنوبية مساحة",s:"حسب المساحة",a:"البرازيل|brazil;الأرجنتين|الارجنتين;بيرو|البيرو|peru;كولومبيا|colombia;بوليفيا|bolivia;فنزويلا|venezuela;تشيلي|شيلي|chile;باراغواي|باراجواي|بارغواي|paraguay;الإكوادور|الاكوادور|اكوادور|ecuador;غيانا|جيانا|غويانا|guyana"},
+{c:"geo",q:"أطول ١٠ مباني في العالم",s:"٢٠٢٦ (رقم ٨ و٩ نفس الطول)",a:"برج خليفة|خليفة|burj khalifa;ميرديكا ١١٨|ميرديكا|مرديكا|merdeka;برج شنغهاي|شنغهاي|shanghai tower;برج الساعة في مكة|برج الساعة|أبراج البيت|ساعة مكة|clock tower;بينغ آن|بينج ان|بنغ ان|ping an;برج لوتي|لوتي|لوته|lotte;مركز التجارة العالمي|برج الحرية|ون ورلد ترايد|world trade center;مركز غوانزو المالي|غوانزو|قوانغتشو;مركز تيانجين المالي|تيانجين|tianjin;برج سيتيك|سيتيك|citic"},
+{c:"geo",q:"أكبر ١٠ اقتصادات في العالم",s:"صندوق النقد الدولي، توقعات ٢٠٢٦ للناتج المحلي",a:"أمريكا|امريكا|الولايات المتحدة|usa;الصين|china;ألمانيا|المانيا|germany;اليابان|japan;بريطانيا|المملكة المتحدة|انجلترا|uk;الهند|india;فرنسا|france;روسيا|russia;إيطاليا|ايطاليا|italy;البرازيل|brazil"},
+{c:"geo",q:"أكثر ١٠ دول إنتاجًا للنفط",s:"إدارة معلومات الطاقة الأمريكية، يناير ٢٠٢٦",a:"أمريكا|امريكا|الولايات المتحدة|usa;السعودية|المملكة|saudi;روسيا|russia;كندا|canada;الصين|china;العراق|iraq;إيران|ايران|iran;الإمارات|الامارات|uae;البرازيل|brazil;الكويت|kuwait"},
+{c:"geo",q:"أعلى ١٠ قمم جبلية في العالم",s:"كلها في الهيمالايا وكاراكورام",a:"إيفرست|افرست|ايفرست|everest;كي ٢|k2|كي تو|كيه تو;كانشينجونغا|كانشنجونجا|كانشنجنغا|kangchenjunga;لوتسي|lhotse;ماكالو|makalu;تشو أويو|تشو اويو|cho oyu;داولاجيري|دولاجيري|dhaulagiri;ماناسلو|manaslu;نانغا باربات|نانجا باربات|nanga parbat;أنابورنا|انابورنا|annapurna"},
+{c:"sport",q:"هدافو كأس العالم عبر التاريخ",s:"بعد كأس العالم ٢٠٢٦ (رقم ٥ تعادل، ورقم ٩ و١٠ تعادل)",a:"كيليان مبابي|مبابي|mbappe;ليونيل ميسي|ميسي|messi;ميروسلاف كلوزه|كلوزه|كلوز|klose;رونالدو البرازيلي|رونالدو|الظاهرة|رونالدو نازاريو;غيرد مولر|جيرد مولر|مولر|muller;هاري كين|كين|kane;جوست فونتين|فونتين|fontaine;بيليه|بيلي|pele;كريستيانو رونالدو|كريستيانو|كرستيانو|رونالدو البرتغالي|cristiano;كلينسمان أو كوتشيش|كلينسمان|كلينزمان|klinsmann|كوتشيش|كوكسيس|kocsis"},
+{c:"sport",q:"أول ١٠ دول استضافت كأس العالم",s:"من ١٩٣٠ إلى ١٩٧٤",a:"الأوروغواي|اوروغواي|الاوروجواي|اوروجواي|uruguay;إيطاليا|ايطاليا|italy;فرنسا|france;البرازيل|brazil;سويسرا|switzerland;السويد|sweden;تشيلي|شيلي|chile;إنجلترا|انجلترا|انقلترا|بريطانيا|england;المكسيك|mexico;ألمانيا الغربية|ألمانيا|المانيا|germany"},
+{c:"sport",q:"المنتخبات العربية اللي شاركت في كأس العالم (حسب أول مشاركة)",s:"الكويت والجزائر أول مرة بنفس السنة ١٩٨٢",a:"مصر|egypt;المغرب|morocco;تونس|tunisia;الكويت|kuwait;الجزائر|algeria;العراق|iraq;الإمارات|الامارات|uae;السعودية|المنتخب السعودي|saudi;قطر|qatar;الأردن|الاردن|النشامى|jordan"},
+{c:"sport",q:"أول ١٠ دول في جدول ميداليات أولمبياد باريس ٢٠٢٤",s:"الترتيب الرسمي حسب الذهب",a:"أمريكا|امريكا|الولايات المتحدة|usa;الصين|china;اليابان|japan;أستراليا|استراليا;فرنسا|france;هولندا|netherlands;بريطانيا|المملكة المتحدة|انجلترا;كوريا الجنوبية|كوريا|korea;إيطاليا|ايطاليا|italy;ألمانيا|المانيا|germany"},
+{c:"sport",q:"آخر ١٠ مدن استضافت الأولمبياد الصيفي",s:"رقم ١ هو الأحدث (باريس ٢٠٢٤)",a:"باريس|paris;طوكيو|tokyo;ريو دي جانيرو|ريو|rio;لندن|london;بكين|beijing;أثينا|اثينا|athens;سيدني|sydney;أتلانتا|اتلانتا|atlanta;برشلونة|barcelona;سول|سيول|seoul"},
+{c:"sport",q:"أعلى ١٠ أفلام إيرادات في التاريخ",s:"الإيرادات العالمية، ديسمبر ٢٠٢٦",a:"أفنجرز: إند قيم|افنجرز|إند قيم|اند قيم|اندقيم|اند غيم|endgame|avengers;أفاتار|افاتار|avatar;سبايدرمان: براند نيو داي|سبايدرمان|سبايدر مان|براند نيو داي|brand new day|spiderman;أفاتار: طريق الماء|افاتار ٢|طريق الماء|way of water;تايتانك|تيتانك|تايتانيك|titanic;ستار وورز: القوة تستيقظ|ستار وورز|حرب النجوم|star wars;أفنجرز: إنفينيتي وور|انفينيتي وور|انفنتي وور|infinity war;ني تشا ٢|ني تشا|نيتشا|نيزها|ne zha;سبايدرمان: نو واي هوم|نو واي هوم|no way home;زوتوبيا ٢|زوتوبيا|zootopia"},
+{c:"sport",q:"أكثر ١٠ حسابات متابعة في انستقرام",s:"نوفمبر ٢٠٢٦",a:"حساب انستقرام نفسه|انستقرام|انستغرام|انستا|instagram;كريستيانو رونالدو|كريستيانو|رونالدو|cristiano;ليونيل ميسي|ميسي|messi;سيلينا غوميز|سيلينا|سلينا|سيلينا قوميز|selena;كايلي جينر|كايلي|kylie;ذا روك|دواين جونسون|الروك|روك|the rock;أريانا غراندي|اريانا|اريانا قراندي|ariana;كيم كارداشيان|كيم|kim kardashian;بيونسيه|بيونسي|beyonce;كلوي كارداشيان|كلوي|khloe"},
+{c:"din",q:"أول ١٠ سور في المصحف",s:"بالترتيب من الفاتحة",a:"الفاتحة;البقرة;آل عمران|ال عمران|عمران;النساء;المائدة;الأنعام|الانعام;الأعراف|الاعراف;الأنفال|الانفال;التوبة|براءة;يونس"},
+{c:"din",q:"آخر ١٠ سور في المصحف",s:"رقم ١ هي الناس، آخر سورة",a:"الناس;الفلق;الإخلاص|الاخلاص|قل هو الله احد;المسد|تبت;النصر;الكافرون|الكافرين;الكوثر;الماعون;قريش;الفيل"},
+{c:"din",q:"أطول ١٠ سور في القرآن بعدد الآيات",s:"حسب عدد الآيات",a:"البقرة;الشعراء;الأعراف|الاعراف;آل عمران|ال عمران|عمران;الصافات;النساء;الأنعام|الانعام;طه;التوبة|براءة;النحل"},
+{c:"din",q:"أول ١٠ أشهر في التقويم الهجري",s:"بالترتيب",a:"محرم;صفر;ربيع الأول|ربيع اول|ربيع الاول;ربيع الآخر|ربيع الثاني|ربيع ثاني|ربيع الاخر;جمادى الأولى|جمادى الاولى|جماد اول|جمادى الأول|جمادى الاول;جمادى الآخرة|جمادى الثانية|جمادى الاخرة|جماد ثاني|جمادى الثاني;رجب;شعبان;رمضان;شوال"},
+{c:"din",q:"أول ١٠ أشهر في السنة الميلادية",s:"بالترتيب، والأسماء الشامية مقبولة",a:"يناير|كانون الثاني|january;فبراير|شباط|february;مارس|آذار|march;أبريل|ابريل|نيسان|april;مايو|أيار|may;يونيو|حزيران|june;يوليو|تموز|july;أغسطس|اغسطس|آب|august;سبتمبر|أيلول|september;أكتوبر|اكتوبر|تشرين الأول|october"},
+{c:"din",q:"أكثر ١٠ لغات انتشارًا في العالم",s:"عدد المتحدثين، Ethnologue",a:"الإنجليزية|انجليزي|انقليزي|english;الصينية|صيني|الماندرين|mandarin|chinese;الهندية|هندي|hindi;الإسبانية|اسباني|spanish;العربية|عربي|arabic;الفرنسية|فرنسي|french;البنغالية|بنغالي|بنقالي|bengali;البرتغالية|برتغالي|portuguese;الروسية|روسي|russian;الأردية|اوردو|أوردو|اردو|urdu"},
+{c:"din",q:"أول ١٠ عناصر في الجدول الدوري",s:"حسب العدد الذري",a:"الهيدروجين|هيدروجين|h;الهيليوم|هيليوم|he;الليثيوم|ليثيوم|li;البريليوم|بيريليوم|beryllium|be;البورون|بورون|b;الكربون|كربون|c;النيتروجين|نيتروجين|n;الأكسجين|اكسجين|o;الفلور|فلورين|f;النيون|نيون|ne"},
+{c:"din",q:"أول ١٠ أعداد أولية",s:"اكتبها بالأرقام",a:"2|اثنين|اثنان;3|ثلاثة;5|خمسة;7|سبعة;11;13;17;19;23;29"},
+{c:"din",q:"أكبر ١٠ أجرام في المجموعة الشمسية",s:"حسب القطر (فيها أقمار!)",a:"الشمس|sun;المشتري|jupiter;زحل|saturn;أورانوس|اورانوس|uranus;نبتون|neptune;الأرض|الارض|earth;الزهرة|venus;المريخ|mars;غانيميد|جانيميد|قانيميد|ganymede;تيتان|تايتن|titan"}
+].map(l=>({...l,items:l.a.split(";").map(x=>x.split("|").map(s=>s.trim()).filter(Boolean))}));
+
+const TEAMS=[{n:"الأحمر",c:"#e2462f"},{n:"الأزرق",c:"#2f6fe2"},{n:"الأخضر",c:"#1f9d55"},{n:"البنفسجي",c:"#8e44ad"}];
+const PCOL=["#e2462f","#2f6fe2","#1f9d55","#8e44ad","#d35400","#16a085","#c0392b","#2c3e50","#b8860b","#7f8c8d","#e84393","#00838f","#6d4c41","#5e35b1","#558b2f","#ad1457"];
+const STRIKES=3;
+const NS="top10sa/v1/";
+const Q=new URLSearchParams(location.search);
+const BROKERS=Q.get("broker")?[Q.get("broker")]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const app=document.getElementById("app");
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const uid=()=>Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]).join("");
+const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+// ===== مطابقة الإجابات =====
+function norm(s){
+  s=String(s||"").toLowerCase()
+   .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d))
+   .replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي")
+   .replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ڤ/g,"ف").replace(/گ/g,"ك").replace(/[éè]/g,"e").replace(/ü/g,"u")
+   .replace(/[^\p{L}\p{N}\s]/gu," ");
+  return s.split(/\s+/).filter(Boolean).map(w=>{
+    if(w.length>3&&w.startsWith("ال"))w=w.slice(2);
+    else if(w.length>4&&w.startsWith("وال"))w=w.slice(3);
+    if(w.length>3&&w.endsWith("يه"))w=w.slice(0,-1);
+    return w}).filter(w=>w&&w!=="ال").join("");
+}
+function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+const normCache=new Map();
+function normItems(li){if(!normCache.has(li))normCache.set(li,LISTS[li].items.map(al=>[...new Set(al.map(norm).filter(Boolean))]));return normCache.get(li)}
+function findItem(text,li){
+  const g=norm(text);if(!g)return null;let best=null;
+  normItems(li).forEach((al,i)=>al.forEach(n=>{
+    let d;if(n===g)d=0;else{const L=n.length;if(L<4||g.length<3||Math.abs(L-g.length)>2)return;d=lev(g,n);if(d>(L>=8?2:1))return}
+    if(!best||d<best.d)best={i,d};
+  }));
+  return best;
+}
+
+// ===== هوية اللاعب =====
+const me=ls.get("t10_me",null)||{pid:uid(),name:""};ls.set("t10_me",me);
+
+// ===== الحالة =====
+let view="home",code=null,isHost=false,H=null,st=null,recvAt=0;
+let used=ls.get("t10_used",[]);
+const seenN=new Set();
+const L={err:"",joinT:null,pend:{},mine:null,fix:null,lastFound:{},flash:{}};
+
+// ===== الشبكة =====
+let clients=[];
+function netUp(){return clients.some(c=>c.connected)}
+function connect(){
+  disconnect();
+  for(const url of BROKERS){
+    let c;try{c=mqtt.connect(url,{clientId:"t10_"+uid(),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30})}catch(e){continue}
+    c.on("connect",()=>{c.subscribe(NS+code+"/+",{qos:1});onNet()});
+    c.on("message",(t,p)=>{let m;try{m=JSON.parse(p.toString()||"null")}catch(e){return}onMsg(t.slice((NS+code+"/").length),m)});
+    c.on("close",onNet);c.on("offline",onNet);c.on("error",()=>{});
+    clients.push(c);
+  }
+}
+function disconnect(){clients.forEach(c=>{try{c.end(true)}catch(e){}});clients=[]}
+function pub(sub,obj,retain){const p=obj==null?"":JSON.stringify(obj);clients.forEach(c=>{if(c.connected)c.publish(NS+code+"/"+sub,p,{qos:1,retain:!!retain})})}
+let netT;
+function onNet(){
+  clearTimeout(netT);const up=netUp();
+  if(up){if(isHost&&H)pubState();else hello()}
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+}
+function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
+function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name})}
+function onMsg(sub,m){
+  if(sub==="state"){
+    if(isHost)return;
+    if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
+    if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
+    st=m;recvAt=performance.now();clearTimeout(L.joinT);
+    if(view==="join"){view="room";ls.set("t10_last",{code,host:false})}
+    afterState();render();
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+}
+function afterState(){
+  // نتيجة تخميني
+  if(st.log)for(const e of st.log){if(e.n&&L.pend[e.n]){delete L.pend[e.n];L.mine={...e,r:st.round,at:Date.now()}}}
+  if(st.phase!=="play")L.pend={};
+  // إبراز الجديد
+  const r=st.round;if(L.lastFound.r!==r)L.lastFound={r,keys:new Set(Object.keys(st.found||{})),first:true};
+  L.flash={};if(!L.lastFound.first)for(const i in st.found||{})if(!L.lastFound.keys.has(i))L.flash[i]=1;
+  L.lastFound.keys=new Set(Object.keys(st.found||{}));L.lastFound.first=false;
+  // أصوات التخمينات
+  if(window.FX&&st.log){const lg=st.log,sig=x=>JSON.stringify(x);if(L.fxSig!==undefined&&L.fxR===st.round){const i=L.fxSig?lg.map(sig).lastIndexOf(L.fxSig):-1;let e=null;for(e of lg.slice(i+1)){}
+    if(e){if(e.ok===1){FX.sound("good");FX.buzz(30)}else if(e.ok===0){FX.sound("bad");FX.buzz([70,40,70])}else if(e.to)FX.sound("alert")}}
+    L.fxSig=lg.length?sig(lg[lg.length-1]):null;L.fxR=st.round}
+  if(!isHost&&st.phase!=="ended"&&!st.players.some(x=>x.pid===me.pid))hello();
+}
+// إعادة إرسال التخمين اللي ما وصل
+setInterval(()=>{
+  if(!st||isHost||view!=="room")return;const now=Date.now();
+  for(const n in L.pend){const p=L.pend[n];if(p.r!==st.round||st.phase!=="play"||p.tries>=4){delete L.pend[n];continue}if(now-p.t>2500){p.t=now;p.tries++;pub("act",{k:"guess",r:p.r,g:p.g,n,pid:me.pid})}}
+  if(st.phase!=="ended"&&!st.players.some(x=>x.pid===me.pid))hello();
+},1500);
+
+// ===== محرك المضيف =====
+function newHost(name){
+  code=String(10000+rnd(90000));isHost=true;
+  H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,set:{mode:"turns",teams:2,cat:"all",tTurn:45,tRace:90},
+     players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},li:-1,found:{},log:[],scores:{},delta:{},order:[],cur:0,strikes:{},deadline:0,left:0};
+}
+function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;pub("state",H,true)}
+function commit(){H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();ls.set("t10_host",H);ls.set("t10_last",{code,host:true});afterState();render()}
+const keyOf=(s,p)=>{if(!s.set.teams)return p;const x=s.players.find(y=>y.pid===p);return x?"t"+x.team:null};
+function teamCounts(){const c=Array(H.set.teams).fill(0);H.players.forEach(x=>{if(x.team<H.set.teams)c[x.team]++});return c}
+function smallestTeam(){const c=teamCounts();return c.indexOf(Math.min(...c))}
+function fixTeams(){if(!H.set.teams)return;H.players.forEach(x=>{if(!(x.team>=0&&x.team<H.set.teams))x.team=-1});H.players.forEach(x=>{if(x.team<0)x.team=smallestTeam()})}
+function shuffleTeams(){const p=shuffle(H.players);p.forEach((x,i)=>x.team=i%H.set.teams)}
+function activeKeys(){return H.order.filter(k=>(H.strikes[k]||0)<STRIKES)}
+function hostAct(a){
+  if(!H)return;const p=a.pid;
+  if(a.k==="hello"){
+    const name=String(a.name||"").trim().slice(0,18)||"لاعب";
+    const ex=H.players.find(x=>x.pid===p);
+    if(ex){if(ex.name===name)return pubState();ex.name=name}
+    else{
+      if(H.players.length>=16)return;
+      const np={pid:p,name,team:H.set.teams?smallestTeam():0};H.players.push(np);
+      if(H.phase==="play"&&!H.set.teams&&H.set.mode==="turns"&&!H.order.includes(p))H.order.push(p);
+      if(H.phase==="play"&&H.set.teams&&!H.order.includes("t"+np.team)){H.order.push("t"+np.team)}
+    }
+    H.names[p]=name;return commit();
+  }
+  if(a.k==="team"){
+    if(!H.set.teams||(H.phase!=="lobby"&&H.phase!=="done"))return;const x=H.players.find(y=>y.pid===p);const t=+a.t;
+    if(!x||!(t>=0&&t<H.set.teams)||x.team===t)return;x.team=t;return commit();
+  }
+  if(a.k==="guess"){
+    if(H.phase!=="play"||a.r!==H.round||typeof a.n!=="string"||seenN.has(a.n))return;
+    const g=String(a.g||"").trim().slice(0,40);if(!g)return;
+    const k=keyOf(H,p);if(!k||!H.players.some(x=>x.pid===p))return;
+    const turns=H.set.mode==="turns";
+    if(turns&&(H.order[H.cur]!==k))return;
+    if((H.strikes[k]||0)>=STRIKES)return;
+    seenN.add(a.n);
+    const res=findItem(g,H.li);
+    if(res&&H.found[res.i]==null){
+      H.found[res.i]={p,k};const pts=res.i+1;H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;
+      H.log.push({p,k,g,n:a.n,ok:1,i:res.i});
+      if(Object.keys(H.found).length>=10)endRound();else if(turns)advance();
+    }else if(res){
+      H.log.push({p,k,g,n:a.n,dup:1,i:res.i});
+    }else{
+      H.log.push({p,k,g,n:a.n,ok:0});
+      if(turns){H.strikes[k]=(H.strikes[k]||0)+1;advance()}
+    }
+    if(H.log.length>60)H.log=H.log.slice(-60);
+    return commit();
+  }
+  if(a.k==="leave"){removeP(p);return commit()}
+}
+function removeP(p){
+  H.players=H.players.filter(x=>x.pid!==p);
+  if(H.phase==="play"&&!H.set.teams&&H.order.includes(p)){
+    const i=H.order.indexOf(p),wasCur=i===H.cur;H.order.splice(i,1);
+    if(!H.order.length)return endRound();
+    if(i<H.cur)H.cur--;if(H.cur>=H.order.length)H.cur=0;
+    if(wasCur&&H.set.mode==="turns"){H.cur=(H.cur-1+H.order.length)%H.order.length;advance()}
+  }
+}
+function advance(){
+  const n=H.order.length;
+  for(let s=1;s<=n;s++){const j=(H.cur+s)%n;if((H.strikes[H.order[j]]||0)<STRIKES){H.cur=j;H.deadline=Date.now()+H.set.tTurn*1000;return}}
+  endRound();
+}
+function endRound(){H.phase="done";H.deadline=0;L.fix=null}
+function startRound(){
+  const s=H.set;
+  if(H.players.length<2)return toast("تحتاجون لاعبين اثنين على الأقل");
+  if(s.teams){fixTeams();const keys=[...new Set(H.players.map(x=>x.team))];if(keys.length<2)return toast("وزّعوا اللاعبين على فريقين على الأقل")}
+  const ids=LISTS.map((l,i)=>i).filter(i=>s.cat==="all"||LISTS[i].c===s.cat);
+  let pool=ids.filter(i=>!used.includes(LISTS[i].q));
+  if(!pool.length){used=used.filter(q=>!ids.some(i=>LISTS[i].q===q));pool=ids;toast("خلصت قوائم هالفئة، بدينا من جديد")}
+  const li=pool[rnd(pool.length)];used.push(LISTS[li].q);ls.set("t10_used",used);
+  H.round++;H.li=li;H.found={};H.log=[];H.strikes={};H.delta={};L.fix=null;
+  let keys=s.teams?[...new Set(H.players.map(x=>x.team))].sort().map(t=>"t"+t):shuffle(H.players.map(x=>x.pid));
+  const rot=(H.round-1)%keys.length;keys=keys.slice(rot).concat(keys.slice(0,rot));
+  H.order=keys;H.cur=0;H.phase="play";
+  H.deadline=Date.now()+(s.mode==="turns"?s.tTurn:s.tRace)*1000;
+  commit();
+}
+function accept(j,i){
+  const e=H.log[j];if(!e||e.ok||e.dup||H.found[i]!=null)return;
+  H.found[i]={p:e.p,k:e.k};const pts=i+1;H.scores[e.k]=(H.scores[e.k]||0)+pts;H.delta[e.k]=(H.delta[e.k]||0)+pts;
+  e.ok=1;e.i=i;e.fix=1;if(H.set.mode==="turns"&&H.strikes[e.k])H.strikes[e.k]--;
+  if(Object.keys(H.found).length>=10&&H.phase==="play")endRound();
+  L.fix=null;commit();
+}
+setInterval(()=>{
+  if(!isHost||!H||H.phase!=="play"||!H.deadline||Date.now()<H.deadline)return;
+  if(H.set.mode==="turns"){const k=H.order[H.cur];H.log.push({k,to:1});H.strikes[k]=(H.strikes[k]||0)+1;advance()}else endRound();
+  commit();
+},400);
+
+// ===== الواجهة =====
+let toastT;
+function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
+const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#14201e" stroke-width="6" stroke-linejoin="round"><rect x="20" y="78" width="50" height="62" rx="8" fill="#fff"/><rect x="85" y="30" width="50" height="110" rx="8" fill="#ff5a36"/><rect x="150" y="56" width="50" height="84" rx="8" fill="#ffc93c"/></g><g font-family="Lalezar,sans-serif" font-size="38" text-anchor="middle" fill="#14201e"><text x="45" y="124">٣</text><text x="110" y="100" fill="#fff">١</text><text x="175" y="114">٢</text></g><path d="M96 20l14-14 14 14" fill="none" stroke="#14201e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
+const myKey=()=>st?keyOf(st,me.pid):null;
+function keyName(k){if(!k)return"";if(k[0]==="t"&&k.length<=2){return"فريق "+TEAMS[+k[1]].n}return nameOf(k)}
+function keyColor(k){if(k&&k[0]==="t"&&k.length<=2)return TEAMS[+k[1]].c;const i=st?st.players.findIndex(x=>x.pid===k):-1;return PCOL[(i<0?7:i)%PCOL.length]}
+const disp=(li,i)=>LISTS[li].items[i][0];
+const lst=()=>LISTS[st.li];
+
+function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
+<li>المضيف يسوي غرفة، والباقين يدخلون بالكود من جوالاتهم.</li>
+<li>تطلع لكم قائمة توب ١٠، مثل «أكثر ١٠ دول سكانًا»، وكل واحد يكتب تخمينه من جواله.</li>
+<li>الإجابة الصح تنكشف عند الكل، ونقاطها نفس رقمها: رقم ١٠ يعطيك <b>١٠ نقاط</b>، ورقم ١ يعطيك نقطة.</li>
+<li><b>بالدور:</b> كل فريق (أو لاعب) ياخذ تخمين واحد بدوره. الغلط أو خلصان الوقت يحسب عليه ✗، وثلاث ✗ يطلع من الجولة.</li>
+<li><b>سباق:</b> الكل يكتب بنفس الوقت، وأول واحد يجيب الإجابة ياخذ نقاطها.</li>
+<li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح.</li></ol>`}
+
+function vHome(){const last=ls.get("t10_last",null),hs=ls.get("t10_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
+<div class="hero pop">${logo}<h1>توب ١٠</h1><p class="mute">خمّنوا القائمة من جوالاتكم. كل ما كانت الإجابة أصعب، نقاطها أكثر.</p></div>
+<button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
+<button class="wide" id="bJoin">ادخل غرفة بالكود</button>
+${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
+<div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}<p class="mute">فيه ${LISTS.length} قائمة، وما تتكرر القائمة لين تخلص كلها.</p></div>`}
+
+function vCreate(){return`
+<div class="top"><button class="link" data-go="home">رجوع</button></div>
+<h2>سوّ غرفة</h2>
+<form id="fCreate"><label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(me.name)}" placeholder="مثلا نواف" required>
+<button class="go" type="submit">سوّ الغرفة</button></form>`}
+
+function vJoin(){return`
+<div class="top"><button class="link" data-go="home">رجوع</button></div>
+<h2>ادخل الغرفة</h2>
+<form id="fJoin"><label for="inCode">كود الغرفة</label><input id="inCode" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(code||"")}" placeholder="12345" style="font-size:30px;text-align:center;letter-spacing:.2em;direction:ltr" required>
+<label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(me.name)}" placeholder="اسمك" required>
+${L.err?`<p class="err">${esc(L.err)}</p>`:""}
+<button class="go" type="submit" id="bGo">ادخل</button></form>`}
+
+function header(){const s=st;return`<div class="top"><span class="tag">غرفة ${esc(s.code)}</span>${s.round?`<span class="tag">الجولة ${s.round}</span>`:""}<span class="tag">${s.set.mode==="turns"?"بالدور":"سباق"} · ${s.set.teams?s.set.teams+" فرق":"فردي"}</span></div>`}
+
+function settingsCard(){const s=st.set,b=(k,v,t)=>`<button data-set="${k}" data-v="${v}" class="${String(s[k])===String(v)?"on":""}">${t}</button>`;return`
+<div class="card"><h2>الإعدادات</h2>
+<label>طريقة اللعب</label><div class="seg">${b("mode","turns","بالدور")}${b("mode","race","سباق، الكل مع بعض")}</div>
+<label>الفرق</label><div class="seg">${b("teams",0,"كل واحد لحاله")}${b("teams",2,"فريقين")}${b("teams",3,"٣ فرق")}${b("teams",4,"٤ فرق")}</div>
+<label>${s.mode==="turns"?"وقت كل دور":"وقت الجولة"}</label><div class="seg">${s.mode==="turns"?b("tTurn",30,"٣٠ ثانية")+b("tTurn",45,"٤٥ ثانية")+b("tTurn",60,"دقيقة"):b("tRace",60,"دقيقة")+b("tRace",90,"دقيقة ونص")+b("tRace",120,"دقيقتين")}</div>
+<label>نوع القوائم</label><div class="seg">${b("cat","all","الكل")}${Object.entries(CATS).map(([k,v])=>b("cat",k,v)).join("")}</div>
+${s.teams?`<button class="wide" id="bShuf">وزّع الفرق عشوائي</button>`:""}</div>`}
+
+function teamPicker(){const s=st;if(!s.set.teams)return"";const mine=s.players.find(x=>x.pid===me.pid);return`
+<div class="card"><h2>اختار فريقك</h2><div class="teams">${TEAMS.slice(0,s.set.teams).map((t,i)=>`<button data-team="${i}" class="${mine&&mine.team===i?"on":""}" style="background:${t.c}">${t.n} (${s.players.filter(x=>x.team===i).length})</button>`).join("")}</div></div>`}
+
+function playersCard(){const s=st;const row=x=>`<li><span class="av" style="background:${s.set.teams?TEAMS[x.team]?.c||"#777":keyColor(x.pid)};color:#fff">${esc(x.name.slice(0,1))}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}${x.pid===s.host?' <span class="mute">(المضيف)</span>':""}</span>${isHost&&x.pid!==me.pid?`<button class="x" data-kick="${esc(x.pid)}">طلّع</button>`:""}</li>`;
+ if(!s.set.teams)return`<div class="card"><h2>اللعيبة (${s.players.length})</h2><ul class="list">${s.players.map(row).join("")}</ul></div>`;
+ return`<div class="card"><h2>اللعيبة (${s.players.length})</h2>${TEAMS.slice(0,s.set.teams).map((t,i)=>{const ps=s.players.filter(x=>x.team===i);return`<p style="margin:10px 0 2px;font-weight:800;color:${t.c}">فريق ${t.n} (${ps.length})</p><ul class="list">${ps.map(row).join("")||'<li class="mute">ما فيه أحد</li>'}</ul>`}).join("")}</div>`}
+
+function scoreCard(title){const s=st;const keys=new Set(Object.keys(s.scores));if(s.set.teams)TEAMS.slice(0,s.set.teams).forEach((_,i)=>keys.add("t"+i));else s.players.forEach(x=>keys.add(x.pid));
+ const rows=[...keys].filter(k=>s.set.teams?(k[0]==="t"&&k.length<=2&&+k[1]<s.set.teams):!(k[0]==="t"&&k.length<=2)).map(k=>[k,s.scores[k]||0]).sort((a,b)=>b[1]-a[1]);if(!rows.length)return"";
+ const mk=myKey();return`<div class="card"><h2>${title||"النقاط"}</h2><ul class="list">${rows.map(([k,v],i)=>`<li><span class="av" style="background:${keyColor(k)};color:#fff">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(keyName(k))}${k===mk?'<span class="you">'+(s.set.teams?"فريقك":"أنت")+'</span>':""}</span>${s.delta&&s.delta[k]?`<span class="plus">+${s.delta[k]}</span>`:""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`}
+
+function hostEnd(){return isHost?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
+
+function vLobby(){const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
+${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><button class="wide" id="bShare">أرسل رابط الغرفة</button></div>
+<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+${teamPicker()}${playersCard()}${s.round?scoreCard():""}
+<details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
+
+// ---- شاشة اللعب: الهيكل ثابت عشان ما ينقفل الكيبورد، والباقي يتحدث ----
+function vPlay(){return`${header()}
+<div class="card pop" style="padding:14px"><div class="q">${esc(lst().q)}</div><p class="src">${esc(lst().s)}</p></div>
+<div id="pTurn" class="card" style="padding:12px 14px"></div>
+<form id="gForm" class="gform" data-r="${st.round}" autocomplete="off"><input id="gIn" maxlength="40" placeholder="اكتب تخمينك" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false"><button type="submit" id="gBtn">خمّن</button></form>
+<div id="pMsg"></div>
+<ul class="board" id="pBoard"></ul>
+<div id="pHost"></div>
+<div id="pLog"></div>
+<div id="pScore"></div>`}
+function canGuess(){const s=st;if(s.phase!=="play")return false;const k=myKey();if(!k||!s.players.some(x=>x.pid===me.pid))return false;if((s.strikes[k]||0)>=STRIKES)return false;return s.set.mode==="race"||s.order[s.cur]===k}
+function timeLeft(){return Math.max(0,st.left-(performance.now()-recvAt))}
+function strikesHtml(k){const n=st.strikes[k]||0;return`<span class="strikes" aria-label="${n} أخطاء">${"✗".repeat(n)}<span style="opacity:.2">${"✗".repeat(Math.max(0,STRIKES-n))}</span></span>`}
+function updPlay(){
+  const s=st,mk=myKey(),turns=s.set.mode==="turns";
+  // الدور والوقت
+  let t="";const total=(turns?s.set.tTurn:s.set.tRace)*1000;
+  if(turns){const k=s.order[s.cur],mine=k===mk;
+    t=`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">الدور على</div><div class="big" style="font-size:28px;color:${keyColor(k)}">${mine?(s.set.teams?"فريقك! "+esc(keyName(k)):"دورك!"):esc(keyName(k))}</div></div><div style="text-align:center"><div class="timer" id="tm"></div>${strikesHtml(k)}</div></div><div class="tbar"><i id="tb"></i></div>`;
+  }else t=`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">سباق</div><div class="big" style="font-size:26px">الكل يخمّن الحين!</div></div><div class="timer" id="tm"></div></div><div class="tbar"><i id="tb"></i></div>`;
+  $("pTurn").innerHTML=t;$("pTurn").dataset.total=total;
+  // الإدخال
+  const ok=canGuess(),inp=$("gIn"),btn=$("gBtn");
+  if(inp.disabled===ok){inp.disabled=!ok;btn.disabled=!ok}
+  inp.placeholder=ok?"اكتب تخمينك":(mk&&(s.strikes[mk]||0)>=STRIKES?"طلعت من هالجولة، تابع معهم":turns?"انتظر دورك":"…");
+  // رسالة آخر تخمين
+  let m="";const last=[...s.log].reverse().find(e=>!e.to||turns);const mine=L.mine&&L.mine.r===s.round&&Date.now()-L.mine.at<6000?L.mine:null;
+  const e=turns?last:mine;
+  if(e){const who=e.to?esc(keyName(e.k)):esc(nameOf(e.p));
+    if(e.to)m=`<div class="msg no pop">خلص وقت ${who} ✗</div>`;
+    else if(e.ok)m=`<div class="msg ok pop">${who}: «${esc(disp(s.li,e.i))}» صح! رقم ${e.i+1} (+${e.i+1})</div>`;
+    else if(e.dup)m=`<div class="msg dup pop">${who}: «${esc(e.g)}» انقالت قبل، جرب غيرها</div>`;
+    else m=`<div class="msg no pop">${who}: «${esc(e.g)}» مو في القائمة ✗</div>`;
+  }else if(Object.keys(L.pend).length)m=`<div class="msg info dots">نرسل تخمينك</div>`;
+  $("pMsg").innerHTML=m;
+  // اللوحة
+  $("pBoard").innerHTML=boardHtml();
+  // سجل الغلط وأدوات المضيف
+  $("pHost").innerHTML=isHost?hostPlayTools():"";
+  const wrong=s.log.map((e,j)=>({...e,j})).filter(e=>!e.ok&&!e.dup&&!e.to).slice(-8).reverse();
+  $("pLog").innerHTML=wrong.length?`<div class="card"><h2 style="font-size:22px">تخمينات غلط</h2><ul class="log">${wrong.map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(nameOf(e.p))}</b><span>«${esc(e.g)}»</span>${isHost?`<button class="x" data-fix="${e.j}">احسبها صح</button>`:""}</li>`).join("")}</ul></div>`:"";
+  $("pScore").innerHTML=scoreCard()+(s.set.mode==="turns"?`<div class="card"><h2 style="font-size:22px">الأخطاء</h2><ul class="list">${s.order.map(k=>`<li><i class="dot" style="background:${keyColor(k)}"></i><span class="nm">${esc(keyName(k))}</span>${strikesHtml(k)}</li>`).join("")}</ul></div>`:"")+hostEnd();
+  tick();
+}
+function boardHtml(){const s=st,done=s.phase!=="play";return Array.from({length:10},(_,i)=>{const f=s.found[i];
+  if(f)return`<li class="${L.flash[i]?"new":""}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i))}</span><span class="by" style="background:${keyColor(f.k)}">${esc(s.set.teams?nameOf(f.p):nameOf(f.p))}</span></li>`;
+  if(done)return`<li class="miss"><span class="rk" style="opacity:.5">${i+1}</span><span class="it">${esc(disp(s.li,i))}</span></li>`;
+  return`<li class="hid"><span class="rk">${i+1}</span><span class="it">؟؟؟</span><span class="mute" style="font-size:13px">+${i+1}</span></li>`}).join("")}
+function hostPlayTools(){const s=st;let h="";
+  if(L.fix!=null&&s.log[L.fix]){const e=s.log[L.fix];const left=[...Array(10).keys()].filter(i=>s.found[i]==null);
+    h+=`<div class="card"><h2 style="font-size:22px">«${esc(e.g)}» من ${esc(nameOf(e.p))}، وش يقصد؟</h2><p class="mute">هذي الإجابات اللي ما انكشفت. اختار وحدة وتنحسب له.</p><div class="fix">${left.map(i=>`<button data-acc="${i}">${i+1}. ${esc(disp(s.li,i))}</button>`).join("")}</div><button class="wide link" id="bFixX">إلغاء</button></div>`}
+  if(s.phase==="play")h+=`<div class="seg">${s.set.mode==="turns"?`<button id="bSkip">تخطّى الدور</button>`:""}<button id="bStop">أنهِ الجولة واكشف</button></div>`;
+  return h}
+function tick(){if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=sec;const low=sec<=10;tm.classList.toggle("low",low);if(tb){const tot=+$("pTurn").dataset.total||1;tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}}
+setInterval(tick,250);
+
+function vDone(){const s=st,n=Object.keys(s.found).length;return`${header()}
+<div class="card pop" style="padding:14px"><p class="src" style="margin:0 0 4px">خلصت الجولة، انكشف ${n} من ١٠</p><div class="q">${esc(lst().q)}</div><p class="src">${esc(lst().s)}</p></div>
+<ul class="board">${boardHtml()}</ul>
+${isHost?hostPlayTools():""}
+${(()=>{const wrong=s.log.map((e,j)=>({...e,j})).filter(e=>!e.ok&&!e.dup&&!e.to);return wrong.length&&isHost?`<details class="card"><summary>تخمينات غلط (${wrong.length})، لو فيه وحدة صح احسبها</summary><ul class="log">${wrong.reverse().map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(nameOf(e.p))}</b><span>«${esc(e.g)}»</span><button class="x" data-fix="${e.j}">احسبها صح</button></li>`).join("")}</ul></details>`:""})()}
+${scoreCard("الترتيب")}
+${isHost?`<button class="go" id="bStart">التالي</button><details class="card" id="dSet" style="margin-top:14px"${L.setOpen?" open":""}><summary>غيّر الإعدادات أو الفرق</summary>${settingsCard().replace(/^\s*<div class="card">/,"<div>")}</details>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يضغط التالي</p>`}
+${teamPicker()}${hostEnd()}`}
+function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreCard("الترتيب النهائي"):""}<button class="go" data-go="home">الرئيسية</button>`}
+
+function vRoom(){
+  if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
+  if(!isHost&&!st.players.some(x=>x.pid===me.pid)&&st.phase!=="ended")return`${header()}<div class="card wait"><p class="mute dots">ندخلك الغرفة</p></div>`;
+  return({lobby:vLobby,play:vPlay,done:vDone,ended:vEnded}[st.phase]||vLobby)();
+}
+const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
+let lastKey="";
+function render(){
+  const k=view+"|"+(st?st.phase+st.round:"");
+  if(view==="room"&&st&&st.phase==="play"&&$("gForm")&&$("gForm").dataset.r==st.round&&k===lastKey){
+    if(st.players.some(x=>x.pid===me.pid)||isHost){updPlay();return}
+  }
+  // نحفظ اللي مكتوب لو انعاد الرسم
+  const gi=$("gIn"),keep=gi?gi.value:"";
+  app.innerHTML=VIEWS[view]();
+  if(view==="room"&&st&&st.phase==="play"&&$("gForm")){if(keep&&k===lastKey)$("gIn").value=keep;updPlay()}
+  if(k!==lastKey){window.FX&&FX.change(view,st,lastKey,typeof isHost!=="undefined"&&isHost);lastKey=k;scrollTo(0,0)}
+}
+function go(v){view=v;L.err="";render();if(v==="join"||v==="create")setTimeout(()=>{const el=(v==="join"&&!code)?$("inCode"):$("inName");el&&!el.value&&el.focus()},50)}
+
+let wl=null;async function wake(){try{wl=await navigator.wakeLock?.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&view==="room")wake()});
+
+function enterAsHost(){view="room";connect();commit();wake()}
+function enterAsPlayer(c){
+  code=c;isHost=false;st=null;view="join";L.err="";connect();render();
+  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
+  clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("t10_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);
+  wake();
+}
+
+app.addEventListener("submit",e=>{e.preventDefault();
+  if(e.target.id==="fCreate"){const n=$("inName").value.trim().slice(0,18);if(!n)return;me.name=n;ls.set("t10_me",me);newHost(n);enterAsHost()}
+  if(e.target.id==="fJoin"){const c=$("inCode").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,""),n=$("inName").value.trim().slice(0,18);if(c.length!==5){L.err="الكود 5 أرقام";return render()}if(!n)return;me.name=n;ls.set("t10_me",me);enterAsPlayer(c)}
+  if(e.target.id==="gForm"){const inp=$("gIn"),g=inp.value.trim().slice(0,40);if(!g||!canGuess())return;inp.value="";
+    const n=uid();L.pend[n]={g,r:st.round,t:Date.now(),tries:1};L.mine=null;send({k:"guess",r:st.round,g,n});if(!isHost)updPlay();
+    if(st.set.mode==="race")inp.focus()}
+});
+app.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const id=b.id,d=b.dataset;
+  if(d.go){if(d.go==="home"){disconnect();if(!isHost)st=null}return go(d.go)}
+  if(id==="bCreate")return go("create");
+  if(id==="bJoin"){code=null;return go("join")}
+  if(id==="bResume"){const last=ls.get("t10_last",null);if(!last)return;if(last.host){H=ls.get("t10_host",null);if(!H)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code)}return}
+  if(id==="bShare"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب توب ١٠، كود الغرفة ${st.code}\n${link}`;if(navigator.share){navigator.share({text:t}).catch(()=>{})}else{navigator.clipboard?.writeText(t).then(()=>toast("نسخت الرابط"),()=>toast(link))}return}
+  if(d.team!=null)return send({k:"team",t:+d.team});
+  if(!isHost)return(id==="bLeave"?leave():undefined);
+  // أزرار المضيف
+  if(d.kick){removeP(d.kick);return commit()}
+  if(d.set){const k=d.set;let v=d.v;if(k!=="mode"&&k!=="cat")v=+v;if(H.set[k]===v)return;
+    if(k==="teams"){H.set.teams=v;H.scores={};H.delta={};if(v){H.players.forEach(x=>x.team=-1);shuffleTeams()}toast("تصفرت النقاط لأن الفرق تغيرت")}else H.set[k]=v;return commit()}
+  if(id==="bShuf"){shuffleTeams();return commit()}
+  if(id==="bStart"){H.delta={};return startRound()}
+  if(id==="bSkip"&&H.phase==="play"){advance();return commit()}
+  if(id==="bStop"&&H.phase==="play"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}endRound();return commit()}
+  if(d.fix!=null){L.fix=+d.fix;render();return}
+  if(id==="bFixX"){L.fix=null;return render()}
+  if(d.acc!=null&&L.fix!=null)return accept(L.fix,+d.acc);
+  if(id==="bEnd"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";H.deadline=0;commit();setTimeout(()=>{pub("state",null,true);ls.del("t10_host");ls.del("t10_last");disconnect()},800);return}
+});
+app.addEventListener("toggle",e=>{if(e.target.id==="dSet")L.setOpen=e.target.open},true);
+function leave(){send({k:"leave"});ls.del("t10_last");setTimeout(disconnect,500);st=null;go("home")}
+
+// البداية
+const h=location.hash.replace(/\D/g,"");
+if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
+else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h);else go("join")}
+else{const last=ls.get("t10_last",null),hs=ls.get("t10_host",null);
+  if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}
+  else if(last&&!last.host&&me.name)enterAsPlayer(last.code);
+  else render()}
+window.__t10={LISTS,norm,findItem};
+}
+</script>
+</body>
+</html>
