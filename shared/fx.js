@@ -1,7 +1,13 @@
 /* طبقة موحدة لكل الألعاب: أصوات خفيفة، اهتزاز، حركة الانتقال، قصاصات الفوز، شريط الرجوع للألعاب */
 (()=>{
+/* تصفير سجل الألعاب: الكلمات والقوائم والبطاقات المستخدمة، والغرف القديمة. الاسم يبقى */
+const PRE=["bs_","t10_","mf_","qb_"];
+function wipe(){try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));
+  ks.forEach(k=>{if(PRE.some(p=>k.startsWith(p))&&!k.endsWith("_me"))localStorage.removeItem(k)})}catch(e){}}
+const EPOCH="2026-12-17-r1";
+try{if(localStorage.getItem("games_epoch")!==EPOCH){wipe();localStorage.setItem("games_epoch",EPOCH)}}catch(e){}
 const KEY="games_sound";
-const FX=window.FX={on:localStorage.getItem(KEY)!=="0",view:null};
+const FX=window.FX={on:localStorage.getItem(KEY)!=="0",view:null,reset:wipe};
 let ctx=null;
 function ac(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){ctx=null}return ctx}
 function tone(f,d,type,vol,when,to){

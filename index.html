@@ -63,7 +63,10 @@ h1 span{display:inline-block}
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(12deg)}}
 @keyframes pulse{50%{transform:scale(1.07)}}
+.reset{display:block;margin:14px auto 0;font:700 15px Tajawal,sans-serif;color:var(--mute);background:none;border:2px dashed currentColor;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer}
+.reset.sure{color:#e2462f;border-style:solid}
 </style>
+<script src="shared/fx.js"></script>
 </head>
 <body>
 <main>
@@ -100,6 +103,7 @@ h1 span{display:inline-block}
     <li>الباقي يدخلون الكود من جوالاتهم، والمضيف يمشي اللعب بزر التالي.</li>
   </ol>
 </section>
+<button class="reset" id="bReset" type="button">ابدأ من جديد (تصفير كل الألعاب)</button>
 <p class="foot">نصيحة: خلّ الجوال على الصوت عشان تسمعون التنبيهات 🔊</p>
 </main>
 <script>
@@ -114,6 +118,10 @@ document.querySelectorAll(".g").forEach(a=>{
   const live=last&&last.code&&(last.host?hs&&hs.phase!=="ended":true)&&(!last.t||Date.now()-last.t<12*3600e3);
   if(live)a.insertAdjacentHTML("afterbegin",`<span class="live">غرفتك ${last.code}</span>`);
 });})();
+// تصفير: ضغطتين عشان ما ينضغط بالغلط
+(()=>{const b=document.getElementById("bReset");let t;b.onclick=()=>{
+  if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="متأكد؟ اضغط مرة ثانية";clearTimeout(t);t=setTimeout(()=>{b.classList.remove("sure");b.textContent="ابدأ من جديد (تصفير كل الألعاب)"},4000);return}
+  FX.reset();document.querySelectorAll(".live").forEach(e=>e.remove());b.classList.remove("sure");b.textContent="تم ✓ كل الكلمات والقوائم رجعت من جديد";FX.sound("good")}})();
 </script>
 </body>
 </html>
