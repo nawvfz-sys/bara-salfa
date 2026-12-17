@@ -159,7 +159,7 @@ setInterval(()=>{if(!isHost&&st&&view==="room"){lastResync=0;resync()}},4000);
 
 // ===== محرك المضيف =====
 function newHost(name){
-  code=String(10000+rnd(90000));isHost=true;
+  code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("برا السالفة · غرفة جديدة");
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,players:[{pid:me.pid,name}],names:{[me.pid]:name},inRound:[],cat:-1,word:-1,out:null,ready:{},votes:{},guess:null,options:[],scores:{},delta:{},caught:null};
 }
 function commit(){
@@ -188,6 +188,7 @@ function removeP(p){
     else if(H.phase==="vote"&&H.inRound.every(x=>H.votes[x]))reveal();}
 }
 function startRound(c){
+window.FX&&FX.track&&FX.track("برا السالفة · بدأ اللعب",H.code);
   if(c<0)c=rnd(CATS.length);
   const all=CATS[c].w.map((_,i)=>i),u=new Set(used[c]||[]);let pool=all.filter(i=>!u.has(i));
   if(!pool.length){used[c]=[];pool=all;toast(`خلصت كلمات «${CATS[c].n}»، بدينا القائمة من جديد`)}
@@ -308,7 +309,7 @@ let wl=null;async function wake(){try{wl=await navigator.wakeLock?.request("scre
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&view==="room")wake()});
 
 function enterAsHost(){view="room";connect();commit();wake()}
-function enterAsPlayer(c){
+function enterAsPlayer(c){window.FX&&FX.track&&FX.track("برا السالفة · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
   const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("bs_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);

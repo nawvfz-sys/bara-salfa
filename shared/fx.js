@@ -8,6 +8,23 @@ const EPOCH="2026-12-17-r1";
 try{if(localStorage.getItem("games_epoch")!==EPOCH){wipe();localStorage.setItem("games_epoch",EPOCH)}}catch(e){}
 const KEY="games_sound";
 const FX=window.FX={on:localStorage.getItem(KEY)!=="0",view:null,reset:wipe};
+
+/* إحصائيات الزوار (GoatCounter): بدون كوكيز وبدون بيانات شخصية. غيّر الرمز هنا لو تغيّر الحساب */
+const GC="barasalfa";
+const gcq=[];
+FX.track=(name,once)=>{
+  try{if(once){const k="gc_"+name+"_"+once;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}}catch(e){}
+  gcq.push(name);gcFlush();
+};
+function gcFlush(){const g=window.goatcounter;if(!g||!g.count)return;
+  while(gcq.length){const n=gcq.shift();try{g.count({path:n,title:n,event:true})}catch(e){}}}
+if(!/^(localhost|127\.|192\.168\.|$)/.test(location.hostname)&&location.protocol.startsWith("http")){
+  window.goatcounter=window.goatcounter||{};
+  const sc=document.createElement("script");sc.async=true;sc.src="https://gc.zgo.at/count.js";
+  sc.setAttribute("data-goatcounter",`https://${GC}.goatcounter.com/count`);
+  sc.onload=()=>setTimeout(gcFlush,50);
+  (document.head||document.documentElement).append(sc);
+}
 let ctx=null;
 function ac(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){ctx=null}return ctx}
 function tone(f,d,type,vol,when,to){

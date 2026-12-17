@@ -246,7 +246,7 @@ setInterval(()=>{
 
 // ===== محرك المضيف =====
 function newHost(name){
-  code=String(10000+rnd(90000));isHost=true;
+  code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("توب ١٠ · غرفة جديدة");
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,set:{mode:"turns",teams:2,cat:"all",tTurn:45,tRace:90},
      players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},li:-1,found:{},log:[],scores:{},delta:{},order:[],cur:0,strikes:{},deadline:0,left:0};
 }
@@ -316,6 +316,7 @@ function advance(){
 }
 function endRound(){H.phase="done";H.deadline=0;L.fix=null}
 function startRound(){
+window.FX&&FX.track&&FX.track("توب ١٠ · بدأ اللعب",H.code);
   const s=H.set;
   if(H.players.length<2)return toast("تحتاجون لاعبين اثنين على الأقل");
   if(s.teams){fixTeams();const keys=[...new Set(H.players.map(x=>x.team))];if(keys.length<2)return toast("وزّعوا اللاعبين على فريقين على الأقل")}
@@ -502,7 +503,7 @@ let wl=null;async function wake(){try{wl=await navigator.wakeLock?.request("scre
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&view==="room")wake()});
 
 function enterAsHost(){view="room";connect();commit();wake()}
-function enterAsPlayer(c){
+function enterAsPlayer(c){window.FX&&FX.track&&FX.track("توب ١٠ · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
   const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("t10_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);

@@ -182,7 +182,7 @@ setInterval(()=>{if(!isHost&&st&&view==="room"){lastResync=0;resync()}},4000);
 // ===== محرك المضيف =====
 const DEF_CFG={counts:{mafia:1,godfather:0,silencer:0,doctor:1,detective:1,sniper:0,mayor:0,jester:0},reveal:true,selfSave:true,noRepeat:true,tie:"revote",hostPlays:true};
 function newHost(name){
-  code=String(10000+rnd(90000));isHost=true;
+  code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("المافيا · غرفة جديدة");
   const cfg=JSON.parse(JSON.stringify(ls.get("mf_cfg",DEF_CFG)));
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",game:0,players:[{pid:me.pid,name}],names:{[me.pid]:name},cfg,inGame:[],alive:{},done:{},night:0,votes:{},vk:"",cands:null,revote:false,news:null,verdict:null,winner:null,reveal:null,wins:{},
      _s:null};
@@ -228,6 +228,7 @@ function suggest(){
 }
 function startGame(){
   const ck=cfgCheck(H);if(ck.err)return toast(ck.err);
+window.FX&&FX.track&&FX.track("المافيا · بدأ اللعب",H.code);
   const pool=shuffle(gamePool()),c=H.cfg.counts,deck=[];
   ORDER.forEach(r=>{for(let i=0;i<(c[r]||0);i++)deck.push(r)});
   while(deck.length<pool.length)deck.push("citizen");
@@ -543,7 +544,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("ar"));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("الجوال ما يدعم القراءة بصوت")}}
 
 function enterAsHost(){view="room";connect();commit();wake()}
-function enterAsPlayer(c){
+function enterAsPlayer(c){window.FX&&FX.track&&FX.track("المافيا · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;priv=null;view="join";L.err="";connect();render();
   const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("mf_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن الهوست فاتح الموقع.";render()}},9000);

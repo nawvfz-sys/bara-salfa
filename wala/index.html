@@ -669,7 +669,7 @@ document.addEventListener("pointerdown",()=>{try{actx=actx||new (window.AudioCon
 
 // ===== محرك المضيف =====
 function newHost(name){
-  code=String(10000+rnd(90000));isHost=true;
+  code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("ولا كلمة · غرفة جديدة");
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",set:{t:90,skips:-1,target:15,cat:-1},
      players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},scores:[0,0],base:[0,0],turn:0,first:rnd(2),team:0,rot:[0,0],
      desc:null,card:-1,cn:0,res:[],skipsUsed:0,deadline:0,left:0,ev:null,evn:0};
@@ -693,7 +693,7 @@ function recompute(){H.scores=H.base.slice();H.res.forEach(r=>{if(r.r==="ok")H.s
 function nextTurn(){
   const a=teamPlayers(H,0).length,b=teamPlayers(H,1).length;
   if(a<2||b<2)return toast("كل فريق يحتاج لاعبين اثنين على الأقل");
-  H.turn++;H.team=(H.first+H.turn-1)%2;
+  H.turn++;window.FX&&FX.track&&FX.track("ولا كلمة · بدأ اللعب",H.code);H.team=(H.first+H.turn-1)%2;
   const tp=teamPlayers(H,H.team);H.desc=tp[H.rot[H.team]%tp.length].pid;H.rot[H.team]++;
   H.base=H.scores.slice();H.res=[];H.skipsUsed=0;H.card=-1;H.deadline=0;H.phase="ready";
   commit();
@@ -875,7 +875,7 @@ let wl=null;async function wake(){try{wl=await navigator.wakeLock?.request("scre
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&view==="room")wake()});
 
 function enterAsHost(){view="room";connect();commit();wake()}
-function enterAsPlayer(c){
+function enterAsPlayer(c){window.FX&&FX.track&&FX.track("ولا كلمة · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
   const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("wk_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);
