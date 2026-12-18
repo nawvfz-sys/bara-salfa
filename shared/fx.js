@@ -14,8 +14,13 @@ const GC="nawvfz";
 const gcq=[];
 FX.track=(name,once)=>{
   try{if(once){const k="gc_"+name+"_"+once;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}}catch(e){}
-  gcq.push(name);gcFlush();
+  gcq.push(name);gcFlush();gaEvent(name);
 };
+/* Google Analytics (GA4): نفس الأحداث بأسماء إنجليزية، واسم اللعبة في game */
+const GA="G-YYW7DBGJCZ";
+const GA_EV={"غرفة جديدة":"room_created","لاعب دخل غرفة":"player_joined","بدأ اللعب":"game_started"};
+function gaEvent(name){try{if(!window.gtag)return;const [g,e]=String(name).split(" · ");
+  if(e&&GA_EV[e])gtag("event",GA_EV[e],{game:g});else gtag("event",String(name).replace(/[^a-z0-9_]/gi,"_").slice(0,40)||"event")}catch(e){}}
 function gcFlush(){const g=window.goatcounter;if(!g||!g.count)return;
   while(gcq.length){const n=gcq.shift();try{g.count({path:n,title:n,event:true})}catch(e){}}}
 if(!/^(localhost|127\.|192\.168\.|$)/.test(location.hostname)&&location.protocol.startsWith("http")){
@@ -24,6 +29,10 @@ if(!/^(localhost|127\.|192\.168\.|$)/.test(location.hostname)&&location.protocol
   sc.setAttribute("data-goatcounter",`https://${GC}.goatcounter.com/count`);
   sc.onload=()=>setTimeout(gcFlush,50);
   (document.head||document.documentElement).append(sc);
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag("js",new Date());gtag("config",GA);
+  const ga=document.createElement("script");ga.async=true;ga.src="https://www.googletagmanager.com/gtag/js?id="+GA;
+  (document.head||document.documentElement).append(ga);
 }
 let ctx=null;
 function ac(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){ctx=null}return ctx}
