@@ -64,6 +64,14 @@ h1 span{display:inline-block}
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(12deg)}}
 @keyframes pulse{50%{transform:scale(1.07)}}
+.support{display:none;align-items:center;gap:14px;margin-top:18px;text-decoration:none;color:#2a1608;background:#ffd8a8;border:3px solid var(--line);border-radius:22px;padding:12px 16px;box-shadow:5px 5px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}
+.support.on{display:flex}
+.support:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--line)}
+.support:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
+.support .cup{font-size:34px;line-height:1;flex:none}
+.support b{display:block;font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.support small{display:block;font-size:14.5px;font-weight:500;opacity:.85}
+.support .go{margin-inline-start:auto;flex:none;background:#2a1608;color:#ffd8a8;border-radius:999px;font-weight:800;font-size:14px;padding:6px 14px}
 .reset{display:block;margin:14px auto 0;font:700 15px Tajawal,sans-serif;color:var(--mute);background:none;border:2px dashed currentColor;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer}
 .reset.sure{color:#e2462f;border-style:solid}
 </style>
@@ -108,10 +116,18 @@ h1 span{display:inline-block}
     <li>الباقي يدخلون الكود من جوالاتهم، والمضيف يمشي اللعب بزر التالي.</li>
   </ol>
 </section>
+<a class="support" id="kofi" href="#" target="_blank" rel="noopener">
+  <span class="cup" aria-hidden="true">☕</span>
+  <span><b>ادعمنا</b><small>الألعاب مجانية وبتظل مجانية. لو عجبتكم، قهوة منكم تفرق معنا.</small></span>
+  <span class="go">ادعم</span>
+</a>
 <button class="reset" id="bReset" type="button">ابدأ من جديد (تصفير كل الألعاب)</button>
 <p class="foot">نصيحة: خلّ الجوال على الصوت عشان تسمعون التنبيهات 🔊</p>
 </main>
 <script>
+// زر الدعم: حط رابط صفحتك في Ko-fi هنا. لو فاضي، الزر ما يطلع
+const KOFI="https://ko-fi.com/playestraha";
+(()=>{const a=document.getElementById("kofi");if(!KOFI)return;a.href=KOFI;a.classList.add("on");a.onclick=()=>FX.track("support-click")})();
 // روابط برا السالفة القديمة (الكود بعد #) تروح للعبة
 if(/^#\d{5}$/.test(location.hash))location.replace("bara/"+location.hash);
 // لو عندك غرفة شغالة في لعبة، نوضح لك
