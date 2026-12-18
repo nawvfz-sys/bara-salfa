@@ -64,14 +64,12 @@ h1 span{display:inline-block}
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(12deg)}}
 @keyframes pulse{50%{transform:scale(1.07)}}
-.support{display:none;align-items:center;gap:14px;margin-top:18px;text-decoration:none;color:#2a1608;background:#ffd8a8;border:3px solid var(--line);border-radius:22px;padding:12px 16px;box-shadow:5px 5px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}
-.support.on{display:flex}
-.support:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--line)}
+.support{display:none;position:absolute;top:0;left:0;z-index:2;align-items:center;gap:6px;text-decoration:none;color:#2a1608;background:#ffd8a8;border:3px solid var(--line);border-radius:999px;padding:5px 12px;min-height:44px;font:800 14px/1.2 Tajawal,sans-serif;box-shadow:3px 3px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}
+.support.on{display:inline-flex}
+.support:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
 .support:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
-.support .cup{font-size:34px;line-height:1;flex:none}
-.support b{display:block;font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:24px;line-height:1.1}
-.support small{display:block;font-size:14.5px;font-weight:500;opacity:.85}
-.support .go{margin-inline-start:auto;flex:none;background:#2a1608;color:#ffd8a8;border-radius:999px;font-weight:800;font-size:14px;padding:6px 14px}
+.support .cup{font-size:18px;line-height:1}
+.hero:has(.support.on){padding-top:58px}
 .reset{display:block;margin:14px auto 0;font:700 15px Tajawal,sans-serif;color:var(--mute);background:none;border:2px dashed currentColor;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer}
 .reset.sure{color:#e2462f;border-style:solid}
 </style>
@@ -80,6 +78,7 @@ h1 span{display:inline-block}
 <body>
 <main>
 <div class="hero">
+  <a class="support" id="kofi" href="#" target="_blank" rel="noopener"><span class="cup" aria-hidden="true">☕</span>بدعمك لأنك كفو تستاهل</a>
   <div class="dice" aria-hidden="true"><i style="background:#ffc93c"></i><i style="background:#24c2a8"></i><i style="background:#e0313f"></i><i style="background:#7b5cff"></i><i style="background:#ff8a3d"></i></div>
   <h1><span>ألعاب</span> <span>الاستراحة</span></h1>
   <p class="sub">اختاروا لعبة. واحد يسوي غرفة، والباقي يدخلون بالكود من جوالاتهم.</p>
@@ -116,11 +115,6 @@ h1 span{display:inline-block}
     <li>الباقي يدخلون الكود من جوالاتهم، والمضيف يمشي اللعب بزر التالي.</li>
   </ol>
 </section>
-<a class="support" id="kofi" href="#" target="_blank" rel="noopener">
-  <span class="cup" aria-hidden="true">☕</span>
-  <span><b>ادعمنا</b><small>الألعاب مجانية وبتظل مجانية. لو عجبتكم، قهوة منكم تفرق معنا.</small></span>
-  <span class="go">ادعم</span>
-</a>
 <button class="reset" id="bReset" type="button">ابدأ من جديد (تصفير كل الألعاب)</button>
 <p class="foot">نصيحة: خلّ الجوال على الصوت عشان تسمعون التنبيهات 🔊</p>
 </main>
