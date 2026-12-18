@@ -13,7 +13,8 @@ import { DurableObject } from "cloudflare:workers";
 
 const MAX_MSG = 256 * 1024;     // أكبر رسالة
 const MAX_CONN = 64;            // أكبر عدد اتصالات بالغرفة
-const IDLE_MS = 6 * 3600e3;     // تنمسح الغرفة بعد ٦ ساعات بدون نشاط
+const IDLE_MS = 6 * 3600e3;     // تنمسح الغرفة بعد ٦ ساعات إذا ما فيها أحد
+const FLUSH_MS = 15e3;          // أقصى تأخير لحفظ حالة الغرفة في التخزين
 const ROOM_RE = /^[a-z0-9]{2,20}\/v\d+\/[A-Za-z0-9_-]{1,40}$/;
 
 function match(filter, topic) {
@@ -29,7 +30,14 @@ function match(filter, topic) {
 export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS kept (topic TEXT PRIMARY KEY, p TEXT)");
+    // الرسائل المحفوظة تنقرا من التخزين مرة وحدة وتبقى بالذاكرة.
+    // الكتابة للتخزين تتجمع وتصير مرة كل FLUSH_MS بالكثير، عشان حد الكتابة اليومي في Cloudflare.
+    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS kept2 (topic TEXT PRIMARY KEY, p TEXT) WITHOUT ROWID");
+    this.kept = new Map();
+    for (const row of ctx.storage.sql.exec("SELECT topic, p FROM kept2")) this.kept.set(row.topic, row.p);
+    this.dirty = new Set();
+    this.flushT = null;
+    this.alarmOk = false;
   }
 
   async fetch(req) {
@@ -38,7 +46,10 @@ export class Room extends DurableObject {
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ room, f: [] });
-    await this.touch();
+    if (!this.alarmOk) {
+      this.alarmOk = true;
+      if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
+    }
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -52,40 +63,42 @@ export class Room extends DurableObject {
       const add = m.f.filter(inRoom).slice(0, 8);
       a.f = [...new Set([...a.f, ...add])].slice(0, 8);
       ws.serializeAttachment(a);
-      // نرسل الرسائل المحفوظة اللي تطابق الاشتراك الجديد
-      for (const row of this.ctx.storage.sql.exec("SELECT topic, p FROM kept")) {
-        if (add.some((f) => match(f, row.topic))) ws.send(JSON.stringify({ topic: row.topic, p: row.p }));
+      for (const [topic, p] of this.kept) {
+        if (add.some((f) => match(f, topic))) ws.send(JSON.stringify({ topic, p }));
       }
     } else if (m.t === "pub" && inRoom(m.topic) && !/[+#]/.test(m.topic)) {
       const p = typeof m.p === "string" ? m.p : "";
-      if (m.r) {
-        if (p === "") this.ctx.storage.sql.exec("DELETE FROM kept WHERE topic = ?", m.topic);
-        else this.ctx.storage.sql.exec("INSERT OR REPLACE INTO kept (topic, p) VALUES (?, ?)", m.topic, p);
+      if (m.r && this.kept.get(m.topic) !== p) {
+        if (p === "") this.kept.delete(m.topic); else this.kept.set(m.topic, p);
+        this.dirty.add(m.topic);
+        if (!this.flushT) this.flushT = setTimeout(() => this.flush(), FLUSH_MS);
       }
       const out = JSON.stringify({ topic: m.topic, p });
       for (const w of this.ctx.getWebSockets()) {
         const wa = w.deserializeAttachment();
         if (wa && wa.f.some((f) => match(f, m.topic))) { try { w.send(out); } catch {} }
       }
-      await this.touch();
     } else if (m.t === "ping") {
       ws.send('{"t":"pong"}');
     }
   }
 
+  flush() {
+    this.flushT = null;
+    for (const topic of this.dirty) {
+      const p = this.kept.get(topic);
+      if (p === undefined) this.ctx.storage.sql.exec("DELETE FROM kept2 WHERE topic = ?", topic);
+      else this.ctx.storage.sql.exec("INSERT OR REPLACE INTO kept2 (topic, p) VALUES (?, ?)", topic, p);
+    }
+    this.dirty.clear();
+  }
+
   async webSocketClose(ws, code) { try { ws.close(code === 1005 ? 1000 : code); } catch {} }
   async webSocketError() {}
 
-  async touch() {
-    const now = Date.now();
-    if (!this.lastTouch || now - this.lastTouch > 60e3) {
-      this.lastTouch = now;
-      await this.ctx.storage.setAlarm(now + IDLE_MS);
-    }
-  }
-
   async alarm() {
     if (this.ctx.getWebSockets().length) return this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
+    clearTimeout(this.flushT); this.flushT = null; this.dirty.clear(); this.kept.clear();
     await this.ctx.storage.deleteAll();
   }
 }

@@ -5,7 +5,7 @@
   if(!window.mqtt)return;
   const M=window.mqtt,orig=M.connect.bind(M);
   function Client(base,opt){
-    const ev={},q=[];let ws=null,room=null,subs=[],closed=false,tmr=null;
+    const ev={},q=[];let ws=null,room=null,subs=[],closed=false,tmr=null,wait=opt.reconnectPeriod||2500;
     const c={connected:false};
     const emit=(n,...a)=>(ev[n]||[]).forEach(f=>{try{f(...a)}catch(e){}});
     c.on=(n,f)=>{(ev[n]=ev[n]||[]).push(f);return c};
@@ -13,9 +13,9 @@
       if(closed||!room)return;
       ws=new WebSocket(base.replace(/\/$/,"")+"/room/"+encodeURIComponent(room));
       const to=setTimeout(()=>{try{ws.close()}catch(e){}},opt.connectTimeout||8000);
-      ws.onopen=()=>{clearTimeout(to);c.connected=true;emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
+      ws.onopen=()=>{clearTimeout(to);c.connected=true;wait=opt.reconnectPeriod||2500;emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
       ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic)emit("message",m.topic,{toString:()=>m.p})};
-      ws.onclose=()=>{clearTimeout(to);const was=c.connected;c.connected=false;if(was){emit("offline");emit("close")}else emit("close");if(!closed)tmr=setTimeout(open,opt.reconnectPeriod||2500)};
+      ws.onclose=()=>{clearTimeout(to);const was=c.connected;c.connected=false;if(was){emit("offline");emit("close")}else emit("close");if(!closed){tmr=setTimeout(open,wait);wait=Math.min(wait*2,60000)}};
       ws.onerror=()=>{};
     }
     c.subscribe=(f)=>{const add=[].concat(f);subs=[...new Set([...subs,...add])];
