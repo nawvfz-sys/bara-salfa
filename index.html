@@ -57,6 +57,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 .sug textarea{width:100%;min-height:120px;font:16px/1.5 Tajawal,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;resize:vertical}
 .sug .row{display:flex;gap:10px;margin-top:12px}
 .sug button{flex:1;font:800 16px Tajawal,sans-serif;border:3px solid var(--line);border-radius:999px;min-height:46px;cursor:pointer}
+.sug .send:disabled{opacity:.6}
 .sug .send{background:#24c2a8;color:#14201e}
 .sug .cancel{background:transparent;color:var(--ink)}
 .sug .msg{margin:10px 0 0;font-weight:700;color:var(--ink);min-height:1.5em}
@@ -155,14 +156,20 @@ document.querySelectorAll(".g").forEach(a=>{
   const live=last&&last.code&&(last.host?hs&&hs.phase!=="ended":true)&&(!last.t||Date.now()-last.t<12*3600e3);
   if(live)a.insertAdjacentHTML("afterbegin",`<span class="live">غرفتك ${last.code}</span>`);
 });})();
-// عندي اقتراح: يوصل كحدث في GoatCounter يبدأ بـ "اقتراح:"
-(()=>{const d=document.getElementById("dSug"),t=document.getElementById("tSug"),m=document.getElementById("mSug"),f=document.getElementById("fSug");
+// عندي اقتراح: يوصل إيميل عن طريق Web3Forms (المفتاح عام وآمن)، ونسخة احتياط في GoatCounter
+const W3F="bed40d94-8f08-4b92-a219-8e41579409d8";
+(()=>{const d=document.getElementById("dSug"),t=document.getElementById("tSug"),m=document.getElementById("mSug"),f=document.getElementById("fSug"),sb=f.querySelector(".send");
 document.getElementById("bIdea").onclick=()=>{m.textContent="";d.showModal();t.focus()};
 document.getElementById("cSug").onclick=()=>d.close();
-f.onsubmit=e=>{e.preventDefault();const v=t.value.trim().replace(/\s+/g," ").slice(0,500);if(!v)return;
-  const g=window.goatcounter;
-  if(!g||!g.count){m.textContent="ما قدرنا نرسله (يمكن مانع الإعلانات). راسلني على إكس @NAWVFZ";return}
-  try{g.count({path:"اقتراح: "+v,title:"اقتراح",event:true})}catch(err){}
+f.onsubmit=async e=>{e.preventDefault();const v=t.value.trim().slice(0,500);if(!v||sb.disabled)return;
+  sb.disabled=true;m.textContent="جاري الإرسال...";
+  try{const g=window.goatcounter;g&&g.count&&g.count({path:"اقتراح: "+v.replace(/\s+/g," "),title:"اقتراح",event:true})}catch(err){}
+  let ok=false;
+  try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+    body:JSON.stringify({access_key:W3F,subject:"اقتراح جديد - استراحة",from_name:"ألعاب الاستراحة",message:v,page:location.href})});
+    ok=(await r.json()).success===true}catch(err){}
+  sb.disabled=false;
+  if(!ok){m.textContent="ما قدرنا نرسله، جرب مرة ثانية أو راسلني على إكس @NAWVFZ";return}
   t.value="";m.textContent="وصلني، شكرا لك! 🫡";FX.sound&&FX.sound("good");setTimeout(()=>d.close(),1600)}})();
 </script>
 </body>
