@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff4dc">
 <title>ألعاب الاستراحة</title>
-<meta name="description" content="خمس ألعاب جماعية للجلسات: برا السالفة، توب ١٠، المافيا، قول بس لا تقول، ولا كلمة. غرفة بكود واحد وكل واحد من جواله.">
+<meta name="description" content="ست ألعاب جماعية للجلسات: برا السالفة، توب ١٠، المافيا، قول بس لا تقول، ولا كلمة، والجرس. غرفة بكود واحد وكل واحد من جواله.">
 <link rel="icon" href="shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -43,6 +43,8 @@ h1 span{display:inline-block}
 .qool{--c:#7b5cff;--t:#fff}
 .qool .meta b{background:transparent}
 .wala{--c:#ff8a3d;--t:#2a1608}
+.jaras{--c:#4b7bff;--t:#fff}
+.jaras .meta b{background:transparent}
 .how{margin-top:26px;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:5px 5px 0 var(--line)}
 .how h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:26px;margin:0 0 4px}
 .how ol{margin:4px 0;padding-inline-start:20px}
@@ -55,7 +57,7 @@ h1 span{display:inline-block}
   .dice i{animation:bob 2.6s ease-in-out infinite}
   .dice i:nth-child(2){animation-delay:.2s}.dice i:nth-child(3){animation-delay:.4s}.dice i:nth-child(4){animation-delay:.6s}.dice i:nth-child(5){animation-delay:.8s}
   .g{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
-  .g:nth-child(2){animation-delay:.07s}.g:nth-child(3){animation-delay:.14s}.g:nth-child(4){animation-delay:.21s}.g:nth-child(5){animation-delay:.28s}
+  .g:nth-child(2){animation-delay:.07s}.g:nth-child(3){animation-delay:.14s}.g:nth-child(4){animation-delay:.21s}.g:nth-child(5){animation-delay:.28s}.g:nth-child(6){animation-delay:.35s}
   .g .art{transition:transform .3s cubic-bezier(.2,.9,.3,1.4)}
   .g:hover .art{transform:rotate(-6deg) scale(1.06)}
   .live{animation:pulse 1.6s ease-in-out infinite}
@@ -72,7 +74,7 @@ h1 span{display:inline-block}
 <body>
 <main>
 <div class="hero">
-  <div class="dice" aria-hidden="true"><i style="background:#ffc93c"></i><i style="background:#24c2a8"></i><i style="background:#e0313f"></i><i style="background:#7b5cff"></i><i style="background:#ff8a3d"></i></div>
+  <div class="dice" aria-hidden="true"><i style="background:#ffc93c"></i><i style="background:#24c2a8"></i><i style="background:#e0313f"></i><i style="background:#7b5cff"></i><i style="background:#ff8a3d"></i><i style="background:#4b7bff"></i></div>
   <h1><span>ألعاب</span> <span>الاستراحة</span></h1>
   <p class="sub">اختاروا لعبة. واحد يسوي غرفة، والباقي يدخلون بالكود من جوالاتهم.</p>
 </div>
@@ -97,6 +99,10 @@ h1 span{display:inline-block}
   <a class="g wala" href="wala/" data-k="wk">
     <div><h2>ولا كلمة</h2><p>مثّل اللي على جوالك وفريقك يخمّن، بس ولا كلمة!</p><div class="meta"><b>فريقين</b><b>تمثيل</b></div></div>
     <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="92" cy="78" r="58" fill="#fff"/><path d="M62 66q8-8 16 0M106 66q8-8 16 0" fill="none"/><path d="M70 104h44" fill="none"/><rect x="83" y="76" width="18" height="52" rx="9" fill="#ffc93c"/><rect x="150" y="18" width="62" height="46" rx="12" fill="#d7263d"/><path d="M164 32l34 18M198 32l-34 18" stroke="#fff"/></g></svg>
+  </a>
+  <a class="g jaras" href="jaras/" data-k="jr">
+    <div><h2>الجرس</h2><p>لوحة فئات ونقاط. اختاروا السؤال، وأسرع واحد يضرب الجرس يجاوب.</p><div class="meta"><b>فريقين وأكثر</b><b>جرس</b></div></div>
+    <svg class="art" viewBox="0 0 220 170" aria-hidden="true"><g stroke="#121a33" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 70c-12-6-18-18-14-30M192 70c12-6 18-18 14-30" fill="none" stroke="#fff"/><rect x="34" y="132" width="152" height="26" rx="10" fill="#ffc93c"/><path d="M52 132c0-52 22-86 58-86s58 34 58 86z" fill="#ff4d3d"/><rect x="98" y="28" width="24" height="20" rx="6" fill="#fff"/><path d="M78 100c2-18 10-30 22-36" fill="none" stroke="#fff" stroke-width="7"/></g></svg>
   </a>
 </nav>
 
