@@ -49,6 +49,21 @@ h1 span{display:inline-block}
 .how h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:26px;margin:0 0 4px}
 .how ol{margin:4px 0;padding-inline-start:20px}
 .how li{margin:4px 0}
+.beta{display:inline-block;margin:0 auto 10px;background:#e2462f;color:#fff;border:2px solid var(--line);border-radius:999px;font-weight:800;font-size:13.5px;padding:2px 12px;transform:rotate(-2deg)}
+.idea{display:block;margin:22px auto 0;font:800 16px Tajawal,sans-serif;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:999px;padding:9px 22px;min-height:48px;box-shadow:4px 4px 0 var(--line);cursor:pointer}
+.idea:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+dialog.sug{width:min(92vw,460px);background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:22px;padding:18px;box-shadow:6px 6px 0 var(--line)}
+dialog.sug::backdrop{background:rgba(20,17,24,.55)}
+.sug h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:26px;margin:0 0 4px}
+.sug p{margin:0 0 10px;color:var(--mute);font-size:15px}
+.sug textarea{width:100%;min-height:120px;font:16px/1.5 Tajawal,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;resize:vertical}
+.sug .row{display:flex;gap:10px;margin-top:12px}
+.sug button{flex:1;font:800 16px Tajawal,sans-serif;border:3px solid var(--line);border-radius:999px;min-height:46px;cursor:pointer}
+.sug .send:disabled{opacity:.6}
+.sug .send{background:#24c2a8;color:#14201e}
+.sug .cancel{background:transparent;color:var(--ink)}
+.sug .msg{margin:10px 0 0;font-weight:700;color:var(--ink);min-height:1.5em}
+.foot a{color:inherit;font-weight:800}
 .foot{text-align:center;color:var(--mute);font-size:14px;margin-top:22px}
 @media(min-width:560px){.g{grid-template-columns:1fr 140px}.g .art{width:140px}}
 @media(prefers-reduced-motion:no-preference){
@@ -72,15 +87,14 @@ h1 span{display:inline-block}
 .support:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
 .support .cup{font-size:18px;line-height:1}
 .hero:has(.support.on){padding-top:58px}
-.reset{display:block;margin:14px auto 0;font:700 15px Tajawal,sans-serif;color:var(--mute);background:none;border:2px dashed currentColor;border-radius:999px;padding:8px 18px;min-height:44px;cursor:pointer}
-.reset.sure{color:#e2462f;border-style:solid}
 </style>
 <script src="shared/fx.js"></script>
 </head>
 <body>
 <main>
 <div class="hero">
-  <a class="support" id="kofi" href="#" target="_blank" rel="noopener"><span class="cup" aria-hidden="true">☕</span>بدعمك لأنك كفو تستاهل</a>
+  <a class="support" id="kofi" href="#" target="_blank" rel="noopener">بدعمك لأنك كفو تستاهل<span class="cup" aria-hidden="true">🫡</span></a>
+  <span class="beta">إطلاق تجريبي</span>
   <div class="dice" aria-hidden="true"><i style="background:#ffc93c"></i><i style="background:#24c2a8"></i><i style="background:#e0313f"></i><i style="background:#7b5cff"></i><i style="background:#ff8a3d"></i><i style="background:#4b7bff"></i></div>
   <h1><span>ألعاب</span> <span>الاستراحة</span></h1>
   <p class="sub">اختاروا لعبة. واحد يسوي غرفة، والباقي يدخلون بالكود من جوالاتهم.</p>
@@ -121,8 +135,17 @@ h1 span{display:inline-block}
     <li>الباقي يدخلون الكود من جوالاتهم، والمضيف يمشي اللعب بزر التالي.</li>
   </ol>
 </section>
-<button class="reset" id="bReset" type="button">ابدأ من جديد (تصفير كل الألعاب)</button>
-<p class="foot">نصيحة: خلّ الجوال على الصوت عشان تسمعون التنبيهات 🔊</p>
+<button class="idea" id="bIdea" type="button">💡 عندي اقتراح</button>
+<dialog class="sug" id="dSug">
+  <form method="dialog" id="fSug">
+    <h3>عندك اقتراح؟</h3>
+    <p>لعبة جديدة، فكرة، أو شي خربان. اكتبه ويوصلني على طول.</p>
+    <textarea id="tSug" maxlength="500" required placeholder="اكتب اقتراحك هنا..."></textarea>
+    <div class="msg" id="mSug" role="status"></div>
+    <div class="row"><button class="send" type="submit">أرسل</button><button class="cancel" type="button" id="cSug">إلغاء</button></div>
+  </form>
+</dialog>
+<p class="foot">نصيحة: خلّ الجوال على الصوت عشان تسمعون التنبيهات 🔊<br>تابعني على إكس: <a href="https://x.com/NAWVFZ" target="_blank" rel="noopener" dir="ltr">@NAWVFZ</a></p>
 </main>
 <script>
 // زر الدعم: حط رابط صفحتك في Ko-fi هنا. لو فاضي، الزر ما يطلع
@@ -139,10 +162,21 @@ document.querySelectorAll(".g").forEach(a=>{
   const live=last&&last.code&&(last.host?hs&&hs.phase!=="ended":true)&&(!last.t||Date.now()-last.t<12*3600e3);
   if(live)a.insertAdjacentHTML("afterbegin",`<span class="live">غرفتك ${last.code}</span>`);
 });})();
-// تصفير: ضغطتين عشان ما ينضغط بالغلط
-(()=>{const b=document.getElementById("bReset");let t;b.onclick=()=>{
-  if(!b.classList.contains("sure")){b.classList.add("sure");b.textContent="متأكد؟ اضغط مرة ثانية";clearTimeout(t);t=setTimeout(()=>{b.classList.remove("sure");b.textContent="ابدأ من جديد (تصفير كل الألعاب)"},4000);return}
-  FX.reset();document.querySelectorAll(".live").forEach(e=>e.remove());b.classList.remove("sure");b.textContent="تم ✓ كل الكلمات والقوائم رجعت من جديد";FX.sound("good")}})();
+// عندي اقتراح: يوصل إيميل عن طريق Web3Forms (المفتاح عام وآمن)، ونسخة احتياط في GoatCounter
+const W3F="bed40d94-8f08-4b92-a219-8e41579409d8";
+(()=>{const d=document.getElementById("dSug"),t=document.getElementById("tSug"),m=document.getElementById("mSug"),f=document.getElementById("fSug"),sb=f.querySelector(".send");
+document.getElementById("bIdea").onclick=()=>{m.textContent="";d.showModal();t.focus()};
+document.getElementById("cSug").onclick=()=>d.close();
+f.onsubmit=async e=>{e.preventDefault();const v=t.value.trim().slice(0,500);if(!v||sb.disabled)return;
+  sb.disabled=true;m.textContent="جاري الإرسال...";
+  try{const g=window.goatcounter;g&&g.count&&g.count({path:"اقتراح: "+v.replace(/\s+/g," "),title:"اقتراح",event:true})}catch(err){}
+  let ok=false;
+  try{const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},
+    body:JSON.stringify({access_key:W3F,subject:"اقتراح جديد - استراحة",from_name:"ألعاب الاستراحة",message:v,page:location.href})});
+    ok=(await r.json()).success===true}catch(err){}
+  sb.disabled=false;
+  if(!ok){m.textContent="ما قدرنا نرسله، جرب مرة ثانية أو راسلني على إكس @NAWVFZ";return}
+  t.value="";m.textContent="وصلني، شكرا لك! 🫡";FX.sound&&FX.sound("good");setTimeout(()=>d.close(),1600)}})();
 </script>
 </body>
 </html>
