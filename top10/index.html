@@ -286,7 +286,7 @@ function hostAct(a){
     seenN.add(a.n);
     const res=findItem(g,H.li);
     if(res&&H.found[res.i]==null){
-      H.found[res.i]={p,k};const pts=res.i+1;H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;
+      H.found[res.i]={p,k};const pts=res.i+1;H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;addP(p,pts);
       H.log.push({p,k,g,n:a.n,ok:1,i:res.i});
       if(Object.keys(H.found).length>=10)endRound();else if(turns)advance();
     }else if(res){
@@ -315,6 +315,13 @@ function advance(){
   endRound();
 }
 function endRound(){H.phase="done";H.deadline=0;L.fix=null}
+function addP(p,pts){H.ps=H.ps||{};H.pd=H.pd||{};H.ps[p]=(H.ps[p]||0)+pts;H.pd[p]=(H.pd[p]||0)+pts}
+// تخطي القائمة: نرجع نقاط هالجولة ونجيب قائمة ثانية بنفس رقم الجولة
+function skipList(){
+  for(const k in H.delta)H.scores[k]=(H.scores[k]||0)-H.delta[k];
+  for(const p in H.pd||{})H.ps[p]=(H.ps[p]||0)-H.pd[p];
+  const r=H.round;H.round--;startRound();if(H.round<r)H.round=r;
+}
 function startRound(){
 window.FX&&FX.track&&FX.track("توب ١٠ · بدأ اللعب",H.code);
   const s=H.set;
@@ -324,7 +331,7 @@ window.FX&&FX.track&&FX.track("توب ١٠ · بدأ اللعب",H.code);
   let pool=ids.filter(i=>!used.includes(LISTS[i].q));
   if(!pool.length){used=used.filter(q=>!ids.some(i=>LISTS[i].q===q));pool=ids;toast("خلصت قوائم هالفئة، بدينا من جديد")}
   const li=pool[rnd(pool.length)];used.push(LISTS[li].q);ls.set("t10_used",used);
-  H.round++;H.li=li;H.found={};H.log=[];H.strikes={};H.delta={};L.fix=null;
+  H.round++;H.li=li;H.found={};H.log=[];H.strikes={};H.delta={};H.pd={};L.fix=null;
   let keys=s.teams?[...new Set(H.players.map(x=>x.team))].sort().map(t=>"t"+t):shuffle(H.players.map(x=>x.pid));
   const rot=(H.round-1)%keys.length;keys=keys.slice(rot).concat(keys.slice(0,rot));
   H.order=keys;H.cur=0;H.phase="play";
@@ -333,7 +340,7 @@ window.FX&&FX.track&&FX.track("توب ١٠ · بدأ اللعب",H.code);
 }
 function accept(j,i){
   const e=H.log[j];if(!e||e.ok||e.dup||H.found[i]!=null)return;
-  H.found[i]={p:e.p,k:e.k};const pts=i+1;H.scores[e.k]=(H.scores[e.k]||0)+pts;H.delta[e.k]=(H.delta[e.k]||0)+pts;
+  H.found[i]={p:e.p,k:e.k};const pts=i+1;H.scores[e.k]=(H.scores[e.k]||0)+pts;H.delta[e.k]=(H.delta[e.k]||0)+pts;addP(e.p,pts);
   e.ok=1;e.i=i;e.fix=1;if(H.set.mode==="turns"&&H.strikes[e.k])H.strikes[e.k]--;
   if(Object.keys(H.found).length>=10&&H.phase==="play")endRound();
   L.fix=null;commit();
@@ -361,7 +368,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>الإجابة الصح تنكشف عند الكل، ونقاطها نفس رقمها: رقم ١٠ يعطيك <b>١٠ نقاط</b>، ورقم ١ يعطيك نقطة.</li>
 <li><b>بالدور:</b> كل فريق (أو لاعب) ياخذ تخمين واحد بدوره. الغلط أو خلصان الوقت يحسب عليه ✗، وثلاث ✗ يطلع من الجولة.</li>
 <li><b>سباق:</b> الكل يكتب بنفس الوقت، وأول واحد يجيب الإجابة ياخذ نقاطها.</li>
-<li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح.</li></ol>`}
+<li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح.</li><li>ما عجبتكم القائمة؟ المضيف يضغط «غيّر القائمة» وتطلع قائمة ثانية.</li></ol>`}
 
 function vHome(){const last=ls.get("t10_last",null),hs=ls.get("t10_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 <div class="hero pop">${logo}<h1>توب ١٠</h1><p class="mute">خمّنوا القائمة من جوالاتكم. كل ما كانت الإجابة أصعب، نقاطها أكثر.</p></div>
@@ -405,6 +412,8 @@ function scoreCard(title){const s=st;const keys=new Set(Object.keys(s.scores));i
  const rows=[...keys].filter(k=>s.set.teams?(k[0]==="t"&&k.length<=2&&+k[1]<s.set.teams):!(k[0]==="t"&&k.length<=2)).map(k=>[k,s.scores[k]||0]).sort((a,b)=>b[1]-a[1]);if(!rows.length)return"";
  const mk=myKey();return`<div class="card"><h2>${title||"النقاط"}</h2><ul class="list">${rows.map(([k,v],i)=>`<li><span class="av" style="background:${keyColor(k)};color:#fff">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(keyName(k))}${k===mk?'<span class="you">'+(s.set.teams?"فريقك":"أنت")+'</span>':""}</span>${s.delta&&s.delta[k]?`<span class="plus">+${s.delta[k]}</span>`:""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`}
 
+function playerBoard(title){const s=st,ps=s.ps||{};const rows=s.players.map(x=>[x.pid,ps[x.pid]||0]);for(const p in ps)if(!rows.some(r=>r[0]===p))rows.push([p,ps[p]]);rows.sort((a,b)=>b[1]-a[1]);if(!rows.length||!s.round)return"";
+ const medal=["🥇","🥈","🥉"];return`<div class="card"><h2>${title}</h2><ul class="list">${rows.map(([p,v])=>{const rank=rows.findIndex(r=>r[1]===v);return`<li><span class="av" style="background:${s.set.teams?TEAMS[s.players.find(x=>x.pid===p)?.team]?.c||"#777":keyColor(p)};color:#fff">${rank<3&&v>0?medal[rank]:rank+1}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span>${s.pd&&s.pd[p]?`<span class="plus">+${s.pd[p]}</span>`:""}<span class="pts">${v}</span></li>`}).join("")}</ul></div>`}
 function hostEnd(){return isHost?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
 function vLobby(){const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
@@ -464,7 +473,7 @@ function boardHtml(){const s=st,done=s.phase!=="play";return Array.from({length:
 function hostPlayTools(){const s=st;let h="";
   if(L.fix!=null&&s.log[L.fix]){const e=s.log[L.fix];const left=[...Array(10).keys()].filter(i=>s.found[i]==null);
     h+=`<div class="card"><h2 style="font-size:22px">«${esc(e.g)}» من ${esc(nameOf(e.p))}، وش يقصد؟</h2><p class="mute">هذي الإجابات اللي ما انكشفت. اختار وحدة وتنحسب له.</p><div class="fix">${left.map(i=>`<button data-acc="${i}">${i+1}. ${esc(disp(s.li,i))}</button>`).join("")}</div><button class="wide link" id="bFixX">إلغاء</button></div>`}
-  if(s.phase==="play")h+=`<div class="seg">${s.set.mode==="turns"?`<button id="bSkip">تخطّى الدور</button>`:""}<button id="bStop">أنهِ الجولة واكشف</button></div>`;
+  if(s.phase==="play")h+=`<div class="seg"><button id="bSkipL">⏭ غيّر القائمة</button>${s.set.mode==="turns"?`<button id="bSkip">تخطّى الدور</button>`:""}<button id="bStop">أنهِ الجولة واكشف</button></div>`;
   return h}
 function tick(){if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=sec;const low=sec<=10;tm.classList.toggle("low",low);if(tb){const tot=+$("pTurn").dataset.total||1;tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}}
 setInterval(tick,250);
@@ -474,10 +483,10 @@ function vDone(){const s=st,n=Object.keys(s.found).length;return`${header()}
 <ul class="board">${boardHtml()}</ul>
 ${isHost?hostPlayTools():""}
 ${(()=>{const wrong=s.log.map((e,j)=>({...e,j})).filter(e=>!e.ok&&!e.dup&&!e.to);return wrong.length&&isHost?`<details class="card"><summary>تخمينات غلط (${wrong.length})، لو فيه وحدة صح احسبها</summary><ul class="log">${wrong.reverse().map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(nameOf(e.p))}</b><span>«${esc(e.g)}»</span><button class="x" data-fix="${e.j}">احسبها صح</button></li>`).join("")}</ul></details>`:""})()}
-${scoreCard("الترتيب")}
+${scoreCard(s.set.teams?"ترتيب الفرق":"الترتيب")}${s.set.teams?playerBoard("ترتيب اللاعبين"):""}
 ${isHost?`<button class="go" id="bStart">التالي</button><details class="card" id="dSet" style="margin-top:14px"${L.setOpen?" open":""}><summary>غيّر الإعدادات أو الفرق</summary>${settingsCard().replace(/^\s*<div class="card">/,"<div>")}</details>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يضغط التالي</p>`}
 ${teamPicker()}${hostEnd()}`}
-function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreCard("الترتيب النهائي"):""}<button class="go" data-go="home">الرئيسية</button>`}
+function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?(st.set.teams?scoreCard("ترتيب الفرق النهائي")+playerBoard("ليدربورد اللاعبين"):scoreCard("ليدربورد اللاعبين")):""}<button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
@@ -487,7 +496,7 @@ function vRoom(){
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
 let lastKey="";
 function render(){
-  const k=view+"|"+(st?st.phase+st.round:"");
+  const k=view+"|"+(st?st.phase+st.round+"."+st.li:"");
   if(view==="room"&&st&&st.phase==="play"&&$("gForm")&&$("gForm").dataset.r==st.round&&k===lastKey){
     if(st.players.some(x=>x.pid===me.pid)||isHost){updPlay();return}
   }
@@ -529,10 +538,11 @@ app.addEventListener("click",e=>{
   // أزرار المضيف
   if(d.kick){removeP(d.kick);return commit()}
   if(d.set){const k=d.set;let v=d.v;if(k!=="mode"&&k!=="cat")v=+v;if(H.set[k]===v)return;
-    if(k==="teams"){H.set.teams=v;H.scores={};H.delta={};if(v){H.players.forEach(x=>x.team=-1);shuffleTeams()}toast("تصفرت النقاط لأن الفرق تغيرت")}else H.set[k]=v;return commit()}
+    if(k==="teams"){H.set.teams=v;H.scores={};H.delta={};H.ps={};H.pd={};if(v){H.players.forEach(x=>x.team=-1);shuffleTeams()}toast("تصفرت النقاط لأن الفرق تغيرت")}else H.set[k]=v;return commit()}
   if(id==="bShuf"){shuffleTeams();return commit()}
   if(id==="bStart"){H.delta={};return startRound()}
   if(id==="bSkip"&&H.phase==="play"){advance();return commit()}
+  if(id==="bSkipL"&&H.phase==="play"){const n=Object.keys(H.found).length;if(n&&!d.sure){b.dataset.sure=1;b.textContent="بتنلغي نقاط هالقائمة، متأكد؟";return}return skipList()}
   if(id==="bStop"&&H.phase==="play"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}endRound();return commit()}
   if(d.fix!=null){L.fix=+d.fix;render();return}
   if(id==="bFixX"){L.fix=null;return render()}
