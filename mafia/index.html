@@ -174,7 +174,7 @@ function resync(){
   if(st.phase==="roles"&&L.readySent[g]&&!st.done[p]){send({k:"ready",g});did=true}
   const nk=g+"_"+st.night;
   if(st.phase==="night"&&L.nightSent[nk]&&!st.done[p]){send({k:"night",g,n:st.night,a:L.nightSent[nk]});did=true}
-  if(st.phase==="vote"&&L.voteSent[st.vk]&&st.votes[p]!==L.voteSent[st.vk]){send({k:"vote",vk:st.vk,t:L.voteSent[st.vk]});did=true}
+  if(st.phase==="vote"&&L.voteSent[st.vk]&&!(st.votes[p]&&priv&&priv.vk===st.vk&&priv.vote===L.voteSent[st.vk])){send({k:"vote",vk:st.vk,t:L.voteSent[st.vk]});did=true}
   if(did)lastResync=Date.now();
 }
 setInterval(()=>{if(!isHost&&st&&view==="room"){lastResync=0;resync()}},4000);
@@ -187,11 +187,11 @@ function newHost(name){
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",game:0,players:[{pid:me.pid,name}],names:{[me.pid]:name},cfg,inGame:[],alive:{},done:{},night:0,votes:{},vk:"",cands:null,revote:false,news:null,verdict:null,winner:null,reveal:null,wins:{},
      _s:null};
 }
-function pubView(){const{_s,...r}=H;return r}
+function pubView(){const{_s,lastTie,...r}=H;r.votes={};for(const p in H.votes)r.votes[p]=1;return r}
 const privCache={};
 function privFor(pid){
   const s=H._s;if(!s||!s.roles[pid])return null;const role=s.roles[pid];
-  const o={g:H.game,role,mine:s.picks[pid]||null};
+  const o={g:H.game,role,mine:s.picks[pid]||null,vote:H.phase==="vote"?H.votes[pid]||null:null,vk:H.vk};
   if(team(role)==="m"){
     o.mates=H.inGame.filter(p=>p!==pid&&team(s.roles[p])==="m").map(p=>({pid:p,role:s.roles[p]}));
     o.mp={};H.inGame.forEach(p=>{if(team(s.roles[p])==="m"&&H.alive[p]){const v=s.picks[p]?.kill||s.tent[p];if(v)o.mp[p]=v}});
@@ -273,10 +273,10 @@ function voteCount(){
 }
 function resolveVote(){
   const cnt=voteCount(),mx=Math.max(...Object.values(cnt)),tops=Object.keys(cnt).filter(k=>cnt[k]===mx);
-  const v={cnt,votes:{...H.votes},out:null,why:""};
+  const v={cnt,out:null,why:""};
   if(mx===0||(tops.length===1&&tops[0]==="-"))v.why="skip";
   else if(tops.length>1){
-    if(!tops.includes("-")&&H.cfg.tie==="revote"&&!H.revote){startVote(tops);H.lastTie={cnt,votes:v.votes};return}
+    if(!tops.includes("-")&&H.cfg.tie==="revote"&&!H.revote){startVote(tops);H.lastTie={cnt};return}
     v.why="tie";
   }else{
     const o=tops[0];v.out=o;H.alive[o]=0;const r=H._s.roles[o];
@@ -490,7 +490,7 @@ ${P?detLog(P):""}${godCard()}
 ${playersCard(null,{only:s.inGame,nokick:true})}
 ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<button class="go" id="bVote">ابدأ التصويت</button>`):""}`}
 
-function vVote(){const s=st,alive=s.inGame.filter(p=>s.alive[p]),n=alive.filter(p=>s.votes[p]).length,cands=s.cands||alive,mine=s.votes[me.pid]||L.voteSent[s.vk];
+function vVote(){const s=st,alive=s.inGame.filter(p=>s.alive[p]),n=alive.filter(p=>s.votes[p]).length,cands=s.cands||alive,mine=L.voteSent[s.vk]||(myP()?.vk===s.vk?myP().vote:null);
 const tie=s.revote?`<div class="card pop" style="border-color:var(--gold)"><b>تعادل!</b> صوتوا مرة ثانية بين: ${cands.map(p=>esc(nameOf(p))).join("، ")}</div>`:"";
 const status=`<div class="card wait"><p class="mute dots">صوّت ${n} من ${alive.length}</p></div>${playersCard(p=>s.votes[p],{only:alive,nokick:true})}`;
 if(narrator())return`${header()}${tie}<h2>التصويت</h2>${status}${godCard()}<button class="wide link" id="bForce">اكشف بالأصوات اللي وصلت</button>`;
@@ -502,7 +502,7 @@ ${status}
 ${isHost?`<button class="wide link" id="bForce">اكشف بالأصوات اللي وصلت</button>`:""}`}
 
 function voteBars(v){const c=v.cnt,keys=Object.keys(c).filter(k=>k!=="-"||c[k]),mx=Math.max(1,...Object.values(c));return`<div class="card"><h2>الأصوات</h2>${keys.sort((a,b)=>c[b]-c[a]).map(k=>`<div class="bar"><b>${k==="-"?"ما أحد":esc(nameOf(k))}</b><span class="${k===v.out?"hit":""}" style="width:${Math.max(3,c[k]/mx*60)}%"></span><i>${c[k]}</i></div>`).join("")}
-<p class="mute">${Object.keys(v.votes).map(p=>`${esc(nameOf(p))} ← ${v.votes[p]==="-"?"ما أحد":esc(nameOf(v.votes[p]))}`).join("، ")}</p></div>`}
+<p class="mute">التصويت سري، يبان بس كم صوت جاب كل واحد.</p></div>`}
 
 function vVerdict(){const s=st,v=s.verdict;if(!v)return vVote();
 const body=v.out?`<p>الجماعة قرروا</p><div class="big" style="font-size:48px">${esc(nameOf(v.out))} يطلع${v.out===me.pid?" (أنت)":""}</div>${v.role?`<p style="font-size:20px">وكان <b>${RN(v.role)}</b></p>`:""}`:`<div class="big" style="font-size:40px">محد طلع</div><p>${v.why==="tie"?"تعادلت الأصوات":"أغلب الأصوات ما أحد"}</p>`;
