@@ -78,6 +78,8 @@ label{font-weight:700;display:block;margin-top:8px}
 <body>
 <main id="app"><div class="hero"><h1>برا السالفة</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js"></script>
+<script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
+<script src="../rooms/client.js"></script>
 <script>
 {
 const CATS=[
@@ -89,7 +91,7 @@ const CATS=[
 ];
 const NS="barasalfa/v2/";
 const Q=new URLSearchParams(location.search);
-const BROKERS=Q.get("broker")?[Q.get("broker")]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const BROKERS=Q.get("broker")?[Q.get("broker")]:[ROOMS_URL,"wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
