@@ -3,7 +3,7 @@
    والباقي يكمل على MQTT عادي. */
 (function(){
   if(!window.mqtt)return;
-  const orig=mqtt.connect.bind(mqtt);
+  const M=window.mqtt,orig=M.connect.bind(M);
   function Client(base,opt){
     const ev={},q=[];let ws=null,room=null,subs=[],closed=false,tmr=null;
     const c={connected:false};
@@ -13,7 +13,7 @@
       if(closed||!room)return;
       ws=new WebSocket(base.replace(/\/$/,"")+"/room/"+encodeURIComponent(room));
       const to=setTimeout(()=>{try{ws.close()}catch(e){}},opt.connectTimeout||8000);
-      ws.onopen=()=>{clearTimeout(to);c.connected=true;if(subs.length)ws.send(JSON.stringify({t:"sub",f:subs}));emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
+      ws.onopen=()=>{clearTimeout(to);c.connected=true;emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
       ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic)emit("message",m.topic,{toString:()=>m.p})};
       ws.onclose=()=>{clearTimeout(to);const was=c.connected;c.connected=false;if(was){emit("offline");emit("close")}else emit("close");if(!closed)tmr=setTimeout(open,opt.reconnectPeriod||2500)};
       ws.onerror=()=>{};
@@ -28,5 +28,8 @@
     setTimeout(()=>emit("connect"),0);
     return c;
   }
-  mqtt.connect=(url,opt)=>{const R=window.ROOMS_URL;return R&&url.startsWith(R)?Client(url,opt||{}):orig(url,opt)};
+  // mqtt.connect في المكتبة ما ينكتب فوقه، فنحط نسخة منها فيها connect حقنا
+  const W=Object.create(M);
+  Object.defineProperty(W,"connect",{value:(url,opt)=>{const R=window.ROOMS_URL;return R&&String(url).startsWith(R)?Client(url,opt||{}):orig(url,opt)}});
+  window.mqtt=W;
 })();

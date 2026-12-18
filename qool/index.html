@@ -100,6 +100,8 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <body>
 <main id="app"><div class="hero"><h1>قول بس لا تقول</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js"></script>
+<script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
+<script src="../rooms/client.js"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -770,7 +772,7 @@ const CATS=[],CARDS=[];
 const TEAMS=[{n:"الأحمر",c:"#e2462f"},{n:"الأزرق",c:"#2f6fe2"}];
 const NS="qoolbas/v1/";
 const Q=new URLSearchParams(location.search);
-const BROKERS=Q.get("broker")?[Q.get("broker")]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const BROKERS=Q.get("broker")?[Q.get("broker")]:[ROOMS_URL,"wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
