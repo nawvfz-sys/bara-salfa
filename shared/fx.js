@@ -10,7 +10,7 @@ const KEY="games_sound";
 const FX=window.FX={on:localStorage.getItem(KEY)!=="0",view:null,reset:wipe};
 
 /* إحصائيات الزوار (GoatCounter): بدون كوكيز وبدون بيانات شخصية. غيّر الرمز هنا لو تغيّر الحساب */
-const GC="barasalfa";
+const GC="nawvfz";
 const gcq=[];
 FX.track=(name,once)=>{
   try{if(once){const k="gc_"+name+"_"+once;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}}catch(e){}
