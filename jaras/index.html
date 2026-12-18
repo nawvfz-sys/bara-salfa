@@ -46,6 +46,7 @@ label{font-weight:700;display:block;margin-top:8px}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
 .seg button{flex:1 1 auto;min-height:46px;padding:6px 10px;font-size:16px;box-shadow:none;border-width:2px}
 .seg button.on{background:var(--ink);color:var(--card)}
+.hint{color:var(--mute);font-size:14.5px;margin:-2px 0 10px;line-height:1.5}
 .chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
 .chips button{min-height:42px;padding:4px 12px;font-size:15.5px;box-shadow:none;border-width:2px;border-radius:999px}
 .chips button.on{background:var(--gold);color:#121a33}
@@ -130,28 +131,28 @@ const BANK=`
 1|وش عاصمة المملكة العربية السعودية؟|الرياض
 1|كم لون في علم السعودية؟|لونين: الأخضر والأبيض
 1|في أي مدينة يقع المسجد النبوي؟|المدينة المنورة
-1|وش اسم الصحراء الرملية الكبيرة في جنوب المملكة؟|الربع الخالي
+1|وش اسم عملة السعودية؟|الريال
 2|متى اليوم الوطني السعودي؟|٢٣ سبتمبر
-2|مين مؤسس المملكة العربية السعودية الحديثة؟|الملك عبدالعزيز آل سعود
+2|متى يوم التأسيس السعودي؟|٢٢ فبراير
+2|وش اسم الصحراء الرملية الكبيرة اللي في جنوب المملكة؟|الربع الخالي
 2|وش اسم الموقع الأثري في العلا المسجل في التراث العالمي؟|الحِجر (مدائن صالح)
-2|وش اسم الخبز الحجازي المشهور اللي ينخبز بالتنور ويتاكل مع الفول؟|التميس
-3|متى يوم التأسيس السعودي؟|٢٢ فبراير
 3|في أي سنة ميلادية توحدت المملكة وصار اسمها المملكة العربية السعودية؟|١٩٣٢
+3|يوم التأسيس يرمز لبداية الدولة السعودية الأولى، في أي سنة ميلادية؟|١٧٢٧
 3|وش اسم الحي التاريخي في الدرعية المسجل في اليونسكو؟|حي الطريف
 3|كم عدد المناطق الإدارية في المملكة؟|١٣ منطقة
 # geo|جغرافيا|🌍
 1|كم عدد قارات العالم؟|٧ قارات
 1|وش أكبر محيط في العالم؟|المحيط الهادئ
-1|وش عاصمة مصر؟|القاهرة
 1|وش أكبر دولة في العالم مساحةً؟|روسيا
-2|وش أعلى جبل في العالم؟|إيفرست
+1|وش أعلى جبل في العالم؟|إيفرست
 2|وش عاصمة تركيا؟|أنقرة
 2|وش أصغر دولة في العالم؟|الفاتيكان
-2|وش أطول نهر في العالم؟|النيل
-3|وش عاصمة أستراليا؟|كانبرا
+2|وش عاصمة أستراليا؟|كانبرا
+2|وش عاصمة كندا؟|أوتاوا
 3|وش اسم المضيق اللي يربط البحر الأحمر بخليج عدن؟|باب المندب
-3|وش عاصمة كندا؟|أوتاوا
 3|وش الدولة اللي فيها أكثر عدد بحيرات في العالم؟|كندا
+3|وش اسم أعمق مكان معروف في محيطات العالم؟|خندق ماريانا
+3|وش أكبر جزيرة في العالم (مو قارة)؟|غرينلاند
 # ball|كورة|⚽
 1|كم لاعب لكل فريق داخل ملعب كرة القدم؟|١١ لاعب
 1|وش لقب نادي الهلال؟|الزعيم
@@ -160,10 +161,10 @@ const BANK=`
 2|وين أقيم كأس العالم ٢٠٢٢؟|قطر
 2|وش المنتخب اللي فاز بأكثر عدد من كؤوس العالم؟|البرازيل (٥ مرات)
 2|وش النادي السعودي اللي يلقب بالعميد؟|الاتحاد
-2|مين سجل هدف السعودية المشهور على بلجيكا في كأس العالم ١٩٩٤؟|سعيد العويران
+2|وش اسم ملعب نادي برشلونة؟|كامب نو
+3|مين سجل هدف السعودية المشهور على بلجيكا في كأس العالم ١٩٩٤؟|سعيد العويران
 3|في أي سنة تأهلت السعودية لكأس العالم لأول مرة؟|١٩٩٤
 3|كم مرة فاز المنتخب السعودي بكأس آسيا؟|٣ مرات (١٩٨٤، ١٩٨٨، ١٩٩٦)
-3|وش اسم ملعب نادي برشلونة؟|كامب نو
 3|وش الدولة اللي استضافت أول كأس عالم سنة ١٩٣٠؟|الأوروغواي
 # din|إسلاميات|🕌
 1|كم عدد أركان الإسلام؟|خمسة
@@ -173,24 +174,24 @@ const BANK=`
 2|كم عدد سور القرآن الكريم؟|١١٤ سورة
 2|في أي شهر هجري يكون الحج؟|ذو الحجة
 2|وش أقصر سورة في القرآن؟|الكوثر
-2|كم عدد أجزاء القرآن الكريم؟|٣٠ جزء
-3|وش السورة اللي ما تبدأ بالبسملة؟|التوبة
-3|مين أول مؤذن في الإسلام؟|بلال بن رباح
-3|وش اسم الغزوة اللي صارت في رمضان في السنة الثانية للهجرة؟|غزوة بدر
+2|مين أول مؤذن في الإسلام؟|بلال بن رباح
 3|وش السورة اللي فيها البسملة مرتين؟|النمل
+3|وش السورة اللي تسمى «عروس القرآن»؟|الرحمن
+3|كم عدد آيات سورة البقرة؟|٢٨٦ آية
+3|وش الغزوة اللي تسمى أيضًا غزوة الأحزاب؟|غزوة الخندق
 # food|أكل وطبخ|🍽️
 1|وش الأكلة السعودية المشهورة من الرز واللحم والبهارات؟|الكبسة
 1|من أي دولة أصل البيتزا؟|إيطاليا
 1|وش المشروب اللي ينقدّم مع التمر في الضيافة السعودية؟|القهوة العربية (السعودية)
-1|وش الخضار (أو الفاكهة) اللي تنسوى منها صلصة المكرونة الحمراء؟|الطماطم
+1|وش اسم الأكلة اليابانية من رز وسمك نيء ملفوف؟|السوشي
 2|وش أغلى بهار في العالم، ويعطي الرز لون أصفر؟|الزعفران
-2|وش اسم الأكلة اليابانية من رز وسمك نيء ملفوف؟|السوشي
 2|وش اسم الأكلة النجدية من القمح المجروش المطبوخ مع اللبن؟|الجريش
-2|وش اسم الحلى المصنوع من عجينة الكنافة (الشعيرية) والجبن أو القشطة؟|الكنافة
-3|من أي دولة أصل أكلة التاكو؟|المكسيك
-3|وش المكوّن الأساسي في صلصة الغواكامولي؟|الأفوكادو
-3|وش نوع التمر المشهور في المدينة المنورة واللي جا ذكره في الحديث؟|العجوة
+2|وش اسم الخبز الحجازي المشهور اللي ينخبز بالتنور ويتاكل مع الفول؟|التميس
+2|وش المكوّن الأساسي في صلصة الغواكامولي؟|الأفوكادو
+3|وش اسم الجبن الإيطالي الطري اللي يدخل في حلى التيراميسو؟|ماسكاربوني
 3|من أي دولة أصل أكلة الباييلا؟|إسبانيا
+3|من أي دولة أصل أكلة الكيمتشي (ملفوف مخلل حار)؟|كوريا
+3|بهار القرفة يُأخذ من أي جزء في الشجرة؟|القشر (اللحاء)
 # sci|علوم|🔬
 1|وش أقرب كوكب للشمس؟|عطارد
 1|كم رجل للعنكبوت؟|٨ أرجل
@@ -215,8 +216,8 @@ const BANK=`
 2|في أي سنة بدأت الحرب العالمية الثانية؟|١٩٣٩
 3|في أي سنة وصل كولومبوس لأمريكا؟|١٤٩٢
 3|وش آخر مملكة إسلامية سقطت في الأندلس؟|غرناطة
-3|مين الخليفة اللي بنى مدينة بغداد؟|أبو جعفر المنصور
-3|في أي سنة بدأت الحرب العالمية الأولى؟|١٩١٤
+3|مين الخليفة العباسي اللي بنى مدينة بغداد؟|أبو جعفر المنصور
+3|وش اسم المعركة اللي انتصر فيها صلاح الدين على الصليبيين سنة ١١٨٧؟|حطين
 # lugha|لغة عربية|✍️
 1|وش جمع كلمة «كتاب»؟|كُتُب
 1|وش عكس كلمة «طويل»؟|قصير
@@ -227,48 +228,48 @@ const BANK=`
 2|وش جمع كلمة «امرأة»؟|نساء (أو نسوة)
 2|مين يلقب بأمير الشعراء؟|أحمد شوقي
 3|مين صاحب المعلقة اللي تبدأ بـ«قفا نبكِ من ذكرى حبيبٍ ومنزلِ»؟|امرؤ القيس
-3|وش يسمى صوت الحصان؟|صهيل
 3|مين الشاعر اللي قال «الخيل والليل والبيداء تعرفني»؟|المتنبي
 3|وش عكس كلمة «الإسهاب»؟|الإيجاز
+3|وش معنى كلمة «السَّغَب»؟|الجوع
 # amthal|أمثال شعبية|🗣️
 1|كمّل المثل: «الصبر مفتاح...»|الفرج
 1|كمّل المثل: «من حفر حفرة لأخيه...»|وقع فيها
 1|كمّل المثل: «القرد في عين أمه...»|غزال
-1|كمّل المثل: «اللي ما يعرف الصقر...»|يشويه
+1|كمّل المثل: «الجار قبل...»|الدار
 2|كمّل المثل: «اللي فات...»|مات
 2|كمّل المثل: «يا غريب كن...»|أديب
-2|كمّل المثل: «الجار قبل...»|الدار
 2|كمّل المثل: «كل تأخيرة فيها...»|خيرة
+2|كمّل المثل: «من شبّ على شيء...»|شاب عليه
+3|كمّل المثل: «اللي ما يعرف الصقر...»|يشويه
 3|كمّل المثل: «اللي ما له أول...»|ما له تالي
 3|كمّل المثل: «إذا حضر الماء...»|بطل التيمم
-3|كمّل المثل: «عصفور في اليد...»|ولا عشرة على الشجرة
-3|كمّل المثل: «من شبّ على شيء...»|شاب عليه
+3|كمّل المثل: «خذ الحكمة من...»|أفواه المجانين
 # animal|حيوانات|🐪
 1|وش أسرع حيوان بري؟|الفهد
 1|وش الحيوان اللي يسمونه سفينة الصحراء؟|الجمل
 1|وش أكبر حيوان في العالم؟|الحوت الأزرق
-1|كم ذراع للأخطبوط؟|٨ أذرع
+1|وش أطول حيوان في العالم؟|الزرافة
 2|وش الطائر اللي يقدر يلف راسه تقريبًا ٢٧٠ درجة؟|البومة
-2|كم قلب عند الأخطبوط؟|٣ قلوب
 2|وش الحيوان الثديي الوحيد اللي يطير؟|الخفاش
-2|وش أطول حيوان في العالم؟|الزرافة
+2|كم ذراع للأخطبوط؟|٨ أذرع
+2|وش يسمى صغير الأسد؟|شبل
+3|كم قلب عند الأخطبوط؟|٣ قلوب
 3|كم حجرة في معدة البقرة؟|٤ حجرات
 3|وش لون جلد الدب القطبي تحت الفرو؟|أسود
 3|وش الحيوان اللي بصمة أنفه تختلف من واحد لواحد مثل بصمة الإصبع؟|الكلب
-3|وش يسمى صغير الكنغر؟|جوي (Joey)
 # alghaz|ألغاز|🧩
 1|شي كل ما زاد نقص، وش هو؟|العمر
 1|شي له أسنان وما يعض؟|المشط
 1|بيت بلا أبواب ولا شبابيك؟|البيضة
-1|شي يمشي بلا رجلين ويبكي بلا عيون؟|السحاب
+1|شي يكتب وما يقرا؟|القلم
+2|شي يمشي بلا رجلين ويبكي بلا عيون؟|السحاب
 2|شي كل ما أخذت منه كبر؟|الحفرة
-2|شي يكتب وما يقرا؟|القلم
 2|شي ينكسر إذا قلت اسمه؟|الصمت
-2|شي له رقبة وما له راس؟|القارورة (العلبة)
-3|أبو محمد عنده أربعة عيال: سعد وسعيد ومسعود، وش اسم الرابع؟|محمد
-3|شي تملكه أنت، بس غيرك يستخدمه أكثر منك؟|اسمك
+2|شي تملكه أنت، بس غيرك يستخدمه أكثر منك؟|اسمك
 3|كم مرة تقدر تطرح ٥ من ٢٥؟|مرة وحدة (بعدها تصير تطرح من ٢٠)
-3|وش الشي اللي قدامك دايم وما تقدر تشوفه؟|المستقبل
+3|كم شهر في السنة فيه ٢٨ يوم؟|كلها، ١٢ شهر
+3|راعي عنده ١٧ خروف، ماتت كلها إلا ٩، كم خروف باقي؟|٩
+3|شي يدخل الماء وما يتبلل؟|الظل
 # cars|سيارات|🚗
 1|من أي دولة شركة تويوتا؟|اليابان
 1|وش الشركة اللي تصنع «كامري»؟|تويوتا
@@ -277,11 +278,11 @@ const BANK=`
 2|من أي دولة شركة مرسيدس؟|ألمانيا
 2|وش الشركة اللي تصنع «باترول»؟|نيسان
 2|وش الشركة اللي تصنع «تاهو»؟|شفروليه
-2|وش الشركة اللي تصنع «موديل 3» الكهربائية؟|تسلا
+2|وش الشركة الأم لعلامة لكزس؟|تويوتا
 3|وش اسم أول علامة سعودية للسيارات الكهربائية؟|سير (Ceer)
-3|من أي دولة شركة فولفو؟|السويد
-3|وش الشركة الأم لعلامة لكزس؟|تويوتا
 3|ألوان شعار BMW الأزرق والأبيض مأخوذة من علم أي ولاية ألمانية؟|بافاريا
+3|رولز رويس للسيارات تتبع أي شركة ألمانية؟|BMW
+3|من أي دولة شركة فولفو للسيارات في الأصل؟|السويد
 # tech|تقنية وألعاب|🎮
 1|وش الشركة اللي تصنع الآيفون؟|أبل
 1|وش الشركة اللي تصنع البلايستيشن؟|سوني
@@ -291,7 +292,7 @@ const BANK=`
 2|وش اختصار www في روابط المواقع؟|World Wide Web
 2|مين أشهر مؤسسين مايكروسوفت؟|بيل غيتس (مع بول آلن)
 2|كم بت في البايت الواحد؟|٨
-3|وش معنى اختصار CPU؟|وحدة المعالجة المركزية
+3|وش الحروف الكاملة لاختصار HTML؟|HyperText Markup Language
 3|وش الشركة اللي طورت لعبة فورتنايت؟|إيبك قيمز (Epic Games)
 3|في أي سنة نزل أول بلايستيشن في اليابان؟|١٩٩٤
 3|وش اسم لغة البرمجة اللي شعارها فنجان قهوة؟|جافا (Java)
@@ -306,13 +307,13 @@ const BANK=`
 2|كم تساوي ٢٥٪ من ٢٠٠؟|٥٠
 3|كم الجذر التربيعي لـ ٢٢٥؟|١٥
 3|كم يوم في ٣ سنين، وحدة منها كبيسة؟|١٠٩٦ يوم
-3|كم يساوي الرقم الروماني XL؟|٤٠
+3|كم تساوي ١٧ × ١٣؟|٢٢١
 3|كم تساوي ٢ أس ١٠؟|١٠٢٤
 # flags|عواصم وأعلام|🏳️
 1|وش عاصمة الإمارات؟|أبوظبي
 1|وش عاصمة فرنسا؟|باريس
 1|وش الدولة اللي في علمها ورقة شجر حمراء؟|كندا
-1|وش عاصمة الأردن؟|عمّان
+1|وش عاصمة مصر؟|القاهرة
 2|وش عاصمة عُمان؟|مسقط
 2|وش عاصمة المغرب؟|الرباط
 2|وش الدولة اللي في وسط علمها شجرة أرز خضراء؟|لبنان
@@ -328,11 +329,11 @@ const BANK=`
 1|وش عملة الإمارات؟|الدرهم
 2|وش عملة الكويت؟|الدينار الكويتي
 2|وش أطول برج في العالم، وفي أي مدينة؟|برج خليفة في دبي
-2|وش اسم الحرفة القديمة في الخليج اللي يطلعون فيها اللؤلؤ من البحر؟|الغوص (الغوص على اللؤلؤ)
 2|وش اسم الجسر اللي يربط السعودية بالبحرين؟|جسر الملك فهد
-3|كم دولة في مجلس التعاون الخليجي؟|٦ دول
+2|كم دولة في مجلس التعاون الخليجي؟|٦ دول
 3|في أي سنة تأسس مجلس التعاون الخليجي؟|١٩٨١
-3|وش عملة سلطنة عُمان؟|الريال العُماني
+3|في أي سنة قام اتحاد دولة الإمارات العربية المتحدة؟|١٩٧١
+3|وش اسم أعلى جبل في سلطنة عُمان؟|جبل شمس
 3|وش اسم السوق الشعبي القديم المشهور في الكويت؟|سوق المباركية
 `;
 const CATS=[];const QB={};
@@ -360,7 +361,7 @@ const me=ls.get("jr_me",null)||{pid:uid(),name:""};ls.set("jr_me",me);
 
 // ===== الحالة =====
 let view="home",code=null,isHost=false,H=null,st=null,recvAt=0;
-let used=ls.get("jr_used",[]);
+let used=ls.get("jr_used2",[]);
 const L={err:"",joinT:null,buzz:null,prev:null};
 
 // ===== الشبكة =====
@@ -460,7 +461,7 @@ function hostAct(a){
   }
   if(a.k==="buzz"){
     if(H.phase!=="play"||!H.cur||+a.ti!==H.cur.ti||turnsMode(H))return;const t=teamOf(H,p);if(t==null||!eligible().includes(t))return;
-    H.cur.buzz={p,t};H.phase="buzz";H.deadline=Date.now()+15000;return commit();
+    H.cur.buzz={p,t};H.phase="buzz";H.paused=0;H.deadline=Date.now()+15000;return commit();
   }
   if(a.k==="leave"){H.players=H.players.filter(x=>x.pid!==p);return commit()}
 }
@@ -479,7 +480,7 @@ function buildBoard(){
       shuffle(pool).slice(0,2).forEach(q=>tiles.push({c:ci,v:lv*200,q,done:0,t:-1}));
     }
   });
-  ls.set("jr_used",used);
+  ls.set("jr_used2",used);
   return{cats:ids,tiles};
 }
 function fresh(id){const c=CAT[id];return[1,2,3].reduce((n,lv)=>n+Math.min(2,c.q[lv].filter(q=>!used.includes(q)).length),0)}
@@ -493,14 +494,14 @@ function startGame(){
 }
 function openTile(ti){
   const tile=H.board.tiles[ti],t=picker();tile.done=1;
-  if(!used.includes(tile.q)){used.push(tile.q);ls.set("jr_used",used)}
+  if(!used.includes(tile.q)){used.push(tile.q);ls.set("jr_used2",used)}
   const x2=!!H.pend.x2,excl=!!H.pend.lock;
   if(x2)H.aids[t].x2=0;if(excl)H.aids[t].lock=0;
   H.cur={ti,pk:t,x2,excl,lock:[],buzz:null,res:null,ans:turnsMode(H)?t:null,minus:{}};H.pend={};
-  H.phase="play";H.deadline=H.set.t?Date.now()+H.set.t*1000:0;commit();
+  H.phase="play";H.paused=0;H.deadline=H.set.t?Date.now()+H.set.t*1000:0;commit();
 }
 function award(t,p){
-  const c=H.cur,tile=H.board.tiles[c.ti],pts=tile.v*(c.x2&&t===c.pk?2:1);
+  H.paused=0;const c=H.cur,tile=H.board.tiles[c.ti],pts=tile.v*(c.x2&&t===c.pk?2:1);
   H.scores[t]=(H.scores[t]||0)+pts;if(p)H.ps[p]=(H.ps[p]||0)+pts;
   c.res={t,p:p||null,pts};c.buzz=null;tile.t=t;H.phase="reveal";H.deadline=0;commit();
 }
@@ -512,10 +513,10 @@ function wrong(to){
   const el=eligible();
   if(!el.length){c.ans=null;c.res={none:1,to:to?1:0};H.phase="reveal";H.deadline=0}
   else{if(turns){const i=H.order.indexOf(who.t);c.ans=[...H.order.slice(i+1),...H.order.slice(0,i)].find(t=>el.includes(t))}
-    H.phase="play";H.deadline=H.set.t?Date.now()+stealT()*1000:0}
+    H.phase="play";H.paused=0;H.deadline=H.set.t?Date.now()+stealT()*1000:0}
   commit();
 }
-function revealNone(to){H.cur.res={none:1,to:to?1:0};H.cur.buzz=null;H.phase="reveal";H.deadline=0;commit()}
+function revealNone(to){H.paused=0;H.cur.res={none:1,to:to?1:0};H.cur.buzz=null;H.phase="reveal";H.deadline=0;commit()}
 function nextTurn(){
   if(H.board.tiles.every(x=>x.done)){H.phase="over";H.cur=null;H.deadline=0;return commit()}
   H.turn=(H.turn+1)%H.order.length;H.phase="pick";H.cur=null;commit();
@@ -566,27 +567,36 @@ function header(){const s=st,left=s.board?s.board.tiles.filter(x=>!x.done).lengt
 function scoreBar(){const s=st;if(!s.order.length||s.phase==="lobby")return"";const now=s.phase==="pick"?s.order[s.turn]:null,mt=myTeam();
  return`<div class="sb">${s.order.map(t=>{const a=s.aids[t]||{};return`<div class="${t===now?"now":""}" style="background:${tCol(t)}"><b>${esc(TEAMS[t].n)}${t===mt?" (فريقك)":""}</b><div class="pts" dir="ltr">${AR(s.scores[t]||0)}</div>${s.set.aids!==0?`<div class="aids" title="الوسائل">${a.x2?"دبل":"<s>دبل</s>"} ${a.lock?"🔒":"<s>🔒</s>"}</div>`:""}</div>`}).join("")}</div>`}
 
-function settingsCard(){const s=st.set,b=(k,v,t)=>`<button data-set="${k}" data-v="${v}" class="${String(s[k])===String(v)?"on":""}">${t}</button>`;return`
+function settingsCard(){const s=st.set,b=(k,v,t)=>`<button data-set="${k}" data-v="${v}" class="${String(s[k])===String(v)?"on":""}">${t}</button>`,h=t=>`<p class="hint">${t}</p>`;return`
 <div class="card"><h2>الإعدادات</h2>
-<label>طريقة الجواب</label><div class="seg">${b("mode","buzz","🔔 الجرس: أسرع واحد")}${b("mode","turns","بالدور: الفريق اللي اختار يجاوب")}</div>
-<p class="mute" style="margin:-4px 0 6px">${s.mode==="turns"?"الفريق اللي اختار السؤال يجاوب بدون جرس. لو غلط أو خلص وقته، ينتقل السؤال للفريق اللي بعده.":"السؤال يطلع للكل، وأسرع واحد يضغط الجرس يجاوب."}</p>
+<label>طريقة الجواب</label><div class="seg">${b("mode","buzz","🔔 الجرس")}${b("mode","turns","بالدور")}</div>
+${h(s.mode==="turns"?"الفريق اللي اختار السؤال هو اللي يجاوب، بدون جرس. يقولون الجواب بصوت عالي، والمضيف يضغط صح أو غلط. لو غلطوا أو خلص وقتهم، ينتقل السؤال للفريق اللي بعدهم. مناسب لو اللعب كله من جوال واحد.":"السؤال يطلع عند الكل، وأي لاعب من أي فريق يقدر يضغط الجرس من جواله. أسرع واحد يجاوب بصوت عالي، والمضيف يحكم صح أو غلط.")}
 <label>السرقة</label><div class="seg">${b("steal",1,"مسموحة")}${b("steal",0,"ممنوعة")}</div>
-<label>الجواب الغلط</label><div class="seg">${b("neg",0,"بدون خصم")}${b("neg",1,"ينخصم نفس نقاط السؤال")}</div>
-<label>وسائل المساعدة (دبل وحصري)</label><div class="seg">${b("aids",1,"مفعّلة")}${b("aids",0,"بدون")}</div>
+${h(s.steal!==0?"لو الفريق جاوب غلط، الفرق الثانية تاخذ فرصة تجاوب وتاخذ النقاط.":"لو الفريق اللي اختار السؤال جاوب غلط، ينكشف الجواب على طول وما أحد ياخذ النقاط.")}
+<label>الجواب الغلط</label><div class="seg">${b("neg",0,"بدون خصم")}${b("neg",1,"ينخصم")}</div>
+${h(s.neg?"الفريق اللي يجاوب غلط ينخصم منه نفس نقاط السؤال، فيفكرون قبل يضغطون الجرس.":"الغلط ما يخصم شي، بس الفريق ما ياخذ النقاط.")}
+<label>وسائل المساعدة</label><div class="seg">${b("aids",1,"مفعّلة")}${b("aids",0,"بدون")}</div>
+${h(s.aids!==0?"كل فريق عنده وسيلتين، كل وحدة مرة باللعبة. <b>دبل</b>: نقاط السؤال اللي يختاره تتضاعف لو جاوبه صح. <b>حصري</b>: السؤال له بروحه وما أحد يقدر يسرقه. يفعّلونها قبل يختارون السؤال.":"بدون دبل ولا حصري. كل الأسئلة بنقاطها العادية.")}
 <label>عدد الفرق</label><div class="seg">${b("teams",2,"فريقين")}${b("teams",3,"٣ فرق")}${b("teams",4,"٤ فرق")}</div>
-<label>طول اللعبة</label><div class="seg">${b("n",3,"قصيرة (٣ فئات)")}${b("n",4,"عادية (٤)")}${b("n",6,"طويلة (٦)")}</div>
-<label>وقت السؤال</label><div class="seg">${b("t",20,"٢٠ ثانية")}${b("t",30,"٣٠ ثانية")}${b("t",45,"٤٥ ثانية")}${b("t",60,"دقيقة")}${b("t",0,"بدون وقت")}</div>
-<label>المضيف</label><div class="seg">${b("judge",0,"يلعب مع فريق")}${b("judge",1,"حكم بس، يشوف الأجوبة")}</div>
-<label>الفئات <span class="mute">(اختار لين ${AR(s.n)}، والباقي عشوائي)</span></label>
+${h("الفرق تتناوب على اختيار الأسئلة: فريق يختار، وبعده الفريق اللي بعده.")}
+<label>طول اللعبة</label><div class="seg">${b("n",3,"قصيرة")}${b("n",4,"عادية")}${b("n",6,"طويلة")}</div>
+${h(`${AR(s.n)} فئات، وكل فئة فيها ٦ أسئلة (٢٠٠ و٢٠٠ و٤٠٠ و٤٠٠ و٦٠٠ و٦٠٠)، يعني ${AR(s.n*6)} سؤال باللوحة. تقريبًا ${AR(s.n*6*1.5|0)} دقيقة.`)}
+<label>وقت السؤال</label><div class="seg">${b("t",20,"٢٠ ث")}${b("t",30,"٣٠ ث")}${b("t",45,"٤٥ ث")}${b("t",60,"دقيقة")}${b("t",0,"بدون")}</div>
+${h(s.t?`كل سؤال له ${AR(s.t)} ثانية. ${s.mode==="turns"?"لو خلص الوقت ينحسب على الفريق غلط.":"لو خلص الوقت ومحد ضغط الجرس، ينكشف الجواب."} وفرصة السرقة لها نص الوقت. المضيف يقدر يوقف المؤقت أثناء السؤال لو احتاجوا يتناقشون.`:"بدون مؤقت. المضيف يقرر متى ينتهي السؤال.")}
+<label>المضيف</label><div class="seg">${b("judge",0,"يلعب مع فريق")}${b("judge",1,"حكم بس")}</div>
+${h(s.judge?"المضيف ما يلعب مع أي فريق، والجواب يطلع عنده واضح عشان يحكم.":"المضيف لاعب في فريق، والجواب مخفي عنده تحت زر، يفتحه بس وقت الحكم.")}
+<label>الفئات</label>
+${h(`اختار لين ${AR(s.n)} فئات تبونها، والباقي يتعبى عشوائي.`)}
 <div class="chips">${CATS.map(c=>`<button data-cat="${c.id}" class="${s.cats.includes(c.id)?"on":""}">${c.e} ${esc(c.n)}</button>`).join("")}</div>
 <button class="wide" id="bShuf">وزّع الفرق عشوائي</button></div>`}
 
 function teamPicker(){const s=st,mine=s.players.find(x=>x.pid===me.pid);if(!mine||mine.team<0)return"";return`
 <div class="card"><h2>اختار فريقك</h2><div class="teams">${TEAMS.slice(0,s.set.teams).map((t,i)=>`<button data-team="${i}" class="${mine.team===i?"on":""}" style="background:${t.c}">${t.n} (${AR(s.players.filter(x=>x.team===i).length)})</button>`).join("")}</div></div>`}
 
-function playersCard(){const s=st;const row=x=>`<li><span class="av" style="background:${tCol(x.team)}">${esc(x.name.slice(0,1))}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}${x.pid===s.host?` <span class="mute">(${x.team<0?"الحكم":"المضيف"})</span>`:""}</span>${isHost&&x.pid!==me.pid?`<button class="x" data-kick="${esc(x.pid)}">طلّع</button>`:""}</li>`;
+function playersCard(){const s=st;const row=x=>`<li><span class="av" style="background:${tCol(x.team)}">${esc(x.name.slice(0,1))}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}${x.pid===s.host?` <span class="mute">(${x.team<0?"الحكم":"المضيف"})</span>`:""}${x.local?' <span class="mute">(بدون جوال)</span>':""}</span>${isHost&&x.team>=0&&(s.phase==="lobby"||s.phase==="over")&&s.set.teams>1?`<button class="x" data-move="${esc(x.pid)}" aria-label="انقله للفريق اللي بعده">⇄</button>`:""}${isHost&&x.pid!==me.pid?`<button class="x" data-kick="${esc(x.pid)}">طلّع</button>`:""}</li>`;
  const judge=s.players.filter(x=>x.team<0);
- return`<div class="card"><h2>اللعيبة (${AR(s.players.length)})</h2>${judge.length?`<ul class="list">${judge.map(row).join("")}</ul>`:""}${TEAMS.slice(0,s.set.teams).map((t,i)=>{const ps=s.players.filter(x=>x.team===i);return`<p style="margin:10px 0 2px;font-weight:800;color:${t.c}">فريق ${t.n} (${AR(ps.length)})</p><ul class="list">${ps.map(row).join("")||'<li class="mute">ما فيه أحد</li>'}</ul>`}).join("")}</div>`}
+ return`<div class="card"><h2>اللعيبة (${AR(s.players.length)})</h2>${judge.length?`<ul class="list">${judge.map(row).join("")}</ul>`:""}${TEAMS.slice(0,s.set.teams).map((t,i)=>{const ps=s.players.filter(x=>x.team===i);return`<p style="margin:10px 0 2px;font-weight:800;color:${t.c}">فريق ${t.n} (${AR(ps.length)})</p><ul class="list">${ps.map(row).join("")||'<li class="mute">ما فيه أحد</li>'}</ul>`}).join("")}
+${isHost&&(s.phase==="lobby"||s.phase==="over")?`<div style="margin-top:14px;border-top:3px solid var(--line);padding-top:10px"><h2 style="font-size:22px;margin:0">ضيف لاعب بدون جوال</h2><p class="hint" style="margin:2px 0 4px">لو أحد ما عنده جوال، أو تبي اللعب كله من جوالك: اكتب اسمه واختار فريقه. أنت تختار الأسئلة وتحكم عن الكل.</p><input id="inAdd" maxlength="18" autocomplete="off" placeholder="اسم اللاعب"><div class="teams">${TEAMS.slice(0,s.set.teams).map((t,i)=>`<button data-addp="${i}" style="background:${t.c}">+ ${t.n}</button>`).join("")}</div></div>`:""}</div>`}
 
 function playerBoard(title){const s=st,ps=s.ps||{};const rows=s.players.filter(x=>x.team>=0).map(x=>[x.pid,ps[x.pid]||0]);rows.sort((a,b)=>b[1]-a[1]);if(!rows.length||!s.game)return"";
  const medal=["🥇","🥈","🥉"];return`<div class="card"><h2>${title}</h2><ul class="list">${rows.map(([p,v])=>{const rank=rows.findIndex(r=>r[1]===v);return`<li><span class="av" style="background:${tCol(teamOf(s,p))}">${rank<3&&v>0?medal[rank]:AR(rank+1)}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span><span class="pts">${AR(v)}</span></li>`}).join("")}</ul></div>`}
@@ -646,9 +656,11 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),turns=turnsMode(s),el=s.order.fi
   const judge=`<div class="judge"><button id="bOk" style="background:#1f9d55">✓ صح</button><button id="bNo" style="background:var(--acc)">✗ غلط</button></div>`;
   if(turns)host=`<div class="card"><h2 style="font-size:22px">جواب ${esc(tName(c.ans))} صح؟</h2>${judge}<button class="wide link" id="bNone">محد عرف، اكشف الجواب</button></div>`;
   else if(s.phase==="buzz")host=`<div class="card"><h2 style="font-size:22px">جوابه صح؟</h2>${judge}</div>`;
-  else host=`<div class="card"><button class="wide" id="bNone" style="margin:0">محد عرف، اكشف الجواب</button>${el.length?`<details style="margin-top:8px"><summary>جاوبوا بدون جرس؟ أعطهم النقاط</summary><div class="seg">${el.map(t=>`<button data-give="${t}" style="background:${tCol(t)};color:#fff">✓ ${esc(TEAMS[t].n)}</button>`).join("")}</div></details>`:""}</div>`;
+  else host=`<div class="card">${el.length?`<h2 style="font-size:20px;margin-bottom:2px">جاوبوا بدون جرس؟</h2><p class="hint" style="margin:0 0 6px">للاعبين اللي بدون جوال، أو لو جاوبوا بصوت عالي قبل يضغطون.</p>${el.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}</span><button data-give="${t}" style="background:#1f9d55;color:#fff">✓ صح</button><button data-nogive="${t}" style="background:var(--acc);color:#fff">✗ غلط</button></div>`).join("")}`:""}<button class="wide" id="bNone">محد عرف، اكشف الجواب</button></div>`;
  }
- return`${header()}${scoreBar()}${qCard(false)}${mid}${locks}${hostAnswer()}${host}${hostEnd()}`}
+ const pause=isHost&&(s.deadline||s.paused)?`<button class="wide" id="bPause">${s.paused?"▶ كمّل المؤقت":"⏸ وقّف المؤقت"}</button>`:"";
+ const pmsg=s.paused?`<div class="msg info">⏸ المؤقت واقف، خذوا راحتكم بالنقاش</div>`:"";
+ return`${header()}${scoreBar()}${qCard(false)}${pmsg}${mid}${locks}${pause}${hostAnswer()}${host}${hostEnd()}`}
 
 function vReveal(){const s=st,c=s.cur,r=c.res||{};
  const msg=r.t!=null?`<div class="msg ok pop">${r.p?esc(nameOf(r.p))+" جاب الجواب! ":""}+${AR(r.pts)} لـ${esc(tName(r.t))}${c.x2&&r.t===c.pk?" (دبل)":""}</div>`:`<div class="msg no pop">${r.to?"خلص الوقت ⏰ ":""}محد جاوب صح</div>`;
@@ -671,8 +683,8 @@ function vRoom(){
   if(!isHost&&!st.players.some(x=>x.pid===me.pid)&&st.phase!=="ended")return`${header()}<div class="card wait"><p class="mute dots">ندخلك الغرفة</p></div>`;
   return({lobby:vLobby,pick:vPick,play:vPlay,buzz:vPlay,reveal:vReveal,over:vOver,ended:vEnded}[st.phase]||vLobby)();
 }
-function tick(){if(!st||(st.phase!=="play"&&st.phase!=="buzz"))return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=AR(sec);const low=sec<=5;tm.classList.toggle("low",low);
-  if(tb){const tot=st.phase==="buzz"?15000:(st.cur.lock.length?Math.max(10,Math.round(st.set.t/2)):st.set.t)*1000;if(!st.left&&st.phase==="play"){tm.textContent="";tb.parentNode.style.display="none";return}tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}}
+function tick(){if(!st||(st.phase!=="play"&&st.phase!=="buzz"))return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=st.paused||timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=AR(sec);const low=sec<=5;tm.classList.toggle("low",low);
+  if(tb){const tot=st.phase==="buzz"?15000:(st.cur.lock.length?Math.max(10,Math.round(st.set.t/2)):st.set.t)*1000;if(st.paused){tm.textContent="⏸"}if(!st.left&&!st.paused&&st.phase==="play"){tm.textContent="";tb.parentNode.style.display="none";return}tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}}
 setInterval(tick,250);
 
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
@@ -680,7 +692,9 @@ const PHX={pick:"pick",play:"play",buzz:"buzz",reveal:"reveal",over:"over"};
 let lastKey="";
 function render(){
   const k=view+"|"+(st?st.phase+"."+st.game+"."+(st.cur?st.cur.ti:""):"");
+  const ia=$("inAdd"),keep=ia?ia.value:"",foc=ia&&document.activeElement===ia;
   app.innerHTML=VIEWS[view]();tick();
+  const ib=$("inAdd");if(ib&&keep){ib.value=keep;if(foc)ib.focus()}else if(ib&&foc)ib.focus();
   if(k!==lastKey){window.FX&&FX.change(view,st&&{...st,phase:PHX[st.phase]||st.phase},lastKey,isHost);lastKey=k;scrollTo(0,0)}
 }
 function go(v){view=v;L.err="";render();if(v==="join"||v==="create")setTimeout(()=>{const el=(v==="join"&&!code)?$("inCode"):$("inName");el&&!el.value&&el.focus()},50)}
@@ -732,6 +746,11 @@ app.addEventListener("click",e=>{
   if(id==="bNo"&&H.phase==="play"&&turnsMode(H))return wrong();
   if(id==="bNone"&&H.phase==="play"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return revealNone(0)}
   if(d.give!=null&&H.phase==="play")return award(+d.give,null);
+  if(d.nogive!=null&&H.phase==="play"&&!turnsMode(H)){H.cur.buzz={p:null,t:+d.nogive};return wrong()}
+  if(id==="bPause"&&(H.phase==="play"||H.phase==="buzz")){if(H.paused){H.deadline=Date.now()+H.paused;H.paused=0}else if(H.deadline){H.paused=Math.max(1000,H.deadline-Date.now());H.deadline=0}return commit()}
+  if(d.addp!=null){const inp=$("inAdd"),n=(inp?inp.value:"").trim().slice(0,18);if(!n){toast("اكتب اسم اللاعب أول");inp&&inp.focus();return}if(H.players.length>=20)return toast("الغرفة مليانة");
+    const pid="l_"+uid();H.players.push({pid,name:n,team:+d.addp,local:1});H.names[pid]=n;inp.value="";commit();const ib=$("inAdd");ib&&ib.focus();return}
+  if(d.move){const x=H.players.find(y=>y.pid===d.move);if(!x||x.team<0)return;x.team=(x.team+1)%H.set.teams;return commit()}
   if(id==="bNext"&&H.phase==="reveal")return nextTurn();
   if(d.adj!=null){const t=+d.adj;H.scores[t]=(H.scores[t]||0)+(+d.v);return commit()}
   if(id==="bEnd"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";H.deadline=0;commit();setTimeout(()=>{pub("state",null,true);ls.del("jr_host");ls.del("jr_last");disconnect()},800);return}
