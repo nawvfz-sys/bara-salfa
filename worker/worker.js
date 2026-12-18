@@ -4,7 +4,7 @@
    الإعدادات في Cloudflare (Settings > Variables):
      MOYASAR_SK  (Secret)  المفتاح السري من Moyasar، يبدأ بـ sk_
      PRICE       (Text)    السعر بالهللة، مثل 1900 = ١٩ ريال
-     ORIGIN      (Text)    رابط الموقع، مثل https://nawvfz-sys.github.io
+     ORIGIN      (Text)    رابط الموقع، مثل https://playestraha.com
      DEVICES     (Text)    كم جهاز يفتح بنفس الكود، مثل 3
    وربط KV (اختياري، عشان حد الأجهزة): Bindings > KV namespace باسم LIC
 
