@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#5fd068">
-<title>على نفس الموجة</title>
-<meta name="description" content="لعبة على نفس الموجة للجلسات: سؤال واحد، كل واحد يكتب جوابه من جواله، وتاخذ نقطة عن كل واحد جاوب مثلك.">
+<title>جوابك جوابهم</title>
+<meta name="description" content="لعبة جوابك جوابهم للجلسات: سؤال واحد، كل واحد يكتب جوابه من جواله، وتاخذ نقطة عن كل واحد جاوب مثلك.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -89,7 +89,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="../shared/fx.js"></script>
 </head>
 <body>
-<main id="app"><div class="hero"><h1>على نفس الموجة</h1><p class="mute">جاري التحميل…</p></div></main>
+<main id="app"><div class="hero"><h1>جوابك جوابهم</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
@@ -211,7 +211,7 @@ setInterval(()=>{if(!isHost&&st&&view==="room"){lastResync=0;resync()}},4000);
 
 // ===== محرك المضيف =====
 function newHost(name){
-  code=String(10000+rnd(90000));isHost=true;A={};window.FX&&FX.track&&FX.track("على نفس الموجة · غرفة جديدة");
+  code=String(10000+rnd(90000));isHost=true;A={};window.FX&&FX.track&&FX.track("جوابك جوابهم · غرفة جديدة");
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,total:8,dur:45,players:[{pid:me.pid,name}],names:{[me.pid]:name},inRound:[],q:-1,done:{},end:0,ans:{},groups:[],orig:[],delta:{},scores:{},big:-1};
 }
 function commit(){
@@ -246,7 +246,7 @@ function pickQ(){
   if(!pool.length){used=[];pool=QS.map((_,i)=>i).filter(i=>i!==H.q);toast("خلصت الأسئلة كلها، بدينا من جديد")}
   const q=pool[rnd(pool.length)];used.push(q);ls.set("mw_used",used);return q;
 }
-function startGame(){window.FX&&FX.track&&FX.track("على نفس الموجة · بدأ اللعب",H.code);H.scores={};H.round=0;nextQ()}
+function startGame(){window.FX&&FX.track&&FX.track("جوابك جوابهم · بدأ اللعب",H.code);H.scores={};H.round=0;nextQ()}
 function nextQ(){
   if(H.round>=H.total){H.phase="done";return commit()}
   H.round++;H.q=pickQ();resetRound();commit();
@@ -302,7 +302,7 @@ const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"ل�
 const pointsHtml=`<ul style="padding-inline-start:20px;margin:6px 0"><li>كل واحد جاوب نفس جوابك: <b>+1</b></li><li>إذا جوابك هو الأكثر بين الكل (بدون تعادل): <b>+1 زيادة</b></li><li>إذا محد جاوب مثلك: <b>٠</b></li></ul>`;
 
 function vHome(){const last=ls.get("mw_last",null),hs=ls.get("mw_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
-<div class="hero pop">${logo}<h1>على نفس الموجة</h1><p class="mute">سؤال واحد، وكل واحد يكتب جوابه بالسر. تبي جوابك يطابق جوابهم!</p></div>
+<div class="hero pop">${logo}<h1>جوابك جوابهم</h1><p class="mute">سؤال واحد، وكل واحد يكتب جوابه بالسر. تبي جوابك يطابق جوابهم!</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
@@ -410,7 +410,7 @@ let wl=null;async function wake(){try{wl=await navigator.wakeLock?.request("scre
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&view==="room")wake()});
 
 function enterAsHost(){view="room";connect();commit();wake()}
-function enterAsPlayer(c){window.FX&&FX.track&&FX.track("على نفس الموجة · لاعب دخل غرفة",c);
+function enterAsPlayer(c){window.FX&&FX.track&&FX.track("جوابك جوابهم · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
   const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("mw_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);
@@ -430,7 +430,7 @@ app.addEventListener("click",e=>{
   if(id==="bCreate")return go("create");
   if(id==="bJoin"){code=null;return go("join")}
   if(id==="bResume"){const last=ls.get("mw_last",null);if(!last)return;if(last.host){H=ls.get("mw_host",null);if(!H)return;const sa=ls.get("mw_ans",null);A=sa&&sa.r===H.round?sa.a||{}:{};code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code)}return}
-  if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب على نفس الموجة، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const rg=document.createRange();rg.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(rg)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
+  if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب جوابك جوابهم، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const rg=document.createRange();rg.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(rg)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
   if(id==="bEdit"){L.edit[r]=true;L.draft[r]=L.ansSent[r];render();const el=$("inAns");if(el){el.focus();el.select()}return}
   if(id==="bLeave"){send({k:"leave"});ls.del("mw_last");setTimeout(disconnect,500);st=null;return go("home")}
   if(!isHost)return;
