@@ -866,6 +866,8 @@ function drawCard(){
   H.card=i;H.cn++;
 }
 function recompute(){H.scores=H.base.slice();H.res.forEach(r=>{if(r.r==="ok")H.scores[r.t]++;else if(r.r==="taboo")H.scores[r.t]--})}
+// تغيير البطاقة من المضيف: تجي بطاقة ثانية بدون ما تنحسب تخطّي ولا تنقص من عدد التخطّي
+function swapCard(){if(H.phase!=="play"||H.card<0)return;drawCard();ev("swap",{turn:H.turn});commit()}
 function nextTurn(){
   const a=teamPlayers(H,0).length,b=teamPlayers(H,1).length;
   if(a<2||b<2)return toast("كل فريق يحتاج لاعبين اثنين على الأقل");
@@ -927,6 +929,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>ممنوع يقول الكلمة نفسها أو الكلمات الممنوعة اللي تحتها، ولا يأشر ولا يقول «تبدأ بحرف كذا».</li>
 <li>الفريق الثاني يشوف نفس البطاقة على جواله. لو سمع كلمة ممنوعة يضغط <b>«قالها!»</b> وينخصم من الفريق نقطة.</li>
 <li>كل كلمة صح بنقطة. التخطّي ما يخصم، بس يضيع الكلمة.</li>
+<li>لو الكلمة تكررت أو مرت عليكم قبل، المضيف يضغط <b>🔄 غيّر الكلمة</b> وتجي غيرها، وما تنحسب تخطّي ولا تنقص من عدد التخطّي.</li>
 <li>الفرق تتناوب، والواصف يتغير كل مرة. أول فريق يوصل الهدف يفوز.</li></ol>`}
 
 function vHome(){const last=ls.get("qb_last",null),hs=ls.get("qb_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
@@ -992,9 +995,10 @@ ${r==="desc"?`<p>امسك جوالك بحيث فريقك ما يشوفه، وا�
 ${r!=="desc"?`<p class="mute dots">ننتظر ${dn} يبدأ</p>${isHost?`<button class="wide link" id="bGoH">ابدأ بداله</button>`:""}`:""}</div>
 ${hostEnd()}`}
 
-function lastMsg(){const s=st,e=s.ev;if(!e||!s.res.length)return"";
+function lastMsg(){const s=st,e=s.ev;if(!e||(e.t==="swap"?e.turn!==s.turn:!s.res.length))return"";
   if(e.t==="taboo")return`<div class="msg no shake">🚫 كلمة ممنوعة! «${esc(CARDS[e.i].w)}» −١${e.by&&e.by!==s.desc?` (${esc(nameOf(e.by))} صادها)`:""}</div>`;
   if(e.t==="ok")return`<div class="msg ok pop">✓ ${role()==="guess"?"صح":"«"+esc(CARDS[e.i].w)+"» صح"} +١</div>`;
+  if(e.t==="swap")return`<div class="msg sk pop">🔄 المضيف غيّر الكلمة لأنها تكررت، ما تنحسب</div>`;
   if(e.t==="skip")return`<div class="msg sk pop">تخطّى${role()==="guess"?"":" «"+esc(CARDS[e.i].w)+"»"}</div>`;
   return""}
 function counts(){const s=st,c={ok:0,skip:0,taboo:0};s.res.forEach(r=>{if(c[r.r]!=null)c[r.r]++});return`<div class="cnt"><span>✓ ${ar(c.ok)}</span><span>تخطّي ${ar(c.skip)}</span><span>🚫 ${ar(c.taboo)}</span></div>`}
@@ -1015,7 +1019,7 @@ function vPlay(){const s=st,r=role(),sent=L.pend&&L.pend.cn===s.cn;
   }
   return`${header()}${scoreBar()}<div class="card" style="padding:12px 14px">${timerHtml()}</div>${lastMsg()}${body}
 ${r!=="guess"?counts():""}
-${isHost?`<button class="wide link" id="bStop">أنهِ الدور الحين</button>`:""}${hostEnd()}`}
+${isHost?`<button class="wide" id="bSwapC">🔄 غيّر الكلمة<small style="display:block;font-size:14px;font-weight:600">لو تكررت أو مرت عليكم قبل، تجي غيرها وما تنحسب تخطّي</small></button><button class="wide link" id="bStop">أنهِ الدور الحين</button>`:""}${hostEnd()}`}
 
 function winner(){const s=st;if(!s.set.target||s.turn%2)return-1;const[a,b]=s.scores;if(Math.max(a,b)<s.set.target||a===b)return-1;return a>b?0:1}
 const RL={ok:"صح +١",skip:"تخطّي",taboo:"ممنوعة −١",time:"ما لحق"};
@@ -1086,6 +1090,7 @@ app.addEventListener("click",e=>{
   if(id==="bShuf"){if(H.phase==="play")return;shuffleTeams();return commit()}
   if(id==="bReset"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.scores=[0,0];H.base=[0,0];H.res=[];H.turn=0;H.first=rnd(2);H.rot=[0,0];H.phase="lobby";H.desc=null;return commit()}
   if(id==="bStart")return nextTurn();
+  if(id==="bSwapC")return swapCard();
   if(id==="bStop"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return endTurn()}
   if(d.cyc!=null&&H.phase==="done"){const r=H.res[+d.cyc];if(!r)return;const o=["ok","skip","taboo","time"];r.r=o[(o.indexOf(r.r)+1)%o.length];recompute();return commit()}
   if(id==="bEnd"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";H.deadline=0;commit();setTimeout(()=>{pub("state",null,true);ls.del("qb_host");ls.del("qb_last");disconnect()},800);return}
