@@ -135,6 +135,7 @@ ol li{margin:4px 0}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
 <script src="../shared/match.js"></script>
+<script src="../shared/chat.js"></script>
 <script>
 {
 // ===== القوائم =====
@@ -270,6 +271,7 @@ function onMsg(sub,m){
     if(view==="join"){view="room";ls.set("t10_last",{code,host:false})}
     afterState();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
 }
 function afterState(){
   // نتيجة تخميني
@@ -686,6 +688,9 @@ app.addEventListener("click",e=>{
 });
 app.addEventListener("toggle",e=>{if(e.target.id==="dSet")L.setOpen=e.target.open},true);
 function leave(){send({k:"leave"});ls.del("t10_last");setTimeout(disconnect,500);st=null;go("home")}
+
+// الشات
+window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>st&&st.set.teams&&!isJ(st,me.pid)?(st.players.find(x=>x.pid===me.pid)||{}).team:null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&!st.one&&st.phase!=="ended",room:()=>view==="room"?code||"":""});
 
 // البداية
 const h=location.hash.replace(/\D/g,"");

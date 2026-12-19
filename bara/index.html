@@ -82,6 +82,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
 <script src="../shared/match.js"></script>
+<script src="../shared/chat.js"></script>
 <script>
 {
 const CATS=[
@@ -147,6 +148,7 @@ function onMsg(sub,m){
     if(view==="join"){view="room";ls.set("bs_last",{code,host:false})}
     resync();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
 }
 // اللاعب يعيد إرسال اللي ما وصل
 let lastResync=0;
@@ -480,6 +482,9 @@ app.addEventListener("click",e=>{
   if(id==="bEnd"&&isHost){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";commit();setTimeout(()=>{pub("state",null,true);ls.del("bs_host");ls.del("bs_last");disconnect()},800);return}
   if(id==="bLeave"){send({k:"leave"});ls.del("bs_last");setTimeout(disconnect,500);st=null;return go("home")}
 });
+
+// الشات
+window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&!st.local&&st.phase!=="ended",room:()=>view==="room"?code||"":""});
 
 // البداية
 const h=location.hash.replace(/\D/g,"");
