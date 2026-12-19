@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd23f">
+<title>وين المختلف؟ · تجربة</title>
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/fx.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--bg:#ffd23f;--acc:#3a86ff;--bgd:#231d05}
+.gr{max-width:640px;margin-inline:auto!important;display:grid;gap:6px;margin:10px 0;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:8px;box-shadow:5px 5px 0 var(--line)}
+.gr button{overflow:hidden;aspect-ratio:1;min-height:0;padding:0;box-shadow:none;border-width:2px;border-radius:12px;display:grid;place-items:center;font-family:Tajawal,sans-serif;font-weight:800;line-height:1}
+.gr button.hit{background:var(--ok);color:#fff}.gr button.miss{background:var(--bad);color:#fff}.gr button.show{outline:4px solid var(--ok)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../../shared/fx.js"></script>
+<script src="../kit.js"></script>
+<script>
+const PAIRS=[["ب","ت"],["ح","خ"],["س","ش"],["ص","ض"],["ع","غ"],["ر","ز"],["د","ذ"],["ط","ظ"],["ف","ق"],["٦","٩"],["٣","٢"],["O","Q"],["E","F"],["b","d"],["p","q"],["M","N"],["8","B"],["W","V"],["سبعة","سبعه"],["مكيف","مكيّف"],["قهوة","قهوه"],["🐪","🐫"],["😀","😃"],["🙂","🙃"],["😺","😸"],["🌑","🌚"],["🕐","🕑"],["🍏","🍎"],["🔵","🟣"],["🟥","🟧"],["⭐","🌟"],["📗","📘"],["🌕","🌝"],["⚽","🏐"],["🚗","🚙"],["💚","💙"],["🔈","🔉"],["🌧️","🌨️"]];
+let S={};
+K.game({id:"mukhtalif",title:"وين المختلف؟",emoji:"🔍",tag:"ركّز",min:1,
+ how:["تطلع لك شبكة كلها نفس الشكل، إلا واحد بس مختلف.","بالدور، اللي عليه الدور يدوره ويضغطه بأسرع ما يقدر.","أسرع = نقاط أكثر: تحت ٣ ثواني ٣ نقاط، تحت ٦ نقطتين، وبعدها نقطة.","إذا ضغط الغلط أو خلص الوقت، ما ياخذ شي. والشبكة تكبر كل جولة."],
+ settings:[{k:"rounds",label:"كم دور لكل لاعب",opts:[[3,"٣"],[5,"٥"],[8,"٨"]],def:5},{k:"tm",label:"الوقت",opts:[[8,"٨ ث"],[12,"١٢ ث"],[20,"٢٠ ث"]],def:12}],
+ start(){S={k:0,deck:K.deck("mukhtalif",PAIRS)};pre()}});
+const total=()=>K.cfg.rounds*K.P.length;
+function pre(){K.show(`${K.gamebar(`دور ${S.k+1} من ${total()}`)}${K.sb()}${K.pass(K.cur().n,"go","خذ الجوال، أول ما تضغط يبدأ الوقت")}`)}
+K.act.go=()=>{const rnd=Math.floor(S.k/K.P.length);const n=Math.min(9,4+rnd);S.n=n;let pr=S.deck.next();if(Math.random()<.5)pr=[pr[1],pr[0]];S.pr=pr;S.odd=K.rnd(n*n);S.t0=performance.now();S.done=false;
+ const len=Math.max([...pr[0]].length,[...pr[1]].length),emo=/\p{Extended_Pictographic}/u.test(pr[0]);const fs=Math.max(12,Math.floor((Math.min(innerWidth-32,640)-16)/n*(emo?.55:Math.min(.7,1.15/len))));
+ K.show(`${K.gamebar(`دور ${S.k+1} من ${total()}`)}${K.turnLine("يدوّر")}${K.tbar()}<div class="gr" style="grid-template-columns:repeat(${n},1fr)">${Array.from({length:n*n},(_,i)=>`<button type="button" data-a="tap" data-v="${i}" style="font-size:${fs}px">${K.esc(i===S.odd?pr[1]:pr[0])}</button>`).join("")}</div><div id="res"></div>`);
+ K.timer(+K.cfg.tm,()=>fin(-1))};
+K.act.tap=(v)=>{if(!S.done)fin(+v)};
+function fin(i){S.done=true;K.stopTimer();const sec=(performance.now()-S.t0)/1000;const ok=i===S.odd;const pts=ok?(sec<3?3:sec<6?2:1):0;
+ const bs=document.querySelectorAll(".gr button");if(i>=0)bs[i].classList.add(ok?"hit":"miss");bs[S.odd].classList.add("show");
+ if(ok)K.add(K.turn,pts);else K.fx("bad");S.k++;const last=S.k>=total();
+ document.getElementById("res").innerHTML=`<h2 class="c" style="color:${ok?"var(--ok)":"var(--bad)"}">${ok?`صح! ${sec.toFixed(1)} ثانية · +${pts}`:i<0?"خلص الوقت ⏰":"غلط 😅"}</h2>
+  <button class="go" data-a="${last?"fin":"nx"}">${last?"النتيجة 🏆":"اللي بعده ←"}</button>`}
+K.act.nx=()=>{K.nextTurn();pre()};K.act.fin=()=>K.end();
+
+</script>
+</body>
+</html>

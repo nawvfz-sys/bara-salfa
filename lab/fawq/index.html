@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ff7b8a">
+<title>فوق ولا تحت؟ · تجربة</title>
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/fx.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--bg:#ff7b8a;--acc:#1d3557;--bgd:#2a0d12}
+.cards{display:flex;justify-content:center;align-items:center;gap:16px;margin:14px 0}
+.pc{width:min(38vw,170px);aspect-ratio:5/7;background:#fff;color:#111;border:3px solid var(--line);border-radius:16px;box-shadow:5px 5px 0 var(--line);position:relative;display:grid;place-items:center}
+.pc.r{color:#d7263d}
+.pc .v{font:400 clamp(54px,16vw,80px) Lalezar,sans-serif;line-height:1}
+.pc .s{position:absolute;font-size:24px}.pc .s.a{top:8px;right:10px}.pc .s.b{bottom:8px;left:10px;transform:rotate(180deg)}
+.pc.back{background:repeating-linear-gradient(45deg,var(--acc) 0 10px,color-mix(in srgb,var(--acc) 70%,#fff) 10px 20px)}
+.pc.flip{animation:flip .45s both}@keyframes flip{from{transform:rotateY(90deg)}to{transform:none}}
+.streak{font:400 34px Lalezar,sans-serif;text-align:center}
+.hl{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.hl button{min-height:84px;font-size:24px}
+.hist{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin:4px 0;font-weight:800}
+.hist span{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:0 6px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../../shared/fx.js"></script>
+<script src="../kit.js"></script>
+<script>
+const RK=["","A","2","3","4","5","6","7","8","9","10","J","Q","K"],SU=["♠","♥","♦","♣"];
+let S={};
+K.game({id:"fawq",title:"فوق ولا تحت؟",emoji:"🃏",tag:"حظ",min:1,
+ how:["قدامك ورقة، خمّن الورقة الجاية أعلى ولا أقل منها.","كل تخمين صح يزيد سلسلتك نقطة.","تقدر توقف متى ما تبي وتاخذ نقاط سلسلتك.","لو غلطت، أو طلعت نفس الرقم، تروح عليك نقاط السلسلة كلها! (A أصغر شي و K أكبر شي)"],
+ settings:[{k:"rounds",label:"كم دور لكل لاعب",opts:[[2,"٢"],[3,"٣"],[5,"٥"]],def:3}],
+ start(){S={k:0};deal()}});
+const total=()=>K.cfg.rounds*K.P.length;
+function newDeck(){S.deck=K.shuffle(Array.from({length:52},(_,i)=>[i%13+1,i/13|0]))}
+function card(c,fl){const red=c[1]===1||c[1]===2;return `<div class="pc ${red?"r":""} ${fl?"flip":""}"><span class="s a">${SU[c[1]]}</span><span class="v">${RK[c[0]]}</span><span class="s b">${SU[c[1]]}</span></div>`}
+function deal(){newDeck();S.c=S.deck.pop();S.st=0;S.h=[S.c];draw()}
+function draw(msg){
+ K.show(`${K.gamebar(`دور ${S.k+1} من ${total()}`)}${K.sb()}${K.turnLine()}
+ <div class="cards">${card(S.c,true)}<div class="pc back"></div></div>
+ <div class="hist">${S.h.slice(0,-1).map(c=>`<span>${RK[c[0]]}</span>`).join("")}</div>
+ <div class="streak">السلسلة: ${S.st} ${S.st?"🔥":""}</div>${msg||""}
+ <div class="hl"><button class="ok" data-a="g" data-v="1">⬆️ أعلى</button><button class="no" data-a="g" data-v="-1">⬇️ أقل</button></div>
+ ${S.st?`<button class="wide gold" data-a="bank">✋ وقّف وخذ ${S.st} ${S.st===1?"نقطة":"نقاط"}</button>`:""}`)}
+K.act.g=(v)=>{if(S.busy)return;S.busy=true;const n=S.deck.pop()||(newDeck(),S.deck.pop());const d=Math.sign(n[0]-S.c[0]);const ok=d!==0&&d===+v;
+ document.querySelector(".pc.back").outerHTML=card(n,true);K.fx(ok?"good":"bad");
+ setTimeout(()=>{S.busy=false;S.h.push(n);S.c=n;if(ok){S.st++;draw()}else{const lost=S.st;S.st=0;endTurn(`<h2 class="c" style="color:var(--bad)">${d===0?"نفس الرقم!":"غلط!"} ${lost?`راحت ${lost} 💸`:""}</h2>`)}},650)};
+K.act.bank=()=>{K.add(K.turn,S.st);endTurn(`<h2 class="c" style="color:var(--ok)">ذكي! أخذت ${S.st} 💰</h2>`)};
+function endTurn(msg){S.k++;const last=S.k>=total();
+ K.show(`${K.gamebar(`دور ${S.k} من ${total()}`)}${msg}<div class="cards">${card(S.c)}</div>${K.sb()}<button class="go" data-a="${last?"fin":"nx"}">${last?"النتيجة 🏆":"اللي بعده ←"}</button>`)}
+K.act.nx=()=>{K.nextTurn();deal()};K.act.fin=()=>K.end();
+
+</script>
+</body>
+</html>
