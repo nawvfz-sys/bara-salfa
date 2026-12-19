@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ffc93c">
-<title>برا السالفة</title>
-<meta name="description" content="لعبة برا السالفة للجلسات: غرفة بكود واحد، كل واحد يشوف دوره ويصوت من جواله.">
+<title>الدخيل</title>
+<meta name="description" content="لعبة الدخيل للجلسات: غرفة بكود واحد، كل واحد يشوف دوره ويصوت من جواله.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,7 +77,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="../shared/fx.js"></script>
 </head>
 <body>
-<main id="app"><div class="hero"><h1>برا السالفة</h1><p class="mute">جاري التحميل…</p></div></main>
+<main id="app"><div class="hero"><h1>الدخيل</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
@@ -162,7 +162,7 @@ setInterval(()=>{if(!isHost&&st&&view==="room"){lastResync=0;resync()}},4000);
 
 // ===== محرك المضيف =====
 function newHost(name){
-  code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("برا السالفة · غرفة جديدة");
+  code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("الدخيل · غرفة جديدة");
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,players:[{pid:me.pid,name}],names:{[me.pid]:name},inRound:[],cat:-1,word:-1,out:null,ready:{},votes:{},guess:null,options:[],scores:{},delta:{},caught:null};
 }
 function commit(){
@@ -191,7 +191,7 @@ function removeP(p){
     else if(H.phase==="vote"&&H.inRound.every(x=>H.votes[x]))reveal();}
 }
 function startRound(c){
-window.FX&&FX.track&&FX.track("برا السالفة · بدأ اللعب",H.code);
+window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب",H.code);
   const [cc,w]=pickWord(c);c=cc;
   H.round++;H.cat=c;H.word=w;H.inRound=H.players.map(x=>x.pid);H.out=H.inRound[rnd(H.inRound.length)];
   H.ready={};H.votes={};H.guess=null;H.options=[];H.delta={};H.caught=null;H.phase="roles";commit();
@@ -229,7 +229,7 @@ function enterLocal(){
   if(!P)lNew();P.shown=false;P.peek=null;
   if(!P.players.length)ls.get("bs_local_names",[]).forEach(addName);
   if(P.players.length<3||!P.round&&P.phase!=="pick")P.phase="setup";
-  view="local";lSave();wake();window.FX&&FX.track&&FX.track("برا السالفة · جوال واحد");
+  view="local";lSave();wake();window.FX&&FX.track&&FX.track("الدخيل · جوال واحد");
 }
 function localAdd(){const el=$("lName");if(!el)return;let err="";String(el.value).split(/[،,\n]+/).forEach(n=>{err=addName(n)||err});
   ls.set("bs_local_names",P.players.map(x=>x.name));P.err=err;lSave();const n=$("lName");n&&n.focus()}
@@ -237,7 +237,7 @@ function lStart(c){
   const [cc,w]=pickWord(c);
   P.round++;P.cat=cc;P.word=w;P.inRound=P.players.map(x=>x.pid);P.out=P.inRound[rnd(P.inRound.length)];P.starter=P.inRound[rnd(P.inRound.length)];
   P.votes={};P.guess=null;P.options=[];P.delta={};P.caught=null;P.phase="pass";P.i=0;P.shown=false;P.peek=null;
-  window.FX&&FX.track&&FX.track("برا السالفة · بدأ اللعب","local"+Date.now());lSave();
+  window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب","local"+Date.now());lSave();
 }
 function localClick(b,id,d){
   const a=d.l;if(!a)return false;
@@ -260,7 +260,7 @@ function localClick(b,id,d){
 }
 function lHeader(){const s=P;return`<div class="top"><span class="tag">📱 جوال واحد</span>${s.round&&s.phase!=="setup"&&s.phase!=="pick"?`<span class="tag">الجولة ${s.round} · ${CATS[s.cat].n}</span>`:""}</div>`}
 function lRole(p,next){const s=P,isOut=s.out===p,nm=esc(lName(p));return`
-${isOut?`<div class="card reveal out pop"><div><p>${nm}</p><div class="big">أنت برا السالفة</div><p>الفئة: <b>${CATS[s.cat].n}</b></p><p class="mute">اندمج معهم وحاول تعرف الكلمة.</p></div></div>`
+${isOut?`<div class="card reveal out pop"><div><p>${nm}</p><div class="big">أنت الدخيل</div><p>الفئة: <b>${CATS[s.cat].n}</b></p><p class="mute">اندمج معهم وحاول تعرف الكلمة.</p></div></div>`
 :`<div class="card reveal pop"><div><p class="mute">${nm} · ${CATS[s.cat].n}</p><div class="big">${esc(CATS[s.cat].w[s.word])}</div><p class="mute">أنت جوا السالفة. لا تفضحها!</p></div></div>`}
 <button class="go" data-l="hide">${next}</button>`}
 function lAsk(p,sub){const nm=esc(lName(p));return`<div class="card reveal" data-l="show"><div><p class="mute">عطوا الجوال لـ</p><div class="big">${nm}</div><p class="mute">${sub||`${nm}، تأكد ما أحد يشوف الشاشة، واضغط هنا عشان تشوف دورك.`}</p></div></div>`}
@@ -289,12 +289,12 @@ ${s.shown?lRole(p,nx?`خبّيته، مرّر الجوال لـ ${esc(lName(nx))
 <button class="go" data-l="toVote">يلا نصوت</button>
 <div class="card"><h2>نسيت دورك؟</h2><p class="mute">اضغط اسمك وشوفه بروحك.</p><div class="chips">${s.inRound.map(p=>`<button data-l="peek" data-p="${esc(p)}">${esc(lName(p))}</button>`).join("")}</div></div>`}
   if(s.phase==="vote"){const v=s.inRound[s.i];return`${lHeader()}
-<div class="card" style="text-align:center"><p class="mute">الجوال عند</p><div class="big" style="font-size:44px">${esc(lName(v))}</div><p class="mute">صوتك سري. مين برا السالفة برأيك؟</p></div>
+<div class="card" style="text-align:center"><p class="mute">الجوال عند</p><div class="big" style="font-size:44px">${esc(lName(v))}</div><p class="mute">صوتك سري. مين الدخيل برأيك؟</p></div>
 <div class="picks">${s.inRound.filter(p=>p!==v).map(p=>`<button data-l="vote" data-p="${esc(p)}">${esc(lName(p))}</button>`).join("")}</div>
 <p class="mute" style="text-align:center">صوّت ${s.i} من ${s.inRound.length}</p>
 ${s.i>0?`<button class="wide link" data-l="vBack">رجوع، أبي أعيد صوت ${esc(lName(s.inRound[s.i-1]))}</button>`:""}`}
   if(s.phase==="reveal"){const {cnt,mx}=tally(s),outN=esc(lName(s.out)),done=s.guess!=null;return`${lHeader()}
-<div class="card out pop" style="text-align:center"><p>برا السالفة كان</p><div class="big" style="font-size:52px">${outN}</div><p><b>${s.caught?"انكشف!":"نجا، ما جاب أكثر الأصوات"}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
+<div class="card out pop" style="text-align:center"><p>الدخيل كان</p><div class="big" style="font-size:52px">${outN}</div><p><b>${s.caught?"انكشف!":"نجا، ما جاب أكثر الأصوات"}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
 ${!done?`<div class="card"><h2>عطوا الجوال لـ ${outN}</h2><p class="mute">${outN}، خمّن الكلمة. الفئة ${CATS[s.cat].n}:</p><div class="chips">${s.options.map(i=>`<button data-l="guess" data-g="${i}">${esc(CATS[s.cat].w[i])}</button>`).join("")}</div><button class="wide link" data-l="skip">تخطّى التخمين</button></div>`
 :`<div class="card pop" style="text-align:center"><h2>${s.guess===s.word?"خمّنها صح!":s.guess<0?"ما خمّن":"خمّن غلط"}</h2>${s.guess>=0?`<p>اختار: <b>${esc(CATS[s.cat].w[s.guess])}</b></p>`:""}</div>`}
 <div class="card"><h2>الأصوات</h2>${s.inRound.map(p=>`<div class="bar"><b>${esc(lName(p))}</b><span class="${p===s.out?"hit":""}" style="width:${mx?Math.max(3,cnt[p]/mx*65):3}%"></span><i>${cnt[p]}</i></div>`).join("")}
@@ -308,20 +308,20 @@ let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
 const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M20 20h120a14 14 0 0 1 14 14v50a14 14 0 0 1-14 14H70l-26 22 4-22H20A14 14 0 0 1 6 84V34a14 14 0 0 1 14-14z" fill="#fff"/><path d="M150 58h50a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-8l3 18-22-18h-23a12 12 0 0 1-12-12V70a12 12 0 0 1 12-12z" fill="#e2462f"/></g><g fill="#1d1a16"><circle cx="50" cy="59" r="8"/><circle cx="80" cy="59" r="8"/><circle cx="110" cy="59" r="8"/></g><text x="176" y="106" font-family="Lalezar,sans-serif" font-size="46" text-anchor="middle" fill="#fff">؟</text></svg>`;
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
-const pointsHtml=`<ul style="padding-inline-start:20px;margin:6px 0"><li>جوا السالفة وصوّت على برا السالفة: <b>+1</b></li><li>برا السالفة ما انكشف: <b>+2</b></li><li>برا السالفة خمّن الكلمة: <b>+2</b></li></ul>`;
+const pointsHtml=`<ul style="padding-inline-start:20px;margin:6px 0"><li>جوا السالفة وصوّت على الدخيل: <b>+1</b></li><li>الدخيل ما انكشف: <b>+2</b></li><li>الدخيل خمّن الكلمة: <b>+2</b></li></ul>`;
 
 function vHome(){const last=ls.get("bs_last",null),hs=ls.get("bs_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
-<div class="hero pop">${logo}<h1>برا السالفة</h1><p class="mute">كل واحد من جواله. واحد بس ما يدري وش السالفة.</p></div>
+<div class="hero pop">${logo}<h1>الدخيل</h1><p class="mute">كل واحد من جواله. واحد بس ما يدري وش السالفة.</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 <button class="wide" id="bLocal">${P&&P.round?"📱 كمّل لعبة الجوال الواحد":"📱 جوال واحد للكل، بدون نت"}</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
 <div class="card"><h2>طريقة اللعب</h2><ol style="padding-inline-start:20px;margin:6px 0">
 <li>المضيف يسوي غرفة ويعطيكم الكود، وكل واحد يدخل من جواله باسمه.</li>
-<li>المضيف يختار الفئة، وكل جوال يطلع فيه الكلمة، إلا واحد يطلع له «أنت برا السالفة».</li>
+<li>المضيف يختار الفئة، وكل جوال يطلع فيه الكلمة، إلا واحد يطلع له «أنت الدخيل».</li>
 <li>تسولفون جولتين، كل واحد يقول كلمة لها علاقة، وبعدها كل واحد يضغط «جاهز».</li>
-<li>لما الكل يجهز، تصوتون من جوالاتكم على مين برا السالفة.</li>
-<li>ينكشف برا السالفة، ويحاول يخمن الكلمة من 8 خيارات.</li></ol>
+<li>لما الكل يجهز، تصوتون من جوالاتكم على مين الدخيل.</li>
+<li>ينكشف الدخيل، ويحاول يخمن الكلمة من 8 خيارات.</li></ol>
 <h2 style="margin-top:12px">جوال واحد؟</h2><p>ما عندكم نت كلكم؟ اختاروا «جوال واحد للكل»، اكتبوا أسماءكم، والجوال يدور عليكم: كل واحد يشوف دوره ويخبيه ويمرره للي بعده، وبعدين تصوتون بنفس الجوال.</p>
 <h2 style="margin-top:12px">النقاط</h2>${pointsHtml}</div>`}
 
@@ -358,7 +358,7 @@ ${isHost?catPicker():`<div class="card wait"><div class="big" style="font-size:3
 function hostEnd(){return isHost?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
 function roleCard(){const s=st,isOut=s.out===me.pid;return isOut?`
-<div class="card reveal out pop" id="tapHide"><div><div class="big">أنت برا السالفة</div><p>الفئة: <b>${CATS[s.cat].n}</b></p><p class="mute">اندمج معهم وحاول تعرف الكلمة. اضغط عشان تخفي.</p></div></div>`:`
+<div class="card reveal out pop" id="tapHide"><div><div class="big">أنت الدخيل</div><p>الفئة: <b>${CATS[s.cat].n}</b></p><p class="mute">اندمج معهم وحاول تعرف الكلمة. اضغط عشان تخفي.</p></div></div>`:`
 <div class="card reveal pop" id="tapHide"><div><p class="mute">${CATS[s.cat].n}</p><div class="big">${esc(CATS[s.cat].w[s.word])}</div><p class="mute">أنت جوا السالفة. اضغط عشان تخفي.</p></div></div>`}
 
 function vRoles(){const s=st,inr=s.inRound.includes(me.pid),r=s.round,n=s.inRound.filter(p=>s.ready[p]).length;
@@ -371,14 +371,14 @@ ${isHost?`<button class="wide link" id="bForce">كمّل للتصويت بدون
 
 function vVote(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.votes[p]).length,mine=s.votes[me.pid]||L.voteSent[r];
 if(!inr)return`${header()}<div class="card wait"><p class="mute dots">يصوتون الحين</p></div>`;return`${header()}
-<h2>مين برا السالفة؟</h2><p class="mute">اختار واحد. تقدر تغير صوتك لين يصوت الكل.</p>
+<h2>مين الدخيل؟</h2><p class="mute">اختار واحد. تقدر تغير صوتك لين يصوت الكل.</p>
 <div class="picks">${s.inRound.filter(p=>p!==me.pid).map(p=>`<button data-vote="${esc(p)}" class="${mine===p?"on":""}">${esc(nameOf(p))}</button>`).join("")}</div>
 <div class="card wait"><p class="mute dots">صوّت ${n} من ${s.inRound.length}</p></div>
 ${playersCard(p=>s.votes[p])}
 ${isHost?`<button class="wide link" id="bForce">اكشف بالأصوات اللي وصلت</button>`:""}`}
 
 function vReveal(){const s=st,{cnt,mx}=tally(s),r=s.round,outN=esc(nameOf(s.out)),done=s.guess!=null;return`${header()}
-<div class="card out pop" style="text-align:center"><p>برا السالفة كان</p><div class="big" style="font-size:52px">${outN}${s.out===me.pid?" (أنت)":""}</div><p><b>${s.caught?"انكشف!":"نجا، ما جاب أكثر الأصوات"}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
+<div class="card out pop" style="text-align:center"><p>الدخيل كان</p><div class="big" style="font-size:52px">${outN}${s.out===me.pid?" (أنت)":""}</div><p><b>${s.caught?"انكشف!":"نجا، ما جاب أكثر الأصوات"}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
 ${!done?(s.out===me.pid?`<div class="card"><h2>خمّن الكلمة</h2><p class="mute">الفئة ${CATS[s.cat].n}. اختار وحدة:</p><div class="chips">${s.options.map(i=>`<button data-guess="${i}" ${L.guessSent[r]!=null?"disabled":""}>${esc(CATS[s.cat].w[i])}</button>`).join("")}</div></div>`:`<div class="card wait"><p class="mute dots">ننتظر ${outN} يخمّن الكلمة</p></div>`)
 :`<div class="card pop" style="text-align:center"><h2>${s.guess===s.word?"خمّنها صح!":s.guess<0?"ما خمّن":"خمّن غلط"}</h2>${s.guess>=0?`<p>اختار: <b>${esc(CATS[s.cat].w[s.guess])}</b></p>`:""}</div>`}
 <div class="card"><h2>الأصوات</h2>${s.inRound.map(p=>`<div class="bar"><b>${esc(nameOf(p))}</b><span class="${p===s.out?"hit":""}" style="width:${mx?Math.max(3,cnt[p]/mx*65):3}%"></span><i>${cnt[p]}</i></div>`).join("")}
@@ -403,7 +403,7 @@ let wl=null;async function wake(){try{wl=await navigator.wakeLock?.request("scre
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&view==="room")wake()});
 
 function enterAsHost(){view="room";connect();commit();wake()}
-function enterAsPlayer(c){window.FX&&FX.track&&FX.track("برا السالفة · لاعب دخل غرفة",c);
+function enterAsPlayer(c){window.FX&&FX.track&&FX.track("الدخيل · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
   const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("bs_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);
@@ -423,7 +423,7 @@ app.addEventListener("click",e=>{
   if(view==="local"&&localClick(b,id,d))return;
   if(id==="bJoin"){code=null;return go("join")}
   if(id==="bResume"){const last=ls.get("bs_last",null);if(!last)return;if(last.host){H=ls.get("bs_host",null);if(!H)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code)}return}
-  if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب برا السالفة، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
+  if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب الدخيل، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
   if(d.kick&&isHost){removeP(d.kick);return commit()}
   if(d.cat!=null&&isHost)return startRound(+d.cat);
   if(id==="tapShow"){L.seen[r]="show";return render()}
