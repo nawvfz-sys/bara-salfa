@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffb347">
+<title>لفّها · تجربة</title>
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/fx.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--bg:#ffb347;--acc:#e63946;--bgd:#2a1a05}
+.wheelw{position:relative;width:min(88vw,420px);aspect-ratio:1;margin:14px auto 6px}
+.wheelw svg.w{width:100%;height:100%;transition:transform 4.2s cubic-bezier(.12,.75,.12,1);filter:drop-shadow(5px 5px 0 var(--line))}
+.ptr{position:absolute;top:-14px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid var(--line);z-index:2}
+.hub{position:absolute;inset:0;margin:auto;width:22%;height:22%;border-radius:50%;background:var(--card);border:4px solid var(--line);display:grid;place-items:center;font-size:30px}
+.ch{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(24px,7vw,34px);line-height:1.35;text-align:center}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../../shared/fx.js"></script>
+<script src="../kit.js"></script>
+<script>
+const CH=["قلّد صوت حيوان، والباقين يخمنون وش هو","قل ٥ دول تبدأ بحرف الميم في ١٠ ثواني","قلّد واحد من الموجودين، وهم يخمنون مين","ارسم شي على ورقة بعيون مسكرة، وخلهم يخمنون","قل اسم ٣ مسلسلات سعودية في ٥ ثواني","تكلم ٣٠ ثانية عن الطماطم بدون ما توقف","اختار واحد يسوي لك قهوة الجلسة 😄","قل جملة كاملة بدون حرف الألف","غنّ مطلع أغنية والباقين يكملون","قل ٥ أكلات تبدأ بحرف الكاف","احكِ موقف صار لك وطلع مضحك","عِد من ٢٠ لين ١ بأسرع ما تقدر","قل اسم كل اللي بالجلسة بالعكس من آخر واحد","قلّد مذيع نشرة أخبار يعلن خبر عن الجلسة","سوّ وجه زعلان ٣٠ ثانية بدون ما تضحك","قل ٤ ماركات سيارات في ٥ ثواني","اشرح كيف تسوي كبسة في ٢٠ ثانية","قل ٣ أمثال شعبية","مثّل إنك تبيع مكيف على الحاضرين","تكلّم بالفصحى لين يجي دورك مرة ثانية","قل اسم ٦ أندية سعودية في ١٠ ثواني","اختار أحد وقول له ميزة حلوة فيه","سوّ تحدي: ٥ دقايق ما تمسك جوالك","قل الحروف الأبجدية الإنجليزية بالعكس من Z لين T","أعطِ الجلسة لغز، وإذا ما حلوه تاخذ نقطة","قلّد ضحكة واحد من الموجودين","قل ٥ أشياء تلقاها في المطبخ في ٥ ثواني","سوّي إعلان عن الاستراحة في ١٥ ثانية","قل كلمة تبدأ بآخر حرف من اسم اللي جنبك","اسأل سؤال للجلسة، وأول واحد يجاوب ياخذ النقطة بدالك","مثّل مشهد من مسلسل مشهور والباقين يخمنون","قل ٥ مدن سعودية في ٥ ثواني","تكلّم بصوت كرتون لين الدور الجاي","سمّ ٥ فواكه لونها أصفر أو أخضر","وصّف أكلة والباقين يخمنونها بدون ما تقول اسمها","قل ٣ كلمات إنجليزية تبدأ بحرف S تُستخدم كل يوم","قلّد شخصية كرتونية مشهورة","قل جملة فيها ٥ كلمات تبدأ بنفس الحرف","سوّ ١٠ ضغط (أو حط تحدي بداله يختاره الجماعة)"];
+let S={};
+K.game({id:"liffha",title:"لفّها",emoji:"🎡",tag:"للبث",min:2,
+ how:["اكتبوا أسماءكم، وكل اسم يصير قطعة في العجلة.","اضغط لفّها، والعجلة توقف على واحد منكم.","يطلع له تحدي خفيف، إذا سواه ياخذ نقطة.","حطّوا الجوال على التلفزيون عشان يشوفها الكل."],
+ settings:[{k:"mode",label:"وش يطلع؟",opts:[["ch","اسم + تحدي"],["name","اسم بس (للقرعة)"]],def:"ch"},
+  {k:"rounds",label:"كم لفّة",opts:[[10,"١٠"],[20,"٢٠"],[0,"بلا حد"]],def:10}],
+ start(){S={r:0,rot:0,deck:K.deck("liffha",CH)};draw()}});
+function wheel(){const n=K.P.length,a=360/n,R=100;let g="";
+ K.P.forEach((p,i)=>{const s=(i*a-90-a/2)*Math.PI/180,e=((i+1)*a-90-a/2)*Math.PI/180;
+  const x1=R+R*Math.cos(s),y1=R+R*Math.sin(s),x2=R+R*Math.cos(e),y2=R+R*Math.sin(e);
+  const mid=(i*a-90)*Math.PI/180,tx=R+R*.62*Math.cos(mid),ty=R+R*.62*Math.sin(mid);
+  g+=`<path d="M${R} ${R}L${x1} ${y1}A${R} ${R} 0 ${a>180?1:0} 1 ${x2} ${y2}Z" fill="${K.color(i)}" stroke="var(--line)" stroke-width="2.5"/>
+  <text x="${tx}" y="${ty}" fill="#fff" font-size="${n>8?9:12}" font-weight="800" font-family="Tajawal" text-anchor="middle" dominant-baseline="middle" transform="rotate(${i*a} ${tx} ${ty})">${K.esc(p.n.slice(0,12))}</text>`});
+ return `<div class="wheelw"><div class="ptr"></div><svg class="w" id="wh" viewBox="-4 -4 208 208" style="transform:rotate(${S.rot}deg)"><circle cx="100" cy="100" r="102" fill="var(--line)"/>${g}</svg><div class="hub">🎡</div></div>`}
+function draw(msg){const lim=+K.cfg.rounds;
+ K.show(`${K.gamebar(lim?`لفّة ${S.r} من ${lim}`:`لفّة ${S.r}`)}${K.sb({noTurn:1})}${wheel()}<div id="out">${msg||""}</div>
+ <button class="go" data-a="spin" id="sp">${S.r?"لفّها مرة ثانية 🎡":"لفّها 🎡"}</button>`)}
+K.act.spin=(v,b)=>{if(S.busy)return;S.busy=true;b.disabled=true;document.getElementById("out").innerHTML="";S.r++;
+ const n=K.P.length,a=360/n,win=K.rnd(n);const target=360-win*a+(Math.random()-.5)*a*.7;
+ S.rot=S.rot-(S.rot%360)+360*6+target;const w=document.getElementById("wh");w.style.transform=`rotate(${S.rot}deg)`;
+ let t=0;const tick=setInterval(()=>{K.fx("tap");if(++t>14)clearInterval(tick)},230);
+ setTimeout(()=>{S.busy=false;S.win=win;K.fx("drum");K.buzz(60);show(win)},4300)};
+function show(i){const p=K.P[i];const lim=+K.cfg.rounds;const last=lim&&S.r>=lim;
+ if(K.cfg.mode==="name"){document.getElementById("out").innerHTML=`<div class="card c"><div class="mute">طلعت على</div><div class="huge" style="color:${K.color(i)}">${K.esc(p.n)}</div></div>`;
+  const sp=document.getElementById("sp");sp.disabled=false;if(last){sp.dataset.a="toHome";sp.textContent="خلصنا ✓"}return}
+ S.ch=S.deck.next();
+ document.getElementById("out").innerHTML=`<div class="card c"><div class="mute">طلعت على <b style="color:${K.color(i)}">${K.esc(p.n)}</b></div><div class="ch">${K.esc(S.ch)}</div>
+ <div class="grid2"><button class="ok" data-a="did" data-v="1">سواها ✓ +١</button><button data-a="did" data-v="0">ما سواها</button></div></div>`;
+ document.getElementById("sp").remove()}
+K.act.did=(v)=>{if(v==="1")K.add(S.win,1);const lim=+K.cfg.rounds;if(lim&&S.r>=lim)return K.end();draw()};
+K.act.fin=()=>K.end();
+
+</script>
+</body>
+</html>

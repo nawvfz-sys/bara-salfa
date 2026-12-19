@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#2ec4b6">
+<title>وين الخاتم؟ · تجربة</title>
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/fx.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--bg:#2ec4b6;--acc:#ff6b35;--bgd:#0f2a28}
+.stage{position:relative;height:200px;margin:18px 0 8px}
+.cup{position:absolute;bottom:0;display:grid;justify-items:center;transition:left var(--sp,.4s) ease-in-out,transform var(--sp,.4s) ease-in-out;cursor:pointer;touch-action:manipulation}
+.cup .shell{width:100%;transition:transform .35s cubic-bezier(.3,1.4,.5,1);position:relative;z-index:2;filter:drop-shadow(4px 4px 0 var(--line))}
+.cup.lift .shell{transform:translateY(-70px) rotate(-8deg)}
+.cup .ring{position:absolute;bottom:4px;font-size:34px;z-index:1;opacity:0}
+.cup.has .ring{opacity:1}
+.cup.arcU{transform:translateY(-26px)}.cup.arcD{transform:translateY(18px) scale(.94)}
+.cup.pickable:hover .shell{transform:translateY(-6px)}
+.cup.bad .shell{animation:fxShake .4s both}
+.lvl{display:flex;justify-content:center;gap:6px;margin-top:4px}
+.lvl i{width:12px;height:12px;border-radius:50%;border:2px solid var(--line);background:var(--soft)}.lvl i.on{background:var(--acc)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../../shared/fx.js"></script>
+<script src="../kit.js"></script>
+<script>
+const CUP=`<svg viewBox="0 0 100 110"><path d="M12 104C14 66 22 34 34 22C42 14 58 14 66 22C78 34 86 66 88 104Z" fill="var(--acc)" stroke="var(--line)" stroke-width="5" stroke-linejoin="round"/><path d="M8 104h84" stroke="var(--line)" stroke-width="7" stroke-linecap="round"/><path d="M22 74h56" stroke="#fff" stroke-opacity=".7" stroke-width="7" stroke-linecap="round"/><path d="M26 60h48" stroke="var(--gold)" stroke-width="5" stroke-linecap="round"/><circle cx="50" cy="15" r="7" fill="var(--gold)" stroke="var(--line)" stroke-width="4"/></svg>`;
+const SPEED={1:[520,6],2:[380,9],3:[260,13]};
+let S={};
+K.game({id:"khatim",title:"وين الخاتم؟",emoji:"💍",tag:"ركّز",min:1,
+ how:["الخاتم يتخبى تحت واحد من الفناجيل قدامكم.","الفناجيل تتلخبط، وعيونكم عليها.","اللي عليه الدور يضغط الفنجال اللي يظنه، وإذا صاب ياخذ نقطة.","كل ما صبتوا، الجولة الجاية تصير أسرع وفيها خلط أكثر."],
+ settings:[{k:"cups",label:"عدد الفناجيل",opts:[[3,"٣"],[4,"٤"],[5,"٥"]],def:3},
+  {k:"speed",label:"السرعة بالبداية",opts:[[1,"هادي"],[2,"سريع"],[3,"مجنون"]],def:1},
+  {k:"rounds",label:"كم دور لكل لاعب",opts:[[3,"٣"],[5,"٥"],[7,"٧"]],def:5}],
+ start(){S={lvl:0,turns:0};turnStart()}});
+function total(){return K.cfg.rounds*K.P.length}
+function stageHtml(n){const w=100/n;return `<div class="stage" id="stage">${Array.from({length:n},(_,i)=>`<div class="cup" data-cup="${i}" style="left:${i*w+w*.1}%;width:${w*.8}%"><div class="ring">💍</div><div class="shell">${CUP}</div></div>`).join("")}</div>`}
+function turnStart(){
+ const n=+K.cfg.cups;S.n=n;S.slot=[...Array(n).keys()];S.ring=K.rnd(n);S.lock=true;
+ const lv=Math.min(5,S.lvl);
+ K.show(`${K.gamebar(`دور ${S.turns+1} من ${total()}`)}${K.sb()}${K.turnLine()}
+ ${stageHtml(n)}<div class="lvl">${[0,1,2,3,4].map(i=>`<i class="${i<lv?"on":""}"></i>`).join("")}</div>
+ <p class="c mute" id="msg">ركّزوا على الخاتم…</p><div id="btns"><button class="go" data-a="go">خبّه ولخبطها 🔀</button></div>`);
+ const c=cupEl(S.ring);c.classList.add("has","lift");S.lock=true;
+}
+const cupEl=i=>document.querySelector(`.cup[data-cup="${i}"]`);
+function place(){const w=100/S.n;S.slot.forEach((s,i)=>{cupEl(i).style.left=(s*w+w*.1)+"%"})}
+K.act.go=()=>{document.getElementById("btns").innerHTML="";const c=cupEl(S.ring);c.classList.remove("lift");
+ const [base,cnt]=SPEED[K.cfg.speed];const ms=Math.max(140,base-S.lvl*45),swaps=cnt+S.lvl*2;
+ document.getElementById("stage").style.setProperty("--sp",ms+"ms");document.querySelectorAll(".cup").forEach(e=>e.style.setProperty("--sp",ms+"ms"));
+ document.getElementById("msg").textContent="عينك عليه 👀";
+ setTimeout(()=>{c.classList.remove("has");let k=0;
+  const step=()=>{document.querySelectorAll(".cup").forEach(e=>e.classList.remove("arcU","arcD"));
+   if(k++>=swaps){setTimeout(ready,ms);return}
+   const a=K.rnd(S.n);let b=K.rnd(S.n-1);if(b>=a)b++;
+   const ia=S.slot.indexOf(S.slot[a]);// cups a,b are cup ids
+   [S.slot[a],S.slot[b]]=[S.slot[b],S.slot[a]];cupEl(a).classList.add("arcU");cupEl(b).classList.add("arcD");place();K.fx("tap");
+   setTimeout(step,ms+30)};
+  step()},450)};
+function ready(){S.lock=false;document.querySelectorAll(".cup").forEach(e=>e.classList.add("pickable"));
+ document.getElementById("msg").innerHTML=`<b>${K.esc(K.cur().n)}</b>، وين الخاتم؟ اضغط الفنجال`}
+document.addEventListener("click",e=>{const c=e.target.closest(".cup.pickable");if(!c||S.lock)return;S.lock=true;
+ const i=+c.dataset.cup;document.querySelectorAll(".cup").forEach(x=>x.classList.remove("pickable"));
+ const ok=i===S.ring;c.classList.add("lift");if(!ok){c.classList.add("bad");setTimeout(()=>{const r=cupEl(S.ring);r.classList.add("has","lift")},500)}else c.classList.add("has");
+ if(ok){K.add(K.turn,1);S.lvl++}else{K.fx("bad");S.lvl=Math.max(0,S.lvl-1)}
+ S.turns++;
+ document.getElementById("msg").innerHTML=ok?`<b style="color:var(--ok)">صح! +١ لـ ${K.esc(K.cur().n)}</b>`:`<b style="color:var(--bad)">لا، الخاتم كان هنا</b>`;
+ document.querySelector(".sb").outerHTML=K.sb();
+ document.getElementById("btns").innerHTML=S.turns>=total()?`<button class="go" data-a="fin">النتيجة 🏆</button>`:`<button class="go" data-a="nxt">الدور اللي بعده ←</button>`;
+});
+K.act.nxt=()=>{K.nextTurn();turnStart()};
+K.act.fin=()=>K.end();
+
+</script>
+</body>
+</html>

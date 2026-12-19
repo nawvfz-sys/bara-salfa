@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#00c2a8">
+<title>احسبها · تجربة</title>
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/fx.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--bg:#00c2a8;--acc:#ff8a00;--bgd:#062320}
+.field{position:relative;aspect-ratio:4/3;background:var(--card);border:3px solid var(--line);border-radius:20px;box-shadow:5px 5px 0 var(--line);margin:10px 0;overflow:hidden}
+.field span{position:absolute;font-size:clamp(22px,6.5vw,40px);transform:translate(-50%,-50%);line-height:1}
+.field.cover::after{content:"؟";position:absolute;inset:0;display:grid;place-items:center;font:400 120px Lalezar;background:var(--soft);color:var(--acc)}
+.field.hl span.t{outline:3px solid var(--ok);border-radius:50%}
+.ask{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(30px,9vw,44px);text-align:center}
+.cnt{font-family:Lalezar,sans-serif;font-size:72px;text-align:center;color:var(--acc);line-height:1}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../../shared/fx.js"></script>
+<script src="../kit.js"></script>
+<script>
+const SETS=[["🐪","🐐","🐑"],["⚽","🏀","🎾"],["☕","🍵","🥤"],["🌴","🌵","🌳"],["🚗","🚕","🚙"],["🍎","🍏","🍊"],["⭐","🌙","☀️"],["🦅","🕊️","🦆"],["🔑","🔒","🗝️"],["💎","💍","👑"],["🐟","🐠","🐡"],["🎈","🎁","🎀"]];
+const LV={1:{min:4,max:8,d:3,ms:3500},2:{min:7,max:13,d:7,ms:3000},3:{min:11,max:19,d:12,ms:2500}};
+let S={};
+K.game({id:"ihsibha",title:"احسبها",emoji:"🔢",tag:"ركّز",min:1,
+ how:["تطلع أشكال كثيرة على الشاشة لثواني بسيطة، وبعدها تختفي.","يطلع لكم سؤال: كم واحد من هالشكل شفتوا؟","كل واحد يقول رقمه، أو يكتبه بورقة.","ينكشف العدد، والمضيف يختار مين جابه صح."],
+ settings:[{k:"lv",label:"الصعوبة",opts:[[1,"سهل"],[2,"متوسط"],[3,"صعب"]],def:2},{k:"n",label:"عدد الجولات",opts:[[5,"٥"],[10,"١٠"],[15,"١٥"]],def:10}],
+ start(){S={r:0};nr()}});
+function nr(){S.r++;const L=LV[K.cfg.lv];const set=SETS[K.rnd(SETS.length)];S.t=set[0];
+ S.c=L.min+K.rnd(L.max-L.min+1);const items=[];for(let i=0;i<S.c;i++)items.push(set[0]);for(let i=0;i<L.d;i++)items.push(set[1+K.rnd(2)]);
+ // أماكن على شبكة بدون تداخل
+ const cols=7,rows=5,cells=K.shuffle([...Array(cols*rows).keys()]).slice(0,items.length);
+ S.pos=K.shuffle(items).map((e,k)=>{const c=cells[k];return [e,(c%cols+.5+(Math.random()-.5)*.5)/cols*100,(Math.floor(c/cols)+.5+(Math.random()-.5)*.5)/rows*100]});
+ K.show(`${K.gamebar(`جولة ${S.r} من ${K.cfg.n}`)}${K.sb({noTurn:1})}<div class="ask">جاهزين؟ ركّزوا على كل شي 👀</div><div class="field cover" id="f"></div><button class="go" data-a="flash">ورّنا ⚡</button>`)}
+const fieldHtml=(hl)=>S.pos.map(([e,x,y])=>`<span class="${e===S.t?"t":""}" style="left:${x}%;top:${y}%">${e}</span>`).join("");
+K.act.flash=(v,b)=>{b.remove();const f=document.getElementById("f");f.classList.remove("cover");f.innerHTML=fieldHtml();document.querySelector(".ask").textContent="احفظوا!";K.fx("go");
+ setTimeout(()=>{f.classList.add("cover");f.innerHTML="";K.fx("alert");
+  document.querySelector(".ask").innerHTML=`كم ${S.t} شفتوا؟`;
+  f.insertAdjacentHTML("afterend",`<button class="go" data-a="rev">اكشف العدد</button>`)},LV[K.cfg.lv].ms)};
+K.act.rev=()=>{K.fx("drum");
+ K.show(`${K.gamebar(`جولة ${S.r} من ${K.cfg.n}`)}<div class="ask">كان فيه</div><div class="cnt">${S.c} ${S.t}</div><div class="field hl">${fieldHtml()}</div>${K.whoPick("got","مين جابها صح؟")}`)};
+K.act.got=(v)=>{if(v==="pick")K.picked().forEach(i=>K.add(i,1));if(S.r>=+K.cfg.n)K.end();else nr()};
+
+</script>
+</body>
+</html>
