@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff4dc">
 <title>ألعاب الاستراحة</title>
-<meta name="description" content="ست ألعاب جماعية للجلسات: برا السالفة، توب ١٠، المافيا، قول بس لا تقول، ولا كلمة، والجرس. غرفة بكود واحد وكل واحد من جواله.">
+<meta name="description" content="ست ألعاب جماعية للجلسات: الدخيل، توب ١٠، المافيا، قول بس لا تقول، مثّلها، والجرس. غرفة بكود واحد وكل واحد من جواله.">
 <link rel="icon" href="shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -102,7 +102,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 
 <nav class="grid" aria-label="الألعاب">
   <a class="g bara" href="bara/" data-k="bs">
-    <div><h2>برا السالفة</h2><p>الكل يعرف السالفة إلا واحد. اكشفوه قبل يعرفها.</p><div class="meta"><b>٣ لاعبين وأكثر</b><b>تصويت</b></div></div>
+    <div><h2>الدخيل</h2><p>الكل يعرف السالفة إلا واحد. اكشفوه قبل يعرفها.</p><div class="meta"><b>٣ لاعبين وأكثر</b><b>تصويت</b></div></div>
     <svg class="art" viewBox="0 0 220 150" aria-hidden="true" style="color:#1d1a16"><g stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M20 20h120a14 14 0 0 1 14 14v50a14 14 0 0 1-14 14H70l-26 22 4-22H20A14 14 0 0 1 6 84V34a14 14 0 0 1 14-14z" fill="#fff"/><path d="M150 58h50a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-8l3 18-22-18h-23a12 12 0 0 1-12-12V70a12 12 0 0 1 12-12z" fill="#e2462f"/></g><g fill="#1d1a16"><circle cx="50" cy="59" r="8"/><circle cx="80" cy="59" r="8"/><circle cx="110" cy="59" r="8"/></g><text x="176" y="106" font-family="Lalezar,sans-serif" font-size="46" text-anchor="middle" fill="#fff">؟</text></svg>
   </a>
   <a class="g top10" href="top10/" data-k="t10">
@@ -118,7 +118,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
     <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#1a1433" stroke-width="6" stroke-linejoin="round"><path d="M18 22h120a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H70l-28 24v-24H18A14 14 0 0 1 4 88V36a14 14 0 0 1 14-14z" fill="#fff"/><circle cx="160" cy="92" r="48" fill="#ff4d6d"/></g><path d="M126 92h68" stroke="#fff" stroke-width="12" stroke-linecap="round"/><g fill="#1a1433"><circle cx="46" cy="62" r="8"/><circle cx="78" cy="62" r="8"/><circle cx="110" cy="62" r="8"/></g></svg>
   </a>
   <a class="g wala" href="wala/" data-k="wk">
-    <div><h2>ولا كلمة</h2><p>مثّل اللي على جوالك وفريقك يخمّن، بس ولا كلمة!</p><div class="meta"><b>فريقين</b><b>تمثيل</b></div></div>
+    <div><h2>مثّلها</h2><p>مثّل اللي على جوالك وفريقك يخمّن، بس ولا كلمة!</p><div class="meta"><b>فريقين</b><b>تمثيل</b></div></div>
     <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="92" cy="78" r="58" fill="#fff"/><path d="M62 66q8-8 16 0M106 66q8-8 16 0" fill="none"/><path d="M70 104h44" fill="none"/><rect x="83" y="76" width="18" height="52" rx="9" fill="#ffc93c"/><rect x="150" y="18" width="62" height="46" rx="12" fill="#d7263d"/><path d="M164 32l34 18M198 32l-34 18" stroke="#fff"/></g></svg>
   </a>
   <a class="g jaras" href="jaras/" data-k="jr">
@@ -151,7 +151,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 // زر الدعم: حط رابط صفحتك في Ko-fi هنا. لو فاضي، الزر ما يطلع
 const KOFI="https://ko-fi.com/playestraha";
 (()=>{const a=document.getElementById("kofi");if(!KOFI)return;a.href=KOFI;a.classList.add("on");a.onclick=()=>FX.track("support-click")})();
-// روابط برا السالفة القديمة (الكود بعد #) تروح للعبة
+// روابط الدخيل القديمة (الكود بعد #) تروح للعبة
 if(/^#\d{5}$/.test(location.hash))location.replace("bara/"+location.hash);
 // لو عندك غرفة شغالة في لعبة، نوضح لك
 (()=>{const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
