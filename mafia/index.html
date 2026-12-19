@@ -240,7 +240,7 @@ window.FX&&FX.track&&FX.track("المافيا · بدأ اللعب",H.code);
   const roles={};shuffle(deck).forEach((r,i)=>roles[pool[i]]=r);
   H.game++;H.inGame=pool;H.alive={};pool.forEach(p=>H.alive[p]=1);
   H._s={roles,picks:{},tent:{},det:{},used:{},lastSave:{}};
-  H.done={};H.night=0;H.votes={};H.vk="";H.cands=null;H.revote=false;H.news=null;H.verdict=null;H.winner=null;H.reveal=null;H.silenced=null;
+  H.done={};H.night=0;H.votes={};H.vk="";H.cands=null;H.revote=false;H.news=null;H.verdict=null;H.winner=null;H.reveal=null;H.silenced=null;H.stopped=0;
   H.phase="roles";commit();
 }
 function checkWin(){
@@ -520,9 +520,9 @@ ${voteBars(v)}${godCard()}
 ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<button class="go" id="bNightGo">🌙 الليل</button>`):`<p class="mute dots" style="text-align:center">${s.winner?"شوفوا النتيجة":"ننتظر الليل"}</p>`}`}
 
 function vOver(){const s=st,w=s.winner,R=s.reveal||{},myT=inGameMe()?team(R[me.pid]):null;
-const title={m:"المافيا فازوا 🔪",t:"المواطنين فازوا 🎉",j:"المهرج فاز! ضحك عليكم 🤡"}[w]||"انتهت";
+const title={m:"المافيا فازوا 🔪",t:"المواطنين فازوا 🎉",j:"المهرج فاز! ضحك عليكم 🤡"}[w]||(s.stopped?"الهوست أنهى اللعبة":"انتهت");
 return`${header()}
-<div class="card pop ${w==="m"?"mteam":w==="j"?"jteam":"tteam"}" style="text-align:center"><div class="big" style="font-size:44px">${title}</div>${myT?`<p style="font-size:20px">${myT===w?"مبروك، فزت!":"خسرت هالمرة"}</p>`:""}</div>
+<div class="card pop ${w==="m"?"mteam":w==="j"?"jteam":w?"tteam":""}" style="text-align:center"><div class="big" style="font-size:44px">${title}</div>${myT&&w?`<p style="font-size:20px">${myT===w?"مبروك، فزت!":"خسرت هالمرة"}</p>`:""}</div>
 ${s.news&&s.phase==="over"&&!s.verdict?`<div class="card news">${newsLines(s.news).map(l=>`<p>${l}</p>`).join("")}</div>`:""}
 <h2>مين كان مين</h2>${playersCard(null,{only:s.inGame,nokick:true,role:p=>R[p]})}
 ${winsCard()}
@@ -543,7 +543,9 @@ function vOne(){const s=st,ph=s.phase;
   const p=q[0],nm=esc(nameOf(p)),t={roles:"توزيع الأدوار",night:"🌙 الليلة "+s.night,vote:(s.revote?"تعادل! تصويت ثاني":"التصويت السري")}[ph];
   return`${header()}<div class="card reveal ${ph==="night"?"night":""}" data-one="take" data-p="${esc(p)}"><div><p class="mute">${t}</p><p class="mute">عطوا الجوال لـ</p><div class="big">${nm}</div><p class="mute">${nm}، اضغط هنا لما يصير الجوال معك ومحد يشوف الشاشة.</p></div></div>
 <p class="mute" style="text-align:center">باقي ${q.length} من ${ph==="roles"?s.inGame.length:aliveIn().length}</p>`}
-function vRoom(){
+const INGAME=["roles","night","morning","vote","verdict"];
+function vRoom(){const h=vRoomIn();return h&&isHost&&H&&INGAME.includes(H.phase)&&!(H.one&&O.cur)?h+`<button class="wide link" id="bStop" style="margin-top:22px">⏹ إنهاء اللعبة الحين</button>`:h}
+function vRoomIn(){
   if(isHost&&H&&H.one&&["roles","night","vote"].includes(H.phase))return vOne();
   if(isHost&&H&&H.one){O.cur=null;me.pid=REAL}
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
@@ -605,6 +607,7 @@ app.addEventListener("click",e=>{
   if(d.sel){const sk=g+"_"+st.night,sel=L.sel[sk]=L.sel[sk]||{};sel[d.sel]=d.v;if(d.sel==="kill")send({k:"mpick",g,n:st.night,t:d.v});return render()}
   if(id==="bNight"){const sk=g+"_"+st.night,sel=L.sel[sk]||{},a={...sel};if(a.shoot==="-")delete a.shoot;delete a.sus;L.nightSent[sk]=a;send({k:"night",g,n:st.night,a});return render()}
   if(d.vote){if(!aliveMe())return;L.voteSent[st.vk]=d.vote;send({k:"vote",vk:st.vk,t:d.vote});return render()}
+  if(id==="bStop"&&isHost&&INGAME.includes(H.phase)){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ بتنتهي اللعبة وتنكشف الأدوار، اضغط مرة ثانية";return}H.winner=null;H.stopped=1;H.reveal={...(H._s?H._s.roles:{})};H.phase="over";return commit()}
   if(id==="bForce"&&isHost){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return forceNext()}
   if(id==="bSpeak"){return speak(["صباح الخير.",...newsLines(st.news).map(plain)].join(" "))}
   if(id==="bVote"&&isHost){startVote();return commit()}
