@@ -61,7 +61,7 @@ K.act.gIn=()=>{const p=K.P[S.i];
  K.show(`${K.gamebar(`سؤال ${S.r} من ${K.cfg.rounds}`)}<div class="card"><div class="q">${K.esc(S.q[0])}</div></div>
  <p class="c"><b>${K.esc(p.n)}</b>، اكتب تخمينك بالسر</p><input class="num" id="gv" inputmode="decimal" autocomplete="off" data-enter="gSave" placeholder="رقم">
  <button class="go" data-a="gSave">ثبّت تخميني 🔒</button>`);setTimeout(()=>document.getElementById("gv").focus(),80)};
-const toN=s=>parseFloat(String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[٫,،]/g,".").replace(/[^\d.\-]/g,""));
+const toN=s=>parseFloat(String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,،]/g,"").replace(/٫/g,".").replace(/[^\d.\-]/g,""));
 K.act.gSave=()=>{const v=toN(document.getElementById("gv").value);if(isNaN(v))return K.toast("اكتب رقم");S.g[S.i]=v;S.i++;K.buzz(30);
  if(S.i<K.P.length)ask();else reveal()};
 function reveal(){const a=S.q[1];const rows=K.P.map((p,i)=>({i,g:S.g[i],d:Math.abs(S.g[i]-a)})).sort((x,y)=>x.d-y.d);const best=rows[0].d;

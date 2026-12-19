@@ -13,7 +13,7 @@
 <link rel="stylesheet" href="../kit.css">
 <style>
 :root{--bg:#ffd23f;--acc:#3a86ff;--bgd:#231d05}
-.gr{display:grid;gap:6px;margin:10px 0;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:8px;box-shadow:5px 5px 0 var(--line)}
+.gr{max-width:640px;margin-inline:auto!important;display:grid;gap:6px;margin:10px 0;background:var(--card);border:3px solid var(--line);border-radius:20px;padding:8px;box-shadow:5px 5px 0 var(--line)}
 .gr button{overflow:hidden;aspect-ratio:1;min-height:0;padding:0;box-shadow:none;border-width:2px;border-radius:12px;display:grid;place-items:center;font-family:Tajawal,sans-serif;font-weight:800;line-height:1}
 .gr button.hit{background:var(--ok);color:#fff}.gr button.miss{background:var(--bad);color:#fff}.gr button.show{outline:4px solid var(--ok)}
 </style>
@@ -32,7 +32,7 @@ K.game({id:"mukhtalif",title:"وين المختلف؟",emoji:"🔍",tag:"ركّ�
 const total=()=>K.cfg.rounds*K.P.length;
 function pre(){K.show(`${K.gamebar(`دور ${S.k+1} من ${total()}`)}${K.sb()}${K.pass(K.cur().n,"go","خذ الجوال، أول ما تضغط يبدأ الوقت")}`)}
 K.act.go=()=>{const rnd=Math.floor(S.k/K.P.length);const n=Math.min(9,4+rnd);S.n=n;let pr=S.deck.next();if(Math.random()<.5)pr=[pr[1],pr[0]];S.pr=pr;S.odd=K.rnd(n*n);S.t0=performance.now();S.done=false;
- const len=Math.max([...pr[0]].length,[...pr[1]].length),emo=/\p{Extended_Pictographic}/u.test(pr[0]);const fs=Math.max(12,Math.floor(Math.min(300,innerWidth*.78)/n/(emo?1.6:Math.max(1.2,len*.62))));
+ const len=Math.max([...pr[0]].length,[...pr[1]].length),emo=/\p{Extended_Pictographic}/u.test(pr[0]);const fs=Math.max(12,Math.floor((Math.min(innerWidth-32,640)-16)/n*(emo?.55:Math.min(.7,1.15/len))));
  K.show(`${K.gamebar(`دور ${S.k+1} من ${total()}`)}${K.turnLine("يدوّر")}${K.tbar()}<div class="gr" style="grid-template-columns:repeat(${n},1fr)">${Array.from({length:n*n},(_,i)=>`<button type="button" data-a="tap" data-v="${i}" style="font-size:${fs}px">${K.esc(i===S.odd?pr[1]:pr[0])}</button>`).join("")}</div><div id="res"></div>`);
  K.timer(+K.cfg.tm,()=>fin(-1))};
 K.act.tap=(v)=>{if(!S.done)fin(+v)};

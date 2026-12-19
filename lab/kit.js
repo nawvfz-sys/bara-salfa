@@ -30,7 +30,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-a]");if(!b
 document.addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input[data-enter]")){e.preventDefault();const f=K.act[e.target.dataset.enter];f&&f(e.target.value,e.target)}});
 
 /* شريط أعلى الشاشة */
-K.topbar=(right)=>`<div class="top"><a href="../index.html">‹ ألعاب التجربة</a>${right||`<button type="button" data-a="snd">${window.FX&&!FX.on?"🔇":"🔊"}</button>`}</div>`;
+const BK=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg>`;
+K.topbar=(right)=>`<div class="top"><a href="../index.html">${BK}ألعاب التجربة</a>${right||`<button type="button" data-a="snd">${window.FX&&!FX.on?"🔇":"🔊"}</button>`}</div>`;
 K.act.snd=(v,b)=>{if(!window.FX)return;FX.on=!FX.on;localStorage.setItem("games_sound",FX.on?"1":"0");b.textContent=FX.on?"🔊":"🔇"};
 K.gamebar=(info)=>`<div class="top"><button type="button" data-a="quit">✕ إنهاء</button><span class="tag">${info||""}</span></div>`;
 K.act.quit=(v,b)=>{if(b.dataset.sure){K.stopTimer();K.end()}else{b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="✕ إنهاء"}},2500)}};
