@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#d9b48f">
+<title>الفنجال المالح · تجربة</title>
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/fx.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--bg:#d9b48f;--acc:#8b3a1a;--bgd:#22170f}
+.tray{max-width:460px;margin-inline:auto!important;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.tray.c5{grid-template-columns:repeat(5,1fr)}
+.fj{aspect-ratio:1;border-radius:18px;font-size:clamp(30px,9vw,46px);display:grid;place-items:center;padding:0;min-height:0}
+.fj.gone{visibility:hidden}
+.fj.salt{background:var(--bad);animation:fxShake .4s both}
+.fj.mark{background:var(--gold)}
+.fj.safe{background:var(--ok);transform:scale(.9)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../../shared/fx.js"></script>
+<script src="../kit.js"></script>
+<script>
+let S={};
+K.game({id:"finjal",title:"الفنجال المالح",emoji:"☕",tag:"حظ",min:2,
+ how:["قدامكم صينية فناجيل، وواحد منها مالح 🧂","بالدور كل واحد يختار فنجال ويشربه.","اللي يطيح على المالح يطلع من اللعبة.","آخر واحد يبقى هو الفايز."],
+ settings:[{k:"cups",label:"عدد الفناجيل",opts:[[12,"١٢"],[16,"١٦"],[20,"٢٠"]],def:16},
+  {k:"hide",label:"مين يخبي الملح؟",help:"«لاعب يخبي»: كل جولة واحد يحط الملح بالسر وما يشرب هالجولة.",opts:[["auto","الجوال عشوائي"],["player","لاعب يخبي"]],def:"auto"}],
+ start(){S={hider:-1,r:0};round()}});
+const alive=()=>K.P.filter(p=>!p.out);
+function round(){S.r++;S.gone=new Set();S.salt=-1;
+ if(K.cfg.hide==="player"){let h=(S.hider+1)%K.P.length;S.hider=h;S.hideI=h;K.show(K.gamebar(`الجولة ${S.r}`)+K.pass(K.P[h].n,"hideGo","أنت اللي بتحط الملح هالجولة، لا أحد يشوف"))}
+ else{S.hideI=-1;S.salt=K.rnd(+K.cfg.cups);firstTurn();draw()}}
+K.act.hideGo=()=>{K.show(`${K.gamebar("بالسر 🤫")}<h2 class="c">${K.esc(K.P[S.hideI].n)}، اختار الفنجال المالح</h2>${tray(true)}`)};
+function tray(hide){const n=+K.cfg.cups;return `<div class="tray ${n===20?"c5":""}">${Array.from({length:n},(_,i)=>`<button type="button" class="fj ${S.gone.has(i)?"gone":""}" data-a="${hide?"salt":"drink"}" data-v="${i}">☕</button>`).join("")}</div>`}
+K.act.salt=(v,b)=>{S.salt=+v;b.classList.add("mark");b.textContent="🧂";K.buzz(40);setTimeout(()=>{firstTurn();K.show(K.pass(K.cur().n,"draw","الملح انحط، ابدؤوا الشرب"))},700)};
+function firstTurn(){if(K.cur().out||K.turn===S.hideI)advance()}
+function advance(){let g=0;do{K.nextTurn();g++}while((K.turn===S.hideI||K.cur().out)&&g<40)}
+function draw(){const a=alive();
+ K.show(`${K.gamebar(`الجولة ${S.r} · باقي ${a.length}`)}${K.sb()}${K.turnLine("يشرب")}
+  ${S.hideI>=0?`<p class="c mute">الملح حاطه ${K.esc(K.P[S.hideI].n)} 🤫</p>`:""}${tray(false)}<p class="c mute">باقي ${(+K.cfg.cups)-S.gone.size} فنجال</p>`)}
+K.act.draw=draw;
+K.act.drink=(v,b)=>{if(S.busy)return;const i=+v;S.busy=true;
+ if(i===S.salt){b.classList.add("salt");b.textContent="🤢";K.fx("bad");K.buzz([90,60,90]);const me=K.cur();me.out=true;
+  setTimeout(()=>{S.busy=false;const a=alive();a.forEach(p=>p.p++);
+   if(a.length<=1){a.forEach(p=>p.p+=2);K.end(a.length?`آخر واحد سلم من الملح 🧂`:"")}
+   else K.show(`${K.gamebar(`الجولة ${S.r}`)}<div class="hero"><div class="em">🤢</div><h1>${K.esc(me.n)}</h1><p class="mute">شرب الفنجال المالح وطلع</p></div>${K.sb({noTurn:1})}<button class="go" data-a="nr">الجولة اللي بعدها ←</button>`)},900)}
+ else{b.classList.add("safe");b.textContent="😌";K.fx("good");S.gone.add(i);setTimeout(()=>{S.busy=false;advance();draw()},550)}};
+K.act.nr=()=>{advance();round()};
+
+</script>
+</body>
+</html>

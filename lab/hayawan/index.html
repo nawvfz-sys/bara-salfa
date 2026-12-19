@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a3d65c">
+<title>إنسان حيوان جماد · تجربة</title>
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/fx.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--bg:#a3d65c;--acc:#2f7d1c;--bgd:#162210}
+.letter{font-family:Lalezar,sans-serif;font-size:clamp(110px,36vw,190px);line-height:1;text-align:center;color:var(--acc);text-shadow:5px 5px 0 var(--line);margin:4px 0}
+.letter.roll{animation:roll .09s steps(1) infinite}
+@keyframes roll{50%{opacity:.6}}
+.cats{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.cats span{background:var(--card);border:3px solid var(--line);border-radius:12px;padding:4px 12px;font-weight:800;font-size:18px}
+.sc li{flex-wrap:wrap}
+.stp{display:flex;gap:6px;align-items:center}
+.stp button{min-height:40px;padding:2px 10px;font-size:15px;box-shadow:none;border-width:2px}
+.stp b{min-width:42px;text-align:center;font-family:Lalezar,sans-serif;font-size:24px}
+.bigt{font-family:Lalezar,sans-serif;font-size:56px;text-align:center;line-height:1}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../../shared/fx.js"></script>
+<script src="../kit.js"></script>
+<script>
+const LET="ا ب ت ج ح خ د ر ز س ش ص ط ع غ ف ق ك ل م ن ه و ي".split(" ");
+const CATS={base:["إنسان","حيوان","نبات","جماد","بلاد"],more:["إنسان","حيوان","نبات","جماد","بلاد","أكلة","مهنة","ماركة"]};
+let S={};
+K.game({id:"hayawan",title:"إنسان حيوان جماد",emoji:"📝",tag:"سرعة",min:1,
+ how:["كل واحد يجهز ورقة وقلم، أو ملاحظات جواله.","الجوال يطلّع حرف، وتكتبون كلمة تبدأ فيه لكل فئة.","أول واحد يخلص يقول «ستوب!» واضغطوا الزر، أو يخلص الوقت.","تقرون إجاباتكم: الإجابة اللي ما تكررت ١٠، المكررة ٥، والفاضية صفر. المضيف يسجل مجموع كل واحد."],
+ settings:[{k:"cats",label:"الفئات",opts:[["base","الأساسية (٥)"],["more","موسعة (٨)"]],def:"base"},
+  {k:"tm",label:"الوقت",opts:[[60,"دقيقة"],[90,"دقيقة ونص"],[120,"دقيقتين"]],def:90},
+  {k:"rounds",label:"عدد الجولات",opts:[[3,"٣"],[5,"٥"],[8,"٨"]],def:5}],
+ start(){S={r:0,used:[]};roll()}});
+function roll(){S.r++;const pool=LET.filter(l=>!S.used.includes(l));S.L=pool[K.rnd(pool.length)];S.used.push(S.L);S.add=K.P.map(()=>0);
+ K.show(`${K.gamebar(`الجولة ${S.r} من ${K.cfg.rounds}`)}<p class="c mute">الحرف…</p><div class="letter roll" id="lt">؟</div>`);
+ let k=0;const iv=setInterval(()=>{const e=document.getElementById("lt");if(!e)return clearInterval(iv);e.textContent=LET[K.rnd(LET.length)];K.fx("tap");
+  if(++k>14){clearInterval(iv);e.textContent=S.L;e.classList.remove("roll");K.fx("go");K.buzz(60);setTimeout(play,700)}},90)}
+function play(){S.paused=false;
+ K.show(`${K.gamebar(`الجولة ${S.r} من ${K.cfg.rounds}`)}<div class="letter">${S.L}</div>
+ <div class="cats">${CATS[K.cfg.cats].map(c=>`<span>${c}</span>`).join("")}</div>
+ <div class="bigt" id="tt" style="margin-top:14px">${K.cfg.tm}</div>${K.tbar()}
+ <button class="go no" data-a="stop" style="font-size:30px;min-height:90px">✋ ستوب!</button>
+ <button class="wide" data-a="pz" id="pz">⏸ وقّف المؤقت</button>`);
+ K.timer(+K.cfg.tm,()=>score(true))}
+K.act.pz=(v,b)=>{const p=K._tmc.pause();b.textContent=p?"▶️ كمّل":"⏸ وقّف المؤقت"};
+K.act.stop=()=>{K.stopTimer();score(false)};
+function score(timeout){K.fx("alert");
+ K.show(`${K.gamebar(`الجولة ${S.r} من ${K.cfg.rounds}`)}<h2 class="c">${timeout?"⏰ خلص الوقت!":"✋ ستوب!"} الحرف <span style="color:var(--acc)">${S.L}</span></h2>
+ <div class="card"><p class="help">اقروا الإجابات فئة فئة. ١٠ للإجابة اللي محد كتبها غيرك، ٥ للمكررة، وصفر للفاضية أو الغلط.</p>
+ <ul class="list sc">${K.P.map((p,i)=>`<li>${K.av(i,p.n)}<span class="nm">${K.esc(p.n)}</span><div class="stp"><button data-a="pl" data-v="${i}|-5">−٥</button><b id="s${i}">${S.add[i]}</b><button data-a="pl" data-v="${i}|5">+٥</button><button data-a="pl" data-v="${i}|10">+١٠</button></div></li>`).join("")}</ul></div>
+ <button class="go" data-a="sv">${S.r>=+K.cfg.rounds?"النتيجة 🏆":"سجّل والجولة اللي بعدها ←"}</button>`)}
+K.act.pl=(v)=>{const [i,d]=v.split("|").map(Number);S.add[i]=Math.max(0,S.add[i]+d);document.getElementById("s"+i).textContent=S.add[i];K.fx("tap")};
+K.act.sv=()=>{S.add.forEach((d,i)=>K.P[i].p+=d);if(S.r>=+K.cfg.rounds)K.end();else roll()};
+
+</script>
+</body>
+</html>

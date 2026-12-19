@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#4cc9f0">
+<title>قرّبها · تجربة</title>
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/fx.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--bg:#4cc9f0;--acc:#f72585;--bgd:#0a2230}
+.q{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(28px,8vw,42px);line-height:1.3;text-align:center;margin:8px 0}
+.ans{font-family:Lalezar,sans-serif;font-size:64px;text-align:center;color:var(--acc);line-height:1.1}
+.gl li .g{font-family:Lalezar,sans-serif;font-size:22px;direction:ltr}
+.gl li .d{font-size:13px;color:var(--mute);min-width:70px;text-align:end}
+.gl li.win{background:color-mix(in srgb,var(--ok) 18%,transparent);border-radius:12px;padding-inline:6px}
+input.num{font-size:34px;text-align:center;direction:ltr;font-family:Lalezar,sans-serif}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../../shared/fx.js"></script>
+<script src="../kit.js"></script>
+<script>
+const Q=[
+["كم دولة عضو في الأمم المتحدة؟",193],["كم عدد سور القرآن الكريم؟",114],["كم آية في سورة البقرة؟",286],["كم طول برج خليفة بالمتر؟",828],
+["في أي سنة انعلن توحيد المملكة باسم «المملكة العربية السعودية»؟",1932],["كم عدد المناطق الإدارية في السعودية؟",13],["كم عظمة في جسم الإنسان البالغ؟",206],
+["كم دقيقة في اليوم؟",1440],["كم ثانية في الساعة؟",3600],["كم يوم تقريبًا في السنة الهجرية؟",354],["كم ارتفاع قمة إيفرست بالمتر؟",8849],
+["في أي سنة فازت السعودية على الأرجنتين في كأس العالم؟",2022],["كم دولة في جامعة الدول العربية؟",22],["كم سن عند الإنسان البالغ (مع ضروس العقل)؟",32],
+["كم قلب عند الأخطبوط؟",3],["درجة غليان الماء بالفهرنهايت؟",212],["كم كيلومتر طول خط الاستواء تقريبًا؟",40075],["كم كيلومتر يبعد القمر عن الأرض تقريبًا؟",384400],
+["كم مفتاح في البيانو؟",88],["كم مربع في رقعة الشطرنج؟",64],["كم ورقة في الكوتشينة بدون الجوكر؟",52],["في أي سنة تأسس نادي الهلال؟",1957],
+["في أي سنة تأسس نادي النصر؟",1955],["في أي سنة تأسس نادي الاتحاد؟",1927],["في أي سنة تأسس النادي الأهلي السعودي؟",1937],["كم مليون نسمة سكان السعودية تقريبًا حسب تعداد ٢٠٢٢؟",32],
+["كم مليون نسمة سكان الرياض تقريبًا حسب تعداد ٢٠٢٢؟",7],["كم حرف في الحروف العربية؟",28],["كم منتخب يشارك في كأس العالم ٢٠٢٦؟",48],["في أي سنة نزل الإنسان على القمر أول مرة؟",1969],
+["في أي سنة طلع أول آيفون؟",2007],["في أي سنة تأسست قوقل؟",1998],["كم لتر دم تقريبًا في جسم الإنسان البالغ؟",5],["كم كيلومتر طول نهر النيل تقريبًا؟",6650],
+["كم ركعة في الصلوات الخمس المفروضة باليوم؟",17],["كم جزء في القرآن الكريم؟",30],["كم دولة في قارة أفريقيا؟",54],["كم ولاية في أمريكا؟",50],
+["كم دولة في مجلس التعاون الخليجي؟",6],["كم متر في الثانية سرعة الصوت في الهواء تقريبًا؟",343],["كم دقيقة وقت مباراة كرة السلة في الـNBA (بدون الوقت الإضافي)؟",48],
+["كم نقطة لازم توصلها عشان تفوز في البلوت؟",152],["كم ورقة بيد كل لاعب في البلوت بعد التوزيع الكامل؟",8],["في أي سنة انطلقت رؤية السعودية ٢٠٣٠؟",2016],
+["كم كيلومتر تقريبًا بين الرياض وجدة بالسيارة؟",950],["كم ارتفاع برج الساعة في مكة بالمتر؟",601],["في أي سنة فاز المنتخب السعودي بكأس آسيا أول مرة؟",1984],
+["كم مرة فازت البرازيل بكأس العالم؟",5],["كم ملم طول ورقة A4؟",297],["كم يوم في شهر فبراير بالسنة الكبيسة؟",29],["كم كوكب في المجموعة الشمسية؟",8],
+["كم لاعب من الفريقين في ملعب كرة القدم وقت المباراة؟",22],["كم مليون كيلومتر مربع تقريبًا مساحة السعودية؟",2.15],["في أي سنة افتتح مترو الرياض للناس؟",2024],
+["كم ساعة في الأسبوع؟",168],["كم عدد عيون العنكبوت عادةً؟",8],["كم رجل للنحلة؟",6],["كم درجة حرارة جسم الإنسان الطبيعية بالسيليزي؟",37],
+["في أي سنة استضافت قطر كأس العالم؟",2022],["كم سنة مدة الرئاسة الأمريكية الواحدة؟",4],["كم لاعب في فريق كرة الطائرة داخل الملعب؟",6],
+["في أي سنة بدأ الحساب الهجري بالهجرة النبوية (بالميلادي)؟",622],["كم كيلومتر بالساعة تقريبًا أقصى سرعة للفهد؟",110],["كم كيلو تقريبًا وزن الفيل الأفريقي الكبير؟",6000],
+["في أي سنة تأسست شركة أبل؟",1976],["في أي سنة انطلق يوتيوب؟",2005],["كم سنة عاش النبي محمد ﷺ؟",63],
+["كم دولة تشارك حدود مع السعودية برًا؟",7],["كم متر مربع تقريبًا مساحة ملعب كرة القدم الدولي (١٠٥×٦٨)؟",7140],["كم دقيقة مدة الشوط في كرة القدم؟",45]
+];
+let S={};
+K.game({id:"qarribha",title:"قرّبها",emoji:"🎯",tag:"لأي عدد",min:2,
+ how:["يطلع سؤال جوابه رقم.","كل واحد يكتب تخمينه بالسر، والجوال يدور عليكم.","ينكشف الجواب، والأقرب ياخذ نقطة، واللي يجيبه بالضبط ياخذ ٣.","اللي يجمع أكثر بعد الجولات يفوز."],
+ settings:[{k:"rounds",label:"عدد الأسئلة",opts:[[5,"٥"],[10,"١٠"],[15,"١٥"]],def:10}],
+ start(){S={r:0,deck:K.deck("qarribha",Q)};next()}});
+function next(){S.r++;S.q=S.deck.next();S.g=[];S.i=0;ask()}
+function ask(){const p=K.P[S.i];
+ K.show(`${K.gamebar(`سؤال ${S.r} من ${K.cfg.rounds}`)}<div class="card"><div class="q">${K.esc(S.q[0])}</div></div>
+ ${K.pass(p.n,"gIn",`باقي ${K.P.length-S.i} يخمّنون`)}`)}
+K.act.gIn=()=>{const p=K.P[S.i];
+ K.show(`${K.gamebar(`سؤال ${S.r} من ${K.cfg.rounds}`)}<div class="card"><div class="q">${K.esc(S.q[0])}</div></div>
+ <p class="c"><b>${K.esc(p.n)}</b>، اكتب تخمينك بالسر</p><input class="num" id="gv" inputmode="decimal" autocomplete="off" data-enter="gSave" placeholder="رقم">
+ <button class="go" data-a="gSave">ثبّت تخميني 🔒</button>`);setTimeout(()=>document.getElementById("gv").focus(),80)};
+const toN=s=>parseFloat(String(s).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,،]/g,"").replace(/٫/g,".").replace(/[^\d.\-]/g,""));
+K.act.gSave=()=>{const v=toN(document.getElementById("gv").value);if(isNaN(v))return K.toast("اكتب رقم");S.g[S.i]=v;S.i++;K.buzz(30);
+ if(S.i<K.P.length)ask();else reveal()};
+function reveal(){const a=S.q[1];const rows=K.P.map((p,i)=>({i,g:S.g[i],d:Math.abs(S.g[i]-a)})).sort((x,y)=>x.d-y.d);const best=rows[0].d;
+ rows.forEach(r=>{if(r.d===0)K.P[r.i].p+=3;else if(r.d===best)K.P[r.i].p+=1});K.fx("drum");
+ const fmt=n=>Math.abs(n)>=10000?Number(n).toLocaleString("en-US"):String(n);
+ K.show(`${K.gamebar(`سؤال ${S.r} من ${K.cfg.rounds}`)}<div class="card"><div class="q">${K.esc(S.q[0])}</div><div class="ans">${fmt(a)}</div></div>
+ <div class="card"><ul class="list gl">${rows.map(r=>`<li class="${r.d===best?"win":""}">${K.av(r.i,K.P[r.i].n)}<span class="nm">${K.esc(K.P[r.i].n)}${r.d===0?" 🎯 +٣":r.d===best?" +١":""}</span><span class="g">${fmt(r.g)}</span><span class="d">فرق ${fmt(+r.d.toFixed(2))}</span></li>`).join("")}</ul></div>
+ ${K.sb({noTurn:1})}<button class="go" data-a="${S.r>=+K.cfg.rounds?"fin":"nq"}">${S.r>=+K.cfg.rounds?"النتيجة 🏆":"السؤال اللي بعده ←"}</button>`);
+ setTimeout(()=>K.fx("good"),400)}
+K.act.nq=next;K.act.fin=()=>K.end();
+
+</script>
+</body>
+</html>
