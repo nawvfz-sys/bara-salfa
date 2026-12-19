@@ -93,19 +93,24 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(12deg)}}
 @keyframes pulse{50%{transform:scale(1.07)}}
-.support{display:none;position:absolute;top:0;left:0;z-index:2;align-items:center;gap:6px;text-decoration:none;color:#2a1608;background:#ffd8a8;border:3px solid var(--line);border-radius:999px;padding:5px 12px;min-height:44px;font:800 14px/1.2 Tajawal,sans-serif;box-shadow:3px 3px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}
-.support.on{display:inline-flex}
-.support:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
-.support:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
-.support .cup{font-size:18px;line-height:1}
-.hero:has(.support.on){padding-top:58px}
+.sup{--c:#ffd8a8;--t:#2a1608}
+.sup .art{width:104px}
+@media(min-width:560px){.sup .art{width:124px}}
+.pay{display:grid;gap:12px;margin-top:6px}
+.pay a{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--t);background:var(--c);border:3px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:4px 4px 0 var(--line);font-weight:800}
+.pay a:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.pay a.off{opacity:.45;pointer-events:none}
+.pay svg{width:40px;height:40px;flex:none}
+.pay b{display:block;font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.pay small{display:block;font-size:14px;font-weight:600;opacity:.85}
+.pay .kofi{--c:#29abe0;--t:#fff}
+.pay .pp{--c:#ffc439;--t:#142c8e}
 </style>
 <script src="shared/fx.js"></script>
 </head>
 <body>
 <main>
 <div class="hero">
-  <a class="support" id="kofi" href="#" target="_blank" rel="noopener">بدعمك لأنك كفو تستاهل<span class="cup" aria-hidden="true">🫡</span></a>
   <span class="beta">إطلاق تجريبي</span>
   <div class="dice" aria-hidden="true"><i style="background:#ffc93c"></i><i style="background:#24c2a8"></i><i style="background:#e0313f"></i><i style="background:#7b5cff"></i><i style="background:#ff8a3d"></i><i style="background:#4b7bff"></i></div>
   <h1><span>ألعاب</span> <span>الاستراحة</span></h1>
@@ -114,6 +119,10 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 
 <a class="adslot" id="adSlot" href="https://x.com/NAWVFZ" target="_blank" rel="noopener"><b>مساحة إعلانية</b><span>تبي تعلن هنا؟ راسلني على إكس <bdi dir="ltr">@NAWVFZ</bdi></span></a>
 <nav class="grid" aria-label="الألعاب">
+  <a class="g sup" id="supCard" href="https://ko-fi.com/playestraha" data-k="sup">
+    <div><h2>ادعمنا</h2><p>بدعمك لأنك كفو تستاهل 🫡 الألعاب مجانية، ودعمك يخليها تكبر.</p><div class="meta"><b>Ko-fi</b><b>PayPal</b></div></div>
+    <svg class="art" viewBox="0 0 200 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M30 60h110v40a40 40 0 0 1-40 40H70a40 40 0 0 1-40-40z" fill="#fff"/><path d="M140 72h12a18 18 0 0 1 0 36h-14" fill="none"/><path d="M85 112c-16-10-24-18-24-28a11 11 0 0 1 24-4 11 11 0 0 1 24 4c0 10-8 18-24 28z" fill="#e2462f" stroke-width="5"/><path d="M62 18q-8 12 0 22M88 12q-8 14 0 28M114 18q-8 12 0 22" fill="none"/></g></svg>
+  </a>
   <a class="g bara" href="bara/" data-k="bs">
     <div><h2>الدخيل</h2><p>الكل يعرف السالفة إلا واحد. اكشفوه قبل يعرفها.</p><div class="meta"><b>٣ لاعبين وأكثر</b><b>تصويت</b></div></div>
     <svg class="art" viewBox="0 0 220 150" aria-hidden="true" style="color:#1d1a16"><g stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M20 20h120a14 14 0 0 1 14 14v50a14 14 0 0 1-14 14H70l-26 22 4-22H20A14 14 0 0 1 6 84V34a14 14 0 0 1 14-14z" fill="#fff"/><path d="M150 58h50a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-8l3 18-22-18h-23a12 12 0 0 1-12-12V70a12 12 0 0 1 12-12z" fill="#e2462f"/></g><g fill="#1d1a16"><circle cx="50" cy="59" r="8"/><circle cx="80" cy="59" r="8"/><circle cx="110" cy="59" r="8"/></g><text x="176" y="106" font-family="Lalezar,sans-serif" font-size="46" text-anchor="middle" fill="#fff">؟</text></svg>
@@ -164,6 +173,15 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
     <li>الباقي يدخلون الكود من جوالاتهم، والمضيف يمشي اللعب بزر التالي.</li>
   </ol>
 </section>
+<dialog class="sug" id="dSup">
+  <h3>ادعمنا 🫡</h3>
+  <p>اختار الطريقة اللي تناسبك. أي مبلغ يفرق معنا.</p>
+  <div class="pay">
+    <a class="kofi" href="https://ko-fi.com/playestraha" target="_blank" rel="noopener" data-t="kofi"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="12" width="22" height="20" rx="5" fill="#fff"/><path d="M27 16h3a5 5 0 0 1 0 10h-3" fill="none" stroke="#fff" stroke-width="3"/><path d="M16 27c-4-2.6-6-4.8-6-7a2.8 2.8 0 0 1 6-1 2.8 2.8 0 0 1 6 1c0 2.2-2 4.4-6 7z" fill="#ff5e5b"/></svg><span><b>Ko-fi</b><small>اشتر لنا قهوة، بالبطاقة أو PayPal</small></span></a>
+    <a class="pp off" id="ppLink" href="#" target="_blank" rel="noopener" data-t="paypal"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 34l4-26h9a7 7 0 0 1 0 14h-6l-2 12z" fill="#142c8e"/><path d="M17 30l3-18h8a6 6 0 0 1 0 12h-5l-1.5 6z" fill="#169bd7"/></svg><span><b>PayPal</b><small>حوّل مباشرة من حسابك</small></span></a>
+  </div>
+  <div class="row"><button class="cancel" type="button" id="cSup">إغلاق</button></div>
+</dialog>
 <button class="idea" id="bIdea" type="button">💡 عندي اقتراح</button>
 <dialog class="sug" id="dSug">
   <form method="dialog" id="fSug">
@@ -177,9 +195,14 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 <p class="foot">نصيحة: خلّ الجوال على الصوت عشان تسمعون التنبيهات 🔊<br>تابعني على إكس: <a href="https://x.com/NAWVFZ" target="_blank" rel="noopener" dir="ltr">@NAWVFZ</a></p>
 </main>
 <script>
-// زر الدعم: حط رابط صفحتك في Ko-fi هنا. لو فاضي، الزر ما يطلع
-const KOFI="https://ko-fi.com/playestraha";
-(()=>{const a=document.getElementById("kofi");if(!KOFI)return;a.href=KOFI;a.classList.add("on");a.onclick=()=>FX.track("support-click")})();
+// زر الدعم: بطاقة أول الألعاب تفتح خيارين. حط رابط PayPal هنا (paypal.me/...). لو فاضي، الخيار يطلع باهت
+const KOFI="https://ko-fi.com/playestraha",PAYPAL="https://paypal.me/INAWVFZ";
+(()=>{const c=document.getElementById("supCard"),d=document.getElementById("dSup"),pp=document.getElementById("ppLink");
+if(PAYPAL){pp.href=PAYPAL;pp.classList.remove("off")}
+c.onclick=e=>{e.preventDefault();FX.track("support-open");d.showModal()};
+document.getElementById("cSup").onclick=()=>d.close();
+d.addEventListener("click",e=>{if(e.target===d)d.close()});
+d.querySelectorAll(".pay a").forEach(a=>a.addEventListener("click",()=>FX.track("support-"+a.dataset.t)))})();
 // روابط الدخيل القديمة (الكود بعد #) تروح للعبة
 if(/^#\d{5}$/.test(location.hash))location.replace("bara/"+location.hash);
 // لو عندك غرفة شغالة في لعبة، نوضح لك
