@@ -118,7 +118,7 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
       if(S.done)return;S.done=true;
       ov.innerHTML=`<div class="mm-box"><h2>لقينا لاعبين! 🎉</h2><p>ندخلك الغرفة…</p></div>`;
       // نخلي الاتصال شوي عشان رسالة الغرفة توصل للكل، بعدين نسكر
-      setTimeout(()=>{if(cur===S)stop()},isHost?2000:600);
+      setTimeout(()=>ov.remove(),isHost?700:1200);setTimeout(()=>{if(cur===S)stop()},isHost?2000:1300);
       window.FX&&FX.sound&&FX.sound("good");
       setTimeout(()=>o.onMatch(code,isHost,pids,o.name),isHost?0:1200);
     }
