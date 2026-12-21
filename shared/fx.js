@@ -191,6 +191,12 @@ function enDigits(e){
   try{i.setSelectionRange(s,n)}catch(x){}
 }
 document.addEventListener("input",enDigits,true);document.addEventListener("compositionend",enDigits,true);
+/* QR كود للانضمام في كل صفحة فيها كود غرفة: shared/qr.js */
+const HERE=(document.currentScript||{}).src;
+document.addEventListener("DOMContentLoaded",()=>{
+  if(!HERE||!document.getElementById("app"))return;
+  ["qrcode.min.js","qr.js"].forEach(f=>{const s=document.createElement("script");s.async=false;s.src=new URL(f,HERE).href;document.head.append(s)});
+});
 /* نقرة خفيفة على كل زر */
 document.addEventListener("pointerdown",e=>{
   ac();const b=e.target.closest("button,a.link,.fx-bar a");if(!b||b.disabled||b.hasAttribute("data-fx-snd"))return;
