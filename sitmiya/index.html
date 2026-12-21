@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6cc9f2">
-<title>أبو ستمية</title>
+<title>سؤال وجواب</title>
 <meta name="description" content="لعبة أسئلة بالفرق: ٢٠ فئة، وكل سؤال بـ٢٠٠ أو ٤٠٠ أو ٦٠٠. اختاروا المربع وجاوبوا بالدور.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
@@ -130,7 +130,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="../shared/fx.js"></script>
 </head>
 <body>
-<main id="app"><div class="hero"><h1>أبو ستمية</h1><p class="mute">جاري التحميل…</p></div></main>
+<main id="app"><div class="hero"><h1>سؤال وجواب</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
@@ -1169,7 +1169,7 @@ BANK.trim().split("\n").forEach(l=>{l=l.trim();if(!l)return;
 });
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 
-const GAME="أبو ستمية";
+const GAME="سؤال وجواب";
 const TEAMS=[{n:"الأحمر",c:"#e2462f"},{n:"الأزرق",c:"#2f6fe2"},{n:"الأخضر",c:"#1f9d55"},{n:"البنفسجي",c:"#8e44ad"}];
 const NS="sitmiya/v1/";
 const Q=new URLSearchParams(location.search);
