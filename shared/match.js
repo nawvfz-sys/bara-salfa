@@ -65,6 +65,10 @@
       c.on("message",(t,p)=>{let m;try{m=JSON.parse(p.toString())}catch(e){return}if(m&&typeof m==="object")onMsg(t.slice((o.ns+"mm/").length),m)});
       c.on("error",()=>{});cs.push(c);
     }
+    // احتياط: لو ما اشتغل ولا سيرفر عام خلال ثانيتين ونص، نستخدم توزيع الغرف العادي
+    if(pubOnly.length&&o.brokers.includes("route:hosted"))setTimeout(()=>{if(cs.some(c=>c.connected))return;
+      try{const c=mqtt.connect("route:hosted",{clientId:"mm_"+rid(),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30});
+        c.on("connect",()=>{c.subscribe(o.ns+"mm/+",{qos:0})});c.on("message",(t,p)=>{let m;try{m=JSON.parse(p.toString())}catch(e){return}if(m&&typeof m==="object")onMsg(t.slice((o.ns+"mm/").length),m)});c.on("error",()=>{});cs.push(c)}catch(e){}},2500);
     return{pub:(sub,obj)=>{const p=JSON.stringify(obj);cs.forEach(c=>{if(c.connected)try{c.publish(o.ns+"mm/"+sub,p,{qos:0,retain:false})}catch(e){}})},
       end:()=>setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),300)};
   }
@@ -93,7 +97,7 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
       ov.querySelector("[data-mmx]").addEventListener("click",close);
       S.net=conn(o,(sub,m)=>{if(sub!=="o"||!okAd(m))return;if(m.open)S.ads[m.code]={...m,seen:Date.now()};else delete S.ads[m.code]});
       // نسأل «فيه لوبي؟» واللوبيات المفتوحة ترد على طول، فما نحتاج إعلانات كثيرة
-      S.timers.push(setTimeout(()=>S.net.pub("q",{q:1}),700),setTimeout(()=>S.net.pub("q",{q:1}),1700),setTimeout(decide,3200));
+      S.timers.push(setTimeout(()=>S.net.pub("q",{q:1}),700),setTimeout(()=>S.net.pub("q",{q:1}),1700),setTimeout(()=>S.net.pub("q",{q:1}),3300),setTimeout(()=>S.net.pub("q",{q:1}),4300),setTimeout(decide,5200));
       window.FX&&FX.track&&FX.track((o.game||"")+" · بحث عن لاعبين");
     }
     function decide(){
