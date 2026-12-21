@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#140c33">
-<title>توب ١٠</title>
-<meta name="description" content="لعبة توب ١٠ للجلسات: غرفة بكود واحد، وكل واحد يخمّن من جواله.">
+<title>توب 10</title>
+<meta name="description" content="لعبة توب 10 للجلسات: غرفة بكود واحد، وكل واحد يخمّن من جواله.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -57,7 +57,7 @@ label{font-weight:700;display:block;margin-top:10px;color:var(--mute);font-size:
 body.tv main{max-width:900px}body.tv .q{font-size:clamp(34px,6.5vw,62px)}body.tv .board li .it{font-size:24px}body.tv .board li{min-height:62px}
 .q{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(28px,8.4vw,40px);line-height:1.2;text-align:center;margin:2px 0;text-shadow:0 3px 0 rgba(0,0,0,.35)}
 .src{text-align:center;color:var(--mute);font-size:14px;margin:6px 0 0}
-/* لوحة التوب ١٠ */
+/* لوحة التوب 10 */
 .board{list-style:none;margin:14px 0;padding:0;display:grid;gap:8px;perspective:900px}
 .board li{position:relative;display:flex;align-items:center;gap:12px;border-radius:16px;padding:6px 8px 6px 12px;min-height:54px;overflow:hidden;
  background:linear-gradient(180deg,#30226e,#221854);border:1px solid rgba(255,255,255,.1);box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 4px 0 #120a2c}
@@ -130,7 +130,7 @@ ol li{margin:4px 0}
 <script src="../shared/fx.js"></script>
 </head>
 <body>
-<main id="app"><div class="hero"><h1>توب ١٠</h1><p class="mute">جاري التحميل…</p></div></main>
+<main id="app"><div class="hero"><h1>توب 10</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
@@ -202,7 +202,9 @@ const Q=new URLSearchParams(location.search);
 const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// كل رقم يطلع في الشاشة بالإنجليزي، حتى لو السؤال أو اسم اللاعب مكتوب بأرقام عربية
+const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)٫(?=\d)/g,"$1.").replace(/(\d)٬(?=\d)/g,"$1,").replace(/٪/g,"%");
+const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const uid=()=>Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]).join("");
@@ -481,8 +483,8 @@ function mmNote(){const s=st;if(!s||!s.mm)return"";const ms=Math.max(0,(s.nxl||0
 
 // ===== الواجهة =====
 let toastT;
-function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
-const logo=`<svg viewBox="0 0 240 170" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7aa8"/><stop offset="1" stop-color="#e11d5f"/></linearGradient><linearGradient id="lg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b7bff"/><stop offset="1" stop-color="#5b2fd6"/></linearGradient></defs><g opacity=".9" fill="#ffe07a"><path d="M30 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M206 30l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z"/><circle cx="60" cy="18" r="3"/><circle cx="186" cy="70" r="3"/></g><path d="M120 6l9.4 19 21 3-15.2 14.8 3.6 20.9L120 53.8l-18.8 9.9 3.6-20.9L89.6 28l21-3z" fill="url(#lg1)" stroke="#7a3b00" stroke-width="3" stroke-linejoin="round"/><rect x="88" y="74" width="64" height="92" rx="10" fill="url(#lg1)"/><rect x="20" y="104" width="64" height="62" rx="10" fill="url(#lg2)"/><rect x="156" y="118" width="64" height="48" rx="10" fill="url(#lg3)"/><g fill="rgba(0,0,0,.18)"><rect x="88" y="156" width="64" height="10" rx="5"/><rect x="20" y="156" width="64" height="10" rx="5"/><rect x="156" y="156" width="64" height="10" rx="5"/></g><g font-family="Lalezar,sans-serif" text-anchor="middle"><text x="120" y="130" font-size="46" fill="#3a1d00">١</text><text x="52" y="146" font-size="38" fill="#fff">٢</text><text x="188" y="155" font-size="32" fill="#fff">٣</text></g></svg>`;
+function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
+const logo=`<svg viewBox="0 0 240 170" aria-hidden="true"><defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe07a"/><stop offset="1" stop-color="#ff9f1c"/></linearGradient><linearGradient id="lg2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7aa8"/><stop offset="1" stop-color="#e11d5f"/></linearGradient><linearGradient id="lg3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b7bff"/><stop offset="1" stop-color="#5b2fd6"/></linearGradient></defs><g opacity=".9" fill="#ffe07a"><path d="M30 40l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path d="M206 30l2.5 6.5 6.5 2.5-6.5 2.5-2.5 6.5-2.5-6.5-6.5-2.5 6.5-2.5z"/><circle cx="60" cy="18" r="3"/><circle cx="186" cy="70" r="3"/></g><path d="M120 6l9.4 19 21 3-15.2 14.8 3.6 20.9L120 53.8l-18.8 9.9 3.6-20.9L89.6 28l21-3z" fill="url(#lg1)" stroke="#7a3b00" stroke-width="3" stroke-linejoin="round"/><rect x="88" y="74" width="64" height="92" rx="10" fill="url(#lg1)"/><rect x="20" y="104" width="64" height="62" rx="10" fill="url(#lg2)"/><rect x="156" y="118" width="64" height="48" rx="10" fill="url(#lg3)"/><g fill="rgba(0,0,0,.18)"><rect x="88" y="156" width="64" height="10" rx="5"/><rect x="20" y="156" width="64" height="10" rx="5"/><rect x="156" y="156" width="64" height="10" rx="5"/></g><g font-family="Lalezar,sans-serif" text-anchor="middle"><text x="120" y="130" font-size="46" fill="#3a1d00">1</text><text x="52" y="146" font-size="38" fill="#fff">2</text><text x="188" y="155" font-size="32" fill="#fff">3</text></g></svg>`;
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const myKey=()=>st?keyOf(st,me.pid):null;
 function keyName(k){if(!k)return"";if(k[0]==="t"&&k.length<=2){return"فريق "+TEAMS[+k[1]].n}return nameOf(k)}
@@ -492,14 +494,14 @@ const lst=()=>LISTS[st.li];
 
 function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>المضيف يسوي غرفة، والباقين يدخلون بالكود من جوالاتهم.</li>
-<li>تطلع لكم قائمة توب ١٠، مثل «أكثر ١٠ دول سكانًا»، وكل واحد يكتب تخمينه من جواله.</li>
-<li>الإجابة الصح تنكشف عند الكل، ونقاطها نفس رقمها: رقم ١٠ يعطيك <b>١٠ نقاط</b>، ورقم ١ يعطيك نقطة.</li>
+<li>تطلع لكم قائمة توب 10، مثل «أكثر 10 دول سكانًا»، وكل واحد يكتب تخمينه من جواله.</li>
+<li>الإجابة الصح تنكشف عند الكل، ونقاطها نفس رقمها: رقم 10 يعطيك <b>10 نقاط</b>، ورقم 1 يعطيك نقطة.</li>
 <li><b>بالدور:</b> كل فريق (أو لاعب) ياخذ تخمين واحد بدوره. الغلط أو خلصان الوقت يحسب عليه ✗، وثلاث ✗ يطلع من الجولة.</li>
 <li><b>سباق:</b> الكل يكتب بنفس الوقت، وأول واحد يجيب الإجابة ياخذ نقاطها.</li>
 <li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح.</li><li>ما عجبتكم القائمة؟ المضيف يضغط «غيّر القائمة» وتطلع قائمة ثانية، والقائمة اللي تخطيتوها ما ترجع لكم بنفس اللعبة.</li><li><b>المضيف حكم:</b> لو اختاره المضيف، ما يلعب مع أي فريق، وتطلع عنده القائمة كاملة. اللعيبة يقولون إجاباتهم بصوت عالي (أو يكتبونها)، والمضيف يضغط الإجابة الصح عشان تنكشف عند الكل وتنحسب للفريق.</li><li>قبل ما تبدون، المضيف يختار مين بيلعب (شباب أو بنات، والبنات بدون قوائم الكورة) وكم جولة.</li></ol>`}
 
 function vHome(){const last=ls.get("t10_last",null),hs=ls.get("t10_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
-<div class="hero pop">${logo}<h1>توب ١٠</h1><p class="mute">خمّنوا القائمة من جوالاتكم. كل ما كانت الإجابة أصعب، نقاطها أكثر.</p></div>
+<div class="hero pop">${logo}<h1>توب 10</h1><p class="mute">خمّنوا القائمة من جوالاتكم. كل ما كانت الإجابة أصعب، نقاطها أكثر.</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bRand">🎲 العب مع ناس عشوائيين</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
@@ -526,12 +528,13 @@ function header(){const s=st;return`<div class="top"><span class="tag">${s.one?"
 function settingsCard(){const s=st.set,b=(k,v,t)=>`<button data-set="${k}" data-v="${v}" class="${String(s[k])===String(v)?"on":""}">${t}</button>`;return`
 <div class="card"><h2>الإعدادات</h2>
 <label>مين بيلعب؟</label><div class="seg">${b("who","boys","شباب")}${b("who","girls","بنات")}</div><p class="mute" style="margin:4px 0 0;font-size:14px">${s.who==="girls"?"بدون قوائم الكورة":"كل القوائم، ومنها قوائم الكورة"}</p>
-<label>عدد الجولات</label><div class="seg">${b("rounds",3,"٣")}${b("rounds",5,"٥")}${b("rounds",7,"٧")}${b("rounds",10,"١٠")}${b("rounds",0,"بلا حد")}</div>
+<label>عدد الجولات</label><div class="seg">${b("rounds",3,"3")}${b("rounds",5,"5")}${b("rounds",7,"7")}${b("rounds",10,"10")}${b("rounds",0,"بلا حد")}</div>
 ${st.one?"":`<label>طريقة اللعب</label><div class="seg">${b("mode","turns","بالدور")}${b("mode","race","سباق، الكل مع بعض")}</div>`}
-<label>الفرق</label><div class="seg">${st.one?"":b("teams",0,"كل واحد لحاله")}${b("teams",2,"فريقين")}${b("teams",3,"٣ فرق")}${b("teams",4,"٤ فرق")}</div>
+<label>الفرق</label><div class="seg">${st.one?"":b("teams",0,"كل واحد لحاله")}${b("teams",2,"فريقين")}${b("teams",3,"3 فرق")}${b("teams",4,"4 فرق")}</div>
 ${st.one?"":`<label>المضيف</label><div class="seg">${b("judge",0,"يلعب معهم")}${b("judge",1,"حكم بس")}</div><p class="mute" style="margin:4px 0 0;font-size:14px">${s.judge?"أنت ما تلعب مع أي فريق، وتشوف القائمة كاملة. لما أحد يقول إجابة صح اضغط عليها، وتنكشف عند الكل.":"أنت لاعب مثلهم، والإجابات مخفية عنك."}</p>`}
-<label>${s.mode==="turns"?"وقت كل دور":"وقت الجولة"}</label><div class="seg">${s.mode==="turns"?b("tTurn",30,"٣٠ ثانية")+b("tTurn",45,"٤٥ ثانية")+b("tTurn",60,"دقيقة"):b("tRace",60,"دقيقة")+b("tRace",90,"دقيقة ونص")+b("tRace",120,"دقيقتين")}</div>
+<label>${s.mode==="turns"?"وقت كل دور":"وقت الجولة"}</label><div class="seg">${s.mode==="turns"?b("tTurn",30,"30 ثانية")+b("tTurn",45,"45 ثانية")+b("tTurn",60,"دقيقة"):b("tRace",60,"دقيقة")+b("tRace",90,"دقيقة ونص")+b("tRace",120,"دقيقتين")}</div>
 <label>نوع القوائم</label><div class="seg">${b("cat","all","الكل")}${Object.entries(CATS).map(([k,v])=>b("cat",k,v)).join("")}</div>
+<label>التلميحات</label><div class="seg">${b("nohint",0,"تطلع")}${b("nohint",1,"بدون تلميحات")}</div><p class="mute" style="margin:4px 0 0;font-size:14px">${s.nohint?"السطر الصغير اللي تحت السؤال ما يطلع وقت اللعب، ويطلع بس لما تخلص الجولة.":"يطلع تحت السؤال سطر صغير يوضح القائمة، مثل «بدون روسيا» أو «فيها أقمار!»."}</p>
 ${s.teams&&!st.one?`<button class="wide" id="bShuf">وزّع الفرق عشوائي</button>`:""}</div>`}
 
 function teamPicker(){const s=st;if(!s.set.teams||isJ(s,me.pid))return"";const mine=s.players.find(x=>x.pid===me.pid);return`
@@ -560,7 +563,7 @@ ${teamPicker()}${playersCard()}${s.round?scoreCard():""}
 
 // ---- شاشة اللعب: الهيكل ثابت عشان ما ينقفل الكيبورد، والباقي يتحدث ----
 function vPlay(){return`${header()}
-<div class="card qcard pop"><span class="badge">توب ١٠</span><div class="q">${esc(lst().q)}</div><p class="src">${esc(lst().s)}</p></div>
+<div class="card qcard pop"><span class="badge">توب 10</span><div class="q">${esc(lst().q)}</div>${st.set.nohint?"":`<p class="src">${esc(lst().s)}</p>`}</div>
 <div id="pTurn" class="card"></div>
 <form id="gForm" class="gform" data-r="${st.round}" autocomplete="off"><input id="gIn" maxlength="40" placeholder="اكتب تخمينك" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false"><button type="submit" id="gBtn">خمّن</button></form>
 <div id="pMsg"></div>
@@ -582,7 +585,7 @@ function updPlay(){
   // الإدخال
   const ok=canGuess(),inp=$("gIn"),btn=$("gBtn");$("gForm").style.display=isJ(s,me.pid)&&!s.one?"none":"";
   if(inp.disabled===ok){inp.disabled=!ok;btn.disabled=!ok}
-  inp.placeholder=s.one?`اكتب اللي قاله ${keyName(s.order[s.cur])}`:ok?"اكتب تخمينك":(mk&&(s.strikes[mk]||0)>=STRIKES?"طلعت من هالجولة، تابع معهم":turns?"انتظر دورك":"…");
+  inp.placeholder=s.one?EN(`اكتب اللي قاله ${keyName(s.order[s.cur])}`):ok?"اكتب تخمينك":(mk&&(s.strikes[mk]||0)>=STRIKES?"طلعت من هالجولة، تابع معهم":turns?"انتظر دورك":"…");
   // رسالة آخر تخمين
   let m="";const last=[...s.log].reverse().find(e=>!e.to||turns);const mine=L.mine&&L.mine.r===s.round&&Date.now()-L.mine.at<6000?L.mine:null;const lj=[...s.log].reverse()[0];
   const e=turns?last:(lj&&lj.jd?lj:mine);
@@ -623,7 +626,7 @@ setInterval(tick,250);
 function winnerHtml(){const s=st,rows=Object.entries(s.scores).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0,w=rows.filter(r=>r[1]===top).map(r=>keyName(r[0]));
   return`<div class="card wait pop"><div class="big" style="font-size:34px">🏆 انتهت اللعبة</div><p style="font-size:20px;font-weight:800;margin:6px 0">${!w.length?"ما أحد جاب نقاط":(w.length>1?"تعادل: ":"الفايز: ")+esc(w.join(" و "))}</p><p class="mute">${s.set.rounds} جولات${top?"، "+top+" نقطة":""}</p></div>`}
 function vDone(){const s=st,n=Object.keys(s.found).length,over=gameOver(s);return`${header()}${over?winnerHtml():""}${mmNote()}
-<div class="card qcard pop"><span class="badge">انكشف ${n} من ١٠</span><div class="q">${esc(lst().q)}</div><p class="src">${esc(lst().s)}</p></div>
+<div class="card qcard pop"><span class="badge">انكشف ${n} من 10</span><div class="q">${esc(lst().q)}</div><p class="src">${esc(lst().s)}</p></div>
 <ul class="board">${boardHtml()}</ul>
 ${isHost?hostPlayTools():""}
 ${(()=>{const wrong=s.log.map((e,j)=>({...e,j})).filter(e=>!e.ok&&!e.dup&&!e.to);return wrong.length&&isHost?`<details class="card"><summary>تخمينات غلط (${wrong.length})، لو فيه وحدة صح احسبها</summary><ul class="log">${wrong.reverse().map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(st.one?keyName(e.k):nameOf(e.p))}</b><span>«${esc(e.g)}»</span><button class="x" data-fix="${e.j}">احسبها صح</button></li>`).join("")}</ul></details>`:""})()}
@@ -679,7 +682,7 @@ app.addEventListener("click",e=>{
   if(id==="bJoin"){code=null;return go("join")}
   if(id==="bRand")return mmFind();
   if(id==="bResume"){const last=ls.get("t10_last",null);if(!last)return;if(last.host){H=ls.get("t10_host",null);if(!H)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code)}return}
-  if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب توب ١٠، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
+  if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب توب 10، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
   if(d.team!=null)return send({k:"team",t:+d.team});
   if(!isHost)return(id==="bLeave"?leave():undefined);
   // أزرار المضيف

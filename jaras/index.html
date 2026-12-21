@@ -2998,12 +2998,14 @@ const Q=new URLSearchParams(location.search);
 const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// كل رقم يطلع في الشاشة بالإنجليزي، حتى لو السؤال أو اسم اللاعب مكتوب بأرقام عربية
+const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)٫(?=\d)/g,"$1.").replace(/(\d)٬(?=\d)/g,"$1,").replace(/٪/g,"%");
+const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const uid=()=>Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]).join("");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const AR=n=>String(n);
 const me=ls.get("jr_me",null)||{pid:uid(),name:""};ls.set("jr_me",me);
 
 // ===== الحالة =====
@@ -3206,7 +3208,7 @@ setInterval(()=>{const a=L.ans;if(!a||isHost||!st||st.phase!=="buzz"||tid(st)!==
 
 // ===== الواجهة =====
 let toastT;
-function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
+function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
 const logo=`<svg viewBox="0 0 220 170" aria-hidden="true"><g stroke="#121a33" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 70c-12-6-18-18-14-30M192 70c12-6 18-18 14-30M40 44c-6-4-8-10-6-16M180 44c6-4 8-10 6-16" fill="none" stroke="#fff"/><rect x="34" y="132" width="152" height="26" rx="10" fill="#ffc93c"/><path d="M52 132c0-52 22-86 58-86s58 34 58 86z" fill="#ff4d3d"/><rect x="98" y="28" width="24" height="20" rx="6" fill="#fff"/><path d="M78 100c2-18 10-30 22-36" fill="none" stroke="#fff" stroke-width="7"/></g></svg>`;
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const tName=t=>"فريق "+TEAMS[t].n;
@@ -3216,7 +3218,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>المضيف يسوي غرفة، والباقي يدخلون بالكود ويختارون فريقهم. واللي ما عنده جوال، المضيف يضيفه بنفسه.</li>
 <li>المضيف يختار الفئات، وكل فئة فيها ${AR(PER)} أسئلة.</li>
 <li>أول ما تبدأ اللعبة تجي الأسئلة ورا بعض، والسؤال يطلع عند الكل.</li>
-<li>أسرع واحد يضغط <b>🔔 الجرس</b> من جواله يجاوب بصوت عالي، وعنده ثواني محدودة (٧ ثواني بشكل أساسي).</li>
+<li>أسرع واحد يضغط <b>🔔 الجرس</b> من جواله يجاوب بصوت عالي، وعنده ثواني محدودة (7 ثواني بشكل أساسي).</li>
 <li>المضيف يحكم: الصح ياخذ نقطة لفريقه. الغلط يقفل الجرس على فريقه، والفرق الثانية تقدر تسرق السؤال.</li>
 <li>تخلص الأسئلة، والفريق الأعلى نقاط يفوز.</li></ol>`}
 
@@ -3258,15 +3260,15 @@ ${h(`اضغط على الفئة تختارها، واضغط عليها مرة ث
 <div class="chips">${CATS.map(c=>`<button data-cat="${c.id}" class="${s.cats.includes(c.id)?"on":""}" aria-pressed="${s.cats.includes(c.id)}">${s.cats.includes(c.id)?"✓ ":""}${c.e} ${esc(c.n)}</button>`).join("")}</div>
 <label>ترتيب الأسئلة</label><div class="seg">${b("mix",1,"مخلوطة")}${b("mix",0,"فئة فئة")}</div>
 ${h(s.mix?"الأسئلة من كل الفئات مخلوطة، وتبدأ بالسهلة وتصعب شوي شوي.":"تخلص أسئلة الفئة الأولى، وبعدها الفئة اللي بعدها. داخل كل فئة تبدأ بالسهل.")}
-<label>وقت الجواب بعد الجرس</label><div class="seg">${b("ta",5,"٥ ث")}${b("ta",7,"٧ ث")}${b("ta",10,"١٠ ث")}${b("ta",15,"١٥ ث")}${b("ta",0,"بدون")}</div>
+<label>وقت الجواب بعد الجرس</label><div class="seg">${b("ta",5,"5 ث")}${b("ta",7,"7 ث")}${b("ta",10,"10 ث")}${b("ta",15,"15 ث")}${b("ta",0,"بدون")}</div>
 ${h(s.ta?`اللي يضغط الجرس عنده ${AR(s.ta)} ثواني يقول الجواب. لو خلص الوقت يطلع تنبيه، والمضيف يحكم.`:"بدون عدّاد للجواب، المضيف يحكم متى ما جاوب.")}
-<label>وقت السؤال</label><div class="seg">${b("tq",10,"١٠ ث")}${b("tq",20,"٢٠ ث")}${b("tq",30,"٣٠ ث")}${b("tq",0,"بدون")}</div>
+<label>وقت السؤال</label><div class="seg">${b("tq",10,"10 ث")}${b("tq",20,"20 ث")}${b("tq",30,"30 ث")}${b("tq",0,"بدون")}</div>
 ${h(s.tq?`عندكم ${AR(s.tq)} ثانية أحد يضغط الجرس، لو خلصت وما أحد ضغط ينكشف الجواب. فرصة السرقة لها نص الوقت. والمضيف يقدر يوقف المؤقت لو احتاجوا يتناقشون.`:"بدون مؤقت. المضيف يكشف الجواب متى ما بغى.")}
 <label>السرقة</label><div class="seg">${b("steal",1,"مسموحة")}${b("steal",0,"ممنوعة")}</div>
 ${h(s.steal!==0?"لو اللي ضغط الجرس غلط، الجرس يتقفل على فريقه بس، والفرق الثانية تقدر تضغط وتجاوب.":"أول جواب غلط ينهي السؤال وينكشف الجواب.")}
 <label>الجواب الغلط</label><div class="seg">${b("neg",0,"بدون خصم")}${b("neg",1,"ينخصم نقطة")}</div>
 ${h(s.neg?"الجواب الغلط ينقص نقطة من الفريق، فيفكرون قبل يضغطون.":"الغلط ما يخصم شي، بس يقفل الجرس على الفريق.")}
-<label>عدد الفرق</label><div class="seg">${b("teams",2,"فريقين")}${b("teams",3,"٣ فرق")}${b("teams",4,"٤ فرق")}</div>
+<label>عدد الفرق</label><div class="seg">${b("teams",2,"فريقين")}${b("teams",3,"3 فرق")}${b("teams",4,"4 فرق")}</div>
 ${st.tv?"":`<label>المضيف</label><div class="seg">${b("judge",0,"يلعب مع فريق")}${b("judge",1,"حكم بس")}</div>
 ${h(s.judge?"المضيف ما يلعب مع أي فريق، والجواب يطلع عنده واضح عشان يحكم.":"المضيف لاعب في فريق، والجواب مخفي عنده تحت زر، يفتحه بس وقت الحكم.")}`}
 <button class="wide" id="bShuf">وزّع الفرق عشوائي</button></div>`}
@@ -3289,7 +3291,7 @@ ${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p>اعرض ش�
 ${teamPicker()}${playersCard()}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
-function adjustCard(){const s=st;return`<details class="card"><summary>تعديل النقاط يدويًا</summary>${s.order.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}: ${AR(s.scores[t]||0)}</span><button data-adj="${t}" data-v="-1">−١</button><button data-adj="${t}" data-v="1">+١</button></div>`).join("")}</details>`}
+function adjustCard(){const s=st;return`<details class="card"><summary>تعديل النقاط يدويًا</summary>${s.order.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}: ${AR(s.scores[t]||0)}</span><button data-adj="${t}" data-v="-1">−1</button><button data-adj="${t}" data-v="1">+1</button></div>`).join("")}</details>`}
 
 function timeLeft(){return Math.max(0,st.left-(performance.now()-recvAt))}
 function qCard(showAns){const s=st,c=s.cur,qq=QB[c.q],cat=CAT[qq.c];
@@ -3317,7 +3319,7 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
   mid=s.mm?(meB?(sentA?`<div class="msg buzz">أرسلت جوابك… ننتظر التصحيح</div>`:`<div class="msg buzz pop">🔔 أنت ضغطت أول! اكتب جوابك</div><form id="fAns" class="card" style="display:flex;gap:8px;padding:10px"><input id="inAns" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="جوابك" value="${esc(L.ad||"")}" style="flex:1;margin:0"><button class="go" type="submit" style="width:auto;margin:0;padding:0 18px">أرسل</button></form>`):`<div class="msg buzz pop">🔔 ${who} يكتب جوابه…</div>`)
   :`<div class="msg buzz pop">🔔 ${meB?"أنت ضغطت أول! جاوب بصوت عالي":who+" يجاوب"}</div>`;
  }
- const locks=c.lock.length?`<div class="msg no" style="font-size:16px">✗ ${c.lock.map(t=>esc(tName(t))+(c.minus&&c.minus[t]?" (−١)":"")).join("، ")} جاوب غلط</div>`:"";
+ const locks=c.lock.length?`<div class="msg no" style="font-size:16px">✗ ${c.lock.map(t=>esc(tName(t))+(c.minus&&c.minus[t]?" (−1)":"")).join("، ")} جاوب غلط</div>`:"";
  let host="";
  if(isHost&&!s.mm){
   if(s.phase==="buzz")host=`<div class="card"><h2 style="font-size:22px">جوابه صح؟</h2><div class="judge"><button id="bOk" style="background:#1f9d55">✓ صح</button><button id="bNo" style="background:var(--acc)">✗ غلط</button></div></div>`;
@@ -3329,7 +3331,7 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
  return`${header()}${scoreBar()}${qCard(false)}${pmsg}${triesHtml()}${mid}${locks}${pause}${hostAnswer()}${host}${hostEnd()}`}
 
 function vReveal(){const s=st,c=s.cur,r=c.res||{},last=s.qi>=s.list.length-1;
- const msg=r.t!=null?`<div class="msg ok pop">${r.p?esc(nameOf(r.p))+" جاب الجواب! ":""}+١ لـ${esc(tName(r.t))}</div>`:`<div class="msg no pop">${r.to?"خلص الوقت ⏰ ":""}محد جاوب صح</div>`;
+ const msg=r.t!=null?`<div class="msg ok pop">${r.p?esc(nameOf(r.p))+" جاب الجواب! ":""}+1 لـ${esc(tName(r.t))}</div>`:`<div class="msg no pop">${r.to?"خلص الوقت ⏰ ":""}محد جاوب صح</div>`;
  return`${header()}${scoreBar()}${qCard(true)}${triesHtml()}${msg}${mmNote()}
 ${isHost?`<button class="go" id="bNext">${last?"شوف النتيجة 🏆":"السؤال اللي بعده"}</button>`:`<p class="mute dots" style="text-align:center;color:#fff">ننتظر ${esc(nameOf(s.host))} يجيب السؤال اللي بعده</p>`}
 ${isHost&&!s.mm?adjustCard():""}${hostEnd()}`}
