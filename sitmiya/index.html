@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6cc9f2">
 <title>سؤال وجواب</title>
-<meta name="description" content="لعبة أسئلة بالفرق: ٢٠ فئة، وكل سؤال بـ٢٠٠ أو ٤٠٠ أو ٦٠٠. اختاروا المربع وجاوبوا بالدور.">
+<meta name="description" content="لعبة أسئلة بالفرق: 20 فئة، وكل سؤال بـ200 أو 400 أو 600. اختاروا المربع وجاوبوا بالدور.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1180,12 +1180,14 @@ const Q=new URLSearchParams(location.search);
 const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// كل رقم يطلع في الشاشة بالإنجليزي، حتى لو السؤال أو اسم اللاعب مكتوب بأرقام عربية
+const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)٫(?=\d)/g,"$1.").replace(/(\d)٬(?=\d)/g,"$1,").replace(/٪/g,"%");
+const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const uid=()=>Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]).join("");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const AR=n=>String(n);
 const me=ls.get("b6_me",null)||{pid:uid(),name:""};ls.set("b6_me",me);
 
 // ===== الحالة =====
@@ -1348,8 +1350,8 @@ function cancelQ(){const c=H.cur,own=turnTeam(H);const q=spare(H.board[c.b].c,c.
 setInterval(()=>{if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline)nextStage()},300);
 
 function hintOf(q){
-  const a=QB[q].a.replace(/\(.*?\)/g," ").trim(),num=a.match(/^[-]?([٠-٩٬٫]+)/);
-  if(num){const n=num[1].replace(/[٬٫]/g,"").length;if(num[1].includes("٫"))return`الجواب رقم فيه فاصلة، ويبدأ بـ${num[1][0]}`;return n===1?"الجواب رقم أقل من ١٠":n===4?`الجواب من ٤ أرقام، وأولها ${num[1].slice(0,3)}`:`الجواب رقم من ${n===2?"خانتين":AR(n)+" خانات"}، ويبدأ بـ${num[1][0]}`}
+  const a=EN(QB[q].a).replace(/\(.*?\)/g," ").trim(),num=a.match(/^[-]?(\d(?:[\d.,]*\d)?)/);
+  if(num){const n=num[1].replace(/[.,]/g,"").length;if(num[1].includes("."))return`الجواب رقم فيه فاصلة، ويبدأ بـ${num[1][0]}`;return n===1?"الجواب رقم أقل من 10":n===4?`الجواب من 4 أرقام، وأولها ${num[1].slice(0,3)}`:`الجواب رقم من ${n===2?"خانتين":AR(n)+" خانات"}، ويبدأ بـ${num[1][0]}`}
   const w=a.split(/\s+/),f=w[0],al=f.length>3&&f.startsWith("ال"),lat=/^[A-Za-z]/.test(f);
   if(lat)return a.length<3?`الجواب من ${a.length===1?"حرف واحد":"حرفين"}`:`يبدأ بحرف ${f[0]}`;
   return`يبدأ بحرف «${al?f[2]:f[0]}»${al?" (بعد ال التعريف)":""}، و${w.length===1?"الجواب كلمة وحدة":w.length===2?"الجواب كلمتين":"الجواب "+AR(w.length)+" كلمات"}`;
@@ -1380,15 +1382,15 @@ function repHtml(q,l){const d=reps[q],o=repOpen===q;
 
 // ===== الواجهة =====
 let toastT;
-function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
-const logo=`<svg viewBox="0 0 220 170" aria-hidden="true"><g stroke="#0d2433" stroke-width="6" stroke-linejoin="round"><rect x="62" y="10" width="126" height="46" rx="12" fill="#fff" transform="rotate(-4 125 33)"/><rect x="28" y="62" width="142" height="46" rx="12" fill="#ffc93c"/><rect x="50" y="114" width="150" height="46" rx="12" fill="#ff8a3d" transform="rotate(3 125 137)"/></g><g font-family="Lalezar,sans-serif" font-size="37" text-anchor="middle" fill="#0d2433"><text x="125" y="46" transform="rotate(-4 125 33)">٢٠٠</text><text x="99" y="98">٤٠٠</text><text x="125" y="150" transform="rotate(3 125 137)">٦٠٠</text></g></svg>`;
+function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
+const logo=`<svg viewBox="0 0 220 170" aria-hidden="true"><g stroke="#0d2433" stroke-width="6" stroke-linejoin="round"><rect x="62" y="10" width="126" height="46" rx="12" fill="#fff" transform="rotate(-4 125 33)"/><rect x="28" y="62" width="142" height="46" rx="12" fill="#ffc93c"/><rect x="50" y="114" width="150" height="46" rx="12" fill="#ff8a3d" transform="rotate(3 125 137)"/></g><g font-family="Lalezar,sans-serif" font-size="37" text-anchor="middle" fill="#0d2433"><text x="125" y="46" transform="rotate(-4 125 33)">200</text><text x="99" y="98">400</text><text x="125" y="150" transform="rotate(3 125 137)">600</text></g></svg>`;
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const tName=t=>"فريق "+TEAMS[t].n;
 const tCol=t=>TEAMS[t]?.c||"#777";
 const sgn=v=>(v<0?"−":"")+AR(Math.abs(v));
 
 function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
-<li>اللوحة فيها فئات، وكل فئة فيها ٦ أسئلة: سؤالين بـ٢٠٠ (سهل)، وسؤالين بـ٤٠٠ (متوسط)، وسؤالين بـ٦٠٠ (صعب).</li>
+<li>اللوحة فيها فئات، وكل فئة فيها 6 أسئلة: سؤالين بـ200 (سهل)، وسؤالين بـ400 (متوسط)، وسؤالين بـ600 (صعب).</li>
 <li>الفرق بالدور. الفريق اللي عليه الدور يختار المربع اللي يبيه، ويطلع السؤال عند الكل.</li>
 <li>يتشاورون ويقولون جوابهم بصوت عالي قبل يخلص الوقت.</li>
 <li><b>الفرصة الثانية:</b> بعدهم الفريق الثاني يقول جوابه. لو الأول غلط والثاني صح، ياخذ نفس النقاط كاملة.</li>
@@ -1430,10 +1432,10 @@ function settingsCard(){const s=st.set,b=(k,v,t)=>`<button data-set="${k}" data-
 ${h(`اختاروا اللي تبون. لو اخترتوا أقل من ${AR(s.cats)}، الباقي يتعبى عشوائي.`)}
 <div class="chips">${CATS.map(c=>{const on=s.pick.includes(c.id);return`<button data-cat="${c.id}" class="${on?"on":""}" aria-pressed="${on}">${on?"✓ ":""}${c.e} ${esc(c.n)}</button>`}).join("")}</div></div>
 <div class="card"><h2>الإعدادات</h2>
-<label>عدد الفرق</label><div class="seg">${b("teams",2,"فريقين")}${b("teams",3,"٣ فرق")}${b("teams",4,"٤ فرق")}</div>
+<label>عدد الفرق</label><div class="seg">${b("teams",2,"فريقين")}${b("teams",3,"3 فرق")}${b("teams",4,"4 فرق")}</div>
 <label>عدد الفئات باللوحة</label><div class="seg">${CATN.map(v=>b("cats",v,AR(v))).join("")}</div>
 ${h(`${AR(s.cats*VAL.length)} سؤال، يعني ${AR(s.cats*VAL.length/s.teams)} لكل فريق.`)}
-<label>وقت الجواب</label><div class="seg">${b("tq",30,"٣٠ ث")}${b("tq",60,"دقيقة")}${b("tq",90,"٩٠ ث")}${b("tq",0,"بدون")}</div>
+<label>وقت الجواب</label><div class="seg">${b("tq",30,"30 ث")}${b("tq",60,"دقيقة")}${b("tq",90,"90 ث")}${b("tq",0,"بدون")}</div>
 <label>الفرصة الثانية</label><div class="seg">${b("steal",1,"مفتوحة")}${b("steal",0,"مقفلة")}</div>
 ${h(s.steal?`بعد ما يجاوب صاحب الدور، الفريق الثاني${s.tq?` عنده ${AR(s.ts)} ثانية`:""} يقول جوابه، وياخذ النقاط كاملة لو الأول غلط.`:"السؤال لصاحب الدور بس.")}
 <label>المساعدات</label><div class="seg">${b("aid",1,"مع مساعدات")}${b("aid",0,"بدون")}</div>
@@ -1470,7 +1472,7 @@ ${s.set.aid&&(a.d||s.arm)&&(can||s.arm)?`<button class="wide aid ${s.arm?"on":""
 ${s.last?repHtml(s.last.q,s.last.l):""}${boardHtml(can)}
 ${isHost?`${undo?`<button class="wide" id="bUndo">↩ غلطت بالحكم، رجّعني</button>`:""}${adjustCard()}`:""}${hostEnd()}`}
 
-function adjustCard(){const s=st;return`<details class="card"><summary>تعديل النقاط يدويًا</summary>${s.order.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}: <bdi dir="ltr">${sgn(s.scores[t]||0)}</bdi></span><button data-adj="${t}" data-v="-100">−١٠٠</button><button data-adj="${t}" data-v="100">+١٠٠</button></div>`).join("")}</details>`}
+function adjustCard(){const s=st;return`<details class="card"><summary>تعديل النقاط يدويًا</summary>${s.order.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}: <bdi dir="ltr">${sgn(s.scores[t]||0)}</bdi></span><button data-adj="${t}" data-v="-100">−100</button><button data-adj="${t}" data-v="100">+100</button></div>`).join("")}</details>`}
 
 function timeLeft(){return Math.max(0,st.left-(performance.now()-recvAt))}
 function qCard(showAns){const s=st,c=s.cur,qq=QB[c.q],cat=CAT[qq.c];
