@@ -1411,11 +1411,13 @@ function playSwing(r){
 }
 function lineHtml(age){
   const s=st,price=QS[s.q][2],rows=s.rank;
-  // المدى: نتجاهل التخمينات البعيدة مرة (أكثر من ٣ أضعاف) ونحطها على الطرف
-  const near=rows.map(r=>r.v).filter(v=>v>=price/3&&v<=price*3);
-  let lo=Math.min(price,...near),hi=Math.max(price,...near);
-  const pad=(hi-lo)*0.14||price*0.25||10;lo=Math.max(0,lo-pad);hi=hi+pad;
-  const pos=v=>Math.max(2,Math.min(98,(v-lo)/(hi-lo)*100));
+  // المدى يشمل كل التخمينات. لو الفرق بينها كبير مرة نستخدم مقياس لوغاريتمي عشان ما تتكدس.
+  // التخمين الشاذ (أكثر من ٢٠ ضعف أو أقل من جزء من ٢٠) ينحط على الطرف
+  const vs=[price,...rows.map(r=>r.v)].map(v=>Math.max(v,0.5)).filter(v=>v>=price/20&&v<=price*20);
+  const lg=Math.max(...vs)/Math.min(...vs)>6,tf=v=>lg?Math.log(Math.max(v,0.5)):v;
+  let lo=Math.min(...vs.map(tf)),hi=Math.max(...vs.map(tf));
+  const pad=(hi-lo)*0.12||(lg?0.3:price*0.25||10);lo-=pad;hi+=pad;if(!lg)lo=Math.max(0,lo);
+  const pos=v=>Math.max(2,Math.min(98,(tf(v)-lo)/(hi-lo)*100));
   const P=pos(price),cl=x=>Math.max(4,Math.min(96,x)).toFixed(1);
   const path=[50,10,90,22,78,P-18,P+10,P-4,P].map(cl);
   const name="sw"+s.round+"_"+Math.round(P*10);
