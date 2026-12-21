@@ -17,7 +17,7 @@ FX.track=(name,once)=>{
   gcq.push(name);gcFlush();gaEvent(name);
 };
 /* Google Analytics (GA4): نفس الأحداث بأسماء إنجليزية، واسم اللعبة في game */
-const GA="G-YYW7DBGJCZ";
+const GA="G-1BFHVRN0KE"; /* خاصية «Estraha (playestraha.com)» في حساب Robez */
 const GA_EV={"غرفة جديدة":"room_created","لاعب دخل غرفة":"player_joined","بدأ اللعب":"game_started"};
 function gaEvent(name){try{if(!window.gtag)return;const [g,e]=String(name).split(" · ");
   if(e&&GA_EV[e])gtag("event",GA_EV[e],{game:g});else gtag("event",String(name).replace(/[^a-z0-9_]/gi,"_").slice(0,40)||"event")}catch(e){}}
