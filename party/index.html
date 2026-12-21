@@ -121,6 +121,9 @@ label{font-weight:700;display:block;margin-top:12px;color:var(--mute);font-size:
 .games .g.busy .play{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}
 @media(min-width:560px){.games .g{grid-template-columns:1fr 140px}.games .g .art{width:140px}}
 .games.off{opacity:.45;pointer-events:none}
+.nowg{display:grid;grid-template-columns:64px 1fr;gap:10px 14px;align-items:center;border:2px solid transparent;background:linear-gradient(180deg,#3a1f78,#1d1140) padding-box,linear-gradient(135deg,var(--gc),#fff 50%,var(--gc)) border-box}
+.nowg .nic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:36px;background:var(--gc);box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.nowg h2{margin:0;font-size:30px}
 .note{display:flex;align-items:center;gap:8px;font-weight:700;color:#ffb3d9;background:rgba(255,79,163,.1);border:1px solid rgba(255,79,163,.3);border-radius:14px;padding:8px 12px;margin:0 0 10px;font-size:15px}
 
 /* الشلة */
@@ -339,6 +342,15 @@ function room(s){
   const link=location.origin+location.pathname+"#"+s.code;
   const faces=`<div class="faces">${s.players.slice(0,7).map(p=>`<span style="--c:${tcol(s,p.pid)}">${esc((p.name||"؟").slice(0,1))}</span>`).join("")}<b>${AR(n)} ${n===1?"لاعب":n===2?"لاعبين":n<=10?"لاعبين":"لاعب"}</b></div>`;
   let h=`<div class="top">${back}<button class="link" id="bLeave">${host?"قفل الجَمعة":"اطلع"}</button></div>`;
+  // لعبة شغالة أو تنفتح وهو هنا في الجَمعة
+  const live=(s.phase==="game"||s.phase==="starting")&&s.game?Party.GAMES.find(g=>g.id===s.game):null;
+  if(live){
+    const starting=s.phase==="starting";
+    h+=`<div class="card nowg pop" style="--gc:${live.c};--gt:${live.t}"><span class="nic" aria-hidden="true">${live.i||"🎲"}</span><div><div class="tlab">${starting?"تنفتح الحين":"اللعبة الشغالة"}</div><h2>${esc(live.n)}</h2></div>
+${host?`<div class="row2" style="grid-column:1/-1"><button class="go" id="bBackGame" style="margin:0">ارجع للعبة</button><button id="bAllLobby">رجّع الكل للجَمعة</button></div>`
+:starting?`<p class="mute dots" style="grid-column:1/-1;margin:0">${esc(s.hostName||"المضيف")} يفتح الغرفة، وبتدخلون تلقائياً</p>`
+:`<button class="go" id="bJoinGame" style="grid-column:1/-1;margin:0">ادخل اللعبة</button>`}</div>`;
+  }
   if(host){
     h+=`<div class="ticket pop"><div class="tlab">كود الجَمعة</div><div class="code">${esc(s.code)}</div><p class="mute" style="margin:0">الشلة يدخلونه مرة وحدة، وبعدها تنقلهم بين الألعاب</p><div class="roomlink">${esc(link)}</div><div class="sharerow"><button id="bShare">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">📤 أرسل</button>`:""}</div>${faces}</div>`;
     const last=s.played&&s.played[s.played.length-1];
@@ -349,7 +361,7 @@ function room(s){
   }else{
     const myT=L&&L.on?L.teams[me.pid]:undefined;
     h+=`<div class="ticket pop"><div class="tlab">كود الجَمعة</div><div class="code sm">${esc(s.code)}</div>${faces}</div>
-<div class="card inn pop"><div class="ring">🎉</div><div class="big">أنت داخل الجَمعة</div>${myT===0||myT===1?`<div><span class="myteam" style="--tc:var(--t${myT});--tcd:var(--t${myT}d)">فريقك: ${esc(L.tn[myT])}</span></div>`:""}<p class="mute dots">${esc(s.hostName||"المضيف")} يختار اللعبة</p></div>`+leagueCard(s,false);
+<div class="card inn pop"><div class="ring">🎉</div><div class="big">أنت داخل الجَمعة</div>${myT===0||myT===1?`<div><span class="myteam" style="--tc:var(--t${myT});--tcd:var(--t${myT}d)">فريقك: ${esc(L.tn[myT])}</span></div>`:""}${live?"":`<p class="mute dots">${esc(s.hostName||"المضيف")} يختار اللعبة</p>`}</div>`+leagueCard(s,false);
   }
   h+=`<div class="card"><h2>الشلة <span class="mute" style="font-family:Tajawal;font-size:16px">(${AR(n)})</span></h2><ul class="list">${s.players.map(p=>`<li><span class="av" style="--c:${tcol(s,p.pid)}">${esc((p.name||"؟").slice(0,1))}</span><span class="nm">${esc(p.name)}${p.pid===me.pid?'<span class="you">أنت</span>':""}${p.pid===s.host?'<span class="crown">👑 المضيف</span>':""}</span>${host&&p.pid!==s.host?`<button class="x" data-kick="${esc(p.pid)}">طلّعه</button>`:""}</li>`).join("")}</ul>
 ${s.played&&s.played.length?`<div class="played">${s.played.map(id=>`<span>${esc(gName(id))}</span>`).join("")}</div>`:""}</div>`;
@@ -390,6 +402,9 @@ app.addEventListener("click",e=>{
     err=Party.lockTeams()||"";return render()}
   if(b.dataset.mv){err="";return Party.setTeam(b.dataset.mv,+b.dataset.to)}
   if(id==="bFinal")return Party.final(true);
+  if(id==="bBackGame"){b.disabled=true;return Party.backToGame()}
+  if(id==="bAllLobby"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="اضغط مرة ثانية للتأكيد";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="رجّع الكل للجَمعة"}},4000);return}return Party.toLobby()}
+  if(id==="bJoinGame"){b.disabled=true;return Party.joinGame()}
   if(id==="bFinalBack")return Party.final(false);
   if(id==="bShare"||id==="bSend"){const s=Party.state;const link=location.origin+location.pathname+"#"+s.code;const t=`تعال الجَمعة 🎉 الكود ${s.code}\n${link}`;
     if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}
