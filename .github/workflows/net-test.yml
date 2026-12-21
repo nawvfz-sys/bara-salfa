@@ -1,0 +1,16 @@
+name: Room servers
+on:
+  pull_request:
+    paths: ["rooms/**", "shared/ably.min.js", ".github/net-test.js", ".github/workflows/net-test.yml"]
+  workflow_dispatch:
+jobs:
+  rooms:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - run: node .github/net-test.js
+        env: { ONLY: "ably,supabase,mqtt" }

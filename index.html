@@ -53,10 +53,6 @@ h1 span{display:inline-block}
 .adslot b{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:30px;line-height:1.1}
 .adslot span{font-size:14px;font-weight:700;color:var(--mute)}
 .adslot:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
-.ad{--c:#9bc83b;--t:#16240b}
-.ad .art{width:104px;margin-bottom:6px}
-.adtag{display:inline-block;margin-bottom:6px;background:#fff;color:#16240b;border:2px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:800;line-height:1.5;padding:0 10px}
-@media(min-width:560px){.ad .art{width:124px}}
 .how{margin-top:26px;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:5px 5px 0 var(--line)}
 .how h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:26px;margin:0 0 4px}
 .how ol{margin:4px 0;padding-inline-start:20px}
@@ -130,10 +126,6 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <a class="g top10" href="top10/" data-k="t10">
     <div><h2>توب ١٠</h2><p>خمّنوا القائمة. كل ما كانت الإجابة أصعب، نقاطها أكثر.</p><div class="meta"><b>فرق أو فردي</b><b>سرعة</b></div></div>
     <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#14201e" stroke-width="6" stroke-linejoin="round"><rect x="20" y="78" width="50" height="62" rx="8" fill="#fff"/><rect x="85" y="30" width="50" height="110" rx="8" fill="#ff5a36"/><rect x="150" y="56" width="50" height="84" rx="8" fill="#ffc93c"/></g><g font-family="Lalezar,sans-serif" font-size="38" text-anchor="middle" fill="#14201e"><text x="45" y="124">٣</text><text x="110" y="100" fill="#fff">١</text><text x="175" y="114">٢</text></g><path d="M96 20l14-14 14 14" fill="none" stroke="#14201e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </a>
-  <a class="g ad" id="adWordly" href="https://apps.apple.com/sa/app/%D9%88%D8%B1%D8%AF%D9%84%D9%8A-%D8%AA%D8%AD%D8%AF%D9%8A-%D8%AA%D8%AE%D9%85%D9%8A%D9%86-%D8%A7%D9%84%D9%83%D9%84%D9%85%D8%A7%D8%AA/id6784025873" target="_blank" rel="noopener sponsored" aria-label="إعلان: تطبيق وردلي على App Store">
-    <div><span class="adtag">إعلان</span><h2>وردلي</h2><p>خمّن الكلمة من ٦ محاولات.</p><div class="meta"><b>تحدي كلمات</b><b>العب مجانا</b></div></div>
-    <img class="art" src="shared/ad-wordly.png" alt="" width="263" height="320" loading="lazy">
   </a>
   <a class="g mafia" href="mafia/" data-k="mf">
     <div><h2>المافيا</h2><p>الليل يمر بالجوالات، والنقاش بصوت عالي. مين القاتل؟</p><div class="meta"><b>٥ لاعبين وأكثر</b><b>أدوار سرية</b></div></div>
@@ -230,10 +222,6 @@ f.onsubmit=async e=>{e.preventDefault();const v=t.value.trim().slice(0,500);if(!
   if(!ok){m.textContent="ما قدرنا نرسله، جرب مرة ثانية أو راسلني على إكس @NAWVFZ";return}
   t.value="";m.textContent="وصلني، شكرا لك! 🫡";FX.sound&&FX.sound("good");setTimeout(()=>d.close(),1600)}})();
 document.getElementById("adSlot").addEventListener("click",()=>FX.track("ad-slot-click"));
-// إعلان وردلي: نعدّ مرات الظهور (مرة لكل زيارة) والضغطات في GoatCounter
-(()=>{const a=document.getElementById("adWordly");if(!a)return;
-  a.addEventListener("click",()=>FX.track("ad-wordly-click"));
-  if("IntersectionObserver"in window){const o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){FX.track("ad-wordly-view","s");o.disconnect()}},{threshold:.6});o.observe(a)}})();
 </script>
 </body>
 </html>
