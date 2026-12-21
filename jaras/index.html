@@ -125,6 +125,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
+<script src="../shared/party.js"></script>
 <script src="../shared/match.js"></script>
 <script src="../shared/chat.js"></script>
 <script>
@@ -544,7 +545,7 @@ const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 const TEAMS=[{n:"الأحمر",c:"#e2462f"},{n:"الأزرق",c:"#2f6fe2"},{n:"الأخضر",c:"#1f9d55"},{n:"البنفسجي",c:"#8e44ad"}];
 const NS="jaras/v1/";
 const Q=new URLSearchParams(location.search);
-const BROKERS=Q.get("broker")?[Q.get("broker")]:[ROOMS_URL,"wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -622,7 +623,7 @@ function newHost(name){
 }
 function newTV(){newHost("الليدر");H.tv=1;H.set.judge=1;H.set.steal=1;fixTeams();window.FX&&FX.track&&FX.track("الجرس · شاشة وحدة")}
 function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;pub("state",H,true)}
-function commit(){H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();ls.set("jr_host",H);ls.set("jr_last",{code,host:true,t:Date.now()});afterState();render()}
+function commit(){window.Party&&Party.fix(H,"jaras");H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();ls.set("jr_host",H);ls.set("jr_last",{code,host:true,t:Date.now()});afterState();render()}
 const teamOf=(s,p)=>{const x=s.players.find(y=>y.pid===p);return x&&x.team>=0?x.team:null};
 const myTeam=()=>st?teamOf(st,me.pid):null;
 function teamCounts(){const c=Array(H.set.teams).fill(0);H.players.forEach(x=>{if(x.team>=0&&x.team<H.set.teams)c[x.team]++});return c}
@@ -706,8 +707,7 @@ setInterval(()=>{if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadl
 // ===== لعب مع ناس عشوائيين =====
 const tid=s=>s.qi;
 const mc=s=>window.Match?Match.clean(s):s;
-function mmFind(auto){return;// اللعب مع عشوائيين موقّف مؤقتًا. شيل return عشان ترجعه، ورجّع زر bRand
-  if(!window.Match)return toast("حدّث الصفحة");Match.find({ns:NS,game:"الجرس",brokers:BROKERS,name:me.name,min:2,max:8,auto,onMatch:mmStart})}
+function mmFind(auto){if(!window.Match)return toast("حدّث الصفحة");Match.find({ns:NS,game:"الجرس",brokers:BROKERS,name:me.name,min:2,max:8,auto,onMatch:mmStart})}
 function mmStart(c,host,pids,name){
   me.name=name;ls.set("jr_me",me);
   if(!host)return enterAsPlayer(c);
@@ -773,6 +773,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 function vHome(){const last=ls.get("jr_last",null),hs=ls.get("jr_host",null);const canResume=last&&(last.host?hs&&hs.v===2&&hs.phase!=="ended":true);return`
 <div class="hero">${logo}<h1>الجرس</h1><p class="mute">أسئلة ورا بعض، وأسرع واحد يضرب الجرس يجاوب.</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
+<button class="wide" id="bRand">🎲 العب مع ناس عشوائيين</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 <button class="wide" id="bTV">📺 شاشة وحدة للكل (تلفزيون)</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
@@ -981,8 +982,11 @@ function leave(){send({k:"leave"});ls.del("jr_last");setTimeout(disconnect,500);
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>st?teamOf(st,me.pid):null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&!st.tv&&st.phase!=="ended",room:()=>view==="room"?code||"":""});
 
 // البداية
+// جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("jr"):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
+else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("jr_me",me);if(PT.host){const hs=ls.get("jr_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else enterAsPlayer(PT.code)}
 else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h);else go("join")}
 else{const last=ls.get("jr_last",null),hs=ls.get("jr_host",null);
   if(last&&last.host&&hs&&hs.v===2&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}

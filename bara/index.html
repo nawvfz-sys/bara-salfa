@@ -81,6 +81,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
+<script src="../shared/party.js"></script>
 <script src="../shared/match.js"></script>
 <script src="../shared/chat.js"></script>
 <script>
@@ -99,7 +100,7 @@ const CATS=[
 ];
 const NS="barasalfa/v2/";
 const Q=new URLSearchParams(location.search);
-const BROKERS=Q.get("broker")?[Q.get("broker")]:[ROOMS_URL,"wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -177,7 +178,7 @@ function newHost(name){
   code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("الدخيل · غرفة جديدة");
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,players:[{pid:me.pid,name}],names:{[me.pid]:name},inRound:[],cat:-1,word:-1,out:null,ready:{},votes:{},guess:null,options:[],scores:{},delta:{},caught:null};
 }
-function commit(){
+function commit(){window.Party&&Party.fix(H,"bara");
   roomL(H.sid);H.seq++;H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;st=H;L.rv=performance.now();pub("state",H,true);
   ls.set("bs_host",H);ls.set("bs_last",{code,host:true});render();
 }
@@ -235,8 +236,7 @@ function forceNext(){
 // ===== لعب مع ناس عشوائيين =====
 // كل واحد يكتب تلميح عن الكلمة بنفس الوقت (الدخيل يحاول يجاريهم)، وبعدها التصويت
 const mc=s=>window.Match?Match.clean(s):s;
-function mmFind(auto){return;// اللعب مع عشوائيين موقّف مؤقتًا. شيل return عشان ترجعه، ورجّع زر bRand
-  if(!window.Match)return toast("حدّث الصفحة");Match.find({ns:NS,game:"الدخيل",brokers:BROKERS,name:me.name,min:3,max:8,wait:10000,auto,onMatch:mmStart})}
+function mmFind(auto){if(!window.Match)return toast("حدّث الصفحة");Match.find({ns:NS,game:"الدخيل",brokers:BROKERS,name:me.name,min:3,max:8,wait:10000,auto,onMatch:mmStart})}
 function mmStart(c,host,pids,name){
   me.name=name;ls.set("bs_me",me);
   if(!host)return enterAsPlayer(c);
@@ -364,6 +364,7 @@ const pointsHtml=`<ul style="padding-inline-start:20px;margin:6px 0"><li>جوا 
 function vHome(){const last=ls.get("bs_last",null),hs=ls.get("bs_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 <div class="hero pop">${logo}<h1>الدخيل</h1><p class="mute">كل واحد من جواله. واحد بس ما يدري وش السالفة.</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
+<button class="wide" id="bRand">🎲 العب مع ناس عشوائيين</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 <button class="wide" id="bLocal">${P&&P.round?"📱 كمّل لعبة الجوال الواحد":"📱 جوال واحد للكل، بدون نت"}</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
@@ -495,8 +496,11 @@ app.addEventListener("click",e=>{
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&!st.local&&st.phase!=="ended",room:()=>view==="room"?code||"":""});
 
 // البداية
+// جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("bs"):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
+else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("bs_me",me);if(PT.host){const hs=ls.get("bs_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else enterAsPlayer(PT.code)}
 else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h);else go("join")}
 else{const last=ls.get("bs_last",null),hs=ls.get("bs_host",null);
   if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}
