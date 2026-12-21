@@ -11,7 +11,9 @@
 (function(){
   const MAX=120,KEEP=80;
   let O=null,msgs=[],seen=new Set(),open=false,tab="all",unread={all:0,team:0},mute=new Set(),lastSend=0,room="",draft="";
-  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  // كل رقم يطلع في الشاشة بالإنجليزي، حتى لو السؤال أو اسم اللاعب مكتوب بأرقام عربية
+  const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)٫(?=\d)/g,"$1.").replace(/(\d)٬(?=\d)/g,"$1,").replace(/٪/g,"%");
+  const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const clean=s=>window.Match?Match.clean(s):s;
   const rid=()=>Math.random().toString(36).slice(2,12);
   const css=`.ch-btn[hidden],.ch-p[hidden]{display:none!important}
