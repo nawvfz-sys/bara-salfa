@@ -215,7 +215,7 @@ function newHost(name){
   code=String(10000+rnd(90000));isHost=true;A={};window.FX&&FX.track&&FX.track("طابقهم · غرفة جديدة");
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,total:8,dur:45,players:[{pid:me.pid,name}],names:{[me.pid]:name},inRound:[],q:-1,done:{},end:0,ans:{},groups:[],orig:[],delta:{},scores:{},big:-1};
 }
-function commit(){
+function commit(){window.Party&&Party.fix(H,"tabiqhum");
   H.seq++;H.now=Date.now();st=H;pub("state",H,true);
   ls.set("mw_host",H);ls.set("mw_ans",{r:H.round,a:A});ls.set("mw_last",{code,host:true,t:Date.now()});render();
 }
@@ -456,7 +456,7 @@ app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.m
 const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("mw"):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
-else if(PT){me.name=PT.name;ls.set("mw_me",me);if(PT.host){const hs=ls.get("mw_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else enterAsPlayer(PT.code)}
+else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("mw_me",me);if(PT.host){const hs=ls.get("mw_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else enterAsPlayer(PT.code)}
 else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h);else go("join")}
 else{const last=ls.get("mw_last",null),hs=ls.get("mw_host",null),fresh=last&&(!last.t||Date.now()-last.t<12*3600e3);
   if(fresh&&last.host&&hs&&hs.phase!=="ended"){H=hs;const sa=ls.get("mw_ans",null);A=sa&&sa.r===H.round?sa.a||{}:{};code=H.code;isHost=true;enterAsHost()}

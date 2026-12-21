@@ -9,7 +9,13 @@
 
    الرسائل (party/v1/<كود>/...):
      state (محفوظة، من المضيف) {sid,seq,code,host,hostName,phase:"lobby"|"game",game,gcode,gen,players:[{pid,name}],played:[]}
-     act   (من اللاعبين)       {k:"hello",pid,name} | {k:"leave",pid} */
+     act   (من اللاعبين)       {k:"hello",pid,name} | {k:"leave",pid}
+
+   النتيجة التراكمية (اختيارية): المضيف يقسم الشلة فريقين ويثبتهم، وبعدها الفرق ما تتغير.
+     state.league={on,locked,tn:[اسم,اسم],teams:{pid:0|1},p:{pid:نقاط},t:[نقاط,نقاط],names:{pid:اسم},log:[],counted:[]}
+   كل لعبة تعطي نقاط حسب الترتيب، عشان لعبة نقاطها بالمية ما تغطي على لعبة نقاطها ثلاث:
+     الألعاب الفردية: الأول +٥، الثاني +٣، الثالث +٢، وكل من سجّل شي +١ (المتعادلين ياخذون نفس النقاط)
+     ألعاب الفرق: الفريق الفايز +٣ والتعادل +١ للكل، وأحسن لاعب بالفريق (لو اللعبة تحسب للأفراد) +١ للوحة الأفراد */
 (function(){
   const NS="party/v1/";
   const Q=new URLSearchParams(location.search);
@@ -26,6 +32,37 @@
     {id:"talmiha",n:"تلميحة",d:"لمّح لفريقك بكلمة",min:4,k:"sh",c:"#f2c14e",t:"#2a1d05"},
   ];
   const byId=id=>GAMES.find(g=>g.id===id);
+  const TEAM_GAMES=["qool","wala","talmiha","jaras"];
+  const SOLO_PTS=[5,3,2];
+
+  /* نتيجة اللعبة من حالة مضيفها: {kind:"solo",s:{pid:نقاط}} أو {kind:"team",t:[أ,ب],star:{pid:نقاط}} */
+  function resultOf(id,G){
+    if(!G||!G.players)return null;
+    const obj=o=>{const r={};for(const k in o||{})if(typeof o[k]==="number")r[k]=o[k];return r};
+    switch(id){
+      case"bara":case"tabiqhum":return{kind:"solo",s:obj(G.scores)};
+      case"mafia":case"ghadr":return{kind:"solo",s:obj(G.wins)};
+      case"qool":case"wala":return{kind:"team",t:[+(G.scores||[])[0]||0,+(G.scores||[])[1]||0]};
+      case"talmiha":return{kind:"team",t:[+(G.wins||[])[0]||0,+(G.wins||[])[1]||0]};
+      case"jaras":return{kind:"team",t:[+(G.scores||{})[0]||0,+(G.scores||{})[1]||0],star:obj(G.ps)};
+      case"top10":return G.set&&G.set.teams?{kind:"team",t:[+(G.scores||{}).t0||0,+(G.scores||{}).t1||0],star:obj(G.ps)}:{kind:"solo",s:obj(G.scores)};
+    }
+    return null;
+  }
+  // نحوّل النتيجة لنقاط الجَمعة. يرجع null لو ما أحد سجّل شي
+  function awardsOf(r){
+    if(!r)return null;
+    if(r.kind==="solo"){
+      const rows=Object.entries(r.s).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);if(!rows.length)return null;
+      const p={};let rank=0;rows.forEach(([pid,v],i)=>{if(i&&v<rows[i-1][1])rank=i;p[pid]=rank<3?SOLO_PTS[rank]:1});
+      return{p,t:[0,0]};
+    }
+    const [a,b]=r.t;if(!a&&!b)return null;
+    const t=a===b?[1,1]:a>b?[3,0]:[0,3],p={};
+    const st=Object.entries(r.star||{}).filter(([,v])=>v>0).sort((x,y)=>y[1]-x[1]);
+    if(st.length&&!(st[1]&&st[1][1]===st[0][1]))p[st[0][0]]=1;
+    return{p,t};
+  }
   const rnd=n=>{const c=window.crypto;if(!c||!c.getRandomValues)return Math.floor(Math.random()*n);const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do c.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
   const uid=()=>Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]).join("");
   const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -83,8 +120,22 @@
       const ex=H.players.find(x=>x.pid===p);
       if(ex){if(ex.name===name)return pub("state",H,true);ex.name=name}
       else{if(H.players.length>=30)return;H.players.push({pid:p,name})}
-      return commit()}
+      balance();return commit()}
     if(a.k==="leave"){const n=H.players.length;H.players=H.players.filter(x=>x.pid!==p||p===H.host);if(H.players.length!==n)commit()}
+  }
+
+  // اللي ما له فريق ينحط في الفريق الأصغر
+  function balance(){const L=H&&H.league;if(!L||!L.on)return;const c=[0,0];
+    H.players.forEach(x=>{const t=L.teams[x.pid];if(t===0||t===1)c[t]++});
+    H.players.forEach(x=>{if(!(L.teams[x.pid]===0||L.teams[x.pid]===1)){const t=c[0]<=c[1]?0:1;L.teams[x.pid]=t;c[t]++}});
+    H.players.forEach(x=>L.names[x.pid]=x.name)}
+  // نضيف نتيجة آخر لعبة للوحة (مرة وحدة لكل غرفة)
+  function applyPending(){
+    const L=H&&H.league;if(!L||!L.on||!L.locked)return;const res=ls.get("pt_res",null);
+    if(!res||res.gcode!==H.gcode||L.counted.includes(res.gcode))return;
+    L.counted=[...L.counted,res.gcode].slice(-50);const a=awardsOf(res.r);if(!a)return;
+    for(const k in a.p)L.p[k]=(L.p[k]||0)+a.p[k];L.t=[L.t[0]+a.t[0],L.t[1]+a.t[1]];
+    L.log=[...L.log,{g:res.game,p:a.p,t:a.t}].slice(-30);
   }
 
   /* ---------- التنقل ---------- */
@@ -95,7 +146,7 @@
   function follow(s){
     if(!s||leaving)return;
     if(s.phase==="game"&&byId(s.game)){if(PAGE!==s.game||curG!==s.gcode)nav(gameURL(s))}
-    else if(s.phase==="lobby"){if(PAGE!=="lobby")nav(lobbyURL())}
+    else if(s.phase==="lobby"||s.phase==="final"){if(PAGE!=="lobby")nav(lobbyURL())}
     else if(s.phase==="ended"){if(PAGE!=="lobby"){ls.del("pt_last");nav(base+"party/")}}
   }
 
@@ -118,12 +169,37 @@
       if(c||last&&!last.host){Party.join(c||last.code);return true}
       return false;
     },
-    pick(id){if(!isHost||!H||!byId(id))return;H.phase="game";H.game=id;H.gcode=code5();H.gen++;H.played=[...(H.played||[]),id].slice(-30);commit();
+    pick(id){if(!isHost||!H||!byId(id))return;const L=H.league;if(L&&L.on&&!L.locked)return;applyPending();H.phase="game";H.game=id;H.gcode=code5();H.gen++;H.played=[...(H.played||[]),id].slice(-30);commit();
       window.FX&&FX.track&&FX.track("الجَمعة · "+byId(id).n);nav(gameURL(H))},
-    toLobby(){if(!isHost||!H)return;H.phase="lobby";H.game=null;H.gcode=null;commit();nav(lobbyURL())},
+    toLobby(){if(!isHost||!H)return;applyPending();H.phase="lobby";H.game=null;H.gcode=null;commit();nav(lobbyURL())},
     kick(pid){if(!isHost||!H||pid===H.host)return;H.players=H.players.filter(x=>x.pid!==pid);commit()},
     leave(){if(isHost&&H){pub("state",null,true);ls.del("pt_host")}else pub("act",{k:"leave",pid:me.pid});
       ls.del("pt_last");setTimeout(disconnect,500);code=null;isHost=false;H=null;st=null;emit()},
+    /* ---------- النتيجة التراكمية ---------- */
+    leagueOn(on){if(!isHost||!H)return;const L=H.league;if(L&&L.locked)return;
+      if(!on){H.league=null;return commit()}
+      H.league={on:1,locked:0,tn:["الأحمر","الأزرق"],teams:{},p:{},t:[0,0],names:{},log:[],counted:[]};balance();commit()},
+    setTeam(pid,t){const L=H&&H.league;if(!isHost||!L||L.locked||!(t===0||t===1))return;L.teams[pid]=t;commit()},
+    shuffleTeams(){const L=H&&H.league;if(!isHost||!L||L.locked)return;L.teams={};const ps=H.players.map(x=>x.pid);
+      for(let i=ps.length-1;i>0;i--){const j=rnd(i+1);[ps[i],ps[j]]=[ps[j],ps[i]]}ps.forEach((p,i)=>L.teams[p]=i%2);commit()},
+    teamName(t,n){const L=H&&H.league;if(!isHost||!L||L.locked)return;n=String(n||"").trim().slice(0,14);if(!n)return;L.tn[t]=n;commit()},
+    lockTeams(){const L=H&&H.league;if(!isHost||!L||L.locked)return;balance();const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
+      if(!c[0]||!c[1])return"لازم يكون في كل فريق لاعب واحد على الأقل";L.locked=1;commit();window.FX&&FX.track&&FX.track("الجَمعة · ثبتوا الفرق");return""},
+    final(on){if(!isHost||!H||!H.league)return;applyPending();H.phase=on?"final":"lobby";H.game=null;H.gcode=null;commit()},
+    teamOf(pid){const L=st&&st.league;return L&&L.on?L.teams[pid]:undefined},
+    // تستدعيها اللعبة في كل commit عند المضيف: تثبت الفرق وتحفظ آخر نتيجة
+    fix(G,id){
+      try{
+        if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;const L=H.league;if(!L||!L.on||!L.locked)return;
+        const teamGame=TEAM_GAMES.includes(id)||id==="top10"&&G.set&&G.set.teams;
+        if(teamGame&&G.players){
+          if(G.set&&G.set.teams>2)G.set.teams=2;
+          G.players.forEach(x=>{if(x.team===-1&&(id==="top10"||id==="jaras"))return;const t=L.teams[x.pid];if(t===0||t===1)x.team=t});
+          if(id==="talmiha"&&G.cap)G.cap=G.cap.map((c,t)=>{const x=G.players.find(y=>y.pid===c);return x&&x.team===t?c:null});
+        }
+        ls.set("pt_res",{gcode:H.gcode,game:id,r:resultOf(id,G)});
+      }catch(e){}
+    },
     // تستدعيها اللعبة وقت البداية
     game(prefix){
       const pc=(Q.get("party")||"").replace(/\D/g,""),gc=(Q.get("pg")||"").replace(/\D/g,"");
@@ -133,7 +209,7 @@
       bar();
       // المضيف فتح صفحة لعبة قديمة: نوديه للي الجَمعة عليها الحين
       if(isHost&&H)follow(H);
-      return{host:isHost&&H&&H.gcode===gc,code:gc,name:me.name||"لاعب"};
+      return{host:isHost&&H&&H.gcode===gc,code:gc,name:me.name||"لاعب",pid:me.pid};
     },
   };
 
@@ -151,6 +227,13 @@
     const tag=`<span class="pt-tag">🎉 الجَمعة <b>${code}</b></span>`;
     d.innerHTML=isHost?`${tag}<button type="button" data-fx-snd>↩ رجوع للجَمعة</button>`:`${tag}<span class="pt-wait">المضيف يرجعكم للجَمعة</span>`;
     document.body.prepend(d);
+    // لو الفرق مثبتة من الجَمعة: نخفي أزرار تغيير الفريق ونوضح لكل واحد فريقه
+    const lk=document.createElement("style");document.head.append(lk);
+    const tm=document.createElement("span");tm.className="pt-team";d.firstChild.after(tm);
+    const upd=s=>{const L=s&&s.league,on=!!(L&&L.on&&L.locked);
+      lk.textContent=on?`[data-team],#bShuf{display:none!important}.card:has([data-team]):not(:has(li)){display:none!important}.pt-team{font-weight:800;font-size:14px}.pt-bar .pt-wait{display:none}`:"";
+      const t=on?L.teams[me.pid]:undefined;tm.textContent=t===0||t===1?"فريقك: "+L.tn[t]:""};
+    upd(st);subs.push(upd);
     const b=d.querySelector("button");let sure=0,t;
     if(b)b.addEventListener("click",()=>{
       if(!sure){sure=1;b.classList.add("sure");b.textContent="متأكد؟ اضغط مرة ثانية";clearTimeout(t);t=setTimeout(()=>{sure=0;b.classList.remove("sure");b.textContent="↩ رجوع للجَمعة"},3500);return}
