@@ -102,7 +102,6 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
-<script src="../shared/party.js"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -852,7 +851,7 @@ function newHost(name){
 }
 function newOne(){newHost("");H.one=1;H.players=[];H.names={};window.FX&&FX.track&&FX.track("قول بس لا تقول · جوال واحد")}
 function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;pub("state",H,true)}
-function commit(){window.Party&&Party.fix(H,"qool");H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();ls.set("qb_host",H);ls.set("qb_last",{code,host:true});afterState();render()}
+function commit(){H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();ls.set("qb_host",H);ls.set("qb_last",{code,host:true});afterState();render()}
 function ev(t,extra){H.evn++;H.ev={n:H.evn,t,...extra}}
 const teamOf=(s,p)=>{const x=s.players.find(y=>y.pid===p);return x?x.team:-1};
 const teamPlayers=(s,t)=>s.players.filter(x=>x.team===t);
@@ -1095,11 +1094,8 @@ app.addEventListener("toggle",e=>{if(e.target.id==="dSet")L.setOpen=e.target.ope
 function leave(){send({k:"leave"});ls.del("qb_last");setTimeout(disconnect,500);st=null;go("home")}
 
 // البداية
-// جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
-const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("qb"):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
-else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("qb_me",me);if(PT.host){const hs=ls.get("qb_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else enterAsPlayer(PT.code)}
 else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h);else go("join")}
 else{const last=ls.get("qb_last",null),hs=ls.get("qb_host",null);
   if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}
