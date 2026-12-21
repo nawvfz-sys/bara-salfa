@@ -1,17 +1,52 @@
-/* يخلي الألعاب تتصل بسيرفر الغرف في Cloudflare بنفس كود MQTT الحالي.
-   ينضاف بعد mqtt.min.js، وأي رابط في BROKERS يبدأ بـ ROOMS_URL يروح لسيرفرنا،
-   والباقي يكمل على MQTT عادي. */
+/* توزيع الغرف على أكثر من سيرفر.
+   ينضاف بعد mqtt.min.js. الألعاب تكتب في BROKERS الرابط "route:hosted"، وهذا الملف يختار
+   لكل غرفة سيرفر واحد من HOSTED حسب كود الغرفة. كل اللي بنفس الكود يروحون لنفس السيرفر،
+   والسيرفرات العامة المجانية (emqx وhivemq) تبقى شغالة جنبه كاحتياط مثل قبل.
+   لو السيرفر المختار ما اشتغل ٢٥ ثانية (واقف أو خلصت حصته) ننتقل للي بعده بالقائمة.
+
+   أنواع السيرفرات:
+     cf        سيرفر الغرف حقنا في Cloudflare (window.ROOMS_URL)
+     mqtt      أي سيرفر MQTT فيه اسم مستخدم وكلمة سر (HiveMQ Cloud، EMQX Serverless)
+     ably      Ably (مفتاح Publish + Subscribe)
+     supabase  Supabase Realtime (رابط المشروع + المفتاح العام)
+   w = الوزن: كم نصيبه من الغرف مقارنة بالباقين.
+   للتجربة: ?via=2 يجبر الغرفة تروح للسيرفر رقم ٢ في القائمة (من صفر). */
 (function(){
   if(!window.mqtt)return;
+  const HOSTED=[
+    {type:"cf",w:1},
+    // {type:"mqtt",w:1,url:"wss://CLUSTER.hivemq.cloud:8884/mqtt",username:"",password:""},
+    // {type:"mqtt",w:1,url:"wss://DEPLOYMENT.emqxsl.com:8084/mqtt",username:"",password:""},
+    // {type:"ably",w:1,key:""},
+    // {type:"supabase",w:1,url:"https://PROJECT.supabase.co",key:""},
+  ];
+  const SWITCH_MS=25000;
   const M=window.mqtt,orig=M.connect.bind(M);
-  function Client(base,opt){
-    const ev={},q=[];let ws=null,room=null,subs=[],closed=false,tmr=null,ping=null,fails=0;
+  const SELF=(document.currentScript&&document.currentScript.src)||location.href;
+
+  function match(filter,topic){const f=filter.split("/"),t=topic.split("/");
+    for(let i=0;i<f.length;i++){if(f[i]==="#")return true;if(i>=t.length)return false;if(f[i]!=="+"&&f[i]!==t[i])return false}
+    return f.length===t.length}
+  function emitter(c){const ev={};c.on=(n,f)=>{(ev[n]=ev[n]||[]).push(f);return c};
+    return (n,...a)=>(ev[n]||[]).forEach(f=>{try{f(...a)}catch(e){}})}
+  // اسم الغرفة = أول ثلاث أجزاء من الموضوع، مثل top10sa/v1/12345
+  const roomOf=t=>String(t).split("/").slice(0,3).join("/");
+  function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+  function pick(room){
+    const via=new URLSearchParams(location.search).get("via");
+    if(via!==null&&HOSTED[+via])return +via;
+    const tot=HOSTED.reduce((a,p)=>a+(p.w||1),0);let x=hash(room)%tot;
+    for(let i=0;i<HOSTED.length;i++){x-=HOSTED[i].w||1;if(x<0)return i}
+    return 0;
+  }
+
+  /* ---------- Cloudflare: سيرفر الغرف حقنا ---------- */
+  function CF(base,opt){
+    const q=[];let ws=null,room=null,subs=[],closed=false,tmr=null,ping=null,fails=0;
     // تأخير متزايد بين محاولات إعادة الاتصال: ٢٫٥ث ثم ٥ ثم ١٠… لين دقيقة، مع شوية عشوائية عشان ما يرجع الكل بنفس اللحظة
     const rp=opt.reconnectPeriod||2500,MAXD=60000;
     const delay=()=>{const d=Math.min(MAXD,rp*Math.pow(2,Math.min(fails,10)));return d/2+Math.random()*d/2};
-    const c={connected:false};
-    const emit=(n,...a)=>(ev[n]||[]).forEach(f=>{try{f(...a)}catch(e){}});
-    c.on=(n,f)=>{(ev[n]=ev[n]||[]).push(f);return c};
+    const c={connected:false};const emit=emitter(c);
     function open(){
       if(closed||!room)return;
       ws=new WebSocket(base.replace(/\/$/,"")+"/room/"+encodeURIComponent(room));
@@ -33,8 +68,115 @@
     setTimeout(()=>emit("connect"),0);
     return c;
   }
+
+  /* ---------- Ably وSupabase: قناة وحدة لكل غرفة ----------
+     ما عندهم مواضيع MQTT ولا رسائل محفوظة، فنرسل كل رسائل الغرفة في قناة وحدة ونفلترها هنا.
+     الرسائل المحفوظة (retain): كل جوال يتذكر آخر رسالة محفوظة نشرها هو، ولما يدخل أحد
+     يطلب {k:"s"} والكل يعيد إرسال رسايله المحفوظة. */
+  function Bus(makeT){
+    let room=null,subs=[],t=null,closed=false;const mine={},me=Math.random().toString(36).slice(2);
+    const c={connected:false};const emit=emitter(c);
+    const h={
+      open(){if(closed)return;c.connected=true;emit("connect");t.send({k:"s",i:me})},
+      close(){if(!c.connected)return;c.connected=false;emit("offline");emit("close")},
+      msg(m){if(!m||typeof m!=="object")return;
+        if(m.k==="s"){if(m.i===me)return;const ks=Object.keys(mine);if(ks.length)setTimeout(()=>{if(c.connected)ks.forEach(k=>{if(k in mine)t.send({k:"m",t:k,p:mine[k]})})},Math.random()*250);return}
+        if(m.k==="m"&&typeof m.t==="string"&&subs.some(f=>match(f,m.t))){const p=String(m.p==null?"":m.p);emit("message",m.t,{toString:()=>p})}}
+    };
+    c.subscribe=(f)=>{const add=[].concat(f);subs=[...new Set([...subs,...add])];
+      if(!room){room=roomOf(add[0]);t=makeT(room,h)}else if(c.connected)t.send({k:"s",i:me});return c};
+    c.publish=(topic,p,o)=>{p=String(p);if(o&&o.retain){if(p==="")delete mine[topic];else mine[topic]=p}
+      if(c.connected)t.send({k:"m",t:topic,p});return c};
+    c.end=()=>{closed=true;c.connected=false;t&&t.close()};
+    return c;
+  }
+  const chName=room=>"est_"+room.replace(/[^A-Za-z0-9_-]/g,"_");
+
+  // Supabase Realtime (بروتوكول Phoenix مباشرة بدون مكتبة)
+  function supaT(cfg,room,h){
+    const topic="realtime:"+chName(room);let ws=null,hb=null,tmr=null,ref=1,closed=false,fails=0;
+    const sendRaw=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
+    function open(){
+      if(closed)return;
+      ws=new WebSocket(cfg.url.replace(/^http/,"ws").replace(/\/$/,"")+"/realtime/v1/websocket?apikey="+encodeURIComponent(cfg.key)+"&vsn=1.0.0");
+      ws.onopen=()=>{const p={config:{broadcast:{self:true,ack:false},presence:{key:""},private:false}};
+        if(/^eyJ/.test(cfg.key))p.access_token=cfg.key;
+        sendRaw({topic,event:"phx_join",payload:p,ref:"1",join_ref:"1"});
+        hb=setInterval(()=>sendRaw({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++ref)}),25000)};
+      ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
+        if(m.topic!==topic)return;
+        if(m.event==="phx_reply"&&m.ref==="1"){if(m.payload&&m.payload.status==="ok"){fails=0;h.open()}else try{ws.close()}catch(x){}}
+        else if(m.event==="broadcast"&&m.payload)h.msg(m.payload.payload);
+        else if(m.event==="phx_error"||m.event==="phx_close")try{ws.close()}catch(x){}};
+      ws.onclose=()=>{clearInterval(hb);h.close();fails++;if(!closed)tmr=setTimeout(open,Math.min(60000,2500*Math.pow(2,Math.min(fails,5)))*(0.5+Math.random()/2))};
+      ws.onerror=()=>{};
+    }
+    open();
+    return{send:o=>sendRaw({topic,event:"broadcast",payload:{type:"broadcast",event:"m",payload:o},ref:String(++ref),join_ref:"1"}),
+      close(){closed=true;clearTimeout(tmr);clearInterval(hb);try{ws&&ws.close()}catch(e){}}};
+  }
+
+  // Ably (المكتبة تنحمّل بس لما تحتاجها غرفة)
+  let ablyLoad=null;
+  function loadAbly(){return ablyLoad=ablyLoad||new Promise((ok,no)=>{if(window.Ably)return ok();
+    const s=document.createElement("script");s.src=new URL("../shared/ably.min.js",SELF).href;s.onload=ok;s.onerror=()=>{ablyLoad=null;no()};document.head.append(s)})}
+  function ablyT(cfg,room,h){
+    let rt=null,ch=null,closed=false;
+    loadAbly().then(()=>{if(closed)return;
+      rt=new Ably.Realtime({key:cfg.key,echoMessages:true,logLevel:0});
+      ch=rt.channels.get(chName(room));
+      ch.on("attached",()=>h.open());
+      ch.on(s=>{if(s.current!=="attached"&&s.current!=="attaching")h.close()});
+      rt.connection.on(s=>{if(s.current!=="connected")h.close()});
+      ch.subscribe("m",msg=>h.msg(msg.data));
+    }).catch(()=>{});
+    return{send:o=>{if(ch)ch.publish("m",o).catch(()=>{})},close(){closed=true;try{rt&&rt.close()}catch(e){}}};
+  }
+
+  function make(p,opt){
+    if(p.type==="cf")return CF(window.ROOMS_URL,opt);
+    if(p.type==="mqtt")return orig(p.url,Object.assign({},opt,{username:p.username,password:p.password}));
+    if(p.type==="ably")return Bus((room,h)=>ablyT(p,room,h));
+    if(p.type==="supabase")return Bus((room,h)=>supaT(p,room,h));
+    throw new Error("unknown provider");
+  }
+
+  /* ---------- route:hosted ---------- */
+  function Route(opt){
+    let room=null,subs=[],real=null,idx=0,lastUp=0,chk=null,closed=false;
+    const c={get connected(){return !!(real&&real.connected)}};const emit=emitter(c);
+    function start(){
+      const r=real=make(HOSTED[idx],opt);lastUp=Date.now();
+      r.on("connect",()=>{if(r!==real||!r.connected)return;lastUp=Date.now();r.subscribe(subs,{qos:1});emit("connect")});
+      r.on("message",(t,m)=>{if(r===real)emit("message",t,m)});
+      r.on("offline",()=>{if(r===real){lastUp=Date.now();emit("offline")}});
+      r.on("close",()=>{if(r===real)emit("close")});
+      r.on("error",()=>{});
+      if(HOSTED[idx].type!=="mqtt")r.subscribe(subs,{qos:1});
+    }
+    // لو السيرفر ما اشتغل فترة، ننتقل للي بعده
+    function check(){
+      if(closed||!real)return;
+      if(real.connected){lastUp=Date.now();return}
+      if(HOSTED.length>1&&Date.now()-lastUp>SWITCH_MS){const old=real;real=null;try{old.end(true)}catch(e){}
+        idx=(idx+1)%HOSTED.length;start()}
+    }
+    c.subscribe=(f)=>{const add=[].concat(f);subs=[...new Set([...subs,...add])];
+      if(!room){room=roomOf(add[0]);idx=pick(room);start();chk=setInterval(check,5000)}
+      else if(real&&real.connected)real.subscribe(add,{qos:1});
+      return c};
+    c.publish=(t,p,o)=>{if(real&&real.connected)real.publish(t,p,o);return c};
+    c.end=()=>{closed=true;clearInterval(chk);if(real)try{real.end(true)}catch(e){}};
+    setTimeout(()=>emit("connect"),0);
+    return c;
+  }
+
   // mqtt.connect في المكتبة ما ينكتب فوقه، فنحط نسخة منها فيها connect حقنا
   const W=Object.create(M);
-  Object.defineProperty(W,"connect",{value:(url,opt)=>{const R=window.ROOMS_URL;return R&&String(url).startsWith(R)?Client(url,opt||{}):orig(url,opt)}});
+  Object.defineProperty(W,"connect",{value:(url,opt)=>{opt=opt||{};const u=String(url),R=window.ROOMS_URL;
+    if(u==="route:hosted")return Route(opt);
+    if(R&&u.startsWith(R))return CF(u,opt);
+    return orig(url,opt)}});
   window.mqtt=W;
+  window.NetRoute={HOSTED,pick,roomOf};
 })();
