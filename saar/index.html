@@ -126,6 +126,33 @@ ol,ul{padding-inline-start:22px}ol li,ul li{margin:4px 0}
 .pt b{font:22px/1 Lalezar,sans-serif;color:var(--gold);text-align:center;min-width:2.2em;background:rgba(255,207,74,.1);border-radius:10px;padding:6px 6px 4px}
 .ribbon{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 0 14px}
 .ribbon span{font-size:13.5px;font-weight:700;color:var(--mute);background:rgba(255,255,255,.06);border:1px solid var(--line);border-radius:999px;padding:2px 11px}
+/* خط الأسعار */
+.pline{padding:96px 18px 18px;overflow:hidden}
+.track{position:relative;height:22px;margin:0 6px}
+.rail{position:absolute;inset:6px 0;border-radius:9px;background:#041f17;box-shadow:inset 0 2px 4px rgba(0,0,0,.6),0 0 0 2px rgba(255,255,255,.12)}
+.gap{position:absolute;top:6px;height:10px;border-radius:9px;opacity:.85;z-index:1;animation:gapin .7s cubic-bezier(.2,.9,.3,1) both}
+.dot{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;z-index:2;box-shadow:0 3px 8px rgba(0,0,0,.45)}
+.needle{position:absolute;top:-70px;bottom:-8px;width:0;z-index:3;animation-duration:3.6s;animation-timing-function:ease-in-out;animation-fill-mode:both}
+.needle::before{content:"";position:absolute;top:58px;bottom:0;left:-2px;width:4px;border-radius:4px;background:linear-gradient(180deg,#fff6cf,var(--gold));box-shadow:0 0 12px rgba(255,207,74,.8)}
+.ntag,.nq{position:absolute;top:0;left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center;border-radius:14px;color:#2e1900;
+ background:radial-gradient(120% 100% at 50% 0%,#fff3b8,var(--gold) 55%,var(--gold2));box-shadow:0 4px 0 var(--goldd),0 8px 20px rgba(245,158,11,.35)}
+.ntag{padding:4px 12px 2px;animation:tagin .45s cubic-bezier(.2,1.5,.4,1) both}
+.ntag small{display:block;font-size:11px;font-weight:800;opacity:.7;line-height:1.2}
+.ntag b{font:26px/1.05 Lalezar,sans-serif}
+.nq{width:44px;height:44px;display:grid;place-items:center;font:30px/1 Lalezar,sans-serif;top:6px;animation:qout .2s linear both}
+.labels{position:relative;margin:8px 6px 0}
+.lbl{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;min-width:64px;max-width:96px;padding:3px 8px;border-radius:10px;background:#0f3a2c;border:1.5px solid var(--c);box-shadow:0 3px 8px rgba(0,0,0,.35);font-size:12px;line-height:1.25;text-align:center}
+
+.lbl b{font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--c)}
+.lbl span{font:15px/1.1 Lalezar,sans-serif}
+.lbl i{display:none}
+.scale{display:flex;justify-content:space-between;font-size:12px;color:var(--mute);margin:6px 6px 0}
+.after{animation:after .45s ease-out both}
+@keyframes gapin{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes tagin{0%{transform:translateX(-50%) scale(0);opacity:0}100%{transform:translateX(-50%) scale(1);opacity:1}}
+@keyframes qout{0%{opacity:1}100%{opacity:0}}
+@keyframes after{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
+.sticker .price.hide{visibility:hidden}
 </style>
 <link rel="stylesheet" href="../shared/fx.css">
 <script src="../shared/fx.js"></script>
@@ -1373,13 +1400,51 @@ function rankHtml(){const s=st,none=s.inRound.filter(p=>s.ans[p]==null),price=QS
    <span class="meta"><span class="bar"><i style="width:${close.toFixed(0)}%"></i></span><span>${diff===0?"بالضبط 🎯":`${diff>0?"زايد":"ناقص"} ${fmt(Math.abs(diff))}`}</span><span class="plus">${plus(r.pts)}</span></span></li>`}).join("")}</ul>
 ${none.length?`<p class="mute" style="margin:10px 0 0">ما خمّنوا: ${none.map(p=>esc(nameOf(p))).join("، ")}</p>`:""}${s.rule==="under"&&s.rank.some(r=>r.pl<0)?`<p class="mute" style="margin:6px 0 0">✕ = تعدّى السعر، فما ياخذ نقاط</p>`:""}</div>`}
 
+// ===== كشف السعر: خط الأسعار والمؤشر اللي يتأرجح =====
+const SW=3600;                                   // مدة التأرجح قبل ما يوقف على السعر
+const PCOL=["#ff5a5f","#38bdf8","#a78bfa","#f472b6","#fb923c","#4ade80","#facc15","#22d3ee","#e879f9","#f87171"];
+L.rv={};                                          // متى بدأ كشف كل جولة عند هالجهاز
+function revealAge(){const r=st.sid+":"+st.round;if(!L.rv[r]){L.rv[r]=Date.now();playSwing(r)}return Date.now()-L.rv[r]}
+function playSwing(r){
+  [0.12,0.26,0.40,0.54,0.68,0.82].forEach(f=>setTimeout(()=>{if(L.rv[r])window.FX&&FX.sound("tap")},f*SW));
+  setTimeout(()=>{window.FX&&FX.sound("good");window.FX&&FX.buzz&&FX.buzz(30);document.querySelectorAll(".pl-wait").forEach(e=>e.classList.remove("pl-wait"))},SW);
+}
+function lineHtml(age){
+  const s=st,price=QS[s.q][2],rows=s.rank;
+  // المدى: نتجاهل التخمينات البعيدة مرة (أكثر من ٣ أضعاف) ونحطها على الطرف
+  const near=rows.map(r=>r.v).filter(v=>v>=price/3&&v<=price*3);
+  let lo=Math.min(price,...near),hi=Math.max(price,...near);
+  const pad=(hi-lo)*0.14||price*0.25||10;lo=Math.max(0,lo-pad);hi=hi+pad;
+  const pos=v=>Math.max(2,Math.min(98,(v-lo)/(hi-lo)*100));
+  const P=pos(price),cl=x=>Math.max(4,Math.min(96,x)).toFixed(1);
+  const path=[50,10,90,22,78,P-18,P+10,P-4,P].map(cl);
+  const name="sw"+s.round+"_"+Math.round(P*10);
+  const kf=`@keyframes ${name}{${path.map((x,i)=>`${(i/(path.length-1)*100).toFixed(0)}%{left:${x}%}`).join("")}}`;
+  const d=`animation-delay:${-age}ms`,dl=`animation-delay:${SW-age}ms`;
+  // ترتيب التخمينات حسب مكانها على الخط، ونوزّع الأسماء على صفين عشان ما تتراكب
+  const pts=rows.map((r,i)=>({...r,x:pos(r.v),c:PCOL[i%PCOL.length]})).sort((a,b)=>a.x-b.x);
+  // كل اسم ياخذ أول صف فاضي عنده، عشان الأسماء القريبة ما تتراكب
+  const lanes=[];pts.forEach(r=>{r.lx=Math.max(11,Math.min(89,r.x));let k=lanes.findIndex(e=>r.lx-e>=25);if(k<0){k=lanes.length;lanes.push(0)}lanes[k]=r.lx;r.lane=k});
+  return`<style>${kf}</style><div class="card pline">
+<div class="track" dir="ltr">
+ ${pts.map(r=>{const a=Math.min(r.x,P),w=Math.abs(r.x-P);return`<span class="gap" style="left:${a}%;width:${w}%;background:${r.c};transform-origin:${r.x<P?"100%":"0"} 50%;${dl}"></span>`}).join("")}
+ <span class="rail"></span>
+ ${pts.map(r=>`<span class="dot" style="left:${r.x}%;background:${r.c}"></span>`).join("")}
+ <span class="needle" style="left:${P}%;animation-name:${name};${d}"><span class="ntag" style="${dl}"><small>السعر</small><b>${fmt(price)}</b></span><span class="nq" style="${dl}">؟</span></span>
+</div>
+<div class="labels" dir="ltr" style="height:${lanes.length*42+2}px">${pts.map((r,i)=>`<span class="lbl" style="left:${r.lx}%;top:${r.lane*42}px;--c:${r.c}"><i></i><b>${esc(nameOf(r.p))}</b><span>${fmt(r.v)}</span></span>`).join("")}</div>
+</div>`}
+
 function vReveal(){const s=st,q=QS[s.q],d=s.delta[me.pid],inr=s.inRound.includes(me.pid),mine=s.rank.find(r=>r.p===me.pid),last=s.round>=s.total;
+const age=revealAge(),aft=(x=0)=>`style="animation-delay:${SW-age+x}ms"`;
 const msg=!inr?"":!mine?"ما خمّنت":mine.pl===0?"أنت الأقرب! 🎯":mine.pl<0?"تعدّيت السعر":`ترتيبك ${ar(mine.pl+1)}`;return`${header()}
-<div class="sticker"><span class="badge">${esc(CATS[q[3]])}</span><div class="nmq">${esc(q[0])}</div><div class="lab">السعر الحقيقي</div><div class="price">${fmt(q[2])} <small>ريال</small></div></div>
-${inr?`<div class="card res ${d?"":"zero"} pop"><p class="mute" style="margin:0">${msg}</p><div class="big">${plus(d||0)}</div></div>`:""}
+<div class="qcard"><span class="badge">${esc(CATS[q[3]])}</span><div class="qname" style="font-size:clamp(24px,7vw,32px)">${esc(q[0])}</div><p class="qdesc">كم سعره؟ المؤشر بيوقف على السعر الحقيقي…</p></div>
+${s.rank.length?lineHtml(age):""}
+<div class="after" ${aft()}>
+${inr?`<div class="card res ${d?"":"zero"}"><p class="mute" style="margin:0">${msg}</p><div class="big">${plus(d||0)}</div></div>`:""}
 ${rankHtml()}
 ${scoreCard()}
-${isHost?`<button class="go" id="bNext">${last?"النتيجة النهائية 🏆":"المنتج الجاي"}</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${last?"يكشف النتيجة":"يجيب المنتج الجاي"}</p>`}`}
+${isHost?`<button class="go" id="bNext">${last?"النتيجة النهائية 🏆":"المنتج الجاي"}</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${last?"يكشف النتيجة":"يجيب المنتج الجاي"}</p>`}</div>`}
 
 function vDone(){const s=st,rows=Object.entries(s.scores).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0,win=rows.filter(r=>r[1]===top).map(r=>nameOf(r[0]));return`${header()}
 <div class="card winner pop"><div style="font-size:46px;line-height:1">🏆</div><p style="margin:4px 0 0;font-weight:800">${win.length>1?"تعادل! الفايزين":"الفايز"}</p><div class="big">${win.length>1?win.slice(0,-1).map(esc).join("، ")+" و"+esc(win[win.length-1]):esc(win[0]||"")}</div><p style="margin:6px 0 0;font-weight:700">${ar(top)} نقطة، ${win.length>1?"يعرفون":"يعرف"} أسعار السوق زين 🛒</p></div>
@@ -1440,7 +1505,7 @@ app.addEventListener("click",e=>{
   if(d.cat!=null){if(d.cat==="all")H.cats=[];else{const i=+d.cat,c=H.cats;if(c.includes(i))c.splice(c.indexOf(i),1);else c.push(i)}return commit()}
   if(id==="bForce"&&H.phase==="answer"){score();return commit()}
   if(id==="bSwap"&&H.phase==="answer"){H.q=pickQ();resetRound();toast("تغيّر السؤال");return commit()}
-  if(id==="bNext"&&H.phase==="reveal")return nextQ();
+  if(id==="bNext"&&H.phase==="reveal"){if(revealAge()<SW)return;return nextQ()}
   if(id==="bAgain"&&H.phase==="done"){H.phase="lobby";H.round=0;H.scores={};H.delta={};return commit()}
   if(id==="bEnd"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";commit();setTimeout(()=>{pub("state",null,true);ls.del("pr_host");ls.del("pr_ans");ls.del("pr_last");disconnect()},800);return}
 });
