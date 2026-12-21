@@ -49,7 +49,10 @@
 .mm-spin{width:46px;height:46px;margin:6px auto 10px;border-radius:50%;border:5px solid rgba(127,127,127,.3);border-top-color:var(--acc,#e2462f);animation:mmspin 1s linear infinite}
 @keyframes mmspin{to{transform:rotate(360deg)}}`;
   let styled=false;
-  const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  // كل رقم يطلع في الشاشة بالإنجليزي، حتى لو السؤال أو اسم اللاعب مكتوب بأرقام عربية
+  const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)٫(?=\d)/g,"$1.").replace(/(\d)٬(?=\d)/g,"$1,").replace(/٪/g,"%");
+  const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const AR=n=>String(n);
   const rid=()=>Math.random().toString(36).slice(2,12);
   const ensureCss=()=>{if(!styled){const st=document.createElement("style");st.textContent=css;document.head.append(st);styled=true}};
   // البحث وإعلانات اللوبي تمشي على السيرفرات العامة المجانية بس (emqx وhivemq)، عشان ما تاكل
