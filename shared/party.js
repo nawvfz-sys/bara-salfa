@@ -14,6 +14,7 @@
    النتيجة التراكمية (اختيارية): المضيف يقسم الشلة فريقين ويثبتهم، وبعدها الفرق ما تتغير.
      state.league={on,locked,tn:[اسم,اسم],teams:{pid:0|1},p:{pid:نقاط},t:[نقاط,نقاط],names:{pid:اسم},log:[],counted:[]}
    كل لعبة تعطي نقاط حسب الترتيب، عشان لعبة نقاطها بالمية ما تغطي على لعبة نقاطها ثلاث:
+     المافيا وليلة الغدر ما تنعرض وقت النتيجة التراكمية: الفوز فيها لجهة كاملة بأدوار سرية، مو نقاط لكل لاعب
      الألعاب الفردية: الأول +٥، الثاني +٣، الثالث +٢، وكل من سجّل شي +١ (المتعادلين ياخذون نفس النقاط)
      ألعاب الفرق: الفريق الفايز +٣ والتعادل +١ للكل، وأحسن لاعب بالفريق (لو اللعبة تحسب للأفراد) +١ للوحة الأفراد */
 (function(){
@@ -23,12 +24,12 @@
   const GAMES=[
     {id:"bara",i:"🕵️",n:"الدخيل",d:"الكل يعرف السالفة إلا واحد",min:3,k:"bs",c:"#ffc93c",t:"#1d1a16"},
     {id:"top10",i:"🔟",n:"توب ١٠",d:"خمّنوا القائمة",min:2,k:"t10",c:"#24c2a8",t:"#14201e"},
-    {id:"mafia",i:"🎩",n:"المافيا",d:"مين القاتل؟",min:5,k:"mf",c:"#1d1724",t:"#f6efe4"},
+    {id:"mafia",nopts:1,i:"🎩",n:"المافيا",d:"مين القاتل؟",min:5,k:"mf",c:"#1d1724",t:"#f6efe4"},
     {id:"qool",i:"🤐",n:"قول بس لا تقول",d:"وصّف بدون الكلمات الممنوعة",min:4,k:"qb",c:"#7b5cff",t:"#fff"},
     {id:"wala",i:"🎭",n:"مثّلها",d:"مثّل وفريقك يخمّن",min:4,k:"wk",c:"#ff8a3d",t:"#2a1608"},
     {id:"jaras",i:"🔔",n:"الجرس",d:"أسرع واحد يضرب الجرس",min:2,k:"jr",c:"#4b7bff",t:"#fff"},
     {id:"tabiqhum",i:"🤝",n:"طابقهم",d:"جاوب مثلهم",min:3,k:"mw",c:"#5fd068",t:"#10231a"},
-    {id:"ghadr",i:"🌙",n:"ليلة الغدر",d:"اكشفوا الخونة",min:5,k:"lg",c:"#7a1f3d",t:"#fff3e6"},
+    {id:"ghadr",nopts:1,i:"🌙",n:"ليلة الغدر",d:"اكشفوا الخونة",min:5,k:"lg",c:"#7a1f3d",t:"#fff3e6"},
     {id:"talmiha",i:"💡",n:"تلميحة",d:"لمّح لفريقك بكلمة",min:4,k:"sh",c:"#f2c14e",t:"#2a1d05"},
   ];
   const byId=id=>GAMES.find(g=>g.id===id);
@@ -41,8 +42,7 @@
     const obj=o=>{const r={};for(const k in o||{})if(typeof o[k]==="number")r[k]=o[k];return r};
     switch(id){
       case"bara":case"tabiqhum":return{kind:"solo",s:obj(G.scores)};
-      case"mafia":case"ghadr":return{kind:"solo",s:obj(G.wins)};
-      case"qool":case"wala":return{kind:"team",t:[+(G.scores||[])[0]||0,+(G.scores||[])[1]||0]};
+            case"qool":case"wala":return{kind:"team",t:[+(G.scores||[])[0]||0,+(G.scores||[])[1]||0]};
       case"talmiha":return{kind:"team",t:[+(G.wins||[])[0]||0,+(G.wins||[])[1]||0]};
       case"jaras":return{kind:"team",t:[+(G.scores||{})[0]||0,+(G.scores||{})[1]||0],star:obj(G.ps)};
       case"top10":return G.set&&G.set.teams?{kind:"team",t:[+(G.scores||{}).t0||0,+(G.scores||{}).t1||0],star:obj(G.ps)}:{kind:"solo",s:obj(G.scores)};
@@ -169,7 +169,7 @@
       if(c||last&&!last.host){Party.join(c||last.code);return true}
       return false;
     },
-    pick(id){if(!isHost||!H||!byId(id))return;const L=H.league;if(L&&L.on&&!L.locked)return;applyPending();H.phase="game";H.game=id;H.gcode=code5();H.gen++;H.played=[...(H.played||[]),id].slice(-30);commit();
+    pick(id){if(!isHost||!H||!byId(id))return;const L=H.league;if(L&&L.on&&(!L.locked||byId(id).nopts))return;applyPending();H.phase="game";H.game=id;H.gcode=code5();H.gen++;H.played=[...(H.played||[]),id].slice(-30);commit();
       window.FX&&FX.track&&FX.track("الجَمعة · "+byId(id).n);nav(gameURL(H))},
     toLobby(){if(!isHost||!H)return;applyPending();H.phase="lobby";H.game=null;H.gcode=null;commit();nav(lobbyURL())},
     kick(pid){if(!isHost||!H||pid===H.host)return;H.players=H.players.filter(x=>x.pid!==pid);commit()},

@@ -142,6 +142,9 @@ label{font-weight:700;display:block;margin-top:12px;color:var(--mute);font-size:
 .lgcta h2{color:var(--gold);margin:0}
 .lgcta p{margin:0;font-size:14.5px;color:#e8d6b0}
 .lgcta button{grid-column:1/-1}
+.cmp{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cmp div{background:rgba(0,0,0,.22);border:1px solid rgba(255,207,74,.25);border-radius:14px;padding:8px 10px;font-size:13.5px;color:#e8d6b0;line-height:1.45}
+.cmp b{display:block;font:400 18px Lalezar,sans-serif;color:var(--gold);margin-bottom:2px}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px;margin:6px 0 4px}
 .vs .mid{align-self:center;font:22px/1 Lalezar,sans-serif;color:var(--mute)}
 .tm{position:relative;border-radius:20px;padding:12px 10px 10px;text-align:center;color:#fff;overflow:hidden;
@@ -282,23 +285,24 @@ function vs(s,{edit=false,members=true}={}){const L=s.league,lead=L.locked?(L.t[
     if(edit)return`<div class="tm ${TN[t]}"><input data-tn="${t}" maxlength="14" value="${esc(L.tn[t])}" aria-label="اسم الفريق"><div class="chipz">${ms.map(x=>`<button data-mv="${esc(x.pid)}" data-to="${1-t}" aria-label="انقل ${esc(x.name)} للفريق الثاني">${esc(x.name)}</button>`).join("")||'<span class="empty">فاضي</span>'}</div></div>`;
     return`<div class="tm ${TN[t]} ${lead===t?"lead":lead>=0?"dim":""}"><div class="tn">${esc(L.tn[t])}</div>${L.locked?`<div class="tp">${AR(L.t[t])}</div>`:""}${members?`<div class="tmm">${ms.map(x=>esc(x.name)).join("، ")||"—"}</div>`:""}</div>`};
   return`<div class="vs">${col(0)}<span class="mid">ضد</span>${col(1)}</div>`}
+const NOPTS=`<p class="warn" style="margin-bottom:0">🎩 <b>ليش ما تطلع المافيا وليلة الغدر؟</b> لأن ما فيها نقاط لكل لاعب: الفوز فيها لجهة كاملة، والأدوار سرية وعشوائية فما تمشي مع فرقكم. تقدرون تلعبونها في جَمعة بدون نتيجة تراكمية.</p>`;
 const RULES=`<details class="rules"><summary>كيف تنحسب النقاط؟</summary>
 <p>النقاط حسب ترتيبكم في كل لعبة، مو حسب نقاط اللعبة نفسها، عشان ما تغطي لعبة على الثانية.</p>
 <div class="pt"><b>+٥</b><span>الأول في الألعاب الفردية (+٣ الثاني، +٢ الثالث، و+١ لكل من سجّل)</span><b>+٣</b><span>الفريق الفايز في ألعاب الفرق، و+١ لكل فريق لو تعادلوا</span><b>+١</b><span>أحسن لاعب في الجرس وتوب ١٠ بفرق، تنضاف للوحة الأفراد</span></div>
-<p style="margin-bottom:0">ألعاب الفرق: قول بس لا تقول، مثّلها، تلميحة، الجرس، وتوب ١٠ بفرق. والباقي فردية. النتيجة تنحسب لما المضيف يرجعكم للجَمعة.</p></details>`;
+<p>ألعاب الفرق: قول بس لا تقول، مثّلها، تلميحة، الجرس، وتوب ١٠ بفرق. والفردية: الدخيل، طابقهم، وتوب ١٠ كل واحد لحاله. النتيجة تنحسب لما المضيف يرجعكم للجَمعة.</p>${NOPTS}</details>`;
 function lastGame(s){const L=s.league,e=L.log[L.log.length-1];if(!e)return"";
   const ts=[0,1].filter(t=>e.t[t]).map(t=>`<span>${esc(L.tn[t])} +${AR(e.t[t])}</span>`);
   const ps=Object.entries(e.p).sort((a,b)=>b[1]-a[1]).map(([pid,v])=>`<span>${esc(nameOf(s,pid))} +${AR(v)}</span>`);
   return`<div class="lastg">آخر لعبة، ${esc(gName(e.g))}: ${[...ts,...ps].join("")||"ما أحد سجّل"}</div>`}
 function leagueCard(s,host){
   const L=s.league;
-  if(!L||!L.on)return host?`<div class="card lgcta pop"><span class="trophy">🏆</span><h2>النتيجة التراكمية</h2><p>نقاط تتجمع طول السهرة: ألعاب الفرق للفرق، والفردية لكل واحد. تقسمون فريقين مرة وحدة.</p><button class="go gold" id="bLgOn">شغّلها</button></div>`:"";
+  if(!L||!L.on)return host?`<div class="card lgcta pop"><span class="trophy">🏆</span><h2>النتيجة التراكمية</h2><p>نقاط تتجمع طول السهرة: ألعاب الفرق للفرق، والفردية لكل واحد. تقسمون فريقين مرة وحدة.</p><div class="cmp"><div><b>بدونها</b>كل الألعاب متاحة، بدون نقاط ولا فرق ثابتة</div><div><b>معها 🏆</b>بس الألعاب اللي فيها نقاط، فتختفي المافيا وليلة الغدر</div></div><button class="go gold" id="bLgOn">شغّلها</button></div>`:"";
   if(!L.locked){
     if(!host)return`<div class="card pop"><h2>🏆 النتيجة التراكمية</h2><p class="mute dots" style="margin-top:0">المضيف يقسم الفرق</p>${vs(s)}</div>`;
     return`<div class="card pop"><h2>🏆 قسّموا الفرق</h2><p class="mute" style="margin-top:0">اضغط على أي اسم ينتقل للفريق الثاني، واكتب اسم كل فريق فوق.</p>
 ${vs(s,{edit:true})}
 <div class="row2"><button id="bLgShuf">🔀 خلط عشوائي</button><button id="bLgOff">إلغاء</button></div>
-<p class="warn">⚠️ بعد التثبيت ما تتغير الفرق لآخر السهرة. اللي يدخل بعدين ينحط في الفريق الأصغر.</p>
+${NOPTS.replace('style="margin-bottom:0"','')}<p class="warn">⚠️ بعد التثبيت ما تتغير الفرق لآخر السهرة. اللي يدخل بعدين ينحط في الفريق الأصغر.</p>
 ${err?`<p class="err">${esc(err)}</p>`:""}<button class="go gold" id="bLgLock">ثبّت الفرق</button>${RULES}</div>`;
   }
   return`<div class="card pop"><div class="top"><h2>🏆 النتيجة</h2><span class="mute">${AR(L.log.length)} ${L.log.length===1?"لعبة محسوبة":"ألعاب محسوبة"}</span></div>${vs(s)}
@@ -339,8 +343,8 @@ function room(s){
     h+=`<div class="ticket pop"><div class="tlab">كود الجَمعة</div><div class="code">${esc(s.code)}</div><p class="mute" style="margin:0">الشلة يدخلونه مرة وحدة، وبعدها تنقلهم بين الألعاب</p><div class="roomlink">${esc(link)}</div><div class="sharerow"><button id="bShare">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">📤 أرسل</button>`:""}</div>${faces}</div>`;
     const last=s.played&&s.played[s.played.length-1];
     if(lgWait)h+=leagueCard(s,host);
-    h+=`<div class="sech"><h2>اختار اللعبة</h2><span>تنفتح عند الكل مع بعض</span></div>${lgWait?'<div class="note">🔒 ثبّت الفرق أول عشان تبدأون</div>':""}
-<div class="games ${lgWait?"off":""}">${Party.GAMES.map(g=>tile(g,n,last)).join("")}</div>`;
+    h+=`<div class="sech"><h2>اختار اللعبة</h2><span>تنفتح عند الكل مع بعض</span></div>${lgWait?'<div class="note">🔒 ثبّت الفرق أول عشان تبدأون</div>':L&&L.on?'<div class="note">🏆 النتيجة التراكمية شغالة، فنعرض بس الألعاب اللي فيها نقاط</div>':""}
+<div class="games ${lgWait?"off":""}">${Party.GAMES.filter(g=>!(L&&L.on&&g.nopts)).map(g=>tile(g,n,last)).join("")}</div>`;
     if(!lgWait)h+=leagueCard(s,host);
   }else{
     const myT=L&&L.on?L.teams[me.pid]:undefined;
