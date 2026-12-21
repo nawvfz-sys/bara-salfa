@@ -16,7 +16,7 @@
   const HOSTED=[
     {type:"cf",w:1},
     // {type:"mqtt",w:1,url:"wss://DEPLOYMENT.emqxsl.com:8084/mqtt",username:"",password:""},
-    // {type:"ably",w:1,key:""},
+    {type:"ably",w:1,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
     // {type:"supabase",w:1,url:"https://PROJECT.supabase.co",key:""},
   ];
   const SWITCH_MS=25000;
