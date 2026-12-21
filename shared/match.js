@@ -1,13 +1,17 @@
-/* البحث عن لاعبين عشوائيين + فلتر الكلمات.
+/* اللعب مع ناس عشوائيين (لوبي) + فلتر الكلمات.
    ينضاف بعد mqtt.min.js و rooms/client.js.
 
-   Match.find({ns, game, brokers, name, min, max, onMatch(code, isHost, pids, name)})
-     يفتح نافذة: الاسم ثم «ابحث». اللي يبحثون بنفس اللعبة يتجمعون بغرفة انتظار
-     (ns+"mm")، وأقدم واحد فيهم يقرر: لما يكتمل max أو يمر وقت بعد ما يوصلون min
-     يسوي كود غرفة ويرسله للمختارين. هو يصير المضيف، والباقين يدخلون بالكود.
-   Match.clean(text)  يبدل الكلمات البذيئة بـ •••
-   Match.bad(text)    true لو فيها كلمة بذيئة
-   Match.cd(ms)       عداد تنازلي (ثواني) يتحدث لحاله
+   الفكرة: أول واحد يبحث يفتح لوبي ويصير قائده (المضيف)، ولوبيه يتعلن بقناة ns+"mm".
+   اللي يبحث بعده يشوف اللوبيات المفتوحة ويدخل أكبرها، ولو ما فيه شي يفتح لوبي جديد.
+   باللوبي كل واحد يختار «نبي ننتظر ناس» أو «أنا جاهز»، والقائد جاهز من البداية.
+   اللعب يبدأ بعد ٣ ثواني لو الكل جاهز، أو بعد ٣٠ ثانية لو أكثر من النص جاهزين.
+
+   Match.find({ns, game, brokers, name, auto, onJoin(code,name), onHost(code,name)})
+   Match.advertise({ns, brokers, get()→{code,n,max,open,t}, onMerge(code)})  ← المضيف
+   Match.lobbyAct(H, a)   بداية hostAct: يرجع "commit" أو "ok" أو null
+   Match.lobbyTick({H, ids, commit, start, remove})   كل ثانية عند المضيف وهو باللوبي
+   Match.lobbyHtml({s, me, isHost, nameOf, ms})        كرت اللوبي
+   Match.clean(text) / Match.bad(text) / Match.cd(ms)
 */
 (function(){
   // ===== فلتر الكلمات =====
@@ -46,20 +50,31 @@
 @keyframes mmspin{to{transform:rotate(360deg)}}`;
   let styled=false;
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
   const rid=()=>Math.random().toString(36).slice(2,12);
+  const ensureCss=()=>{if(!styled){const st=document.createElement("style");st.textContent=css;document.head.append(st);styled=true}};
+  function conn(o,onMsg){
+    const cs=[];
+    for(const url of o.brokers){
+      let c;try{c=mqtt.connect(url,{clientId:"mm_"+rid(),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30})}catch(e){continue}
+      c.on("connect",()=>{c.subscribe(o.ns+"mm/+",{qos:0})});
+      c.on("message",(t,p)=>{let m;try{m=JSON.parse(p.toString())}catch(e){return}if(m&&typeof m==="object")onMsg(t.slice((o.ns+"mm/").length),m)});
+      c.on("error",()=>{});cs.push(c);
+    }
+    return{pub:(sub,obj)=>{const p=JSON.stringify(obj);cs.forEach(c=>{if(c.connected)try{c.publish(o.ns+"mm/"+sub,p,{qos:0,retain:false})}catch(e){}})},
+      end:()=>setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),300)};
+  }
+  const okAd=m=>/^\d{5}$/.test(m.code)&&typeof m.n==="number"&&typeof m.max==="number"&&typeof m.t==="number";
 
-  let cur=null; // البحث الشغال
+  // ===== البحث: ندور لوبي مفتوح، ولو ما فيه نفتح واحد =====
+  let cur=null;
   function find(o){
-    stop();
-    if(!styled){const st=document.createElement("style");st.textContent=css;document.head.append(st);styled=true}
+    stop();ensureCss();
     const ov=document.createElement("div");ov.className="mm-ov";document.body.append(ov);
-    const S={o,ov,clients:[],peers:{},pid:rid(),t0:0,done:false,seenM:new Set(),minAt:0,joinedAt:0,timers:[]};
-    cur=S;
+    const S={o,ov,ads:{},done:false,net:null,timers:[]};cur=S;
     const close=()=>{if(cur===S)stop()};
-    ov.addEventListener("click",e=>{if(e.target===ov&&!S.t0)close()});
+    ov.addEventListener("click",e=>{if(e.target===ov&&!S.net)close()});
     function askName(err){
-      ov.innerHTML=`<form class="mm-box"><h2>🎲 العب مع ناس</h2><p class="mm-mute">ندخلك غرفة مع لاعبين عشوائيين يبحثون الحين.</p>
+      ov.innerHTML=`<form class="mm-box"><h2>🎲 العب مع ناس</h2><p class="mm-mute">ندخلك لوبي مع ناس يبحثون الحين، ولو ما فيه أحد تفتح لوبي وتصير قائده.</p>
 <input id="mmName" maxlength="18" autocomplete="off" placeholder="اسمك باللعبة" value="${esc(o.name||"")}" required>
 ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب اسمك الحقيقي أو أي معلومة عنك. احترم الباقين.</p>
 <button class="mm-go" type="submit">ابحث عن لاعبين</button><button class="mm-x" type="button" data-mmx>إلغاء</button></form>`;
@@ -68,63 +83,71 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
         if(bad(n))return askName("اختار اسم ثاني، هذا الاسم ما ينفع");o.name=n;search()});
       ov.querySelector("[data-mmx]").addEventListener("click",close);
     }
-    function draw(){
-      if(S.done)return;const n=alive().length,need=o.min||2;
-      ov.innerHTML=`<div class="mm-box"><div class="mm-spin"></div><h2>ندوّر على لاعبين…</h2>
-<div class="mm-n">${AR(n)}</div><p>${n>=need?"اكتمل العدد، نجهز الغرفة…":`يبحثون الحين، نحتاج ${AR(need)} على الأقل`}</p>
-<p class="mm-mute">${o.game?esc(o.game)+" · ":""}خلك بالصفحة، أول ما يكتمل العدد تدخل الغرفة لحالك.</p>
-<button class="mm-x" type="button" data-mmx>إلغاء البحث</button></div>`;
-      ov.querySelector("[data-mmx]").addEventListener("click",close);
-    }
-    const alive=()=>{const now=Date.now();return Object.values(S.peers).filter(p=>now-p.seen<7000).sort((a,b)=>a.t0-b.t0||(a.pid<b.pid?-1:1))};
-    const pub=(sub,obj)=>{const p=JSON.stringify(obj);S.clients.forEach(c=>{if(c.connected)try{c.publish(o.ns+"mm/"+sub,p,{qos:0,retain:false})}catch(e){}})};
-    function hb(){if(S.done)return;S.peers[S.pid]={pid:S.pid,n:o.name,t0:S.t0,seen:Date.now()};pub("p",{pid:S.pid,n:o.name,t0:S.t0})}
-    function decide(){
-      if(S.done)return;const list=alive(),need=o.min||2,max=o.max||8,now=Date.now();
-      if(list.length>=need){if(!S.minAt)S.minAt=now}else S.minAt=0;
-      draw();
-      // المسؤول: أقدم واحد يبحث، وبعد ما يكون شاف الغرفة ٣ ثواني على الأقل
-      if(!list.length||list[0].pid!==S.pid||now-S.joinedAt<3000)return;
-      if(list.length>=max||(S.minAt&&now-S.minAt>=(o.wait||8000))){
-        const pick=list.slice(0,max).map(p=>p.pid),code=String(10000+Math.floor(Math.random()*90000)),id=rid();
-        const m={id,code,pids:pick,host:S.pid};S.seenM.add(id);
-        pub("m",m);setTimeout(()=>pub("m",m),600);setTimeout(()=>pub("m",m),1400);
-        matched(code,true,pick);
-      }
-    }
-    function onMsg(t,p){
-      let m;try{m=JSON.parse(p.toString())}catch(e){return}if(!m||typeof m!=="object")return;
-      const sub=t.slice((o.ns+"mm/").length);
-      if(sub==="p"&&typeof m.pid==="string"&&m.pid!==S.pid&&typeof m.t0==="number"){S.peers[m.pid]={pid:m.pid,n:String(m.n||"").slice(0,18),t0:m.t0,seen:Date.now()}}
-      else if(sub==="x"&&typeof m.pid==="string")delete S.peers[m.pid];
-      else if(sub==="m"&&m.id&&Array.isArray(m.pids)&&!S.seenM.has(m.id)){
-        S.seenM.add(m.id);
-        if(m.pids.includes(S.pid)&&/^\d{5}$/.test(m.code))return matched(m.code,false,m.pids);
-        m.pids.forEach(x=>delete S.peers[x]);
-      }
-    }
     function search(){
-      S.t0=Date.now();S.joinedAt=Date.now();draw();
-      for(const url of o.brokers){
-        let c;try{c=mqtt.connect(url,{clientId:"mm_"+rid(),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30})}catch(e){continue}
-        c.on("connect",()=>{c.subscribe(o.ns+"mm/+",{qos:0});setTimeout(hb,300)});
-        c.on("message",onMsg);c.on("error",()=>{});
-        S.clients.push(c);
-      }
-      S.timers.push(setInterval(hb,2000),setInterval(decide,1000));
+      ov.innerHTML=`<div class="mm-box"><div class="mm-spin"></div><h2>ندوّر على لوبي…</h2><p class="mm-mute">${o.game?esc(o.game)+" · ":""}ثواني بس</p><button class="mm-x" type="button" data-mmx>إلغاء</button></div>`;
+      ov.querySelector("[data-mmx]").addEventListener("click",close);
+      S.net=conn(o,(sub,m)=>{if(sub!=="o"||!okAd(m))return;if(m.open)S.ads[m.code]={...m,seen:Date.now()};else delete S.ads[m.code]});
+      // الإعلانات تنرسل كل ثانيتين، فنستنى ثلاث ثواني عشان نشوف كل اللوبيات
+      S.timers.push(setTimeout(decide,3200));
       window.FX&&FX.track&&FX.track((o.game||"")+" · بحث عن لاعبين");
     }
-    function matched(code,isHost,pids){
-      if(S.done)return;S.done=true;
-      ov.innerHTML=`<div class="mm-box"><h2>لقينا لاعبين! 🎉</h2><p>ندخلك الغرفة…</p></div>`;
-      // نخلي الاتصال شوي عشان رسالة الغرفة توصل للكل، بعدين نسكر
-      setTimeout(()=>ov.remove(),isHost?700:1200);setTimeout(()=>{if(cur===S)stop()},isHost?2000:1300);
+    function decide(){
+      if(S.done)return;const now=Date.now();
+      const list=Object.values(S.ads).filter(a=>now-a.seen<6000&&a.n<a.max).sort((a,b)=>b.n-a.n||a.t-b.t);
+      S.done=true;const name=o.name;
+      ov.innerHTML=`<div class="mm-box"><h2>${list.length?"لقينا لوبي! 🎉":"فتحنا لك لوبي 🎉"}</h2><p>${list.length?"ندخلك…":"أنت القائد. أول ما يدخل أحد تقدرون تسولفون وتبدون."}</p></div>`;
+      setTimeout(()=>{if(cur===S)stop()},900);
       window.FX&&FX.sound&&FX.sound("good");
-      setTimeout(()=>o.onMatch(code,isHost,pids,o.name),isHost?0:1200);
+      if(list.length)o.onJoin(list[0].code,name);
+      else o.onHost(String(10000+Math.floor(Math.random()*90000)),name);
     }
-    S.stop=()=>{S.timers.forEach(clearInterval);if(!S.done&&S.t0)pub("x",{pid:S.pid});const cs=S.clients;S.clients=[];setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),200);ov.remove()};
+    S.stop=()=>{S.timers.forEach(clearTimeout);S.net&&S.net.end();ov.remove()};
     if(o.auto&&o.name&&!bad(o.name))search();else askName();
   }
   function stop(){if(cur){const s=cur;cur=null;s.stop()}}
-  window.Match={find,stop,clean,bad,cd};
+
+  // ===== المضيف يعلن لوبيه =====
+  // ولو هو لحاله وشاف لوبي ثاني مفتوح أقدم منه أو فيه ناس، يندمج فيه (عشان اثنين بحثوا بنفس اللحظة ما يتفرقون)
+  let adv=null;
+  function advertise(o){
+    unadvertise();const A={o,merged:false,ads:{}};adv=A;
+    A.net=conn(o,(sub,m)=>{if(sub!=="o"||!okAd(m)||A.merged)return;let me;try{me=o.get()}catch(e){return}if(!me||m.code===me.code)return;
+      if(!m.open||m.n>=m.max||!me.open||me.n!==1)return;
+      if(m.n>1||m.t<me.t){A.merged=true;try{A.net.pub("o",{...me,open:false})}catch(e){}unadvertise();o.onMerge(m.code)}});
+    const tick=()=>{let me;try{me=o.get()}catch(e){return}if(!me)return;
+      if(me.open||A.wasOpen)A.net.pub("o",{code:me.code,n:me.n,max:me.max,t:me.t,open:!!me.open&&me.n<me.max});A.wasOpen=me.open};
+    A.timer=setInterval(tick,2000);setTimeout(tick,400);
+    return A;
+  }
+  function unadvertise(){if(adv){clearInterval(adv.timer);adv.net.end();adv=null}}
+
+  // ===== اللوبي عند المضيف =====
+  const SEEN={};
+  function lobbyAct(H,a){
+    if(!H||!H.mm||typeof a.pid!=="string")return null;SEEN[a.pid]=Date.now();
+    if(a.k!=="rdy")return null;
+    if(H.phase!=="lobby"||a.pid===H.host||!H.players.some(x=>x.pid===a.pid))return"ok";
+    if(a.v!==0&&a.v!==1)return"ok";
+    if(H.mm.rd[a.pid]===a.v)return"ok";H.mm.rd[a.pid]=a.v;return"commit";
+  }
+  function lobbyTick(o){
+    const H=o.H,m=H.mm,now=Date.now();
+    for(const p of o.ids){if(p===H.host||String(p).startsWith("l"))continue;if(!SEEN[p])SEEN[p]=now;if(now-SEEN[p]>15000){delete m.rd[p];o.remove(p);return o.commit()}}
+    const ids=o.ids,n=ids.length,rd=ids.filter(p=>p===H.host||m.rd[p]===1).length;
+    let want=0;if(n>=m.min){if(rd===n)want=3000;else if(rd*2>n)want=30000}
+    if(!want){if(H.nextAt||m.w){H.nextAt=0;m.w=0;o.commit()}return}
+    if(m.w!==want){m.w=want;H.nextAt=H.nextAt?Math.min(H.nextAt,now+want):now+want;return o.commit()}
+    if(now>=H.nextAt){H.nextAt=0;m.w=0;o.start()}
+  }
+  function lobbyHtml(o){
+    const s=o.s,m=s.mm,ids=s.players.map(x=>x.pid),n=ids.length,mine=m.rd[o.me];
+    const row=p=>{const r=p===s.host?1:m.rd[p];return`<li><span class="nm">${esc(o.nameOf(p))}${p===o.me?' <span class="you">أنت</span>':""}${p===s.host?' <span class="mute">(القائد)</span>':""}</span><span>${r===1?"✅ جاهز":r===0?"⏳ ينتظر ناس":"… ما اختار"}</span></li>`};
+    const rd=ids.filter(p=>p===s.host||m.rd[p]===1).length;
+    const status=n<m.min?`ننتظر ${m.min-n===1?"لاعب واحد":(m.min-n)+" لاعبين"} على الأقل عشان تبدون`:o.ms>0?`اللعب يبدأ بعد ${cd(o.ms)} ثانية`:`لما يجهز أكثر من نصكم يبدأ العد`;
+    return`<div class="card" style="text-align:center"><h2>🎲 لوبي عشوائي · ${n} من ${m.max}</h2><p class="mute" style="margin:2px 0 8px">${status}</p>
+${o.isHost?`<p class="mute" style="font-size:15px">أنت القائد وجاهز. اللي يدخلون يختارون: ينتظرون ناس أكثر، أو يبدون.</p>`:`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="wide" data-mmrdy="0" style="flex:1;${mine===0?"outline:3px solid currentColor":""}">${mine===0?"✓ ":""}⏳ نبي ننتظر ناس</button><button class="go" data-mmrdy="1" style="flex:1;${mine===1?"outline:3px solid #fff":""}">${mine===1?"✓ ":""}أنا جاهز، يلا نبدأ</button></div>`}
+<ul class="list" style="text-align:start">${ids.map(row).join("")}</ul><p class="mute" style="font-size:14px;margin-bottom:0">${rd} من ${n} جاهزين · 💬 تقدرون تسولفون من زر الشات</p></div>`;
+  }
+
+  window.Match={find,stop,advertise,unadvertise,advertising:()=>!!adv,lobbyAct,lobbyTick,lobbyHtml,clean,bad,cd};
 })();
