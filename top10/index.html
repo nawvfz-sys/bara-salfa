@@ -532,6 +532,7 @@ ${st.one?"":`<label>طريقة اللعب</label><div class="seg">${b("mode","tu
 ${st.one?"":`<label>المضيف</label><div class="seg">${b("judge",0,"يلعب معهم")}${b("judge",1,"حكم بس")}</div><p class="mute" style="margin:4px 0 0;font-size:14px">${s.judge?"أنت ما تلعب مع أي فريق، وتشوف القائمة كاملة. لما أحد يقول إجابة صح اضغط عليها، وتنكشف عند الكل.":"أنت لاعب مثلهم، والإجابات مخفية عنك."}</p>`}
 <label>${s.mode==="turns"?"وقت كل دور":"وقت الجولة"}</label><div class="seg">${s.mode==="turns"?b("tTurn",30,"٣٠ ثانية")+b("tTurn",45,"٤٥ ثانية")+b("tTurn",60,"دقيقة"):b("tRace",60,"دقيقة")+b("tRace",90,"دقيقة ونص")+b("tRace",120,"دقيقتين")}</div>
 <label>نوع القوائم</label><div class="seg">${b("cat","all","الكل")}${Object.entries(CATS).map(([k,v])=>b("cat",k,v)).join("")}</div>
+<label>التلميحات</label><div class="seg">${b("nohint",0,"تطلع")}${b("nohint",1,"بدون تلميحات")}</div><p class="mute" style="margin:4px 0 0;font-size:14px">${s.nohint?"السطر الصغير اللي تحت السؤال ما يطلع وقت اللعب، ويطلع بس لما تخلص الجولة.":"يطلع تحت السؤال سطر صغير يوضح القائمة، مثل «بدون روسيا» أو «فيها أقمار!»."}</p>
 ${s.teams&&!st.one?`<button class="wide" id="bShuf">وزّع الفرق عشوائي</button>`:""}</div>`}
 
 function teamPicker(){const s=st;if(!s.set.teams||isJ(s,me.pid))return"";const mine=s.players.find(x=>x.pid===me.pid);return`
@@ -560,7 +561,7 @@ ${teamPicker()}${playersCard()}${s.round?scoreCard():""}
 
 // ---- شاشة اللعب: الهيكل ثابت عشان ما ينقفل الكيبورد، والباقي يتحدث ----
 function vPlay(){return`${header()}
-<div class="card qcard pop"><span class="badge">توب ١٠</span><div class="q">${esc(lst().q)}</div><p class="src">${esc(lst().s)}</p></div>
+<div class="card qcard pop"><span class="badge">توب ١٠</span><div class="q">${esc(lst().q)}</div>${st.set.nohint?"":`<p class="src">${esc(lst().s)}</p>`}</div>
 <div id="pTurn" class="card"></div>
 <form id="gForm" class="gform" data-r="${st.round}" autocomplete="off"><input id="gIn" maxlength="40" placeholder="اكتب تخمينك" enterkeyhint="send" autocomplete="off" autocorrect="off" spellcheck="false"><button type="submit" id="gBtn">خمّن</button></form>
 <div id="pMsg"></div>
