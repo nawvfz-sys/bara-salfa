@@ -1209,7 +1209,10 @@ function onMsg(sub,m){
 }
 // اللاعب يعيد إرسال اللي ما وصل
 let lastResync=0;
-function resync(){
+// لو المضيف غيّر السؤال، التخمين اللي انرسل للمنتج القديم ينمسح (قبل لا نعيد إرساله)
+L.qOf={};
+function syncQ(){if(st&&st.round&&L.qOf[st.round]!==st.q){if(L.qOf[st.round]!=null){delete L.ansSent[st.round];delete L.edit[st.round];delete L.draft[st.round]}L.qOf[st.round]=st.q}}
+function resync(){syncQ();
   if(!st||Date.now()-lastResync<1500)return;
   const p=me.pid,r=st.round;let did=false;
   if(!st.players.some(x=>x.pid===p)&&st.phase!=="ended"){hello();did=true}
@@ -1264,6 +1267,12 @@ function startGame(){window.FX&&FX.track&&FX.track("خمّن السعر · بد�
 function nextQ(){
   if(H.round>=H.total){H.phase="done";return commit()}
   H.round++;H.q=pickQ();resetRound();commit();
+}
+// تغيير السؤال لأنه مكرر: منتج جديد بنفس رقم السؤال، وأي نقاط انحسبت عليه ترجع.
+// المنتج القديم ما يرجع (pickQ ما يعيد اللي انلعب)
+function swapQ(){
+  if(H.phase==="reveal")for(const p in H.delta||{})H.scores[p]=(H.scores[p]||0)-H.delta[p];
+  H.q=pickQ();resetRound();H.note={t:"🔄 المضيف غيّر السؤال لأنه مكرر",at:Date.now()};return commit();
 }
 function resetRound(){
   A={};H.inRound=H.players.map(x=>x.pid);H.done={};H.ans={};H.rank=[];H.delta={};
@@ -1356,17 +1365,18 @@ ${ok?"":`<p class="err">تحتاجون لاعبين على الأقل</p>`}<butt
 :`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 <h2>اللعيبة (${ar(s.players.length)})</h2>${playersCard()}${hostEnd()}`}
 
+function noteHtml(){const n=st.note,now=isHost?Date.now():Date.now()+L.off;return n&&now-n.at<8000?`<div class="card pop" style="padding:10px 14px;text-align:center;font-weight:800;background:var(--gold);color:var(--goldi)">${esc(n.t)}</div>`:""}
 function qCard(){const s=st,q=QS[s.q];return`<div class="qcard pop"><span class="badge">${esc(CATS[q[3]])}</span><div class="qname">${esc(q[0])}</div>${q[1]?`<p class="qdesc">${esc(q[1])}</p>`:""}</div>`}
 function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="card" style="padding:12px 16px"><div class="turn"><span>الوقت</span><span class="timer" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tbar"><i id="tmrb" style="width:${ms/(s.dur*1000)*100}%"></i></div></div>`}
 
 function vAnswer(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.done[p]).length;
-if(!inr)return`${header()}${qCard()}<div class="card wait"><p class="mute dots">يخمّنون الحين، بتدخل معهم السؤال الجاي</p></div>${playersCard(p=>s.done[p])}`;
-const sent=L.ansSent[r],editing=sent==null||L.edit[r];return`${header()}${qCard()}${timer()}
+if(!inr)return`${header()}${noteHtml()}${qCard()}<div class="card wait"><p class="mute dots">يخمّنون الحين، بتدخل معهم السؤال الجاي</p></div>${playersCard(p=>s.done[p])}`;
+const sent=L.ansSent[r],editing=sent==null||L.edit[r];return`${header()}${noteHtml()}${qCard()}${timer()}
 ${editing?`<form id="fAns" class="card"><label for="inAns" style="margin:0;text-align:center">كم تتوقع سعره؟</label><div class="guess"><input id="inAns" inputmode="decimal" maxlength="14" autocomplete="off" enterkeyhint="send" value="${esc(L.draft[r]??(sent!=null?sent:""))}" placeholder="٠"><span>ريال</span></div>${L.bad?`<p class="err" style="text-align:center">اكتب رقم بس، مثل ٢٥ أو ٣٩٩٩</p>`:""}<button class="go" type="submit">${sent!=null?"عدّل تخمينك":"ثبّت تخميني"}</button></form>`
 :`<div class="card mine pop"><p class="mute" style="margin:0">تخمينك</p><div class="big">${fmt(sent)} <small>ريال</small></div>${s.done[me.pid]?`<p class="mute" style="margin:2px 0 0">✓ وصل</p>`:`<p class="mute dots" style="margin:2px 0 0">يوصل</p>`}<button class="link" id="bEdit">غيّر تخمينك</button></div>`}
 <div class="card cnt"><span class="mute">خمّن</span><b>${ar(n)}</b><span class="mute">من ${ar(s.inRound.length)}</span></div>
 ${playersCard(p=>s.done[p])}
-${isHost?`<button class="wide" id="bForce">اكشف السعر الحين</button><button class="wide link" id="bSwap">غيّر السؤال</button>`:""}`}
+${isHost?`<button class="wide" id="bForce">اكشف السعر الحين</button><button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر<small style="display:block;font-size:14px;font-weight:600">يجي منتج ثاني بنفس رقم السؤال، وما تتغير النقاط</small></button>`:""}`}
 
 function rankHtml(){const s=st,none=s.inRound.filter(p=>s.ans[p]==null),price=QS[s.q][2];
   if(!s.rank.length)return`<div class="card wait"><p class="mute" style="margin:0">محد خمّن هالمرة</p></div>`;
@@ -1380,7 +1390,7 @@ ${none.length?`<p class="mute" style="margin:10px 0 0">ما خمّنوا: ${none
 const SW=3600;                                   // مدة التأرجح قبل ما يوقف على السعر
 const PCOL=["#ff5a5f","#38bdf8","#a78bfa","#f472b6","#fb923c","#4ade80","#facc15","#22d3ee","#e879f9","#f87171"];
 L.rv={};                                          // متى بدأ كشف كل جولة عند هالجهاز
-function revealAge(){const r=st.sid+":"+st.round;if(!L.rv[r]){L.rv[r]=Date.now();playSwing(r)}return Date.now()-L.rv[r]}
+function revealAge(){const r=st.sid+":"+st.round+":"+st.q;if(!L.rv[r]){L.rv[r]=Date.now();playSwing(r)}return Date.now()-L.rv[r]}
 function playSwing(r){
   [0.12,0.26,0.40,0.54,0.68,0.82].forEach(f=>setTimeout(()=>{if(L.rv[r])window.FX&&FX.sound("tap")},f*SW));
   setTimeout(()=>{window.FX&&FX.sound("good");window.FX&&FX.buzz&&FX.buzz(30);document.querySelectorAll(".pl-wait").forEach(e=>e.classList.remove("pl-wait"))},SW);
@@ -1422,7 +1432,7 @@ ${s.rank.length?lineHtml(age):""}
 ${inr?`<div class="card res ${d?"":"zero"}"><p class="mute" style="margin:0">${msg}</p><div class="big">${plus(d||0)}</div></div>`:""}
 ${rankHtml()}
 ${scoreCard()}
-${isHost?`<button class="go" id="bNext">${last?"النتيجة النهائية 🏆":"المنتج الجاي"}</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${last?"يكشف النتيجة":"يجيب المنتج الجاي"}</p>`}</div>`}
+${isHost?`<button class="go" id="bNext">${last?"النتيجة النهائية 🏆":"المنتج الجاي"}</button><button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر<small style="display:block;font-size:14px;font-weight:600">النقاط اللي انحسبت عليه ترجع، ويجي منتج ثاني</small></button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${last?"يكشف النتيجة":"يجيب المنتج الجاي"}</p>`}</div>`}
 
 function vDone(){const s=st,rows=Object.entries(s.scores).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0,win=rows.filter(r=>r[1]===top).map(r=>nameOf(r[0]));return`${header()}
 <div class="card winner pop"><div style="font-size:46px;line-height:1">🏆</div><p style="margin:4px 0 0;font-weight:800">${win.length>1?"تعادل! الفايزين":"الفايز"}</p><div class="big">${win.length>1?win.slice(0,-1).map(esc).join("، ")+" و"+esc(win[win.length-1]):esc(win[0]||"")}</div><p style="margin:6px 0 0;font-weight:700">${ar(top)} نقطة، ${win.length>1?"يعرفون":"يعرف"} أسعار السوق زين 🛒</p></div>
@@ -1438,7 +1448,7 @@ function vRoom(){
 }
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
 let lastKey="";
-function render(){
+function render(){syncQ();
   // نحافظ على اللي ينكتب في خانة الجواب لو وصلت حالة جديدة وانت تكتب
   const ae=document.activeElement,keep=ae&&ae.tagName==="INPUT"&&ae.id?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
   const k=view+"|"+(st?st.phase+st.round:"");app.innerHTML=VIEWS[view]();
@@ -1482,7 +1492,7 @@ app.addEventListener("click",e=>{
   if(d.rule){H.rule=d.rule;return commit()}
   if(d.cat!=null){if(d.cat==="all")H.cats=[];else{const i=+d.cat,c=H.cats;if(c.includes(i))c.splice(c.indexOf(i),1);else c.push(i)}return commit()}
   if(id==="bForce"&&H.phase==="answer"){score();return commit()}
-  if(id==="bSwap"&&H.phase==="answer"){H.q=pickQ();resetRound();toast("تغيّر السؤال");return commit()}
+  if(id==="bSwap"&&(H.phase==="answer"||H.phase==="reveal"))return swapQ();
   if(id==="bNext"&&H.phase==="reveal"){if(revealAge()<SW)return;return nextQ()}
   if(id==="bAgain"&&H.phase==="done"){H.phase="lobby";H.round=0;H.scores={};H.delta={};return commit()}
   if(id==="bEnd"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";commit();setTimeout(()=>{pub("state",null,true);ls.del("pr_host");ls.del("pr_ans");ls.del("pr_last");disconnect()},800);return}
