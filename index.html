@@ -49,14 +49,11 @@ h1 span{display:inline-block}
 .ghadr{--c:#7a1f3d;--t:#fff3e6}
 .ghadr .meta b{background:transparent}
 .talmiha{--c:#f2c14e;--t:#2a1d05}
+.sitmiya{--c:#6cc9f2;--t:#0d2433}
 .adslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;margin:22px 0 0;text-decoration:none;color:var(--ink);background:repeating-linear-gradient(-45deg,var(--card) 0 14px,color-mix(in srgb,var(--card) 88%,var(--ink)) 14px 28px);border:3px dashed var(--line);border-radius:22px;padding:12px 16px;text-align:center}
 .adslot b{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:30px;line-height:1.1}
 .adslot span{font-size:14px;font-weight:700;color:var(--mute)}
 .adslot:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
-.ad{--c:#9bc83b;--t:#16240b}
-.ad .art{width:104px;margin-bottom:6px}
-.adtag{display:inline-block;margin-bottom:6px;background:#fff;color:#16240b;border:2px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:800;line-height:1.5;padding:0 10px}
-@media(min-width:560px){.ad .art{width:124px}}
 .how{margin-top:26px;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:5px 5px 0 var(--line)}
 .how h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:26px;margin:0 0 4px}
 .how ol{margin:4px 0;padding-inline-start:20px}
@@ -93,19 +90,24 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(12deg)}}
 @keyframes pulse{50%{transform:scale(1.07)}}
-.support{display:none;position:absolute;top:0;left:0;z-index:2;align-items:center;gap:6px;text-decoration:none;color:#2a1608;background:#ffd8a8;border:3px solid var(--line);border-radius:999px;padding:5px 12px;min-height:44px;font:800 14px/1.2 Tajawal,sans-serif;box-shadow:3px 3px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}
-.support.on{display:inline-flex}
-.support:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
-.support:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
-.support .cup{font-size:18px;line-height:1}
-.hero:has(.support.on){padding-top:58px}
+.sup{--c:#ffd8a8;--t:#2a1608}
+.sup .art{width:104px}
+@media(min-width:560px){.sup .art{width:124px}}
+.pay{display:grid;gap:12px;margin-top:6px}
+.pay a{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--t);background:var(--c);border:3px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:4px 4px 0 var(--line);font-weight:800}
+.pay a:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.pay a.off{opacity:.45;pointer-events:none}
+.pay svg{width:40px;height:40px;flex:none}
+.pay b{display:block;font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:24px;line-height:1.1}
+.pay small{display:block;font-size:14px;font-weight:600;opacity:.85}
+.pay .kofi{--c:#29abe0;--t:#fff}
+.pay .pp{--c:#ffc439;--t:#142c8e}
 </style>
 <script src="shared/fx.js"></script>
 </head>
 <body>
 <main>
 <div class="hero">
-  <a class="support" id="kofi" href="#" target="_blank" rel="noopener">بدعمك لأنك كفو تستاهل<span class="cup" aria-hidden="true">🫡</span></a>
   <span class="beta">إطلاق تجريبي</span>
   <div class="dice" aria-hidden="true"><i style="background:#ffc93c"></i><i style="background:#24c2a8"></i><i style="background:#e0313f"></i><i style="background:#7b5cff"></i><i style="background:#ff8a3d"></i><i style="background:#4b7bff"></i></div>
   <h1><span>ألعاب</span> <span>الاستراحة</span></h1>
@@ -114,6 +116,10 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 
 <a class="adslot" id="adSlot" href="https://x.com/NAWVFZ" target="_blank" rel="noopener"><b>مساحة إعلانية</b><span>تبي تعلن هنا؟ راسلني على إكس <bdi dir="ltr">@NAWVFZ</bdi></span></a>
 <nav class="grid" aria-label="الألعاب">
+  <a class="g sup" id="supCard" href="https://ko-fi.com/playestraha" data-k="sup">
+    <div><h2>ادعمنا</h2><p>بدعمك لأنك كفو تستاهل 🫡 الألعاب مجانية، ودعمك يخليها تكبر.</p><div class="meta"><b>Ko-fi</b><b>PayPal</b></div></div>
+    <svg class="art" viewBox="0 0 200 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M30 60h110v40a40 40 0 0 1-40 40H70a40 40 0 0 1-40-40z" fill="#fff"/><path d="M140 72h12a18 18 0 0 1 0 36h-14" fill="none"/><path d="M85 112c-16-10-24-18-24-28a11 11 0 0 1 24-4 11 11 0 0 1 24 4c0 10-8 18-24 28z" fill="#e2462f" stroke-width="5"/><path d="M62 18q-8 12 0 22M88 12q-8 14 0 28M114 18q-8 12 0 22" fill="none"/></g></svg>
+  </a>
   <a class="g bara" href="bara/" data-k="bs">
     <div><h2>الدخيل</h2><p>الكل يعرف السالفة إلا واحد. اكشفوه قبل يعرفها.</p><div class="meta"><b>٣ لاعبين وأكثر</b><b>تصويت</b></div></div>
     <svg class="art" viewBox="0 0 220 150" aria-hidden="true" style="color:#1d1a16"><g stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M20 20h120a14 14 0 0 1 14 14v50a14 14 0 0 1-14 14H70l-26 22 4-22H20A14 14 0 0 1 6 84V34a14 14 0 0 1 14-14z" fill="#fff"/><path d="M150 58h50a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-8l3 18-22-18h-23a12 12 0 0 1-12-12V70a12 12 0 0 1 12-12z" fill="#e2462f"/></g><g fill="#1d1a16"><circle cx="50" cy="59" r="8"/><circle cx="80" cy="59" r="8"/><circle cx="110" cy="59" r="8"/></g><text x="176" y="106" font-family="Lalezar,sans-serif" font-size="46" text-anchor="middle" fill="#fff">؟</text></svg>
@@ -121,10 +127,6 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <a class="g top10" href="top10/" data-k="t10">
     <div><h2>توب ١٠</h2><p>خمّنوا القائمة. كل ما كانت الإجابة أصعب، نقاطها أكثر.</p><div class="meta"><b>فرق أو فردي</b><b>سرعة</b></div></div>
     <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#14201e" stroke-width="6" stroke-linejoin="round"><rect x="20" y="78" width="50" height="62" rx="8" fill="#fff"/><rect x="85" y="30" width="50" height="110" rx="8" fill="#ff5a36"/><rect x="150" y="56" width="50" height="84" rx="8" fill="#ffc93c"/></g><g font-family="Lalezar,sans-serif" font-size="38" text-anchor="middle" fill="#14201e"><text x="45" y="124">٣</text><text x="110" y="100" fill="#fff">١</text><text x="175" y="114">٢</text></g><path d="M96 20l14-14 14 14" fill="none" stroke="#14201e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-  </a>
-  <a class="g ad" id="adWordly" href="https://apps.apple.com/sa/app/%D9%88%D8%B1%D8%AF%D9%84%D9%8A-%D8%AA%D8%AD%D8%AF%D9%8A-%D8%AA%D8%AE%D9%85%D9%8A%D9%86-%D8%A7%D9%84%D9%83%D9%84%D9%85%D8%A7%D8%AA/id6784025873" target="_blank" rel="noopener sponsored" aria-label="إعلان: تطبيق وردلي على App Store">
-    <div><span class="adtag">إعلان</span><h2>وردلي</h2><p>خمّن الكلمة من ٦ محاولات.</p><div class="meta"><b>تحدي كلمات</b><b>العب مجانا</b></div></div>
-    <img class="art" src="shared/ad-wordly.png" alt="" width="263" height="320" loading="lazy">
   </a>
   <a class="g mafia" href="mafia/" data-k="mf">
     <div><h2>المافيا</h2><p>الليل يمر بالجوالات، والنقاش بصوت عالي. مين القاتل؟</p><div class="meta"><b>٥ لاعبين وأكثر</b><b>أدوار سرية</b></div></div>
@@ -137,6 +139,10 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <a class="g wala" href="wala/" data-k="wk">
     <div><h2>مثّلها</h2><p>مثّل اللي على جوالك وفريقك يخمّن، بس ولا كلمة!</p><div class="meta"><b>فريقين</b><b>تمثيل</b></div></div>
     <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="92" cy="78" r="58" fill="#fff"/><path d="M62 66q8-8 16 0M106 66q8-8 16 0" fill="none"/><path d="M70 104h44" fill="none"/><rect x="83" y="76" width="18" height="52" rx="9" fill="#ffc93c"/><rect x="150" y="18" width="62" height="46" rx="12" fill="#d7263d"/><path d="M164 32l34 18M198 32l-34 18" stroke="#fff"/></g></svg>
+  </a>
+  <a class="g sitmiya" href="sitmiya/" data-k="b6">
+    <div><h2>سؤال وجواب</h2><p>لوحة فئات، وكل سؤال بـ٢٠٠ أو ٤٠٠ أو ٦٠٠. اختاروا وجاوبوا بالدور.</p><div class="meta"><b>فريقين وأكثر</b><b>شاشة وحدة</b></div></div>
+    <svg class="art" viewBox="0 0 220 170" aria-hidden="true"><g stroke="#0d2433" stroke-width="6" stroke-linejoin="round"><rect x="62" y="10" width="126" height="46" rx="12" fill="#fff" transform="rotate(-4 125 33)"/><rect x="28" y="62" width="142" height="46" rx="12" fill="#ffc93c"/><rect x="50" y="114" width="150" height="46" rx="12" fill="#ff8a3d" transform="rotate(3 125 137)"/></g><g font-family="Lalezar,sans-serif" font-size="37" text-anchor="middle" fill="#0d2433"><text x="125" y="46" transform="rotate(-4 125 33)">٢٠٠</text><text x="99" y="98">٤٠٠</text><text x="125" y="150" transform="rotate(3 125 137)">٦٠٠</text></g></svg>
   </a>
   <a class="g jaras" href="jaras/" data-k="jr">
     <div><h2>الجرس</h2><p>أسئلة ورا بعض من الفئات اللي تختارونها. أسرع واحد يضرب الجرس يجاوب.</p><div class="meta"><b>فريقين وأكثر</b><b>جرس</b></div></div>
@@ -164,6 +170,15 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
     <li>الباقي يدخلون الكود من جوالاتهم، والمضيف يمشي اللعب بزر التالي.</li>
   </ol>
 </section>
+<dialog class="sug" id="dSup">
+  <h3>ادعمنا 🫡</h3>
+  <p>اختار الطريقة اللي تناسبك. أي مبلغ يفرق معنا.</p>
+  <div class="pay">
+    <a class="kofi" href="https://ko-fi.com/playestraha" target="_blank" rel="noopener" data-t="kofi"><svg viewBox="0 0 40 40" aria-hidden="true"><rect x="5" y="12" width="22" height="20" rx="5" fill="#fff"/><path d="M27 16h3a5 5 0 0 1 0 10h-3" fill="none" stroke="#fff" stroke-width="3"/><path d="M16 27c-4-2.6-6-4.8-6-7a2.8 2.8 0 0 1 6-1 2.8 2.8 0 0 1 6 1c0 2.2-2 4.4-6 7z" fill="#ff5e5b"/></svg><span><b>Ko-fi</b><small>اشتر لنا قهوة، بالبطاقة أو PayPal</small></span></a>
+    <a class="pp off" id="ppLink" href="#" target="_blank" rel="noopener" data-t="paypal"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M13 34l4-26h9a7 7 0 0 1 0 14h-6l-2 12z" fill="#142c8e"/><path d="M17 30l3-18h8a6 6 0 0 1 0 12h-5l-1.5 6z" fill="#169bd7"/></svg><span><b>PayPal</b><small>حوّل مباشرة من حسابك</small></span></a>
+  </div>
+  <div class="row"><button class="cancel" type="button" id="cSup">إغلاق</button></div>
+</dialog>
 <button class="idea" id="bIdea" type="button">💡 عندي اقتراح</button>
 <dialog class="sug" id="dSug">
   <form method="dialog" id="fSug">
@@ -177,9 +192,14 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 <p class="foot">نصيحة: خلّ الجوال على الصوت عشان تسمعون التنبيهات 🔊<br>تابعني على إكس: <a href="https://x.com/NAWVFZ" target="_blank" rel="noopener" dir="ltr">@NAWVFZ</a></p>
 </main>
 <script>
-// زر الدعم: حط رابط صفحتك في Ko-fi هنا. لو فاضي، الزر ما يطلع
-const KOFI="https://ko-fi.com/playestraha";
-(()=>{const a=document.getElementById("kofi");if(!KOFI)return;a.href=KOFI;a.classList.add("on");a.onclick=()=>FX.track("support-click")})();
+// زر الدعم: بطاقة أول الألعاب تفتح خيارين. حط رابط PayPal هنا (paypal.me/...). لو فاضي، الخيار يطلع باهت
+const KOFI="https://ko-fi.com/playestraha",PAYPAL="https://paypal.me/INAWVFZ";
+(()=>{const c=document.getElementById("supCard"),d=document.getElementById("dSup"),pp=document.getElementById("ppLink");
+if(PAYPAL){pp.href=PAYPAL;pp.classList.remove("off")}
+c.onclick=e=>{e.preventDefault();FX.track("support-open");d.showModal()};
+document.getElementById("cSup").onclick=()=>d.close();
+d.addEventListener("click",e=>{if(e.target===d)d.close()});
+d.querySelectorAll(".pay a").forEach(a=>a.addEventListener("click",()=>FX.track("support-"+a.dataset.t)))})();
 // روابط الدخيل القديمة (الكود بعد #) تروح للعبة
 if(/^#\d{5}$/.test(location.hash))location.replace("bara/"+location.hash);
 // لو عندك غرفة شغالة في لعبة، نوضح لك
@@ -207,10 +227,6 @@ f.onsubmit=async e=>{e.preventDefault();const v=t.value.trim().slice(0,500);if(!
   if(!ok){m.textContent="ما قدرنا نرسله، جرب مرة ثانية أو راسلني على إكس @NAWVFZ";return}
   t.value="";m.textContent="وصلني، شكرا لك! 🫡";FX.sound&&FX.sound("good");setTimeout(()=>d.close(),1600)}})();
 document.getElementById("adSlot").addEventListener("click",()=>FX.track("ad-slot-click"));
-// إعلان وردلي: نعدّ مرات الظهور (مرة لكل زيارة) والضغطات في GoatCounter
-(()=>{const a=document.getElementById("adWordly");if(!a)return;
-  a.addEventListener("click",()=>FX.track("ad-wordly-click"));
-  if("IntersectionObserver"in window){const o=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){FX.track("ad-wordly-view","s");o.disconnect()}},{threshold:.6});o.observe(a)}})();
 </script>
 </body>
 </html>
