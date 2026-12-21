@@ -17,7 +17,7 @@
     {type:"cf",w:1},
     // {type:"mqtt",w:1,url:"wss://DEPLOYMENT.emqxsl.com:8084/mqtt",username:"",password:""},
     {type:"ably",w:1,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
-    // {type:"supabase",w:1,url:"https://PROJECT.supabase.co",key:""},
+    {type:"supabase",w:1,url:"https://cirieczntnmvjmordpju.supabase.co",key:"sb_publishable_wssKFXtLhxEzHE64b5vjpQ_gAHyLrPq"},
   ];
   const SWITCH_MS=25000;
   const M=window.mqtt,orig=M.connect.bind(M);
