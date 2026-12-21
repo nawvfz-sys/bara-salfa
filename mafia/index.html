@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10303a">
+<meta name="theme-color" content="#000">
 <title>المافيا</title>
 <meta name="description" content="لعبة المافيا للجلسات: غرفة بكود واحد، كل واحد يشوف دوره ويسوي حركته الليلية ويصوت من جواله.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
-<link rel="preload" href="../shared/fonts/kufam-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../shared/fonts/marhey-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../shared/fx.css">
 <style>
-.night{background:#0c2029;text-align:center}
+.night{background:color-mix(in srgb,var(--dark) 60%,#000);text-align:center}
 .moon{font-size:52px;line-height:1.1}
 .news{font-size:22px;font-weight:700;line-height:1.55}.news p{margin:0 0 10px}
 </style>
-<script src="../shared/doors.js"></script>
+<script src="../shared/cast.js"></script>
 <script src="../shared/fx.js"></script>
 </head>
 <body>
@@ -276,7 +276,7 @@ function forceNext(){
 // ===== الواجهة =====
 let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3200)}
-const logo=FX.door("ajar");
+const logo=FX.cast("main");
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const RN=r=>ROLES[r]?.n||"";
 const myP=()=>isHost?(H&&H._s&&isIn(me.pid)?privFor(me.pid):null):(priv&&st&&priv.g===st.game?priv:null);

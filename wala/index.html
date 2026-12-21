@@ -3,20 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#b4dcd0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#10303a" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#000">
 <title>مثّلها</title>
 <meta name="description" content="لعبة مثّلها للجلسات: مثّل الكلمة لفريقك بدون ولا كلمة. مسلسلات، السعودية، ثقافة، أمثال.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
-<link rel="preload" href="../shared/fonts/kufam-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../shared/fonts/marhey-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../shared/fx.css">
 <style>
-.ctag{display:block;width:max-content;max-width:100%;margin:2px auto 0;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:8px;padding:3px 14px;font-weight:800;font-size:17px}
+.ctag{display:block;width:max-content;max-width:100%;margin:2px auto 0;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:14px;padding:3px 14px;font-weight:800;font-size:17px}
 .hint{text-align:center;font-weight:700;margin:0}
 .word.long{font-size:clamp(28px,8.6vw,44px)}
 .cats button{min-height:56px;font-size:18px}.cats button:first-child{grid-column:1/-1}
 </style>
-<script src="../shared/doors.js"></script>
+<script src="../shared/cast.js"></script>
 <script src="../shared/fx.js"></script>
 </head>
 <body>
@@ -663,7 +663,7 @@ setInterval(()=>{if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadl
 // ===== الواجهة =====
 let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
-const logo=FX.door("ajar");
+const logo=FX.cast("main");
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 function role(){if(!st||(st.phase!=="play"&&st.phase!=="ready"))return null;if(st.one)return"desc";if(st.desc===me.pid)return"desc";const t=teamOf(st,me.pid);if(t<0)return"watch";return t===st.team?"guess":"watch"}
 const tn=t=>"فريق "+TEAMS[t].n;

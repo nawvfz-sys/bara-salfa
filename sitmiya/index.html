@@ -3,26 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#b4dcd0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#10303a" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#000">
 <title>سؤال وجواب</title>
 <meta name="description" content="لعبة أسئلة بالفرق: 20 فئة، وكل سؤال بـ200 أو 400 أو 600. اختاروا المربع وجاوبوا بالدور.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
-<link rel="preload" href="../shared/fonts/kufam-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../shared/fonts/marhey-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../shared/fx.css">
 <style>
 /* اللوحة */
 .board{display:grid;gap:12px;margin:12px 0}
-.bc{background:var(--card);border-radius:14px;padding:9px 12px 13px;box-shadow:0 4px 0 var(--edge);display:grid;gap:7px}
+.bc{background:var(--card);border-radius:26px;padding:9px 12px 13px;box-shadow:none;display:grid;gap:7px}
 .bc h3{font:800 18px/1.3 var(--text);display:flex;align-items:center;gap:7px}
 .bc h3 span{font-size:22px;flex:none}
 .tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.tile,.bc .tile{display:grid;place-items:center;min-height:48px;padding:0;border-radius:8px;font:900 18px/1 var(--disp);color:#12272d}
-.bc .tile.v0{background:#8fd0ee;box-shadow:0 3px 0 #4a92b4}.bc .tile.v1{background:var(--gold);box-shadow:0 3px 0 #a0720a}.bc .tile.v2{background:#ef7a2b;box-shadow:0 3px 0 #a4460d}
+.tile,.bc .tile{display:grid;place-items:center;min-height:48px;padding:0;border-radius:14px;font:800 18px/1 var(--disp);color:#12272d}
+.bc .tile.v0{background:#8fd0ee;box-shadow:none}.bc .tile.v1{background:var(--gold);box-shadow:none}.bc .tile.v2{background:#ef7a2b;box-shadow:none}
 .tile:disabled{opacity:1}
 .bc .tile.done{background:none;box-shadow:inset 0 0 0 2px var(--line);color:var(--mute)}
 .bc .tile.won{color:#fff;box-shadow:none}
-.turnbar{color:#fff;border-radius:12px;padding:10px 14px;text-align:center;font:800 22px/1.4 var(--disp);margin:12px 0}
+.turnbar{color:#fff;border-radius:20px;padding:10px 14px;text-align:center;font:800 22px/1.4 var(--disp);margin:12px 0}
 .aid.on{opacity:1}
 .rep{text-align:center;margin:4px 0}.rep p{margin:0 0 4px;font-weight:800}.rep .aidrow{margin-top:4px}
 .still .pop{animation:none}
@@ -41,7 +41,7 @@
  body.wideb .bc .tile{min-height:58px;font-size:27px}
 }
 </style>
-<script src="../shared/doors.js"></script>
+<script src="../shared/cast.js"></script>
 <script src="../shared/fx.js"></script>
 </head>
 <body>
@@ -1295,7 +1295,7 @@ function repHtml(q,l){const d=reps[q],o=repOpen===q;
 // ===== الواجهة =====
 let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
-const logo=FX.door("ajar");
+const logo=FX.cast("main");
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const tName=t=>"فريق "+TEAMS[t].n;
 const tCol=t=>TEAMS[t]?.c||"#777";

@@ -261,15 +261,15 @@
   /* ---------- شريط الجَمعة فوق صفحة اللعبة ---------- */
   function bar(){
     const css=document.createElement("style");
-    css.textContent=`.pt-bar{position:relative;z-index:8;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;max-width:560px;margin:0 auto;padding:max(22px,calc(env(safe-area-inset-top) + 18px)) 16px 0;font-weight:800;font-size:16px}
+    css.textContent=`.pt-bar{position:relative;z-index:8;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;max-width:560px;margin:0 auto;padding:max(12px,calc(env(safe-area-inset-top) + 8px)) 16px 0;font-weight:800;font-size:16px}
 .pt-bar+main{padding-top:14px}
-.pt-bar .pt-tag{display:inline-flex;align-items:center;gap:8px;color:#fff;background:var(--plate);border-radius:8px;padding:5px 12px;box-shadow:inset 0 0 0 2px var(--plate),inset 0 0 0 3.500px rgb(255 255 255/.8)}
-.pt-bar .pt-tag b{font:900 17px/1.3 var(--disp);letter-spacing:.06em;direction:ltr}
+.pt-bar .pt-tag{display:inline-flex;align-items:center;gap:8px;color:#fff;background:#17120e;border-radius:99px;padding:8px 16px}
+.pt-bar .pt-tag b{font:800 17px/1.3 var(--disp);letter-spacing:.06em;direction:ltr}
 .pt-bar button{min-height:46px;padding:6px 14px;font-size:16px;background:var(--ink);color:var(--wall)}
 .pt-bar>*{white-space:nowrap}
 .pt-bar button.sure{background:var(--gold);color:#12272d}
 .pt-bar .pt-solo{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);box-shadow:none}
-.pt-bar .pt-team{display:inline-flex;align-items:center;color:#fff;border-radius:8px;padding:4px 12px;font-size:15px}`;
+.pt-bar .pt-team{display:inline-flex;align-items:center;color:#fff;border-radius:14px;padding:4px 12px;font-size:15px}`;
     document.head.append(css);
     const d=document.createElement("div");d.className="pt-bar";
     const tag=`<span class="pt-tag">الجَمعة <b>${code}</b></span>`;

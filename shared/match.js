@@ -35,15 +35,15 @@
   setInterval(()=>{document.querySelectorAll("[data-mmend]").forEach(el=>{const v=String(Math.max(0,Math.ceil((+el.dataset.mmend-Date.now())/1000)));if(el.textContent!==v)el.textContent=v})},250);
 
   // ===== الواجهة =====
-  const css=`.mm-ov{position:fixed;inset:0;z-index:9999;background:rgb(6 20 25/.75);display:grid;place-items:center;padding:16px}
-.mm-box{width:100%;max-width:380px;background:var(--card);color:var(--ink);border-radius:18px;padding:22px;text-align:center;animation:fxUp .3s var(--ease)}
+  const css=`.mm-ov{position:fixed;inset:0;z-index:9999;background:rgb(23 18 14/.75);display:grid;place-items:center;padding:16px}
+.mm-box{--ink:var(--cink);--mute:var(--cmute);width:100%;max-width:380px;background:var(--card);color:var(--ink);border-radius:30px;padding:22px;text-align:center;animation:fxUp .3s var(--ease)}
 .mm-box h2{margin:0 0 6px}.mm-box p{margin:6px 0}.mm-mute{color:var(--mute);font-size:17px}
 .mm-box input{text-align:center;margin:10px 0}
 .mm-box button{width:100%;margin-top:10px;background:var(--soft)}
-.mm-box .mm-go{background:var(--acc);color:var(--onacc);box-shadow:0 5px 0 var(--accd);font:800 20px/1.35 var(--disp);min-height:60px}
+.mm-box .mm-go{background:var(--acc);color:var(--onacc);box-shadow:none;font:800 20px/1.35 var(--disp);min-height:60px}
 .mm-box .mm-x{background:none;color:inherit;text-decoration:underline;text-underline-offset:4px;box-shadow:none}
-.mm-err{color:var(--red2);font-weight:800}.mm-n{font:900 46px/1.2 var(--disp)}
-.mm-spin{width:46px;height:46px;margin:12px auto 16px;background:var(--acc);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:mmspin 1.4s cubic-bezier(.6,0,.3,1) infinite}
+.mm-err{color:var(--red2);font-weight:800}.mm-n{font:800 46px/1.2 var(--disp)}
+.mm-spin{width:46px;height:46px;margin:12px auto 16px;background:var(--acc);border-radius:14px;animation:mmspin 1.4s cubic-bezier(.6,0,.3,1) infinite}
 @keyframes mmspin{to{transform:rotate(180deg)}}`;
   let styled=false;
   // كل رقم يطلع في الشاشة بالإنجليزي، حتى لو السؤال أو اسم اللاعب مكتوب بأرقام عربية

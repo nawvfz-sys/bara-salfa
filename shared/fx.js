@@ -43,22 +43,16 @@ function tone(f,d,type,vol,when,to){
     g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||.06,t+.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
     o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
 }
-// ضربة قصيرة على حديد: ضجيج مفلتر فوقه رنة
-let nb=null;
-function clank(when,vol,f){
-  if(!FX.on)return;const c=ac();if(!c)return;
-  try{if(!nb){nb=c.createBuffer(1,c.sampleRate*.12,c.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,4)}
-    const t=c.currentTime+(when||0),n=c.createBufferSource(),q=c.createBiquadFilter(),g=c.createGain();
-    n.buffer=nb;q.type="bandpass";q.frequency.value=f||420;q.Q.value=1.4;g.gain.value=vol||.5;n.connect(q);q.connect(g);g.connect(c.destination);n.start(t)}catch(e){}
-  tone((f||420)*.42,.16,"sine",(vol||.5)*.22,when);tone((f||420)*2.76,.2,"sine",(vol||.5)*.03,when);
-}
+// فقاعة: نغمة تطلع بسرعة. ونقرة فنجان: رنة عالية قصيرة
+const bub=(f,w,v)=>tone(f,.11,"sine",v||.09,w,f*2.1);
+const clink=(w,v,f)=>{tone(f||2100,.22,"sine",v||.03,w);tone((f||2100)*1.48,.14,"sine",(v||.03)*.6,w)};
 const S={
-  tap(){clank(0,.16,900)},
-  knock(){clank(0,.55,380);clank(.15,.7,360)},
-  latch(){clank(0,.4,700);clank(.09,.5,300)},
-  creak(){tone(190,.5,"sawtooth",.012,.02,310);clank(0,.35,520)},
-  shut(){clank(.3,.8,240)},
-  whoosh(){clank(0,.3,520);tone(240,.2,"sine",.035,.02,480)},
+  tap(){bub(300,0,.06)},
+  pop(){bub(260,0,.1);bub(420,.07,.08)},
+  boing(){tone(150,.34,"triangle",.1,0,520);tone(520,.2,"triangle",.05,.24,300)},
+  join(){bub(330);bub(500,.08);clink(.16,.03,2400)},
+  cup(){clink(0,.04,1700);clink(.09,.03,2300);tone(240,.4,"sine",.05,.12,760)},
+  whoosh(){bub(240,0,.06);tone(300,.22,"sine",.03,.03,640)},
   go(){tone(523,.12,"triangle",.06);tone(784,.18,"triangle",.06,.1)},
   alert(){tone(740,.1,"square",.03);tone(988,.14,"square",.03,.12)},
   drum(){[0,.07,.14,.21].forEach((w,i)=>tone(120+i*10,.08,"triangle",.08,w));tone(660,.3,"triangle",.06,.32,880)},
@@ -77,7 +71,7 @@ FX.confetti=(n=140)=>{
   const cv=document.createElement("canvas");cv.className="fx-conf";document.body.append(cv);
   const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;
   const g=cv.getContext("2d");g.scale(dpr,dpr);
-  const cols=["#f2b21b","#d8392b","#12968c","#2456c4","#f390a6","#f6f3e9"];
+  const cols=["#ffc21a","#ee3b2f","#00b487","#2f55ff","#ff9cc2","#38b8ff"];
   const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*12,vy:-Math.random()*13-4,
     r:Math.random()*7+6,a:Math.random()*6,va:(Math.random()-.5)*.4,c:cols[Math.random()*cols.length|0],s:Math.random()*3|0}));
   const t0=performance.now();
@@ -102,39 +96,29 @@ FX.change=(view,st,prev,host)=>{
   if(ph&&WIN[ph])setTimeout(()=>FX.confetti(),250);
 };
 
-/* ---------- أي لعبة هذي؟ يحدد لون الباب في fx.css ---------- */
+/* ---------- أي لعبة هذي؟ يحدد اللون في fx.css والشخصية في cast.js ---------- */
 const seg=location.pathname.replace(/\/index\.html$/,"/").split("/").filter(Boolean).pop()||"";
 const root=document.documentElement;
-const GAME=FX.game=window.Doors&&Doors.D[seg]?seg:root.dataset.g||"";
+const GAME=FX.game=window.Cast&&Cast.D[seg]?seg:root.dataset.g||"";
 if(GAME)root.dataset.g=GAME;
-FX.door=cls=>window.Doors?Doors.html(GAME,cls):"";
+FX.cast=cls=>window.Cast?Cast.html(GAME,cls):"";
 const calm=()=>matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-/* ---------- البوابة ----------
-   من الرئيسية: الباب يكبر لين ياخذ الشاشة، وصفحة اللعبة تبدأ بنفس الباب وينفتح.
-   والرجوع بالعكس: الباب ينقفل، والرئيسية تبدأ بنفس الباب ويصغر لمكانه. */
-const GK="gate";
-const mark=id=>{try{sessionStorage.setItem(GK,id)}catch(e){}};
-const took=()=>{try{const v=sessionStorage.getItem(GK);sessionStorage.removeItem(GK);return v}catch(e){return null}};
-FX.gate={mark,took,make(id,cls){const d=document.createElement("div");d.className="gate "+(cls||"");d.innerHTML=Doors.html(id);root.append(d);return d}};
-if(GAME&&!calm()){
-  const nav=(performance.getEntriesByType("navigation")[0]||{}).type;
-  const from=took();
-  if(from===GAME||nav==="navigate"){const g=FX.gate.make(GAME);
-    const open=()=>{g.classList.add("go-open");if(from)S.creak();setTimeout(()=>g.remove(),1000)};
-    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>requestAnimationFrame(open));else open();
-    setTimeout(()=>g.remove(),4000)}
-}
+// لون شريط المتصفح نفس لون الصفحة
+const theme=()=>{const m=document.querySelector('meta[name="theme-color"]');if(m)m.content=getComputedStyle(root).backgroundColor};
+addEventListener("load",theme);matchMedia("(prefers-color-scheme: dark)").addEventListener("change",theme);
+// الرئيسية تعرف من أي لعبة رجعت، فالشخصية ترجع لمكانها
+const mark=id=>{try{sessionStorage.setItem("from",id)}catch(e){}};
+FX.from=()=>{try{const v=sessionStorage.getItem("from");sessionStorage.removeItem("from");return v}catch(e){return null}};
 // رابط التجربة (githack) ما يفتح المجلدات لحالها، فنكمّل الرابط بـ index.html
 FX.preview=/githack\.com$/.test(location.hostname);
 if(FX.preview)["pointerover","touchstart","click"].forEach(t=>addEventListener(t,e=>{
   const a=e.target.closest&&e.target.closest("a[href]"),h=a&&a.getAttribute("href");
   if(h&&/\/$/.test(h)&&!/^https?:/.test(h))a.setAttribute("href",h+"index.html")},{capture:true,passive:true}));
 document.addEventListener("click",e=>{
-  const a=e.target.closest(".fx-bar a");if(!a||!GAME||calm()||e.metaKey||e.ctrlKey||e.shiftKey)return;
-  e.preventDefault();mark(GAME);S.shut();FX.gate.make(GAME,"go-shut");setTimeout(()=>location.href=a.href,430);
+  if(GAME&&e.target.closest(".fx-bar a"))mark(GAME);
+  // تدغدغها تنط
+  const c=e.target.closest(".cast");if(c&&!c.closest("a,button")){c.classList.remove("hop");void c.getBoundingClientRect();c.classList.add("hop");S.boing();FX.buzz(20)}
 });
-addEventListener("pageshow",e=>{if(e.persisted)document.querySelectorAll(".gate").forEach(g=>g.remove())});
 
 /* ---------- لمسات على الشاشات بعد كل رسم ---------- */
 const ico=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
@@ -155,7 +139,22 @@ const ICE=/\s*(🚫)\s*$/u;
 function icons(app){app.querySelectorAll("button").forEach(b=>{const t=b.lastChild;if(!t||t.nodeType!==3)return;const m=ICE.exec(t.data);if(!m)return;
   t.data=t.data.slice(0,m.index)+" ";b.insertAdjacentHTML("beforeend",ico(IC[m[1]]).replace("<svg ",'<svg class="ic" '))});
   app.querySelectorAll("button,.tag,summary,.moon,.av,.big,.msg,.cnt span,div[style*='font-size:54px']").forEach(b=>{const t=b.firstChild;if(!t||t.nodeType!==3)return;const m=ICR.exec(t.data);if(!m)return;
-  t.data=t.data.slice(m[0].length);b.insertAdjacentHTML("afterbegin",ico(IC[m[1]]).replace("<svg ",'<svg class="ic" '));if(!t.data)t.remove()})}
+  t.data=t.data.slice(m[0].length);b.insertAdjacentHTML("afterbegin",ico(IC[m[1]]).replace("<svg ",'<svg class="ic" '));if(!t.data){t.remove();b.querySelector(".ic").classList.add("solo")}})}
+/* كل لاعب له وجه ثابت من اسمه، بدل الحرف أو الرقم. وفي الترتيب يطلع الوجه جنب المركز */
+const first=e=>{for(const n of e.childNodes)if(n.nodeType===3&&n.data.trim())return n.data.trim();return""};
+const known=new Set();
+function faces(app){app.querySelectorAll("li>.av,.pod>.av").forEach(v=>{
+  if(v.classList.contains("fc")||v.classList.contains("dead")||v.nextElementSibling?.classList.contains("fcx"))return;
+  const li=v.parentElement,nm=li.querySelector(".nm,.nmx"),name=nm&&first(nm);if(!name||/^فريق /.test(name))return;
+  if(li.querySelector(".pts")){v.insertAdjacentHTML("afterend",`<span class="fcx">${Cast.face(name)}</span>`);return}
+  let c=v.style.getPropertyValue("--c")||v.style.backgroundColor;if(/^#/.test(c))c="";v.classList.add("fc");v.innerHTML=Cast.face(name,c)});
+  // وجوه في أزرار التصويت، وفوق الاسم لما ينكشف أو يجي دوره
+  app.querySelectorAll(".nm").forEach(n=>{const t=first(n);if(t)known.add(t)});
+  app.querySelectorAll("[data-vote],[data-sel]").forEach(b=>{const t=first(b);if(known.has(t)&&!b.querySelector(".face")){b.classList.add("pf");b.insertAdjacentHTML("afterbegin",Cast.face(t))}});
+  app.querySelectorAll(".card .big").forEach(b=>{if(known.has(b.textContent.trim())&&!b.querySelector(".face"))b.insertAdjacentHTML("afterbegin",Cast.face(b.textContent.trim()))})}
+let lastCode="";
+function codes(app){app.querySelectorAll(".code").forEach(c=>{const t=c.textContent.trim();if(c.firstElementChild||!/^\d{5}$/.test(t))return;
+  c.innerHTML=[...t].map(d=>`<i>${d}</i>`).join("");if(t===lastCode)c.classList.add("still");lastCode=t})}
 let inRoom=0,lastRole="";
 function dress(){
   const app=document.getElementById("app");if(!app)return;
@@ -163,17 +162,19 @@ function dress(){
   if(FX.view==="home"&&!app.querySelector(".fx-bar")){const d=document.createElement("div");d.className="fx-bar";
     d.innerHTML=`<a href="../">${ico('<path d="M9 6l6 6-6 6"/>')}كل الألعاب</a><button type="button" data-fx-snd aria-label="الصوت" aria-pressed="${FX.on}">${snd()}</button>`;
     app.prepend(d)}
-  if(window.Doors)app.querySelectorAll(".reveal").forEach(r=>{
+  if(window.Cast)app.querySelectorAll(".reveal").forEach(r=>{
     if(r.dataset.fx)return;r.dataset.fx=1;
-    if(r.classList.contains("pop")){ // الدور ينكشف: الباب ينفتح عنه (مرة، مو مع كل تحديث للشاشة)
-      const k=r.textContent;if(calm()||k===lastRole)return;lastRole=k;const v=document.createElement("span");v.className="veil";v.innerHTML=Doors.html(GAME);r.append(v);S.creak();FX.buzz(25);setTimeout(()=>v.remove(),760)
-    }else if(r.firstElementChild)r.firstElementChild.insertAdjacentHTML("afterbegin",Doors.html(GAME));
+    if(r.classList.contains("pop")){ // الدور ينكشف: الفنجان ينرفع عنه (مرة، مو مع كل تحديث للشاشة)
+      const k=r.textContent;if(calm()||k===lastRole)return;lastRole=k;const v=document.createElement("span");v.className="veil";v.innerHTML=Cast.cup();r.append(v);S.cup();FX.buzz(25);setTimeout(()=>v.remove(),860)
+    }else if(r.firstElementChild)r.firstElementChild.insertAdjacentHTML("afterbegin",Cast.cup());
   });
+  if(window.Cast){faces(app);codes(app);
+    const i=app.querySelector("#inName,#lName");if(i&&!app.querySelector(".meface")){const m=document.createElement("span"),f=i.closest("form");m.className="meface";const up=()=>{m.innerHTML=Cast.face(i.value.trim())};if(f){up();f.prepend(m);i.addEventListener("input",up)}}}
   icons(app);
   if(!app.querySelector(".reveal.pop"))lastRole="";
-  // أحد دخل الغرفة: يدق الباب
+  // أحد دخل الغرفة: وجهه ينزل من فوق
   const n=app.querySelector(".code")?app.querySelectorAll(".list li .nm").length:0;
-  if(n>inRoom&&inRoom){S.knock();FX.buzz([30,60,30])}
+  if(n>inRoom&&inRoom){S.join();FX.buzz([30,60,30]);const l=app.querySelectorAll(".list li .fc");l.length&&l[l.length-1].classList.add("newface")}
   inRoom=n;
 }
 document.addEventListener("DOMContentLoaded",()=>{

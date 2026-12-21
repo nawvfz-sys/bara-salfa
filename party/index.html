@@ -3,62 +3,64 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#b4dcd0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#10303a" media="(prefers-color-scheme:dark)">
+<meta name="theme-color" content="#000">
 <title>الجَمعة</title>
 <meta name="description" content="كود واحد للسهرة كلها: الشلة تدخل مرة وحدة، والمضيف يختار اللعبة والكل ينتقل لها مع بعض.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
-<link rel="preload" href="../shared/fonts/kufam-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../shared/fonts/marhey-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../shared/fx.css">
 <style>
-.pill{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--ink);text-decoration:none;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:10px;padding:6px 16px;min-height:46px;box-shadow:none}
+.pill{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:var(--ink);text-decoration:none;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:16px;padding:6px 16px;min-height:46px;box-shadow:none}
 h3{color:var(--mute);margin:14px 0 6px}
-.gold,.card .gold{background:var(--gold);color:#12272d;box-shadow:0 5px 0 #a0720a}.gold:active{box-shadow:0 1px 0 #a0720a}
+.gold,.card .gold{background:var(--gold);color:#12272d;box-shadow:none}.gold:active{box-shadow:none}
 .link.sure{color:var(--red2)}
 .ribbon{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:4px 0 16px}
-.ribbon span{font-size:16px;font-weight:800;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:8px;padding:4px 12px}
+.ribbon span{font-size:16px;font-weight:800;background:color-mix(in srgb,var(--ink) 9%,transparent);border-radius:14px;padding:4px 12px}
 .steps{list-style:none;padding:0;margin:4px 0 0;counter-reset:s}
 .steps li{counter-increment:s;display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:start;margin:12px 0}
-.steps li::before{content:counter(s);width:38px;height:38px;border-radius:9px;display:grid;place-items:center;font:900 19px/1 var(--disp);color:var(--onacc);background:var(--acc)}
+.steps li::before{content:counter(s);width:38px;height:38px;border-radius:14px;display:grid;place-items:center;font:800 19px/1 var(--disp);color:var(--onacc);background:var(--acc)}
 /* كود الجَمعة */
-.ticket{text-align:center;padding:20px 16px 18px;border-radius:16px;margin-top:16px;background:var(--card);box-shadow:0 4px 0 var(--edge)}
+.ticket{--ink:var(--cink);--mute:var(--cmute);color:var(--ink);text-align:center;padding:20px;border-radius:30px;margin-top:14px;background:var(--card)}
 .tlab{font-size:16px;font-weight:800;color:var(--mute)}
-.code.sm{font-size:clamp(32px,10vw,44px);background:var(--plate)}
+.code.sm{font-size:clamp(30px,9vw,42px)}
 .sharerow button{flex:1;background:var(--soft)}
 .faces{display:flex;justify-content:center;align-items:center;gap:4px;margin-top:14px;flex-wrap:wrap}
 .faces span,.av{background:var(--c,var(--soft))}
-.faces span{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;background:var(--c,var(--acc))}
+.faces .face{width:42px;height:42px;overflow:visible}.faces span{width:36px;height:36px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:17px;color:#fff;background:var(--c,var(--acc))}
 .faces b{margin-inline-start:8px;color:var(--mute)}
 .av[style]{color:#fff}
 .inn{text-align:center;padding:24px 14px}
-.ring .door{width:84px;margin:0 auto 16px}.lgcta .trophy svg{width:52px;height:auto;display:block}
-.myteam{display:inline-block;margin:8px 0 4px;padding:6px 18px;border-radius:9px;font-weight:800;color:#fff;background:var(--tc)}
+.ring .cast{display:block;width:170px;margin:-10px auto 4px}.lgcta .trophy svg{width:52px;height:auto;display:block}
+.myteam{display:inline-block;margin:8px 0 4px;padding:6px 18px;border-radius:14px;font-weight:800;color:#fff;background:var(--tc)}
 .sech{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:24px 2px 10px}.sech h2{margin:0}.sech span{color:var(--mute);font-weight:700;font-size:16px}
 /* اختيار اللعبة: نفس الأبواب */
 .games{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .games .g{color-scheme:inherit;position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:4px;padding:20px 10px 14px}
-.games .door{width:58%;margin-bottom:12px}
+.games .g{background:light-dark(var(--day),var(--dark));color:var(--pageink)!important;--mute:var(--pageink);--ink:var(--pageink)}
+.games .g:is([data-g=top10],[data-g=qool],[data-g=mafia],[data-g=ghadr]){--pageink:#fff}
+.games .cast{width:92%;margin:-4px auto 2px}
 .games h2{font-size:19px;margin:0}.games p{margin:0;font-size:16px;font-weight:400;line-height:1.35}
 .games .meta{color:var(--mute);font-size:15px}.games .meta b+b::before{content:"، "}
 .games .few{opacity:.5}
-.games .lastp{position:absolute;top:8px;inset-inline-start:8px;z-index:2;background:var(--gold);color:#12272d;border-radius:6px;font-size:14px;padding:2px 9px}
-.games .busy .leaf.l{transform:rotateY(-70deg)}.games .busy .leaf.r{transform:rotateY(70deg)}
+.games .lastp{position:absolute;top:8px;inset-inline-start:8px;z-index:2;background:var(--gold);color:#12272d;border-radius:10px;font-size:14px;padding:2px 9px}
+.games .busy .cast{animation:hop .7s infinite}
 .games.off{opacity:.45;pointer-events:none}
-.nowg{display:grid;grid-template-columns:64px 1fr;gap:12px 16px;align-items:center}.nowg .nic .door{width:60px}.nowg h2{margin:0;font-size:27px}
-.note,.warn{font-weight:700;background:color-mix(in srgb,var(--gold) 26%,var(--card));border-radius:10px;padding:10px 14px;margin:10px 0;font-size:16px}
+.nowg{display:grid;grid-template-columns:84px 1fr;gap:12px 16px;align-items:center}.nowg .nic .cast{width:84px;display:block}.nowg h2{margin:0;font-size:27px}
+.note,.warn{font-weight:700;background:color-mix(in srgb,var(--gold) 26%,var(--card));border-radius:16px;padding:10px 14px;margin:10px 0;font-size:16px}
 .crown{font-size:15px;font-weight:800;margin-inline-start:8px;display:inline-block}
-.played{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.played span{font-size:15px;font-weight:700;background:var(--soft);border-radius:7px;padding:3px 10px}
+.played{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.played span{font-size:15px;font-weight:700;background:var(--soft);border-radius:12px;padding:3px 10px}
 /* النتيجة التراكمية */
 .lgcta{display:grid;grid-template-columns:56px 1fr;gap:4px 14px;align-items:center}
 .lgcta .trophy{grid-row:span 2;font-size:46px;text-align:center}
 .lgcta h2,.lgcta p{margin:0}.lgcta p{font-size:17px}.lgcta button{grid-column:1/-1}
 .cmp{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.cmp div{background:var(--soft);border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.4}.cmp b{display:block;font:800 17px/1.5 var(--disp)}
+.cmp div{background:var(--soft);border-radius:16px;padding:10px 12px;font-size:16px;line-height:1.4}.cmp b{display:block;font:800 17px/1.5 var(--disp)}
 .vs{display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;gap:8px;margin:8px 0 4px}
-.vs .mid{align-self:center;font:900 19px/1 var(--disp);color:var(--mute)}
-.tm{position:relative;border-radius:12px;padding:12px 10px;text-align:center;color:#fff;background:var(--tc)}
+.vs .mid{align-self:center;font:800 19px/1 var(--disp);color:var(--mute)}
+.tm{position:relative;border-radius:20px;padding:12px 10px;text-align:center;color:#fff;background:var(--tc)}
 .tm.t0{--tc:var(--t0)}.tm.t1{--tc:var(--t1)}
-.tm .tn{font:800 20px/1.4 var(--disp)}.tm .tp{font:900 54px/1.15 var(--disp)}.tm .tmm{font-size:15px;font-weight:700;line-height:1.4}
+.tm .tn{font:800 20px/1.4 var(--disp)}.tm .tp{font:800 54px/1.15 var(--disp)}.tm .tmm{font-size:15px;font-weight:700;line-height:1.4}
 .tm.lead{outline:4px solid var(--gold);outline-offset:3px}.tm.dim{opacity:.6}
 .tm input{background:rgb(0 0 0/.24);border:0;color:#fff;min-height:46px;font:800 19px var(--disp);text-align:center;margin:0 0 10px;padding:4px 8px}
 .chipz{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:44px}
@@ -66,30 +68,30 @@ h3{color:var(--mute);margin:14px 0 6px}
 .chipz .empty{align-self:center}
 .row2{display:flex;gap:8px;margin-top:10px}.row2 button{flex:1}
 .board{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
-.board li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;border-radius:10px;padding:9px 12px;background:var(--soft);margin:0}
-.board .rkn{grid-row:span 2;width:42px;height:42px;border-radius:8px;display:grid;place-items:center;font:900 20px/1 var(--disp);background:color-mix(in srgb,currentColor 12%,transparent)}
+.board li{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:2px 12px;border-radius:16px;padding:9px 12px;background:var(--soft);margin:0}
+.board .rkn{grid-row:span 2;width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font:800 20px/1 var(--disp);background:color-mix(in srgb,currentColor 12%,transparent)}
 .board .who{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px}
-.board .gv{font:900 25px/1 var(--disp);text-align:end;grid-row:span 2}
+.board .gv{font:800 25px/1 var(--disp);text-align:end;grid-row:span 2}
 .board .bar{display:block;margin:0;height:7px;border-radius:3px;background:color-mix(in srgb,currentColor 14%,transparent);overflow:hidden}
 .board .bar i{display:block;height:100%;background:var(--acc)}
 .board li.p0{background:var(--gold);color:#12272d}.board li.p0 .bar i{background:#12272d}
 .lastg{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0 0;color:var(--mute);font-size:16px}
-.lastg span{font-weight:800;background:var(--ok);color:#fff;border-radius:7px;padding:2px 10px}
-details.rules{margin-top:12px;background:var(--soft);border-radius:10px;padding:6px 14px;font-size:17px}
+.lastg span{font-weight:800;background:var(--ok);color:#fff;border-radius:12px;padding:2px 10px}
+details.rules{margin-top:12px;background:var(--soft);border-radius:16px;padding:6px 14px;font-size:17px}
 .pt{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;margin:8px 0}
-.pt b{font:900 17px/1 var(--disp);text-align:center;min-width:2.6em;background:var(--gold);color:#12272d;border-radius:7px;padding:9px 6px 7px}
+.pt b{font:800 17px/1 var(--disp);text-align:center;min-width:2.6em;background:var(--gold);color:#12272d;border-radius:12px;padding:9px 6px 7px}
 /* النتيجة النهائية */
 .fin{text-align:center;padding:6px 0 0}.fin svg{width:min(44%,160px);height:auto}.fin h1{font-size:clamp(36px,11vw,56px)}
 .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:18px 0 6px}
 .pod{text-align:center}.pod .nmx{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:6px}
 .pod .av{margin:0 auto 6px;width:50px;height:50px;font-size:21px}
-.pod .blk{border-radius:10px 10px 0 0;display:grid;place-items:center;align-content:center;font:900 29px/1.2 var(--disp)}
+.pod .blk{border-radius:10px 10px 0 0;display:grid;place-items:center;align-content:center;font:800 29px/1.2 var(--disp)}
 .pod .blk small{display:block;font:700 15px var(--text)}
 .pod.r1 .blk{height:128px;background:var(--gold);color:#12272d}.pod.r2 .blk{height:94px;background:#fcf8ea;color:#12272d}.pod.r3 .blk{height:72px;background:#ef7a2b;color:#12272d}
 @media(prefers-reduced-motion:no-preference){.pod .blk{transform-origin:bottom;animation:rise .7s var(--ease) both}.pod.r2 .blk{animation-delay:.15s}.pod.r1 .blk{animation-delay:.35s}@keyframes rise{from{transform:scaleY(0)}}}
 .vs .mid{padding:0 2px}
 </style>
-<script src="../shared/doors.js"></script>
+<script src="../shared/cast.js"></script>
 <script src="../shared/fx.js"></script>
 </head>
 <body>
@@ -106,12 +108,12 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 let view="home",err="",joinCode="",joinT=null,toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
 const AR=String;
-const AVC=["#d8392b","#2456c4","#1d8a4c","#6a45d6","#b9541a","#11857a","#a8326e","#4a5a66"];
+const AVC=["#ee3b2f","#2f55ff","#00b487","#ff9cc2","#ff7a1f","#38b8ff","#ffc21a","#b9e42d"];
 const avc=pid=>{let h=0;for(const ch of String(pid))h=(h*31+ch.charCodeAt(0))>>>0;return AVC[h%AVC.length]};
 const TN=["t0","t1"];
 const back=`<a class="pill" href="../">‹ كل الألعاب</a>`;
 
-const LOGO=FX.door("ajar");
+const LOGO=FX.cast("main");
 const TROPHY=`<svg viewBox="0 0 200 190" aria-hidden="true"><path d="M52 40H22a30 30 0 0 0 38 44M148 40h30a30 30 0 0 1-38 44" fill="none" stroke="#a0720a" stroke-width="13"/><path d="M48 18h104v52a52 52 0 0 1-104 0z" fill="#f2b21b"/><path d="M100 18h52v52a52 52 0 0 1-52 52z" fill="#d99a0c"/><path d="M100 40l20 26-20 26-20-26z" fill="#d8392b"/><path d="M88 120h24v26H88z" fill="#a0720a"/><path d="M60 146h80v16H60z" fill="#f2b21b"/><path d="M46 162h108v20H46z" fill="#12272d"/></svg>`;
 
 function render(){
@@ -194,23 +196,23 @@ fetch("../index.html").then(r=>r.text()).then(t=>{const d=new DOMParser().parseF
   if(view==="room")render()}).catch(()=>{});
 function tile(g,n,last){const c=CARDS[g.id];
   const inner=c?c.html:`<div><h2>${esc(g.n)}</h2><p>${esc(g.d)}</p><div class="meta"><b>${AR(g.min)} لاعبين وأكثر</b></div></div>`;
-  return`<button data-g="${g.id}" class="g ${n<g.min?"few":""}">${g.id===last?'<span class="lastp">لعبتوها آخر مرة</span>':""}${Doors.html(g.id)}${inner}</button>`}
+  return`<button data-g="${g.id}" class="g ${n<g.min?"few":""}">${g.id===last?'<span class="lastp">لعبتوها آخر مرة</span>':""}${Cast.html(g.id)}${inner}</button>`}
 let finalShown=null;
 function room(s){
   const me=Party.me;
-  if(!s)return`<div class="top">${back}</div><div class="card inn pop"><div class="ring">${Doors.html("party")}</div><div class="big">ندوّر الجَمعة <span dir="ltr">${esc(Party.code)}</span></div><p class="mute dots">لحظات</p>${err?`<p class="err">${esc(err)}</p>`:""}<button class="link" id="bLeave">رجوع</button></div>`;
-  if(s.phase==="ended")return`<div class="card inn pop"><div class="ring">${Doors.html("party")}</div><div class="big">انتهت الجَمعة</div><p class="mute">المضيف قفلها. شكراً على السهرة </p><button class="go" id="bHome">تمام</button></div>`;
+  if(!s)return`<div class="top">${back}</div><div class="card inn pop"><div class="ring">${Cast.html("party")}</div><div class="big">ندوّر الجَمعة <span dir="ltr">${esc(Party.code)}</span></div><p class="mute dots">لحظات</p>${err?`<p class="err">${esc(err)}</p>`:""}<button class="link" id="bLeave">رجوع</button></div>`;
+  if(s.phase==="ended")return`<div class="card inn pop"><div class="ring">${Cast.html("party")}</div><div class="big">انتهت الجَمعة</div><p class="mute">المضيف قفلها. شكراً على السهرة </p><button class="go" id="bHome">تمام</button></div>`;
   const host=Party.isHost,n=s.players.length;
   if(s.phase==="final"&&s.league){if(finalShown!==s.sid+s.seq){finalShown=s.sid+s.seq;setTimeout(()=>{window.FX&&FX.confetti&&FX.confetti(220);FX.sound&&FX.sound("win")},60)}return finalView(s,host)}
   const L=s.league,lgWait=L&&L.on&&!L.locked;
   const link=location.origin+location.pathname+"#"+s.code;
-  const faces=`<div class="faces">${s.players.slice(0,7).map(p=>`<span style="--c:${tcol(s,p.pid)}">${esc((p.name||"؟").slice(0,1))}</span>`).join("")}<b>${AR(n)} ${n===1?"لاعب":n===2?"لاعبين":n<=10?"لاعبين":"لاعب"}</b></div>`;
+  const faces=`<div class="faces">${s.players.slice(0,7).map(p=>Cast.face(p.name,/--t/.test(tcol(s,p.pid))?tcol(s,p.pid):"")).join("")}<b>${AR(n)} ${n===1?"لاعب":n===2?"لاعبين":n<=10?"لاعبين":"لاعب"}</b></div>`;
   let h=`<div class="top">${back}<button class="link" id="bLeave">${host?"قفل الجَمعة":"اطلع"}</button></div>`;
   // لعبة شغالة أو تنفتح وهو هنا في الجَمعة
   const live=(s.phase==="game"||s.phase==="starting")&&s.game?Party.GAMES.find(g=>g.id===s.game):null;
   if(live){
     const starting=s.phase==="starting";
-    h+=`<div class="card nowg pop" style="--gc:${live.c};--gt:${live.t}"><span class="nic">${Doors.html(live.id)}</span><div><div class="tlab">${starting?"تنفتح الحين":"اللعبة الشغالة"}</div><h2>${esc(live.n)}</h2></div>
+    h+=`<div class="card nowg pop" style="--gc:${live.c};--gt:${live.t}"><span class="nic">${Cast.html(live.id)}</span><div><div class="tlab">${starting?"تنفتح الحين":"اللعبة الشغالة"}</div><h2>${esc(live.n)}</h2></div>
 ${host?`<div class="row2" style="grid-column:1/-1"><button class="go" id="bBackGame" style="margin:0">ارجع للعبة</button><button id="bAllLobby">رجّع الكل للجَمعة</button></div>`
 :starting?`<p class="mute dots" style="grid-column:1/-1;margin:0">${esc(s.hostName||"المضيف")} يفتح الغرفة، وبتدخلون تلقائياً</p>`
 :`<button class="go" id="bJoinGame" style="grid-column:1/-1;margin:0">ادخل اللعبة</button>`}</div>`;
@@ -225,7 +227,7 @@ ${host?`<div class="row2" style="grid-column:1/-1"><button class="go" id="bBackG
   }else{
     const myT=L&&L.on?L.teams[me.pid]:undefined;
     h+=`<div class="ticket pop"><div class="tlab">كود الجَمعة</div><div class="code sm">${esc(s.code)}</div>${faces}</div>
-<div class="card inn pop"><div class="ring">${Doors.html("party")}</div><div class="big">أنت داخل الجَمعة</div>${myT===0||myT===1?`<div><span class="myteam" style="--tc:var(--t${myT});--tcd:var(--t${myT}d)">فريقك: ${esc(L.tn[myT])}</span></div>`:""}${live?"":`<p class="mute dots">${esc(s.hostName||"المضيف")} يختار اللعبة</p>`}</div>`+leagueCard(s,false);
+<div class="card inn pop"><div class="ring">${Cast.html("party")}</div><div class="big">أنت داخل الجَمعة</div>${myT===0||myT===1?`<div><span class="myteam" style="--tc:var(--t${myT});--tcd:var(--t${myT}d)">فريقك: ${esc(L.tn[myT])}</span></div>`:""}${live?"":`<p class="mute dots">${esc(s.hostName||"المضيف")} يختار اللعبة</p>`}</div>`+leagueCard(s,false);
   }
   h+=`<div class="card"><h2>الشلة <span class="mute">(${AR(n)})</span></h2><ul class="list">${s.players.map(p=>`<li><span class="av" style="--c:${tcol(s,p.pid)}">${esc((p.name||"؟").slice(0,1))}</span><span class="nm">${esc(p.name)}${p.pid===me.pid?'<span class="you">أنت</span>':""}${p.pid===s.host?'<span class="crown">المضيف</span>':""}</span>${host&&p.pid!==s.host?`<button class="x" data-kick="${esc(p.pid)}">طلّعه</button>`:""}</li>`).join("")}</ul>
 ${s.played&&s.played.length?`<div class="played">${s.played.map(id=>`<span>${esc(gName(id))}</span>`).join("")}</div>`:""}</div>`;
