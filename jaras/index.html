@@ -3232,7 +3232,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>أول ما تبدأ اللعبة تجي الأسئلة ورا بعض، والسؤال يطلع عند الكل.</li>
 <li>أسرع واحد يضغط <b>🔔 الجرس</b> من جواله يجاوب بصوت عالي، وعنده ثواني محدودة (٧ ثواني بشكل أساسي).</li>
 <li>المضيف يحكم: الصح ياخذ نقطة لفريقه. الغلط يقفل الجرس على فريقه، والفرق الثانية تقدر تسرق السؤال.</li>
-<li>لو السؤال تكرر أو مر عليكم قبل، المضيف يضغط <b>🔄 غيّر السؤال</b> ويجي سؤال ثاني من نفس الفئة، وما ينحسب سؤال ولا تتغير النقاط.</li>
+<li>لو السؤال تكرر أو مر عليكم قبل، المضيف يضغط <b>🔄 غيّر السؤال لأنه مكرر</b> ويجي سؤال ثاني من نفس الفئة، وما ينحسب سؤال ولا تتغير النقاط.</li>
 <li>تخلص الأسئلة، والفريق الأعلى نقاط يفوز.</li></ol>`}
 
 function vHome(){const last=ls.get("jr_last",null),hs=ls.get("jr_host",null);const canResume=last&&(last.host?hs&&hs.v===2&&hs.phase!=="ended":true);return`
@@ -3339,9 +3339,9 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
   else if(s.tv)host=`<div class="card"><h2 style="font-size:22px;margin-bottom:6px">مين جاوب أول؟</h2><div class="teams">${el.map(t=>`<button data-tvbuzz="${t}" style="background:${tCol(t)}">🔔 ${esc(TEAMS[t].n)}</button>`).join("")}</div><button class="wide" id="bNone">محد عرف، اكشف الجواب</button></div>`;
   else host=`<div class="card">${el.length?`<h2 style="font-size:20px;margin-bottom:2px">جاوبوا بدون جرس؟</h2><p class="hint" style="margin:0 0 6px">للاعبين اللي بدون جوال، أو لو جاوبوا بصوت عالي قبل يضغطون.</p>${el.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}</span><button data-give="${t}" style="background:#1f9d55;color:#fff">✓ صح</button><button data-nogive="${t}" style="background:var(--acc);color:#fff">✗ غلط</button></div>`).join("")}`:""}<button class="wide" id="bNone">محد عرف، اكشف الجواب</button></div>`;
  }
- const swap=isHost&&!s.mm?`<button class="wide" id="bSwapQ">🔄 غيّر السؤال<small style="display:block;font-size:14px;font-weight:600">لو السؤال تكرر أو مر عليكم قبل، يجي غيره وما ينحسب</small></button>`:"";
+ const swap=isHost&&!s.mm?`<button class="wide" id="bSwapQ">🔄 غيّر السؤال لأنه مكرر</button>`:"";
  const pause=isHost&&!s.mm&&(s.deadline||s.paused)?`<button class="wide" id="bPause">${s.paused?"▶ كمّل المؤقت":"⏸ وقّف المؤقت"}</button>`:"";
- const smsg=c.swapped&&!c.lock.length&&s.phase==="play"?`<div class="msg info pop">🔄 المضيف غيّر السؤال لأنه تكرر، هذا ما ينحسب عليكم</div>`:"";
+ const smsg=c.swapped&&!c.lock.length&&s.phase==="play"?`<div class="msg info pop">🔄 المضيف غيّر السؤال لأنه مكرر، هذا ما ينحسب عليكم</div>`:"";
  const pmsg=s.paused?`<div class="msg info">⏸ المؤقت واقف، خذوا راحتكم بالنقاش</div>`:"";
  return`${header()}${scoreBar()}${qCard(false)}${smsg}${pmsg}${triesHtml()}${mid}${locks}${pause}${hostAnswer()}${host}${swap}${hostEnd()}`}
 

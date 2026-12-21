@@ -1340,6 +1340,9 @@ function award(t){
   H.last={t,v,q:c.q,minus,own};H.cur=null;H.turn++;H.paused=0;H.deadline=0;
   H.phase=H.board.every(r=>r.s.every(x=>x))?"over":"board";commit();
 }
+// المضيف يغيّر السؤال لأنه مكرر: سؤال ثاني من نفس الفئة والقيمة على طول، والوقت يبدأ من جديد وما ينحسب شي
+function repQ(){const c=H.cur;if(!c)return;const q=spare(H.board[c.b].c,c.l);if(!q||q===c.q)return toast("ما فيه أسئلة ثانية بهالفئة");
+  c.q=q;c.stage=0;c.rep=1;H.board[c.b].q[c.l]=q;markUsed(q);H.paused=0;clock(H.set.tq);commit()}
 function doUndo(){if(!undo)return;const seq=H.seq;H=JSON.parse(undo);H.seq=seq;undo=null;L.prev=null;commit()}
 // يرجع للوحة والسؤال ما ينحسب، ويتبدل بسؤال ثاني
 function cancelQ(){const c=H.cur,own=turnTeam(H);const q=spare(H.board[c.b].c,c.l);if(q)H.board[c.b].q[c.l]=q;
@@ -1369,6 +1372,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>يتشاورون ويقولون جوابهم بصوت عالي قبل يخلص الوقت.</li>
 <li><b>الفرصة الثانية:</b> بعدهم الفريق الثاني يقول جوابه. لو الأول غلط والثاني صح، ياخذ نفس النقاط كاملة.</li>
 <li>المضيف يكشف الجواب ويضغط على الفريق اللي جاوب صح، والدور ينتقل.</li>
+<li>لو السؤال مكرر، المضيف يضغط <b>🔄 غيّر السؤال لأنه مكرر</b> ويجي سؤال ثاني بنفس الفئة والقيمة على طول، وما ينحسب شي.</li>
 <li>لما تخلص اللوحة، الأعلى نقاط يفوز.</li></ol>
 <h2 style="margin-top:12px;font-size:23px">المساعدات</h2><p class="mute" style="margin:0 0 4px">كل فريق يستخدم كل وحدة مرة باللعبة، وقت دوره.</p>
 <ul style="padding-inline-start:20px;margin:6px 0"><li><b>✌️ دبّلها:</b> قبل تختارون السؤال. الصح بالضعف، والغلط يخصم قيمة السؤال.</li><li><b>💡 تلميح:</b> يطلع أول حرف من الجواب.</li><li><b>🔄 بدّل السؤال:</b> سؤال ثاني بنفس الفئة والنقاط.</li></ul>`}
@@ -1458,11 +1462,11 @@ function vPlay(){const s=st,c=s.cur,t=answering(s),mine=myTeam()===t,can=mine||i
  const nx=s.order[(s.turn+c.stage+1)%s.order.length];
  return`${header()}${scoreBar()}
 <div class="turnbar pop" style="background:${tCol(t)}">${c.stage?`الفرصة الثانية: ${esc(tName(t))}`:mine?"دور فريقك، تشاوروا وجاوبوا":esc(tName(t))+" يجاوب"}${c.stage?`<small>لو الجواب اللي قبل غلط وجوابكم صح: ${AR(VAL[c.l])}</small>`:""}</div>
-${qCard(false)}${s.paused?`<div class="msg info">⏸ المؤقت واقف</div>`:""}
+${qCard(false)}${c.rep&&!c.stage?`<div class="msg info pop">🔄 المضيف غيّر السؤال لأنه مكرر</div>`:""}${s.paused?`<div class="msg info">⏸ المؤقت واقف</div>`:""}
 ${s.set.aid&&!c.stage&&can&&(a.h&&!c.hint||a.s)?`<div class="aidrow">${a.h&&!c.hint?`<button id="bHint">💡 تلميح</button>`:""}${a.s?`<button id="bSwap">🔄 بدّل السؤال</button>`:""}</div>`:""}
 ${isHost?`${s.set.judge&&!s.tv?`<div class="card" style="padding:12px"><div class="mute">الجواب (عندك بس)</div><div class="big" style="font-size:28px;color:#1f9d55"><bdi>${esc(QB[c.q].a)}</bdi></div></div>`:""}
 ${more?`<button class="go" id="bStage">جاوبوا؟ الفرصة لـ${esc(tName(nx))}</button><button class="wide" id="bReveal">اكشف الجواب</button>`:`<button class="go" id="bReveal">اكشف الجواب</button>`}
-<div class="aidrow">${s.deadline||s.paused?`<button id="bPause">${s.paused?"▶ كمّل المؤقت":"⏸ وقّف المؤقت"}</button>`:""}<button id="bCancel">رجوع للوحة بدون احتساب</button></div>`
+<div class="aidrow">${s.deadline||s.paused?`<button id="bPause">${s.paused?"▶ كمّل المؤقت":"⏸ وقّف المؤقت"}</button>`:""}<button id="bCancel">رجوع للوحة بدون احتساب</button></div><button class="wide" id="bRepQ">🔄 غيّر السؤال لأنه مكرر</button>`
  :`<p class="mute" style="text-align:center">قولوا جوابكم بصوت عالي، و${esc(nameOf(s.host))} يكشف الجواب</p>`}${hostEnd()}`}
 
 function vJudge(){const s=st,c=s.cur,own=turnTeam(s),ts=[own];
@@ -1550,6 +1554,7 @@ app.addEventListener("click",e=>{
   if(id==="bLobby"){H.phase="lobby";undo=null;return commit()}
   if(id==="bStage")return nextStage();
   if(id==="bReveal"&&H.phase==="play")return reveal();
+  if(id==="bRepQ"&&H.phase==="play")return repQ();
   if(id==="bCancel"&&H.phase==="play")return sure(b)&&cancelQ();
   if(id==="bPause"&&H.phase==="play"){if(H.paused){H.deadline=Date.now()+H.paused;H.paused=0}else if(H.deadline){H.paused=Math.max(1000,H.deadline-Date.now());H.deadline=0}return commit()}
   if(d.win!=null&&H.phase==="judge")return award(+d.win);
