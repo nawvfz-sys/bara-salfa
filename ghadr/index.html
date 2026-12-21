@@ -101,6 +101,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
+<script src="../shared/party.js"></script>
 <script>
 {
 // ===== الأدوار =====
@@ -213,7 +214,7 @@ function pubAll(force){
   if(!H._s)return;
   H.inGame.forEach(p=>{if(p===me.pid)return;const o=privFor(p),j=JSON.stringify(o);if(force||privCache[p]!==j){privCache[p]=j;pub("p_"+p,o,true)}});
 }
-function commit(){H.seq++;st=pubView();pubAll(false);ls.set("lg_host",H);ls.set("lg_last",{code,host:true});ls.set("lg_cfg",H.cfg);render()}
+function commit(){window.Party&&Party.fix(H,"ghadr");H.seq++;st=pubView();pubAll(false);ls.set("lg_host",H);ls.set("lg_last",{code,host:true});ls.set("lg_cfg",H.cfg);render()}
 const isIn=p=>H.inGame.includes(p);
 const aliveIn=()=>H.inGame.filter(p=>H.alive[p]);
 function gamePool(){return H.cfg.hostPlays?H.players.map(x=>x.pid):H.players.filter(x=>x.pid!==H.host).map(x=>x.pid)}
@@ -690,8 +691,11 @@ app.addEventListener("click",e=>{
   if(id==="bLeave"){send({k:"leave"});ls.del("lg_last");setTimeout(disconnect,500);st=null;priv=null;return go("home")}
 });
 
+// جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("lg"):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
+else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("lg_me",me);if(PT.host){const hs=ls.get("lg_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
 else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h);else go("join")}
 else{const last=ls.get("lg_last",null),hs=ls.get("lg_host",null);
   if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}
