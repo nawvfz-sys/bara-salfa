@@ -104,6 +104,15 @@ dialog.sug[open]{animation:fxUp .45s var(--spring)}
   .g:is(.on,:focus-visible) p{display:block;font-size:19px}.g:is(.on,:focus-visible) .meta{display:flex}.g:is(.on,:focus-visible) .cta{display:grid}
   .grid:has(.g:focus-visible) .g.on:not(:focus-visible){flex-grow:1}
 }
+@media(min-width:900px) and (max-height:880px){
+  .top0{position:relative;padding-top:16px;padding-bottom:18px}
+  .tools{position:absolute;top:4px;inset-inline:20px;z-index:2}.beta{visibility:hidden}
+  h1{font-size:clamp(56px,6.4vw,92px)}.sub{font-size:19px;margin-bottom:0}
+  .head,.join{grid-row:1}
+  .ads{margin-top:14px}.ads>*{padding-block:8px}
+  .grid{height:max(470px,calc(100vh - 292px))}.g{padding-bottom:18px}
+  .g .cast{max-width:min(100%,max(180px,25vh))}
+}
 @media(prefers-reduced-motion:no-preference){
   .crew a{animation:drop .7s var(--spring) backwards}
   .crew a:nth-child(2n){animation-delay:.06s}.crew a:nth-child(3n){animation-delay:.12s}.crew a:nth-child(5n){animation-delay:.18s}
