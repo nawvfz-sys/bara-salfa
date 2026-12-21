@@ -15,7 +15,6 @@ import { DurableObject } from "cloudflare:workers";
 const MAX_MSG = 256 * 1024;     // أكبر رسالة
 const MAX_CONN = 64;            // أكبر عدد اتصالات بالغرفة
 const EMPTY_MS = 5 * 60e3;      // الغرفة تنمسح بعد ٥ دقايق من آخر واحد طلع منها
-const FLUSH_MS = 15e3;          // أقصى تأخير لحفظ حالة الغرفة في التخزين
 const ROOM_RE = /^[a-z0-9]{2,20}\/v\d+\/[A-Za-z0-9_-]{1,40}$/;
 
 function match(filter, topic) {
@@ -31,13 +30,11 @@ function match(filter, topic) {
 export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    // الرسائل المحفوظة تنقرا من التخزين مرة وحدة وتبقى بالذاكرة.
-    // الكتابة للتخزين تتجمع وتصير مرة كل FLUSH_MS بالكثير، عشان ما نكثّر الكتابة في Cloudflare.
+    // الرسائل المحفوظة تنقرا من التخزين مرة وحدة وتبقى بالذاكرة، وما نكتب إلا إذا تغيّرت.
+    // ما نستخدم مؤقتات (setTimeout) لأنها تمنع الغرفة تنام وتصير تنحسب وقت.
     this.ensureTable();
     this.kept = new Map();
     for (const row of ctx.storage.sql.exec("SELECT topic, p FROM kept2")) this.kept.set(row.topic, row.p);
-    this.dirty = new Set();
-    this.flushT = null;
     // Cloudflare يرد على ping بنفسه بدون ما يصحّي الغرفة، فما ينحسب وقت
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}'));
   }
@@ -75,9 +72,14 @@ export class Room extends DurableObject {
     } else if (m.t === "pub" && inRoom(m.topic) && !/[+#]/.test(m.topic)) {
       const p = typeof m.p === "string" ? m.p : "";
       if (m.r && this.kept.get(m.topic) !== p) {
-        if (p === "") this.kept.delete(m.topic); else this.kept.set(m.topic, p);
-        this.dirty.add(m.topic);
-        if (!this.flushT) this.flushT = setTimeout(() => this.flush(), FLUSH_MS);
+        if (this.wiped) this.ensureTable();
+        if (p === "") {
+          this.kept.delete(m.topic);
+          this.ctx.storage.sql.exec("DELETE FROM kept2 WHERE topic = ?", m.topic);
+        } else {
+          this.kept.set(m.topic, p);
+          this.ctx.storage.sql.exec("INSERT OR REPLACE INTO kept2 (topic, p) VALUES (?, ?)", m.topic, p);
+        }
       }
       const out = JSON.stringify({ topic: m.topic, p });
       for (const w of this.ctx.getWebSockets()) {
@@ -85,19 +87,6 @@ export class Room extends DurableObject {
         if (wa && wa.f.some((f) => match(f, m.topic))) { try { w.send(out); } catch {} }
       }
     }
-  }
-
-  flush() {
-    clearTimeout(this.flushT);
-    this.flushT = null;
-    if (!this.dirty.size) return;
-    if (this.wiped) this.ensureTable();
-    for (const topic of this.dirty) {
-      const p = this.kept.get(topic);
-      if (p === undefined) this.ctx.storage.sql.exec("DELETE FROM kept2 WHERE topic = ?", topic);
-      else this.ctx.storage.sql.exec("INSERT OR REPLACE INTO kept2 (topic, p) VALUES (?, ?)", topic, p);
-    }
-    this.dirty.clear();
   }
 
   async webSocketClose(ws, code) {
@@ -122,7 +111,7 @@ export class Room extends DurableObject {
   async alarm() {
     // فيها ناس؟ نخليها. لما يطلع آخر واحد ينحط منبه جديد
     if (this.ctx.getWebSockets().some((w) => w.readyState === 1)) return;
-    clearTimeout(this.flushT); this.flushT = null; this.dirty.clear(); this.kept.clear();
+    this.kept.clear();
     await this.ctx.storage.deleteAll();
     // الجدول انمسح، فلو رجع أحد قبل ما تنشال الغرفة من الذاكرة نسويه من جديد
     this.wiped = true;
@@ -142,6 +131,11 @@ export default {
     const allowed = (env.ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
     if (allowed.length && origin && !allowed.includes(origin)) return new Response("forbidden", { status: 403 });
     const u = new URL(req.url); u.searchParams.set("room", room);
-    return env.ROOMS.getByName(room).fetch(new Request(u, req));
+    try {
+      return await env.ROOMS.getByName(room).fetch(new Request(u, req));
+    } catch (e) {
+      // لو Cloudflare وقف الغرف (حد الصرف مثلًا) نرد بخطأ واضح، والألعاب ترجع للسيرفرات العامة
+      return new Response("rooms_unavailable: " + String(e && e.message || e).slice(0, 200), { status: 503 });
+    }
   },
 };

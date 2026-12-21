@@ -6,8 +6,8 @@
   const M=window.mqtt,orig=M.connect.bind(M);
   function Client(base,opt){
     const ev={},q=[];let ws=null,room=null,subs=[],closed=false,tmr=null,ping=null,fails=0;
-    // تأخير متزايد بين محاولات إعادة الاتصال: ٢٫٥ث ثم ٥ ثم ١٠… لين دقيقة، مع شوية عشوائية عشان ما يرجع الكل بنفس اللحظة
-    const rp=opt.reconnectPeriod||2500,MAXD=60000;
+    // تأخير متزايد بين محاولات إعادة الاتصال: ٢٫٥ث ثم ٥ ثم ١٠… لين ٥ دقايق، مع شوية عشوائية عشان ما يرجع الكل بنفس اللحظة
+    const rp=opt.reconnectPeriod||2500,MAXD=300000;
     const delay=()=>{const d=Math.min(MAXD,rp*Math.pow(2,Math.min(fails,10)));return d/2+Math.random()*d/2};
     const c={connected:false};
     const emit=(n,...a)=>(ev[n]||[]).forEach(f=>{try{f(...a)}catch(e){}});
