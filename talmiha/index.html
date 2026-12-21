@@ -152,6 +152,7 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
+<script src="../shared/party.js"></script>
 <script>
 {
 // ===== الكلمات =====
@@ -268,7 +269,7 @@ function newHost(name){
      cap:[null,null],words:[],kx:"",ks:0,rev:[],first:0,turn:0,stage:"clue",clue:null,left:0,clues:[],picks:{},last:null,wins:[0,0],win:null};
 }
 function pubState(){pub("state",H,true)}
-function commit(){H.seq++;st=H;KEY=dec(H);pubState();ls.set("sh_host",H);ls.set("sh_last",{code,host:true});afterState();render()}
+function commit(){window.Party&&Party.fix(H,"talmiha");H.seq++;st=H;KEY=dec(H);pubState();ls.set("sh_host",H);ls.set("sh_last",{code,host:true});afterState();render()}
 const teamOf=p=>{const x=(st||H).players.find(y=>y.pid===p);return x?x.team:-1};
 function myTeam(){return st?teamOf(me.pid):-1}
 function teamSize(t){return H.players.filter(x=>x.team===t).length}
@@ -529,8 +530,11 @@ app.addEventListener("toggle",e=>{if(e.target.id==="dSet")L.setOpen=e.target.ope
 function leave(){send({k:"leave"});ls.del("sh_last");setTimeout(disconnect,500);st=null;go("home")}
 
 // البداية
+// جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("sh"):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
+else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("sh_me",me);if(PT.host){const hs=ls.get("sh_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else enterAsPlayer(PT.code)}
 else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h);else go("join")}
 else{const last=ls.get("sh_last",null),hs=ls.get("sh_host",null);
   if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}
