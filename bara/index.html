@@ -235,8 +235,7 @@ function forceNext(){
 // ===== لعب مع ناس عشوائيين =====
 // كل واحد يكتب تلميح عن الكلمة بنفس الوقت (الدخيل يحاول يجاريهم)، وبعدها التصويت
 const mc=s=>window.Match?Match.clean(s):s;
-function mmFind(auto){return;// اللعب مع عشوائيين موقّف مؤقتًا. شيل return عشان ترجعه، ورجّع زر bRand
-  if(!window.Match)return toast("حدّث الصفحة");Match.find({ns:NS,game:"الدخيل",brokers:BROKERS,name:me.name,min:3,max:8,wait:10000,auto,onMatch:mmStart})}
+function mmFind(auto){if(!window.Match)return toast("حدّث الصفحة");Match.find({ns:NS,game:"الدخيل",brokers:BROKERS,name:me.name,min:3,max:8,wait:10000,auto,onMatch:mmStart})}
 function mmStart(c,host,pids,name){
   me.name=name;ls.set("bs_me",me);
   if(!host)return enterAsPlayer(c);
@@ -364,6 +363,7 @@ const pointsHtml=`<ul style="padding-inline-start:20px;margin:6px 0"><li>جوا 
 function vHome(){const last=ls.get("bs_last",null),hs=ls.get("bs_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 <div class="hero pop">${logo}<h1>الدخيل</h1><p class="mute">كل واحد من جواله. واحد بس ما يدري وش السالفة.</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
+<button class="wide" id="bRand">🎲 العب مع ناس عشوائيين</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 <button class="wide" id="bLocal">${P&&P.round?"📱 كمّل لعبة الجوال الواحد":"📱 جوال واحد للكل، بدون نت"}</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
