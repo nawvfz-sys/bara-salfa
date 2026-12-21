@@ -149,7 +149,8 @@ function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room")send({k:"hello",name:me.name})}
 function onMsg(sub,m){
   if(sub==="state"){
-    if(isHost)return;
+    if(isHost){if(m&&H&&H.mm&&m.sid===H.sid&&m.host!==me.pid&&(m.seq>H.seq||(m.seq===H.seq&&m.host<me.pid)))mmDemote();else return}
+    if(m&&st&&m.sid===st.sid)mmHb=Date.now();
     if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
     if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
     st=m;roomL(m.sid);L.rv=performance.now();clearTimeout(L.joinT);
@@ -157,6 +158,7 @@ function onMsg(sub,m){
     resync();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
+  else if(sub==="hb")mmOnHb(m);
 }
 // اللاعب يعيد إرسال اللي ما وصل
 let lastResync=0;
@@ -245,6 +247,32 @@ function mmAdv(){Match.advertise({ns:NS,brokers:BROKERS,get:()=>isHost&&H&&H.mm?
   onMerge:c=>{if(!isHost||!H)return;H.phase="ended";commit();pub("state",null,true);ls.del("bs_host");ls.del("bs_last");disconnect();H=null;isHost=false;st=null;L.rdy=null;enterAsPlayer(c)}})}
 // اللاعب يرسل اختياره كل ٤ ثواني وهو باللوبي، والمضيف يطلّع اللي اختفى ١٥ ثانية
 setInterval(()=>{if(!isHost&&st&&st.mm&&st.phase==="lobby"&&view==="room")pub("act",{k:"rdy",v:L.rdy==null?-1:L.rdy,pid:me.pid})},4000);
+// ===== نقل القيادة بالغرف العشوائية =====
+// حالة اللعبة كاملة توصل لكل الجوالات، فلو القائد اختفى ٨ ثواني (أو ضغط اطلع)
+// أول لاعب بالقائمة ياخذها ويكمل من نفس النقطة. ولو هو بعد مو موجود، اللي بعده بعد ٥ ثواني.
+let mmHb=0,mmBye=0;
+setInterval(()=>{if(isHost&&H&&H.mm&&H.phase!=="ended"&&view==="room")pub("hb",{sid:H.sid,h:me.pid})},3000);
+function mmOnHb(m){if(!m||!st||m.sid!==st.sid||m.h!==st.host)return;if(m.bye)mmBye=Date.now();else mmHb=Date.now()}
+setInterval(()=>{
+  if(isHost||!st||!st.mm||view!=="room"||st.phase==="ended")return;
+  const now=Date.now();if(!mmHb)mmHb=now;
+  const gone=mmBye>=mmHb?now-mmBye+8000:now-mmHb;if(gone<8000)return;
+  const cands=st.players.map(x=>x.pid).filter(p=>p!==st.host&&!String(p).startsWith("l"));
+  const i=cands.indexOf(me.pid);if(i<0||gone<8000+i*5000)return;
+  mmTake();
+},1000);
+function mmTake(){
+  const old=st.host,el=performance.now()-L.rv,left=x=>Math.max(0,(x||0)-el);
+  H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;
+  if(H.deadline)H.deadline=Date.now()+left(H.left);if(H.nextAt)H.nextAt=Date.now()+left(H.nxl);
+  // لو القائد اللي طلع كان هو الدخيل، الجولة ما لها معنى: نكشفه ونبدأ اللي بعدها
+  if(old===H.out&&(H.phase==="roles"||H.phase==="vote")){reveal();finish(-1)}
+  removeP(old);if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;
+  toast("القائد طلع، وصرت أنت القائد 👑");window.FX&&FX.sound&&FX.sound("good");commit();
+}
+// لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
+function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("bs_host");ls.set("bs_last",{code,host:false});mmHb=Date.now()}
+function mmLeaveHost(){pub("hb",{sid:H.sid,h:me.pid,bye:1});Match.unadvertise();ls.del("bs_host");ls.del("bs_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;go("home")}
 const mmLobby=()=>{if(!Match.advertising())mmAdv();Match.lobbyTick({H,ids:H.players.map(x=>x.pid),commit,start:()=>startRound(-1),remove:p=>removeP(p)})};
 const MMT={roles:60000,vote:45000,guess:25000,next:12000};
 setInterval(()=>{
@@ -408,7 +436,7 @@ ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود ا�
 ${s.mm?`<div class="card" style="text-align:center"><h2>🎲 غرفة عشوائية</h2><p class="mute">${s.players.length>=3?(mmLeft()?`اللعب يبدأ بعد ${Match.cd(mmLeft())} ثانية`:"نبدأ الحين…"):`ننتظر اللاعبين يدخلون (نحتاج ٣ على الأقل)`}</p><p class="mute" style="font-size:14px">كل واحد يكتب تلميح عن الكلمة، والدخيل ما يعرفها. بعدها تصوتون مين الدخيل.</p></div>`:isHost?catPicker():`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يختار الفئة</p></div>`}
 <h2>اللعيبة (${s.players.length})</h2>${playersCard()}${scoreCard()}${hostEnd()}`}
 
-function hostEnd(){return isHost?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
+function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
 function roleCard(){const s=st,isOut=s.out===me.pid;return isOut?`
 <div class="card reveal out pop" id="tapHide"><div><div class="big">أنت الدخيل</div><p>الفئة: <b>${CATS[s.cat].n}</b></p><p class="mute">اندمج معهم وحاول تعرف الكلمة. اضغط عشان تخفي.</p></div></div>`:`
@@ -478,6 +506,7 @@ app.addEventListener("click",e=>{
   if(view==="local"&&localClick(b,id,d))return;
   if(id==="bJoin"){code=null;return go("join")}
   if(id==="bRand")return mmFind();
+  if(id==="bLeave"&&isHost&&H&&H.mm)return mmLeaveHost();
   if(d.mmrdy!=null&&st&&st.mm&&!isHost){L.rdy=+d.mmrdy;send({k:"rdy",v:L.rdy});window.FX&&FX.sound&&FX.sound("tick");return}
   if(id==="bResume"){const last=ls.get("bs_last",null);if(!last)return;if(last.host){H=ls.get("bs_host",null);if(!H)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code)}return}
   if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب الدخيل، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}

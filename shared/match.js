@@ -52,9 +52,11 @@
   const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const rid=()=>Math.random().toString(36).slice(2,12);
   const ensureCss=()=>{if(!styled){const st=document.createElement("style");st.textContent=css;document.head.append(st);styled=true}};
+  // البحث وإعلانات اللوبي تمشي على السيرفرات العامة المجانية بس (emqx وhivemq)، عشان ما تاكل
+  // حصة السيرفرات اللي نوزع عليها الغرف ولا تدف الغرف لـ Cloudflare. الغرف نفسها تبقى على توزيعها.
   function conn(o,onMsg){
-    const cs=[];
-    for(const url of o.brokers){
+    const cs=[],pubOnly=o.brokers.filter(u=>u!=="route:hosted");
+    for(const url of pubOnly.length?pubOnly:o.brokers){
       let c;try{c=mqtt.connect(url,{clientId:"mm_"+rid(),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30})}catch(e){continue}
       c.on("connect",()=>{c.subscribe(o.ns+"mm/+",{qos:0})});
       c.on("message",(t,p)=>{let m;try{m=JSON.parse(p.toString())}catch(e){return}if(m&&typeof m==="object")onMsg(t.slice((o.ns+"mm/").length),m)});
@@ -87,8 +89,8 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
       ov.innerHTML=`<div class="mm-box"><div class="mm-spin"></div><h2>ندوّر على لوبي…</h2><p class="mm-mute">${o.game?esc(o.game)+" · ":""}ثواني بس</p><button class="mm-x" type="button" data-mmx>إلغاء</button></div>`;
       ov.querySelector("[data-mmx]").addEventListener("click",close);
       S.net=conn(o,(sub,m)=>{if(sub!=="o"||!okAd(m))return;if(m.open)S.ads[m.code]={...m,seen:Date.now()};else delete S.ads[m.code]});
-      // الإعلانات تنرسل كل ثانيتين، فنستنى ثلاث ثواني عشان نشوف كل اللوبيات
-      S.timers.push(setTimeout(decide,3200));
+      // نسأل «فيه لوبي؟» واللوبيات المفتوحة ترد على طول، فما نحتاج إعلانات كثيرة
+      S.timers.push(setTimeout(()=>S.net.pub("q",{q:1}),700),setTimeout(()=>S.net.pub("q",{q:1}),1700),setTimeout(decide,3200));
       window.FX&&FX.track&&FX.track((o.game||"")+" · بحث عن لاعبين");
     }
     function decide(){
@@ -111,12 +113,14 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
   let adv=null;
   function advertise(o){
     unadvertise();const A={o,merged:false,ads:{}};adv=A;
-    A.net=conn(o,(sub,m)=>{if(sub!=="o"||!okAd(m)||A.merged)return;let me;try{me=o.get()}catch(e){return}if(!me||m.code===me.code)return;
+    A.net=conn(o,(sub,m)=>{if(sub==="q"){if(Date.now()-(A.lastQ||0)>800){A.lastQ=Date.now();tick()}return}
+      if(sub!=="o"||!okAd(m)||A.merged)return;let me;try{me=o.get()}catch(e){return}if(!me||m.code===me.code)return;
       if(!m.open||m.n>=m.max||!me.open||me.n!==1)return;
       if(m.n>1||m.t<me.t){A.merged=true;try{A.net.pub("o",{...me,open:false})}catch(e){}unadvertise();o.onMerge(m.code)}});
     const tick=()=>{let me;try{me=o.get()}catch(e){return}if(!me)return;
       if(me.open||A.wasOpen)A.net.pub("o",{code:me.code,n:me.n,max:me.max,t:me.t,open:!!me.open&&me.n<me.max});A.wasOpen=me.open};
-    A.timer=setInterval(tick,2000);setTimeout(tick,400);
+    // إعلان كل ١٠ ثواني بس (عشان الدمج ولو اللوبي تقفل)، والباقي رد على اللي يسأل
+    A.timer=setInterval(tick,10000);setTimeout(tick,600);
     return A;
   }
   function unadvertise(){if(adv){clearInterval(adv.timer);adv.net.end();adv=null}}

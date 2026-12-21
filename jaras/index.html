@@ -3036,7 +3036,8 @@ function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name})}
 function onMsg(sub,m){
   if(sub==="state"){
-    if(isHost)return;
+    if(isHost){if(m&&H&&H.mm&&m.sid===H.sid&&m.host!==me.pid&&(m.seq>H.seq||(m.seq===H.seq&&m.host<me.pid)))mmDemote();else return}
+    if(m&&st&&m.sid===st.sid)mmHb=Date.now();
     if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
     if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
     st=m;recvAt=performance.now();clearTimeout(L.joinT);
@@ -3044,6 +3045,7 @@ function onMsg(sub,m){
     afterState();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
+  else if(sub==="hb")mmOnHb(m);
 }
 // أصوات واهتزاز حسب اللي صار
 function afterState(){
@@ -3167,6 +3169,30 @@ function mmAdv(){Match.advertise({ns:NS,brokers:BROKERS,get:()=>isHost&&H&&H.mm?
   onMerge:c=>{if(!isHost||!H)return;H.phase="ended";commit();pub("state",null,true);ls.del("jr_host");ls.del("jr_last");disconnect();H=null;isHost=false;st=null;L.rdy=null;enterAsPlayer(c)}})}
 // اللاعب يرسل اختياره كل ٤ ثواني وهو باللوبي، والمضيف يطلّع اللي اختفى ١٥ ثانية
 setInterval(()=>{if(!isHost&&st&&st.mm&&st.phase==="lobby"&&view==="room")pub("act",{k:"rdy",v:L.rdy==null?-1:L.rdy,pid:me.pid})},4000);
+// ===== نقل القيادة بالغرف العشوائية =====
+// حالة اللعبة كاملة توصل لكل الجوالات، فلو القائد اختفى ٨ ثواني (أو ضغط اطلع)
+// أول لاعب بالقائمة ياخذها ويكمل من نفس النقطة. ولو هو بعد مو موجود، اللي بعده بعد ٥ ثواني.
+let mmHb=0,mmBye=0;
+setInterval(()=>{if(isHost&&H&&H.mm&&H.phase!=="ended"&&view==="room")pub("hb",{sid:H.sid,h:me.pid})},3000);
+function mmOnHb(m){if(!m||!st||m.sid!==st.sid||m.h!==st.host)return;if(m.bye)mmBye=Date.now();else mmHb=Date.now()}
+setInterval(()=>{
+  if(isHost||!st||!st.mm||view!=="room"||st.phase==="ended")return;
+  const now=Date.now();if(!mmHb)mmHb=now;
+  const gone=mmBye>=mmHb?now-mmBye+8000:now-mmHb;if(gone<8000)return;
+  const cands=st.players.map(x=>x.pid).filter(p=>p!==st.host&&!String(p).startsWith("l"));
+  const i=cands.indexOf(me.pid);if(i<0||gone<8000+i*5000)return;
+  mmTake();
+},1000);
+function mmTake(){
+  const old=st.host,el=performance.now()-recvAt,left=x=>Math.max(0,(x||0)-el);
+  H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;
+  if(H.deadline)H.deadline=Date.now()+left(H.left);if(H.nextAt)H.nextAt=Date.now()+left(H.nxl);
+  H.players=H.players.filter(x=>x.pid!==old);if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;
+  toast("القائد طلع، وصرت أنت القائد 👑");window.FX&&FX.sound&&FX.sound("good");commit();
+}
+// لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
+function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("jr_host");ls.set("jr_last",{code,host:false});mmHb=Date.now()}
+function mmLeaveHost(){pub("hb",{sid:H.sid,h:me.pid,bye:1});Match.unadvertise();ls.del("jr_host");ls.del("jr_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;go("home")}
 const mmLobby=()=>{if(!Match.advertising())mmAdv();Match.lobbyTick({H,ids:H.players.map(x=>x.pid),commit,start:()=>startGame(),remove:p=>{H.players=H.players.filter(x=>x.pid!==p)}})};
 // تصحيح الجواب المكتوب: نقارن بعد ما نوحد الحروف، ونسمح بغلطة إملائية بسيطة
 function jn(s){return String(s||"").toLowerCase().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
@@ -3281,7 +3307,7 @@ ${isHost&&(s.phase==="lobby"||s.phase==="over")?`<div style="margin-top:14px;bor
 
 function playerBoard(title){const s=st,ps=s.ps||{};const rows=s.players.filter(x=>x.team>=0).map(x=>[x.pid,ps[x.pid]||0]);rows.sort((a,b)=>b[1]-a[1]);if(!rows.length||!s.game)return"";
  const medal=["🥇","🥈","🥉"];return`<div class="card"><h2>${title}</h2><ul class="list">${rows.map(([p,v])=>{const rank=rows.findIndex(r=>r[1]===v);return`<li><span class="av" style="background:${tCol(teamOf(s,p))}">${rank<3&&v>0?medal[rank]:AR(rank+1)}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span><span class="pts">${AR(v)}</span></li>`}).join("")}</ul></div>`}
-function hostEnd(){return isHost?`<button class="wide link" id="bEnd" style="color:#fff">${st&&st.tv?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave" style="color:#fff">اطلع من الغرفة</button>`}
+function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd" style="color:#fff">${st&&st.tv?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave" style="color:#fff">اطلع من الغرفة</button>`}
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-recvAt))})}${hostEnd()}`;const s=st;return`${header()}${mmNote()}
 ${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p>اعرض شاشة جوالك على التلفزيون، واختار الإعدادات وعدد الفرق، وابدأ. كتابة أسماء اللعيبة تحت اختياري، لو تبون نقاط لكل واحد.</p></div><button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
@@ -3396,6 +3422,7 @@ app.addEventListener("click",e=>{
   if(id==="bTV"){disconnect();newTV();return enterAsHost()}
   if(id==="bJoin"){code=null;return go("join")}
   if(id==="bRand")return mmFind();
+  if(id==="bLeave"&&isHost&&H&&H.mm)return mmLeaveHost();
   if(d.mmrdy!=null&&st&&st.mm&&!isHost){L.rdy=+d.mmrdy;send({k:"rdy",v:L.rdy});window.FX&&FX.sound&&FX.sound("tick");return}
   if(id==="bBuzz")return doBuzz();
   if(id==="bResume"){const last=ls.get("jr_last",null);if(!last)return;if(last.host){H=ls.get("jr_host",null);if(!H||H.v!==2)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code)}return}
