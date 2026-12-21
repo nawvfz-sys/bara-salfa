@@ -120,7 +120,7 @@ const team=r=>ROLES[r]?.t;
 
 const NS="mafiasa/v1/";
 const Q=new URLSearchParams(location.search);
-const BROKERS=Q.get("broker")?[Q.get("broker")]:[ROOMS_URL,"wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
