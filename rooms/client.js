@@ -6,7 +6,7 @@
 
    أنواع السيرفرات:
      cf        سيرفر الغرف حقنا في Cloudflare (window.ROOMS_URL)
-     mqtt      أي سيرفر MQTT فيه اسم مستخدم وكلمة سر (HiveMQ Cloud، EMQX Serverless)
+     mqtt      أي سيرفر MQTT فيه اسم مستخدم وكلمة سر (مثل EMQX Serverless)
      ably      Ably (مفتاح Publish + Subscribe)
      supabase  Supabase Realtime (رابط المشروع + المفتاح العام)
    w = الوزن: كم نصيبه من الغرف مقارنة بالباقين.
@@ -15,7 +15,6 @@
   if(!window.mqtt)return;
   const HOSTED=[
     {type:"cf",w:1},
-    // {type:"mqtt",w:1,url:"wss://CLUSTER.hivemq.cloud:8884/mqtt",username:"",password:""},
     // {type:"mqtt",w:1,url:"wss://DEPLOYMENT.emqxsl.com:8084/mqtt",username:"",password:""},
     // {type:"ably",w:1,key:""},
     // {type:"supabase",w:1,url:"https://PROJECT.supabase.co",key:""},
