@@ -167,7 +167,7 @@ let H=null;            // حالة المضيف (المرجع)
 let st=null;           // آخر حالة وصلت
 let A={};              // إجابات الجولة الحالية، عند المضيف بس لين تنكشف
 let used=ls.get("mw_used",[]);
-const L={ansSent:{},edit:{},draft:{},sel:-1,err:"",joinT:null,off:0};
+const L={ansSent:{},edit:{},draft:{},sel:-1,err:"",joinT:null,off:0,note:null};
 
 // ===== الشبكة =====
 let clients=[];
@@ -199,6 +199,9 @@ function onMsg(sub,m){
     if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
     if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
     if(m.now)L.off=m.now-Date.now();
+    // المضيف غيّر السؤال: الجواب القديم ينمسح، وتطلع رسالة للكل
+    if(st&&m.round===st.round&&m.q!==st.q&&m.phase==="answer"){L.ansSent[m.round]=null;L.edit={};delete L.draft[m.round]}
+    if(m.note&&m.note.id!==L.note){if(st)toast(m.note.t);L.note=m.note.id}
     if(m.gid!==L.gid){L.gid=m.gid;L.ansSent={};L.edit={};L.draft={}} // لعبة جديدة تبدأ الجولات من ١ من جديد
     st=m;clearTimeout(L.joinT);
     if(view==="join"){view="room";ls.set("mw_last",{code,host:false,t:Date.now()})}
@@ -406,7 +409,7 @@ ${editing?`<form id="fAns" class="card"><label for="inAns">جوابك</label><in
 :`<div class="card mine pop"><p class="mute" style="margin:0">جوابك</p><div class="big">${esc(sent)}</div>${s.done[me.pid]?"":`<p class="mute dots">يوصل</p>`}<button class="link" id="bEdit">غيّر جوابي</button></div>`}
 <div class="card wait" style="padding:14px"><p class="mute" style="margin:0">جاوب ${ar(n)} من ${ar(s.inRound.length)}</p></div>
 ${playersCard(p=>s.done[p])}
-${isHost?`<button class="wide" id="bForce">اكشف الإجابات اللي وصلت</button><button class="wide link" id="bSwap">غيّر السؤال</button>`:""}`}
+${isHost?`<button class="wide" id="bForce">اكشف الإجابات اللي وصلت</button><button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر</button>`:""}`}
 
 function groupsHtml(mode){const s=st;const big=mode==="reveal"?s.big:-1,diff=s.rt==="diff";
   const none=s.inRound.filter(p=>!s.ans[p]);
@@ -501,7 +504,7 @@ app.addEventListener("click",e=>{
   if(id==="bShuf"){shuffleTeams();window.FX&&FX.sound("good");return commit()}
   if(id==="bStart"){if(H.players.length<3||!teamsOk(H))return;return startGame()}
   if(id==="bForce"&&H.phase==="answer"){toJudge();return commit()}
-  if(id==="bSwap"&&H.phase==="answer"){H.q=pickQ();resetRound();toast("تغيّر السؤال");return commit()}
+  if(id==="bSwap"&&H.phase==="answer"){H.q=pickQ();resetRound();H.note={id:uid(),t:"🔄 المضيف غيّر السؤال لأنه مكرر"};L.ansSent[H.round]=null;L.edit={};delete L.draft[H.round];L.q=H.q;toast(H.note.t);return commit()}
   if(d.det!=null&&H.phase==="judge"){detach(d.det);L.sel=-1;return commit()}
   if(d.g!=null&&H.phase==="judge"){const i=+d.g;if(L.sel<0){L.sel=i;return render()}if(L.sel===i){L.sel=-1;return render()}merge(L.sel,i);L.sel=-1;window.FX&&FX.sound("good");return commit()}
   if(id==="bUndo"&&H.phase==="judge"){H.groups=JSON.parse(JSON.stringify(H.orig));L.sel=-1;return commit()}
