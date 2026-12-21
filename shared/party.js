@@ -23,7 +23,7 @@
   const BROKERS=Q.get("pbroker")?Q.get("pbroker").split(","):Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
   const GAMES=[
     {id:"bara",i:"🕵️",n:"الدخيل",d:"الكل يعرف السالفة إلا واحد",min:3,k:"bs",c:"#ffc93c",t:"#1d1a16"},
-    {id:"top10",i:"🔟",n:"توب ١٠",d:"خمّنوا القائمة",min:2,k:"t10",c:"#24c2a8",t:"#14201e"},
+    {id:"top10",i:"🔟",n:"توب 10",d:"خمّنوا القائمة",min:2,k:"t10",c:"#24c2a8",t:"#14201e"},
     {id:"mafia",nopts:1,i:"🎩",n:"المافيا",d:"مين القاتل؟",min:5,k:"mf",c:"#1d1724",t:"#f6efe4"},
     {id:"qool",i:"🤐",n:"قول بس لا تقول",d:"وصّف بدون الكلمات الممنوعة",min:4,k:"qb",c:"#7b5cff",t:"#fff"},
     {id:"wala",i:"🎭",n:"مثّلها",d:"مثّل وفريقك يخمّن",min:4,k:"wk",c:"#ff8a3d",t:"#2a1608"},
@@ -152,7 +152,7 @@
   const lobbyURL=()=>{const q=keep(new URLSearchParams()).toString();return base+"party/"+(q?"?"+q:"")+"#"+code};
   function gameURL(s){const q=keep(new URLSearchParams());q.set("party",s.code);q.set("pg",s.gcode);return base+s.game+"/?"+q}
   function cleanupGame(){if(gamePrefix){ls.del(gamePrefix+"_last");ls.del(gamePrefix+"_host")}}
-  function nav(u){if(leaving)return;leaving=true;cleanupGame();setTimeout(()=>location.replace(u),isHost?400:0)}
+  function nav(u){if(leaving)return;if(window.FX&&FX.preview)u=u.replace(/\/(?=[?#]|$)/,"/index.html");leaving=true;cleanupGame();setTimeout(()=>location.replace(u),isHost?400:0)}
   // آخر لعبة دخلها هالجوال (أو اختار يطلع منها). ما نسحبه تلقائياً إلا للعبة أجدد منها
   const seenGen=()=>{const v=ls.get("pt_gen",null);return v&&v.code===code?v.gen:-1};
   const setGen=g=>ls.set("pt_gen",{code,gen:g});
@@ -261,29 +261,31 @@
   /* ---------- شريط الجَمعة فوق صفحة اللعبة ---------- */
   function bar(){
     const css=document.createElement("style");
-    css.textContent=`.pt-bar{position:relative;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 16px 0;font:700 14px Tajawal,system-ui,sans-serif}
-.pt-bar .pt-tag{display:inline-flex;align-items:center;gap:6px;color:#f7f2ff;background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,79,163,.55);border-radius:999px;padding:3px 12px 3px 10px;box-shadow:0 4px 14px rgba(10,0,30,.35)}
-.pt-bar .pt-tag b{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:18px;letter-spacing:.08em;direction:ltr;color:#ffb3d9}
-.pt-bar button{font:800 14.5px Tajawal,sans-serif;min-height:38px;padding:4px 14px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff8cc6,#ff4fa3 45%,#e0206f);color:#fff;box-shadow:0 3px 0 #7a0f3d,0 6px 14px rgba(255,79,163,.3);cursor:pointer}
-.pt-bar button.sure{background:linear-gradient(180deg,#ffe07a,#ffcf4a 45%,#f59e0b);color:#3a2000;box-shadow:0 3px 0 #8a5200}
-.pt-bar .pt-solo{background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,255,255,.25);box-shadow:0 3px 0 #0c051e}
-.pt-bar .pt-team{display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:2px 12px;font-size:13.5px}`;
+    css.textContent=`.pt-bar{position:relative;z-index:8;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;max-width:560px;margin:0 auto;padding:max(22px,calc(env(safe-area-inset-top) + 18px)) 16px 0;font-weight:800;font-size:16px}
+.pt-bar+main{padding-top:14px}
+.pt-bar .pt-tag{display:inline-flex;align-items:center;gap:8px;color:#fff;background:var(--plate);border-radius:8px;padding:5px 12px;box-shadow:inset 0 0 0 2px var(--plate),inset 0 0 0 3.500px rgb(255 255 255/.8)}
+.pt-bar .pt-tag b{font:900 17px/1.3 var(--disp);letter-spacing:.06em;direction:ltr}
+.pt-bar button{min-height:46px;padding:6px 14px;font-size:16px;background:var(--ink);color:var(--wall)}
+.pt-bar>*{white-space:nowrap}
+.pt-bar button.sure{background:var(--gold);color:#12272d}
+.pt-bar .pt-solo{background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);box-shadow:none}
+.pt-bar .pt-team{display:inline-flex;align-items:center;color:#fff;border-radius:8px;padding:4px 12px;font-size:15px}`;
     document.head.append(css);
     const d=document.createElement("div");d.className="pt-bar";
-    const tag=`<span class="pt-tag">🎉 الجَمعة <b>${code}</b></span>`;
-    d.innerHTML=isHost?`${tag}<button type="button" data-fx-snd>↩ رجّع الكل للجَمعة</button>`:`${tag}<button type="button" class="pt-solo" data-fx-snd>↩ الجَمعة</button>`;
+    const tag=`<span class="pt-tag">الجَمعة <b>${code}</b></span>`;
+    d.innerHTML=isHost?`${tag}<button type="button" data-fx-snd>رجّع الكل للجَمعة</button>`:`${tag}<button type="button" class="pt-solo" data-fx-snd>الجَمعة</button>`;
     document.body.prepend(d);
     // لو الفرق مثبتة من الجَمعة: نخفي أزرار تغيير الفريق ونوضح لكل واحد فريقه
     const lk=document.createElement("style");document.head.append(lk);
     const tm=document.createElement("span");tm.className="pt-team";d.firstChild.after(tm);
     const upd=s=>{const L=s&&s.league,on=!!(L&&L.on&&L.locked);
       lk.textContent=on?`[data-team],#bShuf{display:none!important}.card:has([data-team]):not(:has(li)){display:none!important}`:"";
-      const t=on?L.teams[me.pid]:undefined;tm.textContent=t===0||t===1?"فريقك: "+L.tn[t]:"";tm.style.cssText=t===0||t===1?"background:"+["#e2462f","#2f6fe2"][t]+";box-shadow:0 3px 0 "+["#8f1d16","#163b8c"][t]:"display:none"};
+      const t=on?L.teams[me.pid]:undefined;tm.textContent=t===0||t===1?"فريقك: "+L.tn[t]:"";tm.style.cssText=t===0||t===1?"background:"+["#d8392b","#2456c4"][t]:"display:none"};
     upd(st);subs.push(upd);
     let b=d.querySelector("button");let sure=0,t;
     if(b&&!isHost){const sb=b;sb.addEventListener("click",()=>{sb.disabled=true;Party.selfLobby()});b=null}
     if(b)b.addEventListener("click",()=>{
-      if(!sure){sure=1;b.classList.add("sure");b.textContent="اضغط مرة ثانية للتأكيد";clearTimeout(t);t=setTimeout(()=>{sure=0;b.classList.remove("sure");b.textContent="↩ رجّع الكل للجَمعة"},4000);return}
+      if(!sure){sure=1;b.classList.add("sure");b.textContent="اضغط مرة ثانية للتأكيد";clearTimeout(t);t=setTimeout(()=>{sure=0;b.classList.remove("sure");b.textContent="رجّع الكل للجَمعة"},4000);return}
       b.disabled=true;b.textContent="يرجعكم…";Party.toLobby()});
   }
 })();
