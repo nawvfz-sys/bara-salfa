@@ -2,7 +2,8 @@
    ينضاف بعد mqtt.min.js. الألعاب تكتب في BROKERS الرابط "route:hosted"، وهذا الملف يختار
    لكل غرفة سيرفر واحد من HOSTED حسب كود الغرفة. كل اللي بنفس الكود يروحون لنفس السيرفر،
    والسيرفرات العامة المجانية (emqx وhivemq) تبقى شغالة جنبه كاحتياط مثل قبل.
-   لو السيرفر المختار ما اشتغل ٢٥ ثانية (واقف أو خلصت حصته) ننتقل للي بعده بالقائمة.
+   المجانية تاخذ الغرف أول، وCloudflare (overflow) بس لما المجانية تتعبى أو توقف أو تخلص حصتها:
+   لو السيرفر المختار ما اشتغل ٢٥ ثانية ننتقل للي بعده، والسيرفر اللي فشل نتخطاه نص ساعة.
 
    أنواع السيرفرات:
      cf        سيرفر الغرف حقنا في Cloudflare (window.ROOMS_URL)
@@ -14,10 +15,10 @@
 (function(){
   if(!window.mqtt)return;
   const HOSTED=[
-    {type:"cf",w:1},
     {type:"mqtt",w:1,url:"wss://f6f08efc.aka.eu-central-1.emqxsl.com:8084/mqtt",username:"games-public",password:"Wd75F7LNxvG7kzXEKiUx"},
     {type:"ably",w:1,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
     {type:"supabase",w:1,url:"https://cirieczntnmvjmordpju.supabase.co",key:"sb_publishable_wssKFXtLhxEzHE64b5vjpQ_gAHyLrPq"},
+    {type:"cf",overflow:true},  // Cloudflare مدفوع: ما ياخذ غرف إلا لما المجانية تتعبى أو توقف
   ];
   const SWITCH_MS=25000;
   const M=window.mqtt,orig=M.connect.bind(M);
@@ -31,12 +32,21 @@
   // اسم الغرفة = أول ثلاث أجزاء من الموضوع، مثل top10sa/v1/12345
   const roomOf=t=>String(t).split("/").slice(0,3).join("/");
   function hash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
-  function pick(room){
+  // السيرفرات اللي فشلت قريب (خلصت حصتها أو واقفة) نتخطاها نص ساعة عشان الغرف الجديدة ما تنتظر
+  const BAD_KEY="net_bad",BAD_MS=30*60e3;
+  const badList=()=>{try{const b=JSON.parse(localStorage.getItem(BAD_KEY)||"{}"),now=Date.now();for(const k in b)if(now-b[k]>BAD_MS)delete b[k];return b}catch(e){return{}}};
+  const markBad=i=>{try{const b=badList();b[i]=Date.now();localStorage.setItem(BAD_KEY,JSON.stringify(b))}catch(e){}};
+  // المجانية أول، وبينها نوزع حسب كود الغرفة. Cloudflare (overflow) آخر شي
+  function order(room){
     const via=new URLSearchParams(location.search).get("via");
-    if(via!==null&&HOSTED[+via])return +via;
-    const tot=HOSTED.reduce((a,p)=>a+(p.w||1),0);let x=hash(room)%tot;
-    for(let i=0;i<HOSTED.length;i++){x-=HOSTED[i].w||1;if(x<0)return i}
-    return 0;
+    if(via!==null&&HOSTED[+via])return[+via];
+    const bad=badList(),free=[],over=[];
+    HOSTED.forEach((p,i)=>(p.overflow?over:free).push(i));
+    const tot=free.reduce((a,i)=>a+(HOSTED[i].w||1),0);let x=tot?hash(room)%tot:0,first=0;
+    for(let k=0;k<free.length;k++){x-=HOSTED[free[k]].w||1;if(x<0){first=k;break}}
+    const ring=free.slice(first).concat(free.slice(0,first));
+    const ok=ring.filter(i=>!bad[i]),skipped=ring.filter(i=>bad[i]);
+    return ok.concat(over,skipped);
   }
 
   /* ---------- Cloudflare: سيرفر الغرف حقنا ---------- */
@@ -129,7 +139,9 @@
       rt.connection.on(s=>{if(s.current!=="connected")h.close()});
       ch.subscribe("m",msg=>h.msg(msg.data));
     }).catch(()=>{});
-    return{send:o=>{if(ch)ch.publish("m",o).catch(()=>{})},close(){closed=true;try{rt&&rt.close()}catch(e){}}};
+    // لو Ably رفض بسبب الحد (خلصت الرسائل أو كثرت) نعتبره واقف عشان الغرفة تنتقل
+    const limited=e=>e&&(e.statusCode===429||(e.code>=42900&&e.code<43000)||e.code===40112||e.code===40170);
+    return{send:o=>{if(ch)ch.publish("m",o).catch(e=>{if(limited(e)){try{rt.close()}catch(x){}h.close()}})},close(){closed=true;try{rt&&rt.close()}catch(e){}}};
   }
 
   function make(p,opt){
@@ -142,11 +154,11 @@
 
   /* ---------- route:hosted ---------- */
   function Route(opt){
-    let room=null,subs=[],real=null,idx=0,lastUp=0,chk=null,closed=false;
+    let room=null,subs=[],real=null,idx=0,list=[],pos=0,lastUp=0,chk=null,closed=false,everUp=false;
     const c={get connected(){return !!(real&&real.connected)}};const emit=emitter(c);
     function start(){
       const r=real=make(HOSTED[idx],opt);lastUp=Date.now();
-      r.on("connect",()=>{if(r!==real||!r.connected)return;lastUp=Date.now();r.subscribe(subs,{qos:1});emit("connect")});
+      r.on("connect",()=>{if(r!==real||!r.connected)return;lastUp=Date.now();everUp=true;r.subscribe(subs,{qos:1});emit("connect")});
       r.on("message",(t,m)=>{if(r===real)emit("message",t,m)});
       r.on("offline",()=>{if(r===real){lastUp=Date.now();emit("offline")}});
       r.on("close",()=>{if(r===real)emit("close")});
@@ -157,11 +169,12 @@
     function check(){
       if(closed||!real)return;
       if(real.connected){lastUp=Date.now();return}
-      if(HOSTED.length>1&&Date.now()-lastUp>SWITCH_MS){const old=real;real=null;try{old.end(true)}catch(e){}
-        idx=(idx+1)%HOSTED.length;start()}
+      if(list.length>1&&Date.now()-lastUp>SWITCH_MS){const old=real;real=null;try{old.end(true)}catch(e){}
+        markBad(idx);
+        everUp=false;pos=(pos+1)%list.length;idx=list[pos];start()}
     }
     c.subscribe=(f)=>{const add=[].concat(f);subs=[...new Set([...subs,...add])];
-      if(!room){room=roomOf(add[0]);idx=pick(room);start();chk=setInterval(check,5000)}
+      if(!room){room=roomOf(add[0]);list=order(room);pos=0;idx=list[0];start();chk=setInterval(check,5000)}
       else if(real&&real.connected)real.subscribe(add,{qos:1});
       return c};
     c.publish=(t,p,o)=>{if(real&&real.connected)real.publish(t,p,o);return c};
@@ -177,5 +190,5 @@
     if(R&&u.startsWith(R))return CF(u,opt);
     return orig(url,opt)}});
   window.mqtt=W;
-  window.NetRoute={HOSTED,pick,roomOf};
+  window.NetRoute={HOSTED,order,roomOf};
 })();
