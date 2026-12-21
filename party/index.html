@@ -86,17 +86,40 @@ label{font-weight:700;display:block;margin-top:12px;color:var(--mute);font-size:
 .sech{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:22px 4px 8px}
 .sech h2{margin:0}
 .sech span{font-size:14px;color:var(--mute);font-weight:700}
-.games{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.games button{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:2px;min-height:132px;padding:12px 12px 10px;border:0;border-radius:20px;overflow:hidden;
-  background:linear-gradient(160deg,color-mix(in srgb,var(--gc) 92%,#fff),var(--gc) 55%,color-mix(in srgb,var(--gc) 70%,#000));color:var(--gt);
-  box-shadow:0 5px 0 color-mix(in srgb,var(--gc) 55%,#000),0 12px 24px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.35)}
-.games button:active{transform:translateY(3px);box-shadow:0 2px 0 color-mix(in srgb,var(--gc) 55%,#000)}
-.games .ic{font-size:34px;line-height:1;margin-bottom:6px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.25))}
-.games b{font:400 23px/1.1 Lalezar,Tajawal,sans-serif}
-.games small{font-size:13.5px;font-weight:600;opacity:.85;line-height:1.35}
-.games i{position:absolute;top:10px;inset-inline-end:10px;font-style:normal;font-size:12px;font-weight:800;padding:1px 8px;border-radius:999px;background:rgba(0,0,0,.22);color:inherit}
-.games .few{filter:saturate(.35) brightness(.75)}
-.games .last::after{content:"لعبتوها آخر مرة";position:absolute;bottom:0;inset-inline:0;font-size:11.5px;font-weight:800;text-align:center;background:rgba(0,0,0,.28);padding:2px}
+.games{display:grid;gap:16px;--line:#f7efe2}
+.games .g{font:inherit;text-align:start;width:100%;cursor:pointer;min-height:0;--c:#ffc93c;--t:#1d1a16;position:relative;display:grid;grid-template-columns:1fr 112px;align-items:center;gap:8px;text-decoration:none;color:var(--t);
+  background:var(--c);border:3px solid var(--line);border-radius:26px;padding:18px 18px 16px;box-shadow:6px 6px 0 var(--line);overflow:hidden;
+  transition:transform .12s ease,box-shadow .12s ease}
+.games .g:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--line)}
+.games .g:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
+.games .g h2{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:clamp(32px,9vw,42px);line-height:1.05;margin:0}
+.games .g p{margin:4px 0 10px;font-size:15.5px;font-weight:500;opacity:.88}
+.games .g .art{width:112px;height:auto;align-self:center}
+.games .meta{display:flex;flex-wrap:wrap;gap:6px}
+.games .meta b{font-size:13px;font-weight:800;border:2px solid currentColor;border-radius:999px;padding:1px 10px;background:color-mix(in srgb,#fff 35%,transparent)}
+.games .play{position:absolute;inset-inline-end:14px;bottom:12px;width:44px;height:44px;border-radius:50%;background:var(--t);color:var(--c);display:grid;place-items:center;border:0}
+.games .play svg{width:20px;height:20px}
+.games .g .art{margin-bottom:18px}
+.games .live{position:absolute;top:12px;inset-inline-end:14px;background:#e2462f;color:#fff;border:2px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:800;padding:1px 10px}
+.games .bara{--c:#ffc93c;--t:#1d1a16}
+.games .top10{--c:#24c2a8;--t:#14201e}
+.games .mafia{--c:#1d1724;--t:#f6efe4}
+.games .mafia .meta b{background:transparent}
+.games .qool{--c:#7b5cff;--t:#fff}
+.games .qool .meta b{background:transparent}
+.games .wala{--c:#ff8a3d;--t:#2a1608}
+.games .jaras{--c:#4b7bff;--t:#fff}
+.games .jaras .meta b{background:transparent}
+.games .mawja{--c:#5fd068;--t:#10231a}
+.games .ghadr{--c:#7a1f3d;--t:#fff3e6}
+.games .ghadr .meta b{background:transparent}
+.games .talmiha{--c:#f2c14e;--t:#2a1d05}
+.games .g:active{transform:translate(3px,3px)}
+.games .g .meta b{color:inherit}
+.games .few{filter:saturate(.45) brightness(.8)}
+.games .lastp{position:absolute;top:12px;inset-inline-end:14px;background:#1d1a16;color:#fff;border:2px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:800;padding:1px 10px}
+.games .g.busy .play{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}
+@media(min-width:560px){.games .g{grid-template-columns:1fr 140px}.games .g .art{width:140px}}
 .games.off{opacity:.45;pointer-events:none}
 .note{display:flex;align-items:center;gap:8px;font-weight:700;color:#ffb3d9;background:rgba(255,79,163,.1);border:1px solid rgba(255,79,163,.3);border-radius:14px;padding:8px 12px;margin:0 0 10px;font-size:15px}
 
@@ -293,6 +316,14 @@ ${rk.length?`<div class="card"><h2 style="text-align:center">${stars.length>1?"�
 <div class="card"><h2>كل الشلة</h2>${board(s)}<p class="mute" style="margin:10px 0 0">لعبتوا ${AR(L.log.length)} ${L.log.length===1?"لعبة محسوبة":"ألعاب محسوبة"}</p></div>
 ${host?`<button class="go" id="bFinalBack">كمّلوا اللعب</button><button class="wide" id="bLeave">قفل الجَمعة</button>`:`<p class="mute" style="text-align:center">المضيف يقرر تكملون ولا تخلصون</p><div style="text-align:center"><button class="link" id="bLeave">اطلع</button></div>`}`;
 }
+// مربعات الألعاب نفسها اللي في الصفحة الرئيسية: نجيبها من هناك عشان يكون الشكل واحد
+const CARDS={};const PLAY=`<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>`;
+fetch("../").then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,"text/html");
+  d.querySelectorAll("a.g").forEach(a=>{const id=(a.getAttribute("href")||"").replace(/\/.*$/,"");if(Party.GAMES.some(g=>g.id===id))CARDS[id]={cls:a.className,html:a.innerHTML}});
+  if(view==="room")render()}).catch(()=>{});
+function tile(g,n,last){const c=CARDS[g.id];
+  const inner=c?c.html:`<div><h2>${esc(g.n)}</h2><p>${esc(g.d)}</p><div class="meta"><b>${AR(g.min)} لاعبين وأكثر</b></div></div><div class="art" style="font-size:64px;text-align:center" aria-hidden="true">${g.i||"🎲"}</div>`;
+  return`<button data-g="${g.id}" class="${c?c.cls:"g"} ${n<g.min?"few":""}" ${c?"":`style="--c:${g.c};--t:${g.t}"`}>${g.id===last?'<span class="lastp">لعبتوها آخر مرة</span>':""}${inner}${PLAY}</button>`}
 let finalShown=null;
 function room(s){
   const me=Party.me;
@@ -309,7 +340,7 @@ function room(s){
     const last=s.played&&s.played[s.played.length-1];
     if(lgWait)h+=leagueCard(s,host);
     h+=`<div class="sech"><h2>اختار اللعبة</h2><span>تنفتح عند الكل مع بعض</span></div>${lgWait?'<div class="note">🔒 ثبّت الفرق أول عشان تبدأون</div>':""}
-<div class="games ${lgWait?"off":""}">${Party.GAMES.map(g=>`<button data-g="${g.id}" style="--gc:${g.c};--gt:${g.t}" class="${n<g.min?"few":""} ${g.id===last?"last":""}"><span class="ic" aria-hidden="true">${g.i||"🎲"}</span><b>${esc(g.n)}</b><small>${esc(g.d)}</small><i>👥 <bdi dir="ltr">${AR(g.min)}+</bdi></i></button>`).join("")}</div>`;
+<div class="games ${lgWait?"off":""}">${Party.GAMES.map(g=>tile(g,n,last)).join("")}</div>`;
     if(!lgWait)h+=leagueCard(s,host);
   }else{
     const myT=L&&L.on?L.teams[me.pid]:undefined;
@@ -346,7 +377,7 @@ app.addEventListener("click",e=>{
   if(id==="bLeave"){
     if(Party.isHost&&!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="قفل الجَمعة"}},3500);return}
     Party.leave();history.replaceState(null,"",location.pathname+location.search);return go("home")}
-  if(b.dataset.g){app.querySelectorAll(".games button").forEach(x=>x.disabled=true);b.querySelector("small").textContent="تنفتح عند الكل…";return Party.pick(b.dataset.g)}
+  if(b.dataset.g){app.querySelectorAll(".games button").forEach(x=>x.disabled=true);b.classList.add("busy");const pp=b.querySelector("p");if(pp)pp.textContent="تنفتح عند الكل…";return Party.pick(b.dataset.g)}
   if(b.dataset.kick)return Party.kick(b.dataset.kick);
   if(id==="bLgOn")return Party.leagueOn(true);
   if(id==="bLgOff"){err="";return Party.leagueOn(false)}
