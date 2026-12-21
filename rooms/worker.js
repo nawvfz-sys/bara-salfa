@@ -5,6 +5,7 @@
    GET /room/<اسم الغرفة>   (WebSocket)  مثال: /room/barasalfa%2Fv2%2F12345
      العميل يرسل:  {"t":"sub","f":["ns/code/+", ...]}
                    {"t":"pub","topic":"ns/code/state","p":"...","r":true}
+                   {"t":"ping"}  يرد عليه Cloudflare بـ {"t":"pong"} بدون ما يصحّي الغرفة
      السيرفر يرسل: {"topic":"ns/code/state","p":"..."}
    GET /health  للتأكد إن السيرفر شغال
 
@@ -13,7 +14,7 @@ import { DurableObject } from "cloudflare:workers";
 
 const MAX_MSG = 256 * 1024;     // أكبر رسالة
 const MAX_CONN = 64;            // أكبر عدد اتصالات بالغرفة
-const IDLE_MS = 6 * 3600e3;     // تنمسح الغرفة بعد ٦ ساعات إذا ما فيها أحد
+const EMPTY_MS = 5 * 60e3;      // الغرفة تنمسح بعد ٥ دقايق من آخر واحد طلع منها
 const FLUSH_MS = 15e3;          // أقصى تأخير لحفظ حالة الغرفة في التخزين
 const ROOM_RE = /^[a-z0-9]{2,20}\/v\d+\/[A-Za-z0-9_-]{1,40}$/;
 
@@ -31,13 +32,19 @@ export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     // الرسائل المحفوظة تنقرا من التخزين مرة وحدة وتبقى بالذاكرة.
-    // الكتابة للتخزين تتجمع وتصير مرة كل FLUSH_MS بالكثير، عشان حد الكتابة اليومي في Cloudflare.
-    ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS kept2 (topic TEXT PRIMARY KEY, p TEXT) WITHOUT ROWID");
+    // الكتابة للتخزين تتجمع وتصير مرة كل FLUSH_MS بالكثير، عشان ما نكثّر الكتابة في Cloudflare.
+    this.ensureTable();
     this.kept = new Map();
     for (const row of ctx.storage.sql.exec("SELECT topic, p FROM kept2")) this.kept.set(row.topic, row.p);
     this.dirty = new Set();
     this.flushT = null;
-    this.alarmOk = false;
+    // Cloudflare يرد على ping بنفسه بدون ما يصحّي الغرفة، فما ينحسب وقت
+    ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}'));
+  }
+
+  ensureTable() {
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS kept2 (topic TEXT PRIMARY KEY, p TEXT) WITHOUT ROWID");
+    this.wiped = false;
   }
 
   async fetch(req) {
@@ -46,10 +53,8 @@ export class Room extends DurableObject {
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
     server.serializeAttachment({ room, f: [] });
-    if (!this.alarmOk) {
-      this.alarmOk = true;
-      if ((await this.ctx.storage.getAlarm()) == null) await this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
-    }
+    // لو أحد فتح الغرفة وما سكر الاتصال صح، المنبه يتأكد بعد ٥ دقايق
+    await this.scheduleCleanup();
     return new Response(null, { status: 101, webSocket: client });
   }
 
@@ -63,6 +68,7 @@ export class Room extends DurableObject {
       const add = m.f.filter(inRoom).slice(0, 8);
       a.f = [...new Set([...a.f, ...add])].slice(0, 8);
       ws.serializeAttachment(a);
+      // نرسل الرسائل المحفوظة اللي تطابق الاشتراك الجديد
       for (const [topic, p] of this.kept) {
         if (add.some((f) => match(f, topic))) ws.send(JSON.stringify({ topic, p }));
       }
@@ -78,13 +84,14 @@ export class Room extends DurableObject {
         const wa = w.deserializeAttachment();
         if (wa && wa.f.some((f) => match(f, m.topic))) { try { w.send(out); } catch {} }
       }
-    } else if (m.t === "ping") {
-      ws.send('{"t":"pong"}');
     }
   }
 
   flush() {
+    clearTimeout(this.flushT);
     this.flushT = null;
+    if (!this.dirty.size) return;
+    if (this.wiped) this.ensureTable();
     for (const topic of this.dirty) {
       const p = this.kept.get(topic);
       if (p === undefined) this.ctx.storage.sql.exec("DELETE FROM kept2 WHERE topic = ?", topic);
@@ -93,13 +100,32 @@ export class Room extends DurableObject {
     this.dirty.clear();
   }
 
-  async webSocketClose(ws, code) { try { ws.close(code === 1005 ? 1000 : code); } catch {} }
-  async webSocketError() {}
+  async webSocketClose(ws, code) {
+    try { ws.close(code === 1005 ? 1000 : code); } catch {}
+    await this.onLeave(ws);
+  }
+  async webSocketError(ws) { await this.onLeave(ws); }
+
+  // لما يطلع آخر واحد نحط منبه بعد ٥ دقايق يمسح الغرفة
+  async onLeave(ws) {
+    const left = this.ctx.getWebSockets().filter((w) => w !== ws && w.readyState === 1).length;
+    if (!left) await this.scheduleCleanup();
+  }
+
+  async scheduleCleanup() {
+    const at = await this.ctx.storage.getAlarm();
+    const want = Date.now() + EMPTY_MS;
+    // نأجّل المنبه بس لو بيرن قبل الوقت المطلوب، عشان ما نكتب على التخزين كل مرة
+    if (!at || at < want - 60e3) await this.ctx.storage.setAlarm(want);
+  }
 
   async alarm() {
-    if (this.ctx.getWebSockets().length) return this.ctx.storage.setAlarm(Date.now() + IDLE_MS);
+    // فيها ناس؟ نخليها. لما يطلع آخر واحد ينحط منبه جديد
+    if (this.ctx.getWebSockets().some((w) => w.readyState === 1)) return;
     clearTimeout(this.flushT); this.flushT = null; this.dirty.clear(); this.kept.clear();
     await this.ctx.storage.deleteAll();
+    // الجدول انمسح، فلو رجع أحد قبل ما تنشال الغرفة من الذاكرة نسويه من جديد
+    this.wiped = true;
   }
 }
 
