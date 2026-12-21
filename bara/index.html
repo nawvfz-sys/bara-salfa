@@ -460,7 +460,7 @@ ${s.wsw===r?`<div class="card wait pop"><b>🔄 المضيف غيّر الكلم
 ${L.seen[r]==="show"?roleCard():`<div class="card reveal" id="tapShow"><div><div class="big">${L.seen[r]?"اضغط وشوف دورك مرة ثانية":"اضغط وشوف دورك"}</div><p class="mute">تأكد ما أحد يشوف شاشتك</p></div></div>`}
 ${ready?`<div class="card wait"><b>جاهز ✓</b><p class="mute dots">ننتظر الباقين (${n} من ${s.inRound.length})</p></div>`:`<button class="go" id="bReady" ${L.seen[r]?"":"disabled"}>جاهز للتصويت</button><p class="mute" style="text-align:center">سولفوا جولتين، وبعدها كل واحد يضغط جاهز</p>`}
 <h2>مين جاهز</h2>${playersCard(p=>s.ready[p])}
-${isHost?`<button class="wide" id="bSwapW">🔄 غيّر الكلمة لأنها مكررة</button><button class="wide link" id="bForce">كمّل للتصويت بدون اللي ما جهزوا</button>`:""}`}
+${isHost?`${s.mm?"":`<button class="wide" id="bSwapW">🔄 غيّر الكلمة لأنها مكررة</button>`}<button class="wide link" id="bForce">كمّل للتصويت بدون اللي ما جهزوا</button>`:""}`}
 
 function vVote(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.votes[p]).length,mine=s.votes[me.pid]||L.voteSent[r];
 if(!inr)return`${header()}<div class="card wait"><p class="mute dots">يصوتون الحين</p></div>`;return`${header()}
@@ -529,7 +529,7 @@ app.addEventListener("click",e=>{
   if(id==="bReady"){L.readySent[r]=1;send({k:"ready",r});return render()}
   if(d.vote){L.voteSent[r]=d.vote;send({k:"vote",r,t:d.vote});return render()}
   if(d.guess!=null){L.guessSent[r]=+d.guess;send({k:"guess",r,i:+d.guess});return render()}
-  if(id==="bSwapW"&&isHost&&H.phase==="roles"){if(swapWord(H)){H.ready={};H.clues={};const r=H.round;delete L.readySent[r];delete L.clueSent[r];L.seen[r]=0}return commit()}
+  if(id==="bSwapW"&&isHost&&!H.mm&&H.phase==="roles"){if(swapWord(H)){H.ready={};H.clues={};const r=H.round;delete L.readySent[r];delete L.clueSent[r];L.seen[r]=0}return commit()}
   if(id==="bForce"&&isHost)return forceNext();
   if(id==="bNext"&&isHost){H.phase="pick";return commit()}
   if(id==="bEnd"&&isHost){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";commit();setTimeout(()=>{pub("state",null,true);ls.del("bs_host");ls.del("bs_last");disconnect()},800);return}

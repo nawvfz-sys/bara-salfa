@@ -3459,7 +3459,7 @@ app.addEventListener("click",e=>{
   if(id==="bShuf"){shuffleTeams();return commit()}
   if(id==="bStart")return startGame();
   if(id==="bLobby"){H.phase="lobby";return commit()}
-  if(id==="bSwapQ"&&(H.phase==="play"||H.phase==="buzz"))return swapQ();
+  if(id==="bSwapQ"&&!H.mm&&(H.phase==="play"||H.phase==="buzz"))return swapQ();
   if(id==="bOk"&&H.phase==="buzz")return award(H.cur.buzz.t,H.cur.buzz.p);
   if(id==="bNo"&&H.phase==="buzz")return wrong();
   if(id==="bNone"&&H.phase==="play"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return revealNone(0)}
