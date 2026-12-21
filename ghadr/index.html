@@ -106,9 +106,9 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 // ===== الأدوار =====
 const ROLES={
   traitor:{n:"خاين",t:"m",max:5,d:"كل ليلة تتفق أنت وجماعتك على واحد تغدرون فيه. بالنهار اندمج ولا تنكشف."},
-  chief:{n:"كبير الخونة",t:"m",max:1,d:"من الخونة. لو كشفك العرّاف يطلع له إنك بريء، ولو اختلفت جماعتك بالليل كلمتك هي اللي تمشي."},
+  chief:{n:"كبير الخونة",t:"m",max:1,d:"من الخونة. لو حقق معك المحقق يطلع له إنك بريء، ولو اختلفت جماعتك بالليل كلمتك هي اللي تمشي."},
   guard:{n:"الحارس",t:"t",max:2,d:"كل ليلة تختار واحد تحرسه. لو الخونة جوه، ما يصير له شي."},
-  seer:{n:"العرّاف",t:"t",max:2,d:"كل ليلة تكشف واحد وتعرف هو خاين ولا لا. انتبه، كبير الخونة يطلع لك بريء."},
+  seer:{n:"المحقق",t:"t",max:2,d:"كل ليلة تحقق مع واحد وتعرف هو خاين ولا لا. انتبه، كبير الخونة يطلع لك بريء."},
   avenger:{n:"المنتقم",t:"t",max:1,d:"إذا مت، بالليل أو بالتصويت، تختار واحد تاخذه معك. فكّر زين قبل لا تختار."},
   folk:{n:"من أهل الديرة",t:"t",max:99,d:"ما عندك قدرة خاصة. ركّز بالأدلة وناقش، وطلّع الخونة بالتصويت."}
 };
@@ -408,7 +408,7 @@ ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(la
 <div class="card"><h2>طريقة اللعب</h2><ol style="padding-inline-start:20px;margin:6px 0">
 <li>الهوست يسوي غرفة ويختار الأدوار، والكل يدخل بالكود من جواله.</li>
 <li>كل واحد يشوف دوره بالسر. الخونة يعرفون بعض.</li>
-<li><b>الليل:</b> الخونة يختارون واحد يغدرون فيه، أو يجندونه معهم مرة وحدة باللعبة. والحارس والعرّاف يسوون حركاتهم.</li>
+<li><b>الليل:</b> الخونة يختارون واحد يغدرون فيه، أو يجندونه معهم مرة وحدة باللعبة. والحارس والمحقق يسوون حركاتهم.</li>
 <li><b>الصبح:</b> الجوال يعلن وش صار، ويعطيكم <b>دليل 🔎</b> عن الخونة.</li>
 <li><b>النقاش:</b> بصوت عالي ومعه مؤقت، وبعدها كل واحد يصوت من جواله مين يطلع.</li>
 <li>يفوز أهل الديرة إذا طلّعوا كل الخونة، ويفوز الخونة إذا صاروا نفس عدد الباقين.</li></ol>
@@ -432,7 +432,7 @@ ${L.err?`<p class="err">${esc(L.err)}</p>`:""}
 
 function header(){const s=st;return`<div class="top"><span class="tag">${s.one?"📱 جوال واحد":"غرفة "+esc(s.code)}</span>${s.game&&s.phase!=="lobby"?`<span class="tag">اللعبة ${s.game}${s.night?" · الليلة "+s.night:""}</span>`:""}</div>`}
 
-function playersCard(mark,opts={}){const s=st,g=s.phase!=="lobby"&&s.game;const list=opts.only?opts.only:s.players.map(x=>x.pid);return`<div class="card"><ul class="list">${list.map((p,i)=>{const dead=g&&s.inGame.includes(p)&&!s.alive[p];const out=g&&!s.inGame.includes(p);const on=mark&&mark(p);const rl=opts.role&&opts.role(p);return`<li><span class="av ${dead?"dead":on?"on":""}">${dead?"✝":on?"✓":i+1}</span><span class="nm ${dead?"dead":""}">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}${p===s.host&&!s.cfg.hostPlays?' <span class="tag">الراوي</span>':""}</span>${out&&s.phase!=="over"?'<span class="mute">يتفرج</span>':""}${rl?`<span class="tag ${team(rl)==="m"?"r":""}">${RN(rl)}${opts.joined&&opts.joined(p)?" · تجنّد، كان "+RN(opts.joined(p)):""}</span>`:""}${isHost&&p!==me.pid&&!opts.nokick?`<button class="x" data-kick="${esc(p)}">طلّع</button>`:""}</li>`}).join("")}</ul></div>`}
+function playersCard(mark,opts={}){const s=st,g=s.phase!=="lobby"&&s.game;const list=opts.only?opts.only:s.players.map(x=>x.pid);return`<div class="card"><ul class="list">${list.map((p,i)=>{const dead=g&&s.inGame.includes(p)&&!s.alive[p];const out=g&&!s.inGame.includes(p);const on=mark&&mark(p);const rl=opts.role&&opts.role(p);return`<li><span class="av ${dead?"dead":on?"on":""}">${dead?"❌":on?"✓":i+1}</span><span class="nm ${dead?"dead":""}">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}${p===s.host&&!s.cfg.hostPlays?' <span class="tag">الراوي</span>':""}</span>${out&&s.phase!=="over"?'<span class="mute">يتفرج</span>':""}${rl?`<span class="tag ${team(rl)==="m"?"r":""}">${RN(rl)}${opts.joined&&opts.joined(p)?" · تجنّد، كان "+RN(opts.joined(p)):""}</span>`:""}${isHost&&p!==me.pid&&!opts.nokick?`<button class="x" data-kick="${esc(p)}">طلّع</button>`:""}</li>`}).join("")}</ul></div>`}
 
 function winsCard(){const s=st,ids=Object.keys(s.wins||{});if(!ids.length)return"";const rows=ids.map(p=>[p,s.wins[p]]).sort((a,b)=>b[1]-a[1]);return`<div class="card"><h2>الفوزات</h2><ul class="list">${rows.map(([p,v],i)=>`<li><span class="av">${i+1}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span><b>${v}</b></li>`).join("")}</ul></div>`}
 
@@ -476,7 +476,7 @@ function hiddenRole(g,again){return`<div class="card reveal" id="tapShow"><div><
 
 function joinedCard(P){if(!P||!P.joined||!st||P.joined!==st.night||!["morning","revenge"].includes(st.phase))return"";return`<div class="card mteam pop" style="text-align:center"><div class="big" style="font-size:34px">🤝 تجنّدت!</div><p>الخونة جندوك البارحة. من الحين أنت <b>خاين</b> معهم، وتفوز إذا فازوا.</p>${matesLine(P)}<p class="mute">لا تبيّن شي على وجهك 😶</p></div>`}
 
-function godCard(){if(!narrator()||!H._s)return"";const s=H._s;return`<div class="card"><h2>شاشة الراوي</h2><table>${st.inGame.map(p=>{const pk=s.picks[p]||{},t=pk.kill||pk.save||pk.check;const act=pk.kill?(pk.rec?"يجند":"يغدر بـ"):pk.save?"يحرس":pk.check?"يكشف":"";return`<tr><td style="${st.alive[p]?"":"text-decoration:line-through;opacity:.6"}"><b>${esc(nameOf(p))}</b></td><td><span class="tag ${team(s.roles[p])==="m"?"r":""}">${RN(s.roles[p])}${s.joined[p]?" · تجنّد":""}</span></td><td class="mute">${st.phase==="night"?(st.done[p]?(act?`${act} ${esc(nameOf(t))}`:"✓"):s.tent[p]?`يفكر بـ${esc(nameOf(s.tent[p]))}`:""):""}</td></tr>`}).join("")}</table>${s.recUsed?`<p class="mute">التجنيد انستخدم</p>`:""}</div>`}
+function godCard(){if(!narrator()||!H._s)return"";const s=H._s;return`<div class="card"><h2>شاشة الراوي</h2><table>${st.inGame.map(p=>{const pk=s.picks[p]||{},t=pk.kill||pk.save||pk.check;const act=pk.kill?(pk.rec?"يجند":"يغدر بـ"):pk.save?"يحرس":pk.check?"يحقق مع":"";return`<tr><td style="${st.alive[p]?"":"text-decoration:line-through;opacity:.6"}"><b>${esc(nameOf(p))}</b></td><td><span class="tag ${team(s.roles[p])==="m"?"r":""}">${RN(s.roles[p])}${s.joined[p]?" · تجنّد":""}</span></td><td class="mute">${st.phase==="night"?(st.done[p]?(act?`${act} ${esc(nameOf(t))}`:"✓"):s.tent[p]?`يفكر بـ${esc(nameOf(s.tent[p]))}`:""):""}</td></tr>`}).join("")}</table>${s.recUsed?`<p class="mute">التجنيد انستخدم</p>`:""}</div>`}
 
 function spectator(msg){return`${header()}<div class="card wait"><div class="big" style="font-size:30px">اللعبة بادية</div><p class="mute">${msg||"بتدخل معهم من اللعبة الجاية"}</p></div>`}
 
@@ -506,23 +506,23 @@ function nightTask(P){
     const can=alive.filter(p=>(p!==me_||s.cfg.selfSave)&&!(s.cfg.noRepeat&&P.last===p&&alive.length>2));
     html+=`<h2>مين تحرس الليلة؟</h2>${P.last&&s.cfg.noRepeat?`<p class="mute">البارحة حرست ${esc(nameOf(P.last))}، ما تقدر تحرسه الليلة.</p>`:""}${pickGrid("save",can,sel.save)}`;ready=!!sel.save;
   }else if(r==="seer"){
-    html+=`<h2>مين تكشف الليلة؟</h2>${pickGrid("check",others,sel.check)}`;ready=!!sel.check;
+    html+=`<h2>مين تحقق معه الليلة؟</h2>${pickGrid("check",others,sel.check)}`;ready=!!sel.check;
   }else{
     html+=`<h2>مين أكثر واحد تشك فيه؟</h2><p class="mute">هذا ما يأثر على شي، بس عشان الكل يضغط بجواله ومحد يلاحظ مين عنده دور.</p>${pickGrid("sus",others,sel.sus)}`;ready=!!sel.sus;
   }
   return html+`<button class="go" id="bNight" ${ready?"":"disabled"}>تأكيد</button>`;
 }
-function detLog(P){if(P.role!=="seer"||!P.det||!P.det.length)return"";return`<div class="card"><h2>نتايج كشفك</h2><ul class="list">${P.det.slice().reverse().map(d=>`<li><span class="nm">${esc(nameOf(d.t))}</span><span class="tag ${d.m?"r":""}">${d.m?"خاين!":"بريء"}</span><span class="mute">الليلة ${d.n}</span></li>`).join("")}</ul></div>`}
+function detLog(P){if(P.role!=="seer"||!P.det||!P.det.length)return"";return`<div class="card"><h2>نتايج تحقيقك</h2><ul class="list">${P.det.slice().reverse().map(d=>`<li><span class="nm">${esc(nameOf(d.t))}</span><span class="tag ${d.m?"r":""}">${d.m?"خاين!":"بريء"}</span><span class="mute">الليلة ${d.n}</span></li>`).join("")}</ul></div>`}
 
 function vNight(){const s=st,P=myP(),alive=s.inGame.filter(p=>s.alive[p]),n=alive.filter(p=>s.done[p]).length;
 const top=`${header()}<div class="card night pop"><div class="moon">🌒</div><div class="big" style="font-size:36px">الليلة ${s.night}</div><p class="mute">كل واحد يخبي جواله ويسوي حركته بهدوء</p></div>`;
 if(narrator())return`${top}${godCard()}<div class="card wait"><p class="mute dots">خلّص ${n} من ${alive.length}</p></div><button class="wide link" id="bForce">طلّع الصبح بدون اللي ما خلصوا</button>`;
 if(!inGameMe())return top+spectator("تتفرج، انتظر الصبح");
-if(!aliveMe())return`${top}<div class="card wait"><div class="big" style="font-size:28px">أنت ميت ✝</div><p class="mute">تابع بصمت ولا تساعد أحد</p></div>${P?.role?`<p class="mute" style="text-align:center">كان دورك ${RN(P.role)}</p>`:""}`;
+if(!aliveMe())return`${top}<div class="card wait"><div class="big" style="font-size:28px">أنت ميت ❌</div><p class="mute">تابع بصمت ولا تساعد أحد</p></div>${P?.role?`<p class="mute" style="text-align:center">كان دورك ${RN(P.role)}</p>`:""}`;
 if(!P)return top+`<div class="card wait"><p class="mute dots">نجيب دورك</p></div>`;
 const done=!!s.done[me.pid]||!!L.nightSent[s.game+"_"+s.night];
 return`${top}
-${done?`<div class="card wait"><b class="okc">تم ✓</b><p class="mute dots">ننتظر الباقين (${n} من ${alive.length})</p></div>${P.role==="seer"&&P.det&&P.det.length&&P.det[P.det.length-1].n===s.night?`<div class="card pop" style="text-align:center"><p class="mute">نتيجة الكشف</p><div class="big" style="font-size:34px">${esc(nameOf(P.det.at(-1).t))} ${P.det.at(-1).m?'<span style="color:var(--red2)">خاين!</span>':'<span style="color:var(--ok)">بريء</span>'}</div></div>`:""}`:`<div class="card">${nightTask(P)}</div>`}
+${done?`<div class="card wait"><b class="okc">تم ✓</b><p class="mute dots">ننتظر الباقين (${n} من ${alive.length})</p></div>${P.role==="seer"&&P.det&&P.det.length&&P.det[P.det.length-1].n===s.night?`<div class="card pop" style="text-align:center"><p class="mute">نتيجة التحقيق</p><div class="big" style="font-size:34px">${esc(nameOf(P.det.at(-1).t))} ${P.det.at(-1).m?'<span style="color:var(--red2)">خاين!</span>':'<span style="color:var(--ok)">بريء</span>'}</div></div>`:""}`:`<div class="card">${nightTask(P)}</div>`}
 ${P.joined?`<div class="card mteam"><b>🤝 الخونة جندوك الليلة ${P.joined}، وصرت خاين معهم.</b></div>`:""}
 ${detLog(P)}
 <details class="card"><summary class="mute">دورك</summary><p><b>${RN(P.role)}</b>${P.mates&&P.mates.length?` · جماعتك: ${P.mates.map(m=>esc(nameOf(m.pid))).join("، ")}`:""}</p></details>
@@ -538,7 +538,7 @@ function newsLines(nw){const L2=[];if(!nw)return L2;
   if(!nw.dead.length)L2.push(nw.mixed?"ما مات أحد البارحة… يا إن الحارس أنقذ أحد، يا إن الخونة جندوا واحد منكم 🤫":nw.saved?"الخونة حاولوا البارحة، بس الحارس كان صاحي! ما مات أحد 🛡️":"ليلة هادية، ما مات أحد.");
   if(nw.rev)L2.push(revLine(nw.rev));
   return L2}
-const plain=h=>h.replace(/<[^>]+>/g,"").replace(/[🙌🛡️🤫⚔️🔎✝]/g,"");
+const plain=h=>h.replace(/<[^>]+>/g,"").replace(/[🙌🛡️🤫⚔️🔎❌]/g,"");
 
 function timerBox(){const s=st;if(!s.talkEnd||s.winner)return"";return`<div class="card" style="text-align:center"><p class="mute">وقت النقاش</p><div class="big tmr" id="tmr" style="font-size:54px;direction:ltr">${fmtLeft()}</div></div>`}
 function leftMs(){return st&&st.talkEnd?st.talkEnd-(Date.now()-L.off):0}
@@ -551,7 +551,7 @@ function vMorning(){const s=st,lines=newsLines(s.news),P=myP(),c=s.news&&s.news.
 ${isHost?`<button class="wide" id="bSpeak">🔊 اقرا الإعلان بصوت</button>`:""}</div>
 ${c&&!s.winner?`<div class="card clue pop"><p class="mute" style="margin:0">🔎 دليل الصبح</p><div class="news" style="font-size:22px">${clueText(c)}</div><p class="mute" style="margin:0">الدليل دايم صحيح، واللي تجنّد ينحسب خاين.</p></div>`:""}
 ${joinedCard(P)}
-${inGameMe()&&!aliveMe()?`<div class="card wait"><div class="big" style="font-size:28px">أنت ميت ✝</div><p class="mute">تابع بصمت</p></div>`:""}
+${inGameMe()&&!aliveMe()?`<div class="card wait"><div class="big" style="font-size:28px">أنت ميت ❌</div><p class="mute">تابع بصمت</p></div>`:""}
 ${s.winner?"":timerBox()+`<div class="card wait">${s.talkEnd?"":"<b>وقت النقاش</b>"}<p class="mute">تناقشوا بصوت عالي مين الخونة، وبعدين ${isHost?"اضغط ابدأ التصويت":`${esc(nameOf(s.host))} يبدأ التصويت`}</p></div>`}
 ${P?detLog(P):""}${godCard()}
 ${playersCard(null,{only:s.inGame,nokick:true})}

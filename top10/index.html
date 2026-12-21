@@ -134,11 +134,13 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
+<script src="../shared/match.js"></script>
+<script src="../shared/chat.js"></script>
 <script>
 {
 // ===== القوائم =====
 // كل عنصر: الاسم المعروض|طرق كتابة ثانية مقبولة. الترتيب من ١ إلى ١٠.
-const CATS={geo:"دول ومدن",sport:"رياضة وترفيه",din:"دين وثقافة وعلوم"};
+const CATS={geo:"دول ومدن",sport:"رياضة وترفيه",din:"دين وثقافة وعلوم",car:"منوعات"};
 const LISTS=[
 {c:"geo",q:"أكبر ١٠ دول في العالم مساحة",s:"حسب المساحة الكلية",a:"روسيا|russia;كندا|canada;أمريكا|امريكا|الولايات المتحدة|الولايات المتحدة الأمريكية|usa|us|america;الصين|china;البرازيل|brazil;أستراليا|استراليا|australia;الهند|india;الأرجنتين|الارجنتين|argentina;كازاخستان|كزاخستان|قازاخستان|kazakhstan;الجزائر|algeria"},
 {c:"geo",q:"أكثر ١٠ دول سكانًا في العالم",s:"تقديرات الأمم المتحدة ٢٠٢٦",a:"الهند|india;الصين|china;أمريكا|امريكا|الولايات المتحدة|usa|america;إندونيسيا|اندونيسيا|اندنوسيا|indonesia;باكستان|pakistan;نيجيريا|nigeria;البرازيل|brazil;بنغلاديش|بنقلادش|بنجلاديش|بنغلادش|بنجلادش|bangladesh;روسيا|russia;إثيوبيا|اثيوبيا|الحبشة|ethiopia"},
@@ -171,7 +173,22 @@ const LISTS=[
 {c:"din",q:"أكثر ١٠ لغات انتشارًا في العالم",s:"عدد المتحدثين، Ethnologue",a:"الإنجليزية|انجليزي|انقليزي|english;الصينية|صيني|الماندرين|mandarin|chinese;الهندية|هندي|hindi;الإسبانية|اسباني|spanish;العربية|عربي|arabic;الفرنسية|فرنسي|french;البنغالية|بنغالي|بنقالي|bengali;البرتغالية|برتغالي|portuguese;الروسية|روسي|russian;الأردية|اوردو|أوردو|اردو|urdu"},
 {c:"din",q:"أول ١٠ عناصر في الجدول الدوري",s:"حسب العدد الذري",a:"الهيدروجين|هيدروجين|h;الهيليوم|هيليوم|he;الليثيوم|ليثيوم|li;البريليوم|بيريليوم|beryllium|be;البورون|بورون|b;الكربون|كربون|c;النيتروجين|نيتروجين|n;الأكسجين|اكسجين|o;الفلور|فلورين|f;النيون|نيون|ne"},
 {c:"din",q:"أول ١٠ أعداد أولية",s:"اكتبها بالأرقام",a:"2|اثنين|اثنان;3|ثلاثة;5|خمسة;7|سبعة;11;13;17;19;23;29"},
-{c:"din",q:"أكبر ١٠ أجرام في المجموعة الشمسية",s:"حسب القطر (فيها أقمار!)",a:"الشمس|sun;المشتري|jupiter;زحل|saturn;أورانوس|اورانوس|uranus;نبتون|neptune;الأرض|الارض|earth;الزهرة|venus;المريخ|mars;غانيميد|جانيميد|قانيميد|ganymede;تيتان|تايتن|titan"}
+{c:"din",q:"أكبر ١٠ أجرام في المجموعة الشمسية",s:"حسب القطر (فيها أقمار!)",a:"الشمس|sun;المشتري|jupiter;زحل|saturn;أورانوس|اورانوس|uranus;نبتون|neptune;الأرض|الارض|earth;الزهرة|venus;المريخ|mars;غانيميد|جانيميد|قانيميد|ganymede;تيتان|تايتن|titan"},
+{c:"geo",q:"أكبر ١٠ دول عربية مساحة",s:"حسب المساحة (المغرب بدون الصحراء الغربية)",a:"الجزائر|algeria;السعودية|المملكة|saudi;السودان|sudan;ليبيا|libya;موريتانيا|موريتانيه|mauritania;مصر|egypt;الصومال|somalia;اليمن|yemen;المغرب|morocco;العراق|iraq"},
+{c:"geo",q:"أكبر ١٠ دول أوروبية مساحة",s:"بدون روسيا وتركيا وكازاخستان (دول بين قارتين)",a:"أوكرانيا|اوكرانيا|ukraine;فرنسا|france;إسبانيا|اسبانيا|spain;السويد|sweden;النرويج|norway;ألمانيا|المانيا|germany;فنلندا|فنلنده|finland;بولندا|بولنده|poland;إيطاليا|ايطاليا|italy;بريطانيا|المملكة المتحدة|انجلترا|إنجلترا|انقلترا|uk|britain"},
+{c:"geo",q:"أكثر ١٠ دول يزورها السياح",s:"عدد السياح الدوليين ٢٠٢٥",a:"فرنسا|france;إسبانيا|اسبانيا|spain;أمريكا|امريكا|الولايات المتحدة|usa|america;إيطاليا|ايطاليا|italy;تركيا|turkey;المكسيك|mexico;بريطانيا|المملكة المتحدة|انجلترا|إنجلترا|انقلترا|uk|britain;اليابان|japan;اليونان|greece;ألمانيا|المانيا|germany"},
+{c:"sport",q:"أكثر ١٠ ألعاب فيديو مبيعًا",s:"عدد النسخ المباعة، ديسمبر ٢٠٢٦ (رقم ٩ و١٠ تعادل)",a:"تتريس|تيتريس|tetris;ماينكرافت|ماين كرافت|minecraft;جي تي اي ٥|جي تي اي|قراند|جراند|gta|gta 5|gta v;ريد ديد ريدمبشن ٢|ريد ديد|red dead|rdr2;وي سبورتس|وي سبورت|wii sports;ماريو كارت ٨|ماريو كارت|mario kart;ببجي|pubg;تيراريا|terraria;ذا ويتشر ٣|ويتشر|witcher;سكايرم|skyrim"},
+{c:"sport",q:"أكثر ١٠ أجهزة ألعاب مبيعًا",s:"عدد الأجهزة المباعة، ديسمبر ٢٠٢٦",a:"بلايستيشن ٢|بلستيشن ٢|بلاي ستيشن ٢|ps2;نينتندو سويتش|سويتش|switch;نينتندو دي اس|دي اس|ds;قيم بوي|جيم بوي|game boy|gameboy;بلايستيشن ٤|بلستيشن ٤|بلاي ستيشن ٤|ps4;بلايستيشن ١|بلايستيشن|بلستيشن ١|بلاي ستيشن ١|ps1;نينتندو وي|وي|wii;بلايستيشن ٥|بلستيشن ٥|بلاي ستيشن ٥|ps5;بلايستيشن ٣|بلستيشن ٣|بلاي ستيشن ٣|ps3;إكس بوكس ٣٦٠|اكس بوكس ٣٦٠|اكس بوكس|xbox 360|xbox"},
+{c:"din",q:"أكثر ١٠ أنبياء ذكرًا في القرآن",s:"حسب عدد مرات ذكر الاسم",a:"موسى|موسي;إبراهيم|ابراهيم;نوح;لوط;يوسف;آدم|ادم;عيسى|عيسي|المسيح;هارون;إسحاق|اسحاق|اسحق;سليمان"},
+{c:"din",q:"أقصر ١٠ سور في القرآن",s:"بعدد الآيات (فيه تعادلات، ورقم ١٠ الكافرون أو الناس)",a:"العصر|والعصر;الكوثر;النصر;الإخلاص|الاخلاص|قل هو الله احد;قريش;الفلق;المسد|تبت;الفيل;القدر;*الكافرون أو الناس (تعادل)|الكافرون/الكافرين|الناس"},
+{c:"din",q:"أول ١٠ خلفاء للمسلمين",s:"الراشدين ثم الحسن بن علي ثم بني أمية، بالترتيب",a:"أبو بكر الصديق|ابو بكر|أبوبكر|ابوبكر|الصديق;عمر بن الخطاب|عمر|الفاروق;عثمان بن عفان|عثمان;علي بن أبي طالب|علي;الحسن بن علي|الحسن;معاوية بن أبي سفيان|معاويه|معاوية;يزيد بن معاوية|يزيد;معاوية بن يزيد|معاوية الثاني|معاويه بن يزيد;مروان بن الحكم|مروان;عبدالملك بن مروان|عبد الملك|عبدالملك"},
+{c:"din",q:"أسرع ١٠ حيوانات برية",s:"حسب أعلى سرعة مسجلة (فيها غزلان وظباء كثير!)",a:"الفهد|فهد|cheetah;النعامة|نعامه|ostrich;الظبي الأمريكي (ذو الشوكة)|ظبي|الظبي الامريكي|برونغهورن|pronghorn;غزال طومسون|غزال|طومسون;التسيسبي|تسيسبي|ظبي افريقي|tsessebe;غزال الوثاب (سبرينغبوك)|غزال الوثاب|سبرينغبوك|سبرنقبوك|الوثاب|springbok;الحصان|خيل|حصان;النو (الحيوان الأفريقي)|النو|نو|wildebeest;الظبي الأسود|الظبي الهندي|الظبي الاسود|blackbuck;الكونغوني (ظبي أفريقي)|كونغوني|كنغوني|hartebeest"},
+{c:"din",q:"أثقل ١٠ حيوانات برية",s:"حسب متوسط الوزن، كل نوع بخانة",a:"الفيل الأفريقي|فيل|الفيل|فيل افريقي;الفيل الآسيوي|فيل اسيوي|الفيل الهندي|فيل هندي;فيل الغابات الأفريقي|فيل الغابات;وحيد القرن الأبيض|وحيد القرن|خرتيت|كركدن;وحيد القرن الهندي;فرس النهر|افراس النهر|hippo;وحيد القرن الجاوي;وحيد القرن الأسود|وحيد القرن الاسود;الزرافة|زرافه|زرافة;الغور (الثور الهندي)|غور|الثور الهندي|الجاموس الهندي|gaur"},
+{c:"geo",q:"أكثر ١٠ دول فيها مسلمين",s:"عدد المسلمين في كل دولة (رقم ١٠ العراق أو السودان، متقاربين)",a:"إندونيسيا|اندونيسيا|اندنوسيا|indonesia;باكستان|pakistan;الهند|india;بنغلاديش|بنقلادش|بنجلاديش|بنغلادش|بنجلادش|bangladesh;نيجيريا|nigeria;مصر|egypt;إيران|ايران|iran;تركيا|turkey;الجزائر|algeria;*العراق أو السودان (متقاربين)|العراق/iraq|السودان/sudan"},
+{c:"sport",b:1,q:"أكثر ١٠ أندية فوزًا بالدوري الإنجليزي",s:"كل البطولات من ١٨٨٨ لين ٢٠٢٦ (رقم ١ و٢ تعادل بـ٢٠ بطولة)",a:"ليفربول|liverpool;مانشستر يونايتد|مانشستر|اليونايتد|يونايتد|المان يونايتد|man united|manchester united;آرسنال|ارسنال|الآرسنال|arsenal;مانشستر سيتي|سيتي|السيتي|man city|manchester city;إيفرتون|ايفرتون|everton;أستون فيلا|استون فيلا|فيلا|aston villa;سندرلاند|سندرلند|sunderland;تشيلسي|تشلسي|chelsea;نيوكاسل|newcastle;شيفيلد وينزداي|شيفيلد|شفيلد|sheffield wednesday"},
+{c:"car",q:"أكثر ١٠ سيارات مبيعًا في السعودية",s:"سنة ٢٠٢٥ حسب Best Selling Cars Blog (الترتيب تقريبي)",a:"هيونداي أكسنت|اكسنت|أكسنت|accent;تويوتا يارس|يارس|ياريس|yaris;تويوتا كامري|كامري|camry;تويوتا هايلكس|هايلكس|هايلوكس|hilux;كيا بيقاس|بيقاس|بيجاس|pegas;هيونداي النترا|النترا|إلنترا|elantra;تويوتا كورولا|كورولا|كرولا|corolla;فورد تورس|تورس|توروس|taurus;إيسوزو|ايسوزو|ايسوزو ان|isuzu;هيونداي i10|اي ١٠|i10"},
+{c:"car",q:"أكثر ١٠ سلاسل مطاعم فروعًا في العالم",s:"عدد الفروع ٢٠٢٥ (فيها سلاسل صينية!)",a:"ميشوي|ميكسو|mixue;ماكدونالدز|ماكدونالز|ماك|mcdonalds|mcdonald's;ستاربكس|starbucks;صب واي|صبواي|subway;كنتاكي|kfc;لاكن كوفي|لاكن|luckin;دومينوز|دومينوز بيتزا|dominos;بيتزا هت|بيتزاهت|pizza hut;برجر كنق|برقر كنق|برجر كينج|burger king;كوتي كوفي|كوتي|cotti"},
+{c:"car",q:"أكثر ١٠ فواكه إنتاجًا في العالم",s:"منظمة الفاو (الطماطم ما تنحسب)",a:"الموز|موز|banana;البطيخ|بطيخ|حبحب|جح|watermelon;التفاح|تفاح|apple;البرتقال|برتقال|orange;العنب|عنب|grape;جوز الهند|نارجيل|coconut;المانجو|مانجو|منقا|mango;الأناناس|اناناس|pineapple;الخوخ|خوخ|دراق|peach;الكمثرى|كمثري|اجاص|إجاص|pear"},
 ].map(l=>({...l,items:l.a.split(";").map(x=>{const a=x.split("|").map(s=>s.trim()).filter(Boolean);
   // عنصر يبدأ بـ * يعني خانة تقبل أكثر من إجابة (تعادل)، وكل إجابة طرق كتابتها مفصولة بـ /
   if(a[0][0]==="*")return{g:1,label:a[0].slice(1),mem:a.slice(1).map(m=>m.split("/").map(s=>s.trim()))};
@@ -269,6 +286,7 @@ function onMsg(sub,m){
     if(view==="join"){view="room";ls.set("t10_last",{code,host:false})}
     afterState();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
 }
 function afterState(){
   // نتيجة تخميني
@@ -298,7 +316,7 @@ function newHost(name){
      players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},li:-1,found:{},log:[],scores:{},delta:{},order:[],cur:0,strikes:{},deadline:0,left:0};
 }
 function newOne(){newHost("الليدر");H.one=1;H.set.judge=1;H.set.mode="turns";H.set.teams=2;fixTeams();window.FX&&FX.track&&FX.track("توب ١٠ · شاشة وحدة")}
-function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;pub("state",H,true)}
+function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;pub("state",H,true)}
 function commit(){H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();ls.set("t10_host",H);ls.set("t10_last",{code,host:true});afterState();render()}
 // الحكم: المضيف ما يلعب مع أي فريق، يشوف كل الإجابات ويكشفها للكل
 const isJ=(s,p)=>!!(s.set.judge&&p===s.host);
@@ -312,7 +330,7 @@ function activeKeys(){return H.order.filter(k=>(H.strikes[k]||0)<STRIKES)}
 function hostAct(a){
   if(!H)return;const p=a.pid;
   if(a.k==="hello"){
-    const name=String(a.name||"").trim().slice(0,18)||"لاعب";
+    const name=mc(String(a.name||"").trim().slice(0,18))||"لاعب";
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name)return pubState();ex.name=name}
     else{
@@ -329,7 +347,7 @@ function hostAct(a){
   }
   if(a.k==="guess"){
     if(H.phase!=="play"||a.r!==H.round||typeof a.n!=="string"||seenN.has(a.n))return;
-    const g=String(a.g||"").trim().slice(0,40);if(!g)return;
+    const g=String(a.g||"").trim().slice(0,40);if(!g)return;const gs=mc(g);
     const k=H.one?H.order[H.cur]:keyOf(H,p);if(!k||!H.one&&!H.players.some(x=>x.pid===p))return;
     const turns=H.set.mode==="turns";
     if(turns&&(H.order[H.cur]!==k))return;
@@ -338,12 +356,12 @@ function hostAct(a){
     const res=findItem(g,H.li,H.found);
     if(res&&res.avail){
       H.found[res.i]={p,k,c:res.c};const pts=res.i+1;H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.one)addP(p,pts);
-      H.log.push({p,k,g,n:a.n,ok:1,i:res.i,c:res.c});
+      H.log.push({p,k,g:gs,n:a.n,ok:1,i:res.i,c:res.c});
       if(Object.keys(H.found).length>=10)endRound();else if(turns)advance();
     }else if(res){
-      H.log.push({p,k,g,n:a.n,dup:1,i:res.i});
+      H.log.push({p,k,g:gs,n:a.n,dup:1,i:res.i});
     }else{
-      H.log.push({p,k,g,n:a.n,ok:0});
+      H.log.push({p,k,g:gs,n:a.n,ok:0});
       if(turns){H.strikes[k]=(H.strikes[k]||0)+1;advance()}
     }
     if(H.log.length>60)H.log=H.log.slice(-60);
@@ -432,6 +450,36 @@ setInterval(()=>{
   commit();
 },400);
 
+// ===== لعب مع ناس عشوائيين =====
+const mc=s=>window.Match?Match.clean(s):s;
+function mmFind(auto){return;// اللعب مع عشوائيين موقّف مؤقتًا. شيل return عشان ترجعه، ورجّع زر bRand
+  if(!window.Match)return toast("حدّث الصفحة");Match.find({ns:NS,game:"توب ١٠",brokers:BROKERS,name:me.name,min:2,max:6,auto,onMatch:mmStart})}
+function mmStart(c,host,pids,name){
+  me.name=name;ls.set("t10_me",me);
+  if(!host)return enterAsPlayer(c);
+  newHost(name);code=c;H.code=c;H.mm={n:pids.length,at:Date.now()};H.nextAt=Date.now()+12000;
+  Object.assign(H.set,{mode:"race",teams:0,rounds:5,cat:"all",who:"boys",judge:0,tRace:90});fixTeams();enterAsHost();
+}
+// المضيف يمشّي الغرفة العشوائية لحاله: يبدأ لما يدخلون، ويجيب الجولة اللي بعدها
+setInterval(()=>{
+  if(!isHost||!H||!H.mm||H.phase==="ended")return;const now=Date.now(),n=playing(H).length;
+  if(H.phase==="lobby"){
+    if(n>=2&&(n>=H.mm.n||now>=H.nextAt)){H.nextAt=0;H.delta={};return startRound()}
+    if(n<2&&now>=H.nextAt+13000){H.phase="ended";H.deadline=0;commit();setTimeout(()=>{pub("state",null,true);ls.del("t10_host");ls.del("t10_last");disconnect();st=null;H=null;isHost=false;go("home");toast("ما دخل أحد، بندوّر لك مرة ثانية");mmFind(true)},800)}
+    return;
+  }
+  if(H.phase==="done"){
+    if(!H.nextAt){H.nextAt=now+(gameOver(H)?25000:12000);return commit()}
+    if(now>=H.nextAt&&n>=2){H.nextAt=0;H.delta={};return gameOver(H)?newGame():startRound()}
+    return;
+  }
+  H.nextAt=0;
+},1000);
+function mmNote(){const s=st;if(!s||!s.mm)return"";const ms=Math.max(0,(s.nxl||0)-(performance.now()-recvAt));
+  if(s.phase==="lobby")return`<div class="card" style="text-align:center"><h2>🎲 غرفة عشوائية</h2><p class="mute">${s.players.length>=2&&ms?`اللعب يبدأ بعد ${Match.cd(ms)} ثانية`:"ننتظر باقي اللاعبين يدخلون…"}</p><p class="mute" style="font-size:14px">سباق: الكل يكتب بنفس الوقت، وكل واحد لحاله.</p></div>`;
+  if(s.phase==="done"&&ms)return`<div class="card" style="text-align:center"><p class="mute" style="margin:0">${gameOver(s)?"لعبة جديدة":"الجولة الجاية"} بعد ${Match.cd(ms)} ثانية</p></div>`;
+  return""}
+
 // ===== الواجهة =====
 let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
@@ -504,7 +552,7 @@ function hostEnd(){return isHost?`<button class="wide link" id="bEnd">${st&&st.o
 
 function vLobby(){const s=st,link=location.origin+location.pathname+"#"+s.code;if(s.one)return`${header()}
 <div class="card"><h2>📺 شاشة وحدة</h2><p>اعرض شاشة جوالك على التلفزيون. القائمة تطلع مخفية للكل، والفرق تتناوب: الفريق اللي عليه الدور يقول تخمينه، وأنت تكتبه. الصح ينكشف على الشاشة، والغلط يحسب ✗.</p></div>
-<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}${s.round?scoreCard():""}${hostEnd()}`;return`${header()}
+<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}${s.round?scoreCard():""}${hostEnd()}`;return`${header()}${mmNote()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
 <button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 ${teamPicker()}${playersCard()}${s.round?scoreCard():""}
@@ -574,7 +622,7 @@ setInterval(tick,250);
 
 function winnerHtml(){const s=st,rows=Object.entries(s.scores).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0,w=rows.filter(r=>r[1]===top).map(r=>keyName(r[0]));
   return`<div class="card wait pop"><div class="big" style="font-size:34px">🏆 انتهت اللعبة</div><p style="font-size:20px;font-weight:800;margin:6px 0">${!w.length?"ما أحد جاب نقاط":(w.length>1?"تعادل: ":"الفايز: ")+esc(w.join(" و "))}</p><p class="mute">${s.set.rounds} جولات${top?"، "+top+" نقطة":""}</p></div>`}
-function vDone(){const s=st,n=Object.keys(s.found).length,over=gameOver(s);return`${header()}${over?winnerHtml():""}
+function vDone(){const s=st,n=Object.keys(s.found).length,over=gameOver(s);return`${header()}${over?winnerHtml():""}${mmNote()}
 <div class="card qcard pop"><span class="badge">انكشف ${n} من ١٠</span><div class="q">${esc(lst().q)}</div><p class="src">${esc(lst().s)}</p></div>
 <ul class="board">${boardHtml()}</ul>
 ${isHost?hostPlayTools():""}
@@ -629,6 +677,7 @@ app.addEventListener("click",e=>{
   if(id==="bCreate")return go("create");
   if(id==="bOne"){disconnect();newOne();return enterAsHost()}
   if(id==="bJoin"){code=null;return go("join")}
+  if(id==="bRand")return mmFind();
   if(id==="bResume"){const last=ls.get("t10_last",null);if(!last)return;if(last.host){H=ls.get("t10_host",null);if(!H)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code)}return}
   if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب توب ١٠، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
   if(d.team!=null)return send({k:"team",t:+d.team});
@@ -654,6 +703,9 @@ app.addEventListener("click",e=>{
 });
 app.addEventListener("toggle",e=>{if(e.target.id==="dSet")L.setOpen=e.target.open},true);
 function leave(){send({k:"leave"});ls.del("t10_last");setTimeout(disconnect,500);st=null;go("home")}
+
+// الشات
+window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>st&&st.set.teams&&!isJ(st,me.pid)?(st.players.find(x=>x.pid===me.pid)||{}).team:null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&!st.one&&st.phase!=="ended",room:()=>view==="room"?code||"":""});
 
 // البداية
 const h=location.hash.replace(/\D/g,"");
