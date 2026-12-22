@@ -43,7 +43,7 @@ function gaEvent(name){try{if(!window.gtag)return;const [g,e]=String(name).split
   if(e&&GA_EV[e])gtag("event",GA_EV[e],{game:g});else gtag("event",String(name).replace(/[^a-z0-9_]/gi,"_").slice(0,40)||"event")}catch(e){}}
 /* PostHog: نفس أحداث GA وفتح الصفحات بس. بدون تسجيل شاشة ولا التقاط ضغطات، عشان الأسماء والشات ما تنرسل.
    PHKEY = مفتاح المشروع العام (phc_…)، وPH_HOST حسب منطقة الحساب: us أو eu. لو المفتاح فاضي ما يشتغل شي */
-const PHKEY="phc_D3KHHjckgwioUVxM85PUt6Sr7grzUHL9tLHaBn4qbjgA",PH_HOST="us";
+const PHKEY="phc_D3KHHjckgwioUVxM85PUt6Sr7grzUHL9tLHaBn4qbjgA",PH_HOST="eu";
 const phq=[];
 function phEvent(name){if(!PHKEY)return;const [g,e]=String(name).split(" · ");
   phq.push(e&&GA_EV[e]?[GA_EV[e],{game:g}]:["site_event",{name:String(name)}]);phFlush()}
