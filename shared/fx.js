@@ -1,7 +1,7 @@
 /* طبقة موحدة لكل الألعاب: أصوات خفيفة، اهتزاز، حركة الانتقال، قصاصات الفوز، شريط الرجوع للألعاب */
 (()=>{
 /* تصفير سجل الألعاب: الكلمات والقوائم والبطاقات المستخدمة، والغرف القديمة. الاسم يبقى */
-const PRE=["bs_","t10_","mf_","qb_","wk_","jr_","mw_","lg_","sh_"];
+const PRE=["bs_","t10_","mf_","qb_","wk_","jr_","mw_","lg_","sh_","b6_"];
 function wipe(){try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));
   ks.forEach(k=>{if(PRE.some(p=>k.startsWith(p))&&!k.endsWith("_me"))localStorage.removeItem(k)})}catch(e){}}
 const EPOCH="2026-12-17-r1";
@@ -105,6 +105,19 @@ document.addEventListener("DOMContentLoaded",()=>{
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-fx-snd]");if(!b)return;
   FX.on=!FX.on;localStorage.setItem(KEY,FX.on?"1":"0");b.textContent=FX.on?"🔊":"🔇";if(FX.on){FX.sound("good");FX.buzz(20)}
+});
+/* الأرقام اللي تنكتب من كيبورد عربي تتحول إنجليزي بنفس الخانة */
+function enDigits(e){
+  const i=e.target;if(e.isComposing||!i||!/^(INPUT|TEXTAREA)$/.test(i.tagName)||!/[٠-٩]/.test(i.value))return;
+  const s=i.selectionStart,n=i.selectionEnd;i.value=i.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  try{i.setSelectionRange(s,n)}catch(x){}
+}
+document.addEventListener("input",enDigits,true);document.addEventListener("compositionend",enDigits,true);
+/* QR كود للانضمام في كل صفحة فيها كود غرفة: shared/qr.js */
+const HERE=(document.currentScript||{}).src;
+document.addEventListener("DOMContentLoaded",()=>{
+  if(!HERE||!document.getElementById("app"))return;
+  ["qrcode.min.js","qr.js"].forEach(f=>{const s=document.createElement("script");s.async=false;s.src=new URL(f,HERE).href;document.head.append(s)});
 });
 /* نقرة خفيفة على كل زر */
 document.addEventListener("pointerdown",e=>{
