@@ -116,9 +116,6 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 .pay .kofi{--c:#29abe0;--t:#fff}
 .pay .pp{--c:#ffc439;--t:#142c8e}
 .plink{display:block;width:max-content;max-width:100%;margin:0 auto 14px;padding:7px 16px;border:3px solid var(--line);border-radius:999px;background:#ffc93c;color:#1d1a16;font-weight:800;font-size:15.5px;text-decoration:none;box-shadow:3px 3px 0 var(--line)}
-.legal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:22px 0 0;padding:14px 0 0;border-top:2px dashed var(--line);font-size:15px;font-weight:700;list-style:none}
-.legal a{color:var(--ink);text-decoration:none}.legal a:hover{text-decoration:underline}
-.copy{text-align:center;color:var(--mute);font-size:13.5px;margin:8px 0 0}
 </style>
 <script src="shared/fx.js"></script>
 </head>
@@ -214,15 +211,9 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   </form>
 </dialog>
 <p class="foot">نصيحة: خلّ الجوال على الصوت عشان تسمعون التنبيهات 🔊<br>تابعني على إكس: <a href="https://x.com/NAWVFZ" target="_blank" rel="noopener" dir="ltr">@NAWVFZ</a></p>
-<ul class="legal">
-  <li><a href="pricing/">الباقات</a></li>
-  <li><a href="terms/">الشروط والأحكام</a></li>
-  <li><a href="terms/#refund">الاسترجاع والإلغاء</a></li>
-  <li><a href="privacy/">سياسة الخصوصية</a></li>
-  <li><a href="about/">من نحن وتواصل معنا</a></li>
-</ul>
-<p class="copy">© 2026 ألعاب الاستراحة (Estraha Company)</p>
+<div data-footer></div>
 </main>
+<script src="shared/site.js"></script>
 <script>
 // زر الدعم: بطاقة أول الألعاب تفتح خيارين. حط رابط PayPal هنا (paypal.me/...). لو فاضي، الخيار يطلع باهت
 const KOFI="https://ko-fi.com/playestraha",PAYPAL="https://paypal.me/INAWVFZ";
