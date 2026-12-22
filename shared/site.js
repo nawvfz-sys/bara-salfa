@@ -5,7 +5,7 @@
    - ما ينحط هنا أي رقم حساب بنكي أو آيبان. */
 (function(){
 const ENTITY={
-  name:"Estraha Company",        // اسم النشاط فقط، بدون أي اسم شخصي
+  name:"Estraha",                // اسم الموقع فقط، بدون أي اسم شخصي
   docLabel:"رقم وثيقة العمل الحر",
   doc:"",                        // رقم وثيقة العمل الحر: فاضي = ما يطلع
   vat:"",                        // فاضي: ما يطلع
@@ -94,7 +94,7 @@ function footer(){
 </footer>`;
 }
 function entityBlock(){
-  const rows=[["الجهة",ENTITY.name],[ENTITY.docLabel,ENTITY.doc],["الرقم الضريبي",ENTITY.vat],["العنوان الوطني",ENTITY.address],["البريد الإلكتروني",ENTITY.email]]
+  const rows=[["الموقع","ألعاب الاستراحة (playestraha.com)"],["التشغيل","عامل حر مستقل بموجب وثيقة عمل حر"],[ENTITY.docLabel,ENTITY.doc],["الرقم الضريبي",ENTITY.vat],["العنوان الوطني",ENTITY.address],["البريد الإلكتروني",ENTITY.email]]
     .filter(r=>r[1]).map(([k,v])=>`<li><b>${esc(k)}</b>${esc(v)}</li>`).join("");
   return `<ul class="ent">${rows}</ul><p><button type="button" class="buy" data-contact>أرسل لنا رسالة</button></p>`;
 }
