@@ -16,7 +16,7 @@
   const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const clean=s=>window.Match?Match.clean(s):s;
   const rid=()=>Math.random().toString(36).slice(2,12);
-  const css=`.ch-btn[hidden],.ch-p[hidden]{display:none!important}
+  const css=`.ch-btn[hidden],.ch-p[hidden]{display:none!important}body:has(.dock) .ch-btn{bottom:calc(92px + env(safe-area-inset-bottom))}
 .ch-btn{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;width:58px;height:58px;border-radius:50%;border:0;font-size:27px;background:var(--acc,#e2462f);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer;padding:0}
 .ch-btn i{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#fff;color:#c00;font:800 13px/22px system-ui;font-style:normal;padding:0 5px;box-sizing:border-box}
 .ch-p{position:fixed;left:0;right:0;bottom:0;z-index:9001;max-width:560px;margin:0 auto;height:min(62vh,520px);display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,rgba(0,0,0,.15));border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom)}
