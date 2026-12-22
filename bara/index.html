@@ -156,13 +156,15 @@ function onMsg(sub,m){
     if(m&&st&&m.sid===st.sid)mmHb=Date.now();
     if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
     if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
-    st=m;roomL(m.sid);L.rv=performance.now();clearTimeout(L.joinT);
+    st=m;roomL(m.sid);L.rv=performance.now();clearTimeout(L.joinT);wordSwapped(m.round,m.word);
     if(view==="join"){view="room";ls.set("bs_last",{code,host:false})}
     resync();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
   else if(sub==="hb")mmOnHb(m);
 }
+// لو المضيف غيّر الكلمة بنفس الجولة: كل واحد يشوف دوره ويضغط جاهز من جديد
+function wordSwapped(r,w){const k=r+"."+w;if(L.wk&&L.wk!==k&&L.wk.split(".")[0]===String(r)){delete L.readySent[r];delete L.clueSent[r];L.seen[r]=0}L.wk=k}
 // اللاعب يعيد إرسال اللي ما وصل
 let lastResync=0;
 function resync(){
@@ -216,6 +218,10 @@ window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب",H.code);
   H.round++;H.cat=c;H.word=w;H.inRound=H.players.map(x=>x.pid);H.out=H.inRound[rnd(H.inRound.length)];
   H.ready={};H.votes={};H.clues={};H.guess=null;H.options=[];H.delta={};H.caught=null;H.phase="roles";commit();
 }
+// الكلمة مكررة: كلمة ثانية من نفس الفئة على طول، ونفس الدخيل ونفس رقم الجولة
+function swapWord(s){const all=CATS[s.cat].w.map((_,i)=>i),u=new Set(used[s.cat]||[]);let pool=all.filter(i=>!u.has(i)&&i!==s.word);
+  if(!pool.length)pool=all.filter(i=>i!==s.word);if(!pool.length)return false;
+  const w=pool[rnd(pool.length)];used[s.cat]=[...(used[s.cat]||[]),w];ls.set("bs_used",used);s.word=w;s.wsw=s.round;return true}
 function pickWord(c){
   if(c<0)c=rnd(CATS.length);
   const all=CATS[c].w.map((_,i)=>i),u=new Set(used[c]||[]);let pool=all.filter(i=>!u.has(i));
@@ -329,6 +335,7 @@ function localClick(b,id,d){
   else if(a==="edit"){P.phase="setup";lSave()}
   else if(a==="cat")lStart(+d.c);
   else if(a==="show"){P.shown=true;lSave()}
+  else if(a==="swapW"){if(swapWord(P)){P.i=0;P.shown=false;P.peek=null;toast("غيّرنا الكلمة، مرّروا الجوال من أول واحد")}lSave()}
   else if(a==="hide"){P.shown=false;if(P.peek){P.peek=null}else if(++P.i>=P.inRound.length){P.phase="talk";P.i=0}lSave()}
   else if(a==="peek"){P.peek=d.p;P.shown=false;lSave()}
   else if(a==="peekBack"){P.peek=null;P.shown=false;lSave()}
@@ -363,7 +370,7 @@ ${s.err?`<p class="err">${esc(s.err)}</p>`:""}
 <h2>اللعيبة (${s.players.length})</h2><div class="card"><ul class="list">${s.players.map((x,i)=>`<li><span class="av">${i+1}</span><span class="nm">${esc(x.name)}</span></li>`).join("")}</ul></div>
 ${scoreCard()}<button class="wide" data-l="edit">عدّل الأسماء</button>${s.round?`<button class="wide link" data-l="end">لعبة جديدة من الصفر</button>`:""}<button class="wide link" data-go="home">الرئيسية</button>`}
   if(s.phase==="pass"){const p=s.inRound[s.i],nx=s.inRound[s.i+1];return`${lHeader()}
-${s.shown?lRole(p,nx?`خبّيته، مرّر الجوال لـ ${esc(lName(nx))}`:"خبّيته، الكل شاف دوره"):lAsk(p)}
+${s.shown?lRole(p,nx?`خبّيته، مرّر الجوال لـ ${esc(lName(nx))}`:"خبّيته، الكل شاف دوره")+(p!==s.out?`<button class="wide" data-l="swapW">🔄 غيّر الكلمة لأنها مكررة</button>`:""):lAsk(p)}
 <p class="mute" style="text-align:center">${s.i+1} من ${s.inRound.length}</p>`}
   if(s.phase==="talk"){
     if(s.peek)return`${lHeader()}${s.shown?lRole(s.peek,"خبّيته"):lAsk(s.peek)+`<button class="wide link" data-l="peekBack">رجوع</button>`}`;
@@ -405,7 +412,8 @@ ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(la
 <li>المضيف يختار الفئة، وكل جوال يطلع فيه الكلمة، إلا واحد يطلع له «أنت الدخيل».</li>
 <li>تسولفون جولتين، كل واحد يقول كلمة لها علاقة، وبعدها كل واحد يضغط «جاهز».</li>
 <li>لما الكل يجهز، تصوتون من جوالاتكم على مين الدخيل.</li>
-<li>ينكشف الدخيل، ويحاول يخمن الكلمة من 8 خيارات.</li></ol>
+<li>ينكشف الدخيل، ويحاول يخمن الكلمة من 8 خيارات.</li>
+<li>لو الكلمة مكررة، المضيف يضغط <b>🔄 غيّر الكلمة لأنها مكررة</b> وتجي كلمة ثانية على طول بنفس الجولة.</li></ol>
 <h2 style="margin-top:12px">جوال واحد؟</h2><p>ما عندكم نت كلكم؟ اختاروا «جوال واحد للكل»، اكتبوا أسماءكم، والجوال يدور عليكم: كل واحد يشوف دوره ويخبيه ويمرره للي بعده، وبعدين تصوتون بنفس الجوال.</p>
 <h2 style="margin-top:12px">النقاط</h2>${pointsHtml}</div>`}
 
@@ -448,10 +456,11 @@ function roleCard(){const s=st,isOut=s.out===me.pid;return isOut?`
 function vRoles(){if(st.mm)return mmRoles();const s=st,inr=s.inRound.includes(me.pid),r=s.round,n=s.inRound.filter(p=>s.ready[p]).length;
 if(!inr)return`${header()}<div class="card wait"><div class="big" style="font-size:32px">الجولة بادية</div><p class="mute">بتدخل معهم من الجولة الجاية</p></div>${playersCard()}`;
 const ready=!!s.ready[me.pid]||L.readySent[r];return`${header()}
+${s.wsw===r?`<div class="card wait pop"><b>🔄 المضيف غيّر الكلمة لأنها مكررة</b><p class="mute">شوف دورك مرة ثانية</p></div>`:""}
 ${L.seen[r]==="show"?roleCard():`<div class="card reveal" id="tapShow"><div><div class="big">${L.seen[r]?"اضغط وشوف دورك مرة ثانية":"اضغط وشوف دورك"}</div><p class="mute">تأكد ما أحد يشوف شاشتك</p></div></div>`}
 ${ready?`<div class="card wait"><b>جاهز ✓</b><p class="mute dots">ننتظر الباقين (${n} من ${s.inRound.length})</p></div>`:`<button class="go" id="bReady" ${L.seen[r]?"":"disabled"}>جاهز للتصويت</button><p class="mute" style="text-align:center">سولفوا جولتين، وبعدها كل واحد يضغط جاهز</p>`}
 <h2>مين جاهز</h2>${playersCard(p=>s.ready[p])}
-${isHost?`<button class="wide link" id="bForce">كمّل للتصويت بدون اللي ما جهزوا</button>`:""}`}
+${isHost?`${s.mm?"":`<button class="wide" id="bSwapW">🔄 غيّر الكلمة لأنها مكررة</button>`}<button class="wide link" id="bForce">كمّل للتصويت بدون اللي ما جهزوا</button>`:""}`}
 
 function vVote(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.votes[p]).length,mine=s.votes[me.pid]||L.voteSent[r];
 if(!inr)return`${header()}<div class="card wait"><p class="mute dots">يصوتون الحين</p></div>`;return`${header()}
@@ -520,6 +529,7 @@ app.addEventListener("click",e=>{
   if(id==="bReady"){L.readySent[r]=1;send({k:"ready",r});return render()}
   if(d.vote){L.voteSent[r]=d.vote;send({k:"vote",r,t:d.vote});return render()}
   if(d.guess!=null){L.guessSent[r]=+d.guess;send({k:"guess",r,i:+d.guess});return render()}
+  if(id==="bSwapW"&&isHost&&!H.mm&&H.phase==="roles"){if(swapWord(H)){H.ready={};H.clues={};const r=H.round;delete L.readySent[r];delete L.clueSent[r];L.seen[r]=0}return commit()}
   if(id==="bForce"&&isHost)return forceNext();
   if(id==="bNext"&&isHost){H.phase="pick";return commit()}
   if(id==="bEnd"&&isHost){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";commit();setTimeout(()=>{pub("state",null,true);ls.del("bs_host");ls.del("bs_last");disconnect()},800);return}
