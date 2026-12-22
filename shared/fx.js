@@ -9,16 +9,36 @@ try{if(localStorage.getItem("games_epoch")!==EPOCH){wipe();localStorage.setItem(
 const KEY="games_sound";
 const FX=window.FX={on:localStorage.getItem(KEY)!=="0",view:null,reset:wipe};
 
+/* اسمين متشابهين في نفس الغرفة: الثاني يصير «ريم 2». المضيف يستدعيها لما أحد يدخل أو يغيّر اسمه */
+window.uniqName=(players,pid,name)=>{
+  const key=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase();
+  const taken=n=>players.some(x=>x.pid!==pid&&key(x.name)===key(n));
+  const base=name.slice(0,15).trim(),cur=(players.find(x=>x.pid===pid)||{}).name||"";
+  // اللي أخذ رقم يبقى عليه، عشان اسمه ما يتغير وسط اللعب
+  if(cur.startsWith(base+" ")&&/^\d+$/.test(cur.slice(base.length+1))&&!taken(cur))return cur;
+  if(!taken(name))return name;
+  let i=2;while(taken(base+" "+i))i++;return base+" "+i;
+};
+
 /* إحصائيات الزوار (GoatCounter): بدون كوكيز وبدون بيانات شخصية. غيّر الرمز هنا لو تغيّر الحساب */
 const GC="nawvfz";
 const gcq=[];
 FX.track=(name,once)=>{
   try{if(once){const k="gc_"+name+"_"+once;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}}catch(e){}
-  gcq.push(name);gcFlush();gaEvent(name);
+  gcq.push(nth(name));gcFlush();gaEvent(name);
 };
+/* GoatCounter يحسب نفس الاسم مرة وحدة لكل زيارة (حوالي 8 ساعات). عشان نعد الغرف نفسها، الغرفة الثانية من نفس الجهاز
+   تنرسل باسم «… (2)» والثالثة «… (3)» لين 20. مجموعها = عدد الغرف */
+const NTH=/ · (غرفة جديدة|أونلاين: غرفة جديدة|أونلاين: بدأ اللعب|جَمعة جديدة)$/;
+function nth(name){
+  if(!NTH.test(name))return name;
+  try{const o=JSON.parse(localStorage.getItem("gc_nth")||"{}"),now=Date.now(),v=o[name]&&now-o[name].t<8*36e5?o[name]:{n:0,t:now};
+    v.n++;o[name]=v;localStorage.setItem("gc_nth",JSON.stringify(o));return v.n>1?name+" ("+Math.min(v.n,20)+")":name}catch(e){return name}
+}
 /* Google Analytics (GA4): نفس الأحداث بأسماء إنجليزية، واسم اللعبة في game */
 const GA="G-1BFHVRN0KE"; /* خاصية «Estraha (playestraha.com)» في حساب Robez */
-const GA_EV={"غرفة جديدة":"room_created","لاعب دخل غرفة":"player_joined","بدأ اللعب":"game_started"};
+const GA_EV={"غرفة جديدة":"room_created","لاعب دخل غرفة":"player_joined","بدأ اللعب":"game_started",
+  "بحث عن لاعبين":"online_search","أونلاين: لقى ناس":"online_matched","أونلاين: غرفة جديدة":"online_room_created","أونلاين: بدأ اللعب":"online_game_started","أونلاين: اندمج":"online_room_merged"};
 function gaEvent(name){try{if(!window.gtag)return;const [g,e]=String(name).split(" · ");
   if(e&&GA_EV[e])gtag("event",GA_EV[e],{game:g});else gtag("event",String(name).replace(/[^a-z0-9_]/gi,"_").slice(0,40)||"event")}catch(e){}}
 function gcFlush(){const g=window.goatcounter;if(!g||!g.count)return;

@@ -139,6 +139,8 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
 <script src="../shared/party.js"></script>
+<script src="../shared/live.js"></script>
+<script src="../shared/match.js"></script>
 <script src="../shared/chat.js"></script>
 <script>
 {
@@ -1243,11 +1245,14 @@ function onNet(){
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name,j:L.joining?1:0})}
 function onMsg(sub,m){
+  window.Live&&Live.recv(sub,m);if(sub==="lv")return;
   if(sub==="state"){
-    if(isHost)return;
+    if(isHost){if(m&&H&&H.mm&&m.sid===H.sid&&m.host!==me.pid&&(m.seq>H.seq||(m.seq===H.seq&&m.host<me.pid)))mmDemote();else return}
+    if(m&&st&&m.sid===st.sid)mmHb=Date.now();
     if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
     if(st&&m.sid===st.sid&&m.seq<st.seq)return;
-    if(st&&m.sid===st.sid&&m.seq===st.seq){st.left=m.left;recvAt=performance.now();return}
+    // نفس الحالة بوقت أحدث (بعد تحديث الصفحة تجينا أول نسخة محفوظة وقتها قديم): ناخذ الأقل، لأن القديم دايم يبين وقت أكثر
+    if(st&&m.sid===st.sid&&m.seq===st.seq&&!isHost){const k=st.left?"left":"nxl";if(k&&m[k]&&!st.paused&&m[k]<st[k]-(performance.now()-recvAt)){st.left=m.left;st.nxl=m.nxl;recvAt=performance.now()}return}
     st=m;recvAt=performance.now();clearTimeout(L.joinT);
     const inRoom=m.players.some(x=>x.pid===me.pid);
     if(inRoom)L.joining=false;
@@ -1256,6 +1261,7 @@ function onMsg(sub,m){
     afterState();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
+  else if(sub==="hb")mmOnHb(m);
 }
 // أصوات واهتزاز حسب اللي صار
 function afterState(){
@@ -1285,7 +1291,7 @@ function newHost(name){
      players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},out:[],scores:{},order:[],turn:0,board:[],cur:null,arm:0,aids:{},last:null,deadline:0,left:0,paused:0};
 }
 function newTV(){newHost("الليدر");H.tv=1;H.set.judge=1;fixTeams();window.FX&&FX.track(GAME+" · شاشة وحدة")}
-function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;pub("state",H,true)}
+function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;if(st===H)recvAt=performance.now();pub("state",H,true)}
 function commit(){window.Party&&Party.fix(H,"sitmiya");H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();ls.set("b6_host",H);ls.set("b6_last",{code,host:true,t:Date.now()});afterState();render()}
 const teamOf=(s,p)=>{const x=s.players.find(y=>y.pid===p);return x&&x.team>=0?x.team:null};
 const myTeam=()=>st?teamOf(st,me.pid):null;
@@ -1298,8 +1304,9 @@ const idle=()=>H.phase==="lobby"||H.phase==="over";
 
 function hostAct(a){
   if(!H)return;const p=a.pid;
+  {const r=window.Match&&H.mm?(Match.nextAct(H,a)||Match.lobbyAct(H,a)):null;if(r==="commit")return commit();if(r==="ok")return}
   if(a.k==="hello"){
-    const name=String(a.name||"").trim().slice(0,18)||"لاعب",ex=H.players.find(x=>x.pid===p);
+    const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18),"name")||"لاعب"),ex=H.players.find(x=>x.pid===p);
     if(H.out.includes(p)){if(!a.j)return pubState();H.out=H.out.filter(x=>x!==p)}
     if(ex){if(ex.name===name)return pubState();ex.name=name}
     else{if(H.players.length>=20)return;let t=smallestTeam();
@@ -1312,8 +1319,16 @@ function hostAct(a){
     if(!x||isJudge(p)||!(t>=0&&t<H.set.teams)||x.team===t)return;x.team=t;return commit();
   }
   if(a.k==="leave"){if(p===H.host||!H.players.some(x=>x.pid===p))return;H.players=H.players.filter(x=>x.pid!==p);return commit()}
-  // حركات صاحب الدور (والمضيف يقدر يسويها عن أي فريق)
-  if(p!==H.host&&(!H.order.length||teamOf(H,p)!==turnTeam(H)))return;
+  if(a.k==="ans"&&H.mm){
+    const c=H.cur;if(H.phase!=="play"||!c||+a.n!==doneN(H)||+a.sg!==c.stage||teamOf(H,p)!==answering(H))return;
+    const t=mc(String(a.t||"").trim().slice(0,40));if(!t)return;const qq=QB[c.q];
+    const ok=ansOk(t,qq.a)||(qq.alt?String(qq.alt).split(/[،,]/).some(x=>x.trim()&&ansOk(t,x.trim())):false);
+    (c.tries=c.tries||[]).push({p,t,ok:ok?1:0,sg:c.stage});
+    if(ok){c.who=p;return award(answering(H))}
+    return nextStage();
+  }
+  // حركات صاحب الدور (والمضيف يقدر يسويها عن أي فريق، إلا باللعب العشوائي)
+  if((p!==H.host||H.mm)&&(!H.order.length||teamOf(H,p)!==turnTeam(H)))return;
   if(+a.n!==doneN(H))return;
   const aid=H.aids[turnTeam(H)];
   if(a.k==="pick"){
@@ -1375,6 +1390,78 @@ function cancelQ(){const c=H.cur,own=turnTeam(H);const q=spare(H.board[c.b].c,c.
   if(c.dbl)H.aids[own].d=1;if(c.hint)H.aids[own].h=1;if(c.sw)H.aids[own].s=1;H.cur=null;H.phase="board";H.deadline=0;H.paused=0;commit()}
 setInterval(()=>{if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline)nextStage()},300);
 
+// تصحيح الجواب المكتوب: نقارن بعد ما نوحد الحروف، ونسمح بغلطة إملائية بسيطة
+function jn(s){return String(s||"").toLowerCase().replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d))
+  .replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+  .replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean).map(w=>w.length>3&&w.startsWith("ال")?w.slice(2):w.length>4&&w.startsWith("وال")?w.slice(3):w).join(" ")
+  .replace(/(احد|اثنا|اثني|اثن) ?عشر/g,m=>m.startsWith("ا"+"حد")?"11":"12").split(" ").map(w=>NUMW[w]||w).join("")}
+const NUMW={واحد:"1",واحده:"1",اثنين:"2",اثنان:"2",ثنتين:"2",ثلاث:"3",ثلاثه:"3",اربع:"4",اربعه:"4",خمس:"5",خمسه:"5",ست:"6",سته:"6",سبع:"7",سبعه:"7",ثمان:"8",ثمانيه:"8",ثماني:"8",تسع:"9",تسعه:"9",عشر:"10",عشره:"10"};
+function jlev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function ansOk(t,a){
+  const g=jn(t),raw=String(t).trim();if(!g&&!raw)return false;if(raw===String(a).trim())return true;
+  const main=String(a).replace(/\(.*?\)/g," ");
+  const opts=[a,main,...main.split(/[،,\/]|\sأو\s|\sاو\s/)].map(jn).filter(Boolean);
+  for(const o of opts){if(g===o)return true;if(/\d/.test(g+o))continue;if(o.length>=4&&g.length>=3&&Math.abs(o.length-g.length)<=2&&jlev(g,o)<=(o.length>=8?2:1))return true;
+    if(g.length>=3&&o.includes(g)&&g.length>=o.length*.6)return true;if(o.length>=3&&g.includes(o)&&g.length<=o.length+8)return true}
+  // الأرقام: «٣» تكفي لجواب «٣ مرات»
+  const na=(main.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/\d+/g)||[]),nt=(g.match(/\d+/g)||[]);
+  return na.length===1&&nt.length===1&&na[0]===nt[0];
+}
+// ===== لعب مع ناس عشوائيين =====
+// مع العشوائيين الفلتر أشد
+const mc=(s,k)=>window.Match?Match.clean(s,H&&H.mm?k||"text":""):s;
+function mmFind(auto){if(!window.Match)return toast("حدّث الصفحة");Match.find({ns:NS,game:GAME,brokers:BROKERS,name:me.name,auto,onJoin:mmJoin,onHost:mmHost})}
+function mmJoin(c,name){me.name=name;ls.set("b6_me",me);L.rdy=null;enterAsPlayer(c,true)}
+// أول واحد يبحث يفتح لوبي ويصير قائده، ولوبيه يتعلن للي يبحثون بعده
+function mmHost(c,name){me.name=name;ls.set("b6_me",me);
+  newHost(name);code=c;H.code=c;H.mm={min:2,max:8,t:Date.now(),rd:{}};Object.assign(H.set,{teams:2,cats:4,tq:45,ts:20,aid:1,steal:1,judge:0,pick:[]});fixTeams();enterAsHost();mmAdv()}
+function mmAdv(){Match.advertise({ns:NS,brokers:BROKERS,get:()=>isHost&&H&&H.mm?{code:H.code,n:H.players.length,max:H.mm.max,open:H.phase==="lobby",t:H.mm.t}:null,
+  onMerge:c=>{if(!isHost||!H)return;H.phase="ended";commit();pub("state",null,true);ls.del("b6_host");ls.del("b6_last");disconnect();H=null;isHost=false;st=null;L.rdy=null;enterAsPlayer(c,true)}})}
+setInterval(()=>{if(!isHost&&st&&st.mm&&st.phase==="lobby"&&view==="room")pub("act",{k:"rdy",v:L.rdy==null?-1:L.rdy,pid:me.pid})},4000);
+// ===== نقل القيادة بالغرف العشوائية =====
+let mmHb=0,mmBye=0;
+setInterval(()=>{if(isHost&&H&&H.mm&&H.phase!=="ended"&&view==="room")pub("hb",{sid:H.sid,h:me.pid})},3000);
+function mmOnHb(m){if(!m||!st||m.sid!==st.sid||m.h!==st.host)return;if(m.bye)mmBye=Date.now();else mmHb=Date.now()}
+setInterval(()=>{
+  if(isHost||!st||!st.mm||view!=="room"||st.phase==="ended")return;
+  const now=Date.now();if(!mmHb)mmHb=now;
+  const gone=mmBye>=mmHb?now-mmBye+8000:now-mmHb;if(gone<8000)return;
+  const cands=st.players.map(x=>x.pid).filter(p=>p!==st.host);
+  const i=cands.indexOf(me.pid);if(i<0||gone<8000+i*5000)return;
+  mmTake();
+},1000);
+function mmTake(){
+  const old=st.host,el=performance.now()-recvAt,left=x=>Math.max(0,(x||0)-el);
+  H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;undo=null;
+  if(H.deadline)H.deadline=Date.now()+left(H.left);if(H.nextAt)H.nextAt=Date.now()+left(H.nxl);
+  H.players=H.players.filter(x=>x.pid!==old);if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;
+  toast("القائد طلع، وصرت أنت القائد 👑");window.FX&&FX.sound&&FX.sound("good");commit();
+}
+function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("b6_host");ls.set("b6_last",{code,host:false,t:Date.now()});mmHb=Date.now()}
+function mmMove(g,c){Match.unadvertise();ls.del("b6_host");ls.del("b6_last");Match.nextGo(g,c,me.name,true)}
+function mmLeaveHost(){pub("hb",{sid:H.sid,h:me.pid,bye:1});Match.unadvertise();ls.del("b6_host");ls.del("b6_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;go("home")}
+const mmStart=()=>{shuffleTeams();startGame()};
+const mmLobby=()=>{if(!Match.advertising())mmAdv();Match.lobbyTick({H,ids:H.players.map(x=>x.pid),commit,start:mmStart,remove:p=>{H.players=H.players.filter(x=>x.pid!==p)}})};
+const mmBack=()=>{H.phase="lobby";H.board=[];H.cur=null;H.deadline=0;commit()};
+// المضيف يمشّي الغرفة العشوائية لحاله: وقت لاختيار السؤال، وكشف الجواب، والتصويت آخر اللوحة
+const MMP=40000,MMJ=6000;
+setInterval(()=>{
+  if(!isHost||!H||!H.mm||H.phase==="ended")return;const now=Date.now();
+  if(H.phase==="lobby")return mmLobby();
+  if(H.nv)return Match.nextTick({H,ids:H.players.map(x=>x.pid),cur:"sitmiya",commit,again:()=>{if(H.players.length>=2)mmStart();else mmBack()},go:mmMove});
+  if(H.phase==="over"){Match.nextOpen(H);return commit()}
+  // فريق ما بقى فيه أحد: نوزّع الموجودين من جديد
+  if((H.phase==="board"||H.phase==="play")&&H.order.some(t=>!H.players.some(x=>x.team===t))){if(H.players.length<2)return mmBack();shuffleTeams();return commit()}
+  const k=H.phase+"."+doneN(H)+"."+H.turn;
+  if(H.phase==="board"){if(H.mmk!==k){H.mmk=k;H.nextAt=now+MMP;return commit()}
+    // ما اختاروا بالوقت: نختار عنهم سؤال عشوائي
+    if(now>=H.nextAt){H.nextAt=0;const open=[];H.board.forEach((r,b)=>r.s.forEach((x,l)=>{if(!x)open.push([b,l])}));if(!open.length)return;const [b,l]=open[rnd(open.length)];
+      const q=H.board[b].q[l];markUsed(q);H.cur={b,l,q,stage:0,dbl:H.arm,hint:0};if(H.arm){H.aids[turnTeam(H)].d=0;H.arm=0}H.phase="play";H.paused=0;H.last=null;clock(H.set.tq);return commit()}
+    return}
+  if(H.phase==="judge"){if(H.mmk!==k){H.mmk=k;H.nextAt=now+MMJ;return commit()}if(now>=H.nextAt){H.nextAt=0;return award(null)}return}
+  if(H.nextAt){H.nextAt=0;H.mmk=""}
+},500);
+const mmLeft=()=>st&&st.nxl?Math.max(0,st.nxl-(performance.now()-recvAt)):0;
 function hintOf(q){
   const a=EN(QB[q].a).replace(/\(.*?\)/g," ").trim(),num=a.match(/^[-]?(\d(?:[\d.,]*\d)?)/);
   if(num){const n=num[1].replace(/[.,]/g,"").length;if(num[1].includes("."))return`الجواب رقم فيه فاصلة، ويبدأ بـ${num[1][0]}`;return n===1?"الجواب رقم أقل من 10":n===4?`الجواب من 4 أرقام، وأولها ${num[1].slice(0,3)}`:`الجواب رقم من ${n===2?"خانتين":AR(n)+" خانات"}، ويبدأ بـ${num[1][0]}`}
@@ -1430,6 +1517,7 @@ function vHome(){const last=ls.get("b6_last",null),hs=ls.get("b6_host",null);con
 <div class="hero">${logo}<h1>${GAME}</h1><p class="mute">اختاروا الفئة والنقاط، وكل فريق يجاوب بدوره.</p></div>
 <button class="go" id="bTV">📺 شاشة وحدة للكل</button>
 <button class="wide" id="bCreate">سوّ غرفة، أنا المضيف</button>
+<button class="wide" id="bRand">🎲 العب مع ناس عشوائيين</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع ${last.host&&hs.tv?"للعبتك":"لغرفة "+esc(last.code)}</button>`:""}
 <div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}<p class="mute">فيه ${AR(CATS.length)} فئة و${AR(Object.keys(QB).length)} سؤال، وما يتكرر السؤال عند نفس المضيف لين تخلص أسئلة فئته.</p></div>
@@ -1477,9 +1565,9 @@ function playersCard(){const s=st;if(s.tv)return"";const row=x=>`<li><span class
  return`<div class="card"><h2>اللعيبة (${AR(s.players.length)})</h2>${judge.length?`<ul class="list">${judge.map(row).join("")}</ul>`:""}${TEAMS.slice(0,s.set.teams).map((t,i)=>{const ps=s.players.filter(x=>x.team===i);return`<p style="margin:10px 0 2px;font-weight:800;color:${t.c}">فريق ${t.n} (${AR(ps.length)})</p><ul class="list">${ps.map(row).join("")||'<li class="mute">ما فيه أحد</li>'}</ul>`}).join("")}
 ${isHost?`<button class="wide" id="bShuf">وزّع الفرق عشوائي</button><p class="hint" style="margin:10px 0 0">اللي ما عنده جوال يلعب عادي مع فريقه. يكفي واحد من كل فريق يدخل بالكود.</p>`:""}</div>`}
 
-function hostEnd(){return isHost?`<button class="wide link" id="bEnd">${st&&st.tv?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
+function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">${st&&st.tv?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
-function vLobby(){const s=st;return`${header()}
+function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st;return`${header()}
 ${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p style="margin-bottom:0">اعرض الشاشة على التلفزيون، وقسّموا نفسكم فرق، واختاروا الفئات.</p></div><button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
 <button class="go" id="bStart">ابدأ اللعب</button>`:`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 ${teamPicker()}${playersCard()}${isHost&&!s.tv?settingsCard():""}
@@ -1492,12 +1580,12 @@ function boardHtml(can){const s=st;return`<div class="board${s.board.length%4?s.
   if(x)return`<span class="tile done ${x==="x"?"":"won"}" ${x==="x"?"":`style="background:${tCol(+x[1])}"`}>${x==="x"?"—":"✓"}</span>`;
   return`<button class="tile v${l>>1}" data-pick="${b}.${l}" ${can?"":"disabled"} aria-label="${esc(c.n)} ${AR(v)}">${AR(v)}</button>`}).join("")}</div></section>`}).join("")}</div>`}
 
-function vBoard(){const s=st,t=turnTeam(s),mine=myTeam()===t,can=mine||isHost,a=s.aids[t]||{};
+function vBoard(){const s=st,t=turnTeam(s),mine=myTeam()===t,can=mine||(isHost&&!s.mm),a=s.aids[t]||{};
  return`${header()}${scoreBar()}<div class="strip">${lastMsg()}
-<div class="turnbar pop" style="background:${tCol(t)}">${mine?"دور فريقك! اختاروا سؤال":"الدور على "+esc(tName(t))}${isHost&&!mine&&!s.tv?`<small>لو ما عندهم جوال، اختار عنهم</small>`:""}</div>
+<div class="turnbar pop" style="background:${tCol(t)}">${mine?"دور فريقك! اختاروا سؤال":"الدور على "+esc(tName(t))}${s.mm&&mmLeft()?`<small>باقي ${Match.cd(mmLeft())} ثانية، وبعدها نختار عنكم</small>`:""}${isHost&&!mine&&!s.tv&&!s.mm?`<small>لو ما عندهم جوال، اختار عنهم</small>`:""}</div>
 ${s.set.aid&&(a.d||s.arm)&&(can||s.arm)?`<button class="wide aid ${s.arm?"on":""}" id="bDbl" ${can?"":"disabled"} aria-pressed="${!!s.arm}">✌️ ${s.arm?"السؤال الجاي دبل! الصح بالضعف والغلط يخصم":"دبّلها قبل تختارون"}</button>`:""}</div>
 ${s.last?repHtml(s.last.q,s.last.l):""}${boardHtml(can)}
-${isHost?`${undo?`<button class="wide" id="bUndo">↩ غلطت بالحكم، رجّعني</button>`:""}${adjustCard()}`:""}${hostEnd()}`}
+${isHost&&!s.mm?`${undo?`<button class="wide" id="bUndo">↩ غلطت بالحكم، رجّعني</button>`:""}${adjustCard()}`:""}${hostEnd()}`}
 
 function adjustCard(){const s=st;return`<details class="card"><summary>تعديل النقاط يدويًا</summary>${s.order.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}: <bdi dir="ltr">${sgn(s.scores[t]||0)}</bdi></span><button data-adj="${t}" data-v="-100">−100</button><button data-adj="${t}" data-v="100">+100</button></div>`).join("")}</details>`}
 
@@ -1507,35 +1595,41 @@ function qCard(showAns){const s=st,c=s.cur,qq=QB[c.q],cat=CAT[qq.c];
 <div class="q">${esc(qq.q)}</div>${c.hint&&!showAns?`<div class="msg info">💡 ${esc(hintOf(c.q))}</div>`:""}${showAns?`<div class="ans pop"><bdi>${esc(qq.a)}</bdi></div>${qq.alt?`<p class="mute" style="text-align:center;margin:4px 0 0">ينقبل بعد: ${esc(qq.alt)}</p>`:""}`:""}
 ${s.phase==="play"&&(s.left||s.paused)?`<div class="turn" style="margin-top:6px"><span class="mute">${c.stage?"الفرصة الثانية":"وقت الجواب"}</span><span class="timer" id="tm"></span></div><div class="tbar"><i id="tb"></i></div>`:""}</div>`}
 
-function vPlay(){const s=st,c=s.cur,t=answering(s),mine=myTeam()===t,can=mine||isHost,a=s.aids[turnTeam(s)]||{},more=c.stage<lastStage(s);
+function vPlay(){const s=st,c=s.cur,t=answering(s),mine=myTeam()===t,can=(myTeam()===turnTeam(s))||(isHost&&!s.mm),a=s.aids[turnTeam(s)]||{},more=c.stage<lastStage(s);
  const nx=s.order[(s.turn+c.stage+1)%s.order.length];
  return`${header()}${scoreBar()}
 <div class="turnbar pop" style="background:${tCol(t)}">${c.stage?`الفرصة الثانية: ${esc(tName(t))}`:mine?"دور فريقك، تشاوروا وجاوبوا":esc(tName(t))+" يجاوب"}${c.stage?`<small>لو الجواب اللي قبل غلط وجوابكم صح: ${AR(VAL[c.l])}</small>`:""}</div>
 ${qCard(false)}${c.dup&&!c.stage?`<div class="msg info pop">🔄 المضيف غيّر السؤال لأنه مكرر</div>`:""}${s.paused?`<div class="msg info">⏸ المؤقت واقف</div>`:""}
 ${s.set.aid&&!c.stage&&can&&(a.h&&!c.hint||a.s)?`<div class="aidrow">${a.h&&!c.hint?`<button id="bHint">💡 تلميح</button>`:""}${a.s?`<button id="bSwap">🔄 بدّل السؤال</button>`:""}</div>`:""}
-${isHost?`${s.set.judge&&!s.tv?`<div class="card" style="padding:12px"><div class="mute">الجواب (عندك بس)</div><div class="big" style="font-size:28px;color:#1f9d55"><bdi>${esc(QB[c.q].a)}</bdi></div></div>`:""}
+${s.mm?mmAns(mine):isHost?`${s.set.judge&&!s.tv?`<div class="card" style="padding:12px"><div class="mute">الجواب (عندك بس)</div><div class="big" style="font-size:28px;color:#1f9d55"><bdi>${esc(QB[c.q].a)}</bdi></div></div>`:""}
 ${more?`<button class="go" id="bStage">جاوبوا؟ الفرصة لـ${esc(tName(nx))}</button><button class="wide" id="bReveal">اكشف الجواب</button>`:`<button class="go" id="bReveal">اكشف الجواب</button>`}
 <div class="aidrow">${s.deadline||s.paused?`<button id="bPause">${s.paused?"▶ كمّل المؤقت":"⏸ وقّف المؤقت"}</button>`:""}<button id="bCancel">رجوع للوحة بدون احتساب</button></div><button class="wide" id="bDupQ">🔄 غيّر السؤال لأنه مكرر</button>`
  :`<p class="mute" style="text-align:center">قولوا جوابكم بصوت عالي، و${esc(nameOf(s.host))} يكشف الجواب</p>`}${hostEnd()}`}
 
+// باللعب العشوائي الفريق يكتب جوابه، والموقع يصححه
+function triesHtml(){const c=st.cur;if(!c||!c.tries||!c.tries.length)return"";return`<div class="card" style="padding:10px 14px"><ul class="list">${c.tries.map(x=>`<li><span class="nm" style="color:${tCol(teamOf(st,x.p))}">${esc(nameOf(x.p))}</span><span>«${esc(x.t)}» ${x.ok?"✅":"❌"}</span></li>`).join("")}</ul></div>`}
+function mmAns(mine){const s=st,c=s.cur,k=doneN(s)+"."+c.stage,sent=L.mmSent===k;
+  return`${triesHtml()}${mine?(sent?`<div class="msg info">أرسلتوا جوابكم… ننتظر التصحيح</div>`:`<form id="fMmAns" class="card" style="display:flex;gap:8px;padding:10px"><input id="inMmAns" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="اكتب جواب فريقك" style="flex:1;margin:0"><button class="go" type="submit" style="width:auto;margin:0;padding:0 18px">أرسل</button></form><p class="mute" style="text-align:center;margin:0">تشاوروا بشات «فريقي» 💬 وأول واحد يرسل يحسب عن الفريق</p>`)
+  :`<p class="mute" style="text-align:center">${esc(tName(answering(s)))} يكتب جوابه${c.stage<lastStage(s)?"، ولو غلط الفرصة لكم":""}</p>`}`}
 function vJudge(){const s=st,c=s.cur,own=turnTeam(s),ts=[own];
  for(let i=1;i<=lastStage(s);i++)ts.push(s.order[(s.turn+i)%s.order.length]);
  return`${header()}${scoreBar()}${qCard(true)}${repHtml(c.q,c.l)}
-${isHost?`<div class="card"><h2 style="font-size:24px">مين جاوب صح؟</h2><div class="teams">${ts.map(t=>`<button data-win="${t}" style="background:${tCol(t)}">${esc(TEAMS[t].n)} <bdi dir="ltr">+${AR(t===own?valOf(c):VAL[c.l])}</bdi></button>`).join("")}</div><button class="wide" id="bNobody">محد جاوب صح</button>${c.dbl?`<p class="hint" style="margin:10px 0 0">✌️ دبل: لو ${esc(tName(own))} ما جاوب صح ينخصم منه ${AR(VAL[c.l])}.</p>`:""}</div>`:`<p class="mute dots" style="text-align:center">${esc(nameOf(s.host))} يحسب النقاط</p>`}${hostEnd()}`}
+${s.mm?`${triesHtml()}<p class="mute" style="text-align:center">محد جاوب صح. نرجع للوحة بعد ${Match.cd(mmLeft())} ثانية</p>`:isHost?`<div class="card"><h2 style="font-size:24px">مين جاوب صح؟</h2><div class="teams">${ts.map(t=>`<button data-win="${t}" style="background:${tCol(t)}">${esc(TEAMS[t].n)} <bdi dir="ltr">+${AR(t===own?valOf(c):VAL[c.l])}</bdi></button>`).join("")}</div><button class="wide" id="bNobody">محد جاوب صح</button>${c.dbl?`<p class="hint" style="margin:10px 0 0">✌️ دبل: لو ${esc(tName(own))} ما جاوب صح ينخصم منه ${AR(VAL[c.l])}.</p>`:""}</div>`:`<p class="mute dots" style="text-align:center">${esc(nameOf(s.host))} يحسب النقاط</p>`}${hostEnd()}`}
 
 function vOver(){const s=st,rows=s.order.map(t=>[t,s.scores[t]||0]).sort((a,b)=>b[1]-a[1]),top=rows[0][1],win=rows.filter(r=>r[1]===top),mt=myTeam(),tie=win.length>1;
  return`${header()}<div class="card" style="text-align:center"><div style="font-size:54px">🏆</div><div class="win" style="color:${tie?"var(--ink)":tCol(win[0][0])}">${tie?"تعادل!":"فاز "+esc(tName(win[0][0]))}</div>${!tie&&mt===win[0][0]?'<p class="mute">مبروك عليكم 🎉</p>':""}</div>
 ${lastMsg()}${s.last?repHtml(s.last.q,s.last.l):""}
 <div class="card"><h2>النتيجة</h2><ul class="list">${rows.map(([t,v])=>`<li><span class="av" style="background:${tCol(t)}">${AR(rows.findIndex(r=>r[1]===v)+1)}</span><span class="nm">${esc(tName(t))}${t===mt?'<span class="you">فريقك</span>':""}</span><span class="pts" dir="ltr">${sgn(v)}</span></li>`).join("")}</ul></div>
-${isHost?`<button class="go" id="bStart">لوحة جديدة بنفس الإعدادات</button><button class="wide" id="bLobby">غيّر الفئات والإعدادات</button>${undo?`<button class="wide" id="bUndo">↩ غلطت بالحكم، رجّعني</button>`:""}`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ لوحة جديدة</p>`}
+${s.mm?"":isHost?`<button class="go" id="bStart">لوحة جديدة بنفس الإعدادات</button><button class="wide" id="bLobby">غيّر الفئات والإعدادات</button>${undo?`<button class="wide" id="bUndo">↩ غلطت بالحكم، رجّعني</button>`:""}`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ لوحة جديدة</p>`}
 ${boardHtml(false)}${hostEnd()}`}
 
-function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت اللعبة</div><p class="mute">شكرا على اللعب</p></div><button class="go" data-go="home">الرئيسية</button>`}
+function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت اللعبة</div><p class="mute">شكرا على اللعب</p></div>${st&&st.mm?`<button class="go" id="bRand">🎲 دوّر على لوبي ثاني</button>`:""}<button class="${st&&st.mm?"wide":"go"}" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
   if(!isHost&&!st.players.some(x=>x.pid===me.pid)&&st.phase!=="ended")return`${header()}<div class="card wait"><p class="mute dots">ندخلك الغرفة</p></div>`;
-  return({lobby:vLobby,board:vBoard,play:vPlay,judge:vJudge,over:vOver,ended:vEnded}[st.phase]||vLobby)();
+  const v=({lobby:vLobby,board:vBoard,play:vPlay,judge:vJudge,over:vOver,ended:vEnded}[st.phase]||vLobby)();
+  return st.mm&&st.nv&&window.Match&&st.phase!=="ended"?v.replace(header(),header()+Match.nextHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft(),cur:"sitmiya",name:me.name})):v;
 }
 let beep=0;
 function tick(){if(!st||view!=="room"||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;
@@ -1570,6 +1664,7 @@ function enterAsPlayer(c,fresh){window.FX&&FX.track(GAME+" · لاعب دخل غ
 }
 
 app.addEventListener("submit",e=>{e.preventDefault();
+  if(e.target.id==="fMmAns"&&st&&st.cur){const t=$("inMmAns").value.trim();if(!t)return;L.mmSent=doneN(st)+"."+st.cur.stage;send({k:"ans",t,n:doneN(st),sg:st.cur.stage});window.FX&&FX.sound&&FX.sound("tick");return render()}
   if(e.target.id==="fCreate"){const n=$("inName").value.trim().slice(0,18);if(!n)return;me.name=n;ls.set("b6_me",me);newHost(n);enterAsHost()}
   if(e.target.id==="fJoin"){const c=$("inCode").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,""),n=$("inName").value.trim().slice(0,18);if(c.length!==5){L.err="الكود 5 أرقام";code=c;return render()}if(!n)return;me.name=n;ls.set("b6_me",me);enterAsPlayer(c,true)}
 });
@@ -1582,7 +1677,11 @@ app.addEventListener("click",e=>{
   if(id==="bJoin"){code=null;return go("join")}
   if(id==="bResume"){const last=ls.get("b6_last",null);if(!last)return;if(last.host){H=ls.get("b6_host",null);if(!H||H.v!==2)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code,true)}return}
   if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب ${GAME}، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
+  if(id==="bRand")return mmFind();
   if(!st)return;
+  if(id==="bLeave"&&isHost&&H&&H.mm)return sure(b)&&mmLeaveHost();
+  if(d.nv&&st.nv&&!st.nv.go){send({k:"nv",g:d.nv});window.FX&&FX.sound&&FX.sound("tick");return}
+  if(d.mmrdy!=null&&st.mm&&!isHost){L.rdy=+d.mmrdy;send({k:"rdy",v:L.rdy});window.FX&&FX.sound&&FX.sound("tick");return}
   if(d.repo!=null){repOpen=d.repo||null;return render()}
   if(d.rep)return sendRep(d.q,+d.l,d.rep);
   if(d.team!=null)return send({k:"team",t:+d.team});
@@ -1592,6 +1691,7 @@ app.addEventListener("click",e=>{
   if(id==="bHint")return send({k:"hint",n});
   if(id==="bSwap")return send({k:"swap",n});
   if(!isHost)return(id==="bLeave"&&sure(b)?leave():undefined);
+  if(H&&H.mm)return;
   // أزرار المضيف
   if(d.kick){H.players=H.players.filter(x=>x.pid!==d.kick);H.out.push(d.kick);return commit()}
   if(d.move){const x=H.players.find(y=>y.pid===d.move);if(!x||x.team<0)return;x.team=(x.team+1)%H.set.teams;return commit()}
@@ -1617,7 +1717,7 @@ app.addEventListener("click",e=>{
 function leave(){send({k:"leave"});ls.del("b6_last");st=null;go("home");setTimeout(()=>{if(view==="home")disconnect()},500)}
 
 // الشات
-window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>st?teamOf(st,me.pid):null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&!st.tv&&st.phase!=="ended",room:()=>view==="room"?code||"":""});
+window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>st?teamOf(st,me.pid):null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&!st.tv&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"sitmiya",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
 
 // البداية
 // جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
@@ -1630,7 +1730,13 @@ else{const last=ls.get("b6_last",null),hs=ls.get("b6_host",null);
   if(last&&last.host&&hs&&hs.v===2&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}
   else if(last&&!last.host&&me.name)enterAsPlayer(last.code);
   else render()}
+// جاي من تصويت «وش نلعب الحين؟»: القائد يفتح الغرفة بالكود، والباقين يدخلونها جاهزين
+if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,5),nm=(Q.get("nm")||me.name||"").slice(0,20),h=Q.get("mmh")==="1";history.replaceState(null,"",location.pathname);
+  if(c&&nm){if(h)setTimeout(()=>mmHost(c,nm),100);else setTimeout(()=>{mmJoin(c,nm);L.rdy=1;setTimeout(()=>{if(!st&&view==="room")mmFind(true)},15000)},1800)}}
+// جاي من فلتر «العب أونلاين» بالرئيسية: نبدأ البحث على طول
+if(Q.get("rand")==="1"){history.replaceState(null,"",location.pathname+location.hash);if(view==="home"&&window.Match)setTimeout(()=>mmFind(!!me.name),250)}
 window.__b6={CATS,QB,hintOf};
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.tv});
 }
 </script>
 </body>

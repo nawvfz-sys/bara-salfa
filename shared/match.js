@@ -11,7 +11,11 @@
    Match.lobbyAct(H, a)   بداية hostAct: يرجع "commit" أو "ok" أو null
    Match.lobbyTick({H, ids, commit, start, remove})   كل ثانية عند المضيف وهو باللوبي
    Match.lobbyHtml({s, me, isHost, nameOf, ms})        كرت اللوبي
-   Match.clean(text) / Match.bad(text) / Match.cd(ms)
+   Match.clean(text,lvl) / Match.bad(text,lvl) / Match.cd(ms)
+     lvl: فاضي = غرف الأصحاب (الفلتر الأساسي). "text" و"name" = اللعب العشوائي، أشد: يمسك السب الخفيف والأرقام والروابط والحسابات.
+     clean(اسم,"name") يرجع فاضي لو الاسم ما ينفع
+   Match.nextOpen(H) / nextAct(H,a) / nextTick({H,ids,cur,commit,again,go}) / nextHtml({s,me,isHost,nameOf,ms,cur,name}) / nextGo(g,code,name,host)
+     تصويت «وش نلعب بعدها؟» لما تخلص اللعبة، والقروب كله ينتقل للعبة اللي فازت
 */
 (function(){
   // ===== فلتر الكلمات =====
@@ -33,6 +37,44 @@
     return RF.some(r=>f.includes(r))};
   function bad(s){s=String(s||"");if(s.split(/\s+/).some(badWord))return true;const all=fold(s);return RF.some(r=>all.includes(r))}
   function clean(s){s=String(s||"");if(!bad(s))return s;const out=s.split(/(\s+)/).map(w=>/\s/.test(w)||!badWord(w)?w:"•••").join("");return bad(out)?"•••":out}
+
+  // ===== الفلتر الأشد: بس في اللعب مع ناس عشوائيين =====
+  const INS=["غبي","غبيه","اغبياء","غبيين","سافل","سافله","نذل","نذله","خسيس","خسيسه","وسخ","وسخه","قذر","قذره","تافه","تافهه","متخلف","متخلفه","منحط","واطي","زق","زقه","كلزق","كلتبن","عبيط","بهيمه","بهايم","حيوانه","كسم","كسمها",
+    "kalb","kalba","klb","7mar","7imar","hmar","himar","ghabi","ghbi","8abi","7ayawan","7aywan","hayawan","teez","tiz","6eez","kos","kuss","kosomk","kosomak","ksomk","kosomik","zebi","zbi","sharmoota","sharmota","sharmuta","sharmouta","4armoo6a","gahba","qahba","q7ba","ga7ba","9a7ba","manyak","manyook","mnyok","khawal","a7a","5ara","khara","idiot","stupid","moron","retard","dumbass"].map(fold);
+  // أسماء حيوانات: عادية كجواب أو كلمة باللعب، وتنمنع كاسم لاعب أو لو انقالت لأحد («يا حمار»، «انت كلب»)
+  const ANI=["كلب","كلبه","كلاب","حمار","حماره","حمير","حيوان","خنزير","خنزيره","خنازير","تيس","بقره","ثور","قرد","قرده","جحش","dog","donkey","pig","monkey"].map(fold);
+  const CALL=new Set(["يا","انت","انتي","انته","انتا","انتو","انتم","انتوا","ولد","ابن","بنت","وجه","ya","enta","inta","ent","enti","you","u","ur"].map(fold));
+  const INSF=new Set(INS),ANIF=new Set(ANI),MANY=[...INSF,...ANIF,...WF,...RF].filter(w=>w.length>=3&&/^[\u0621-\u064A]+$/.test(w));
+  const strip=f=>{const o=[f];for(const p of["ال","يا","وال","و","يال"])if(f.startsWith(p)&&f.length-p.length>1)o.push(f.slice(p.length));return o};
+  // «ق7بة» و«حم*ر»: رقم أو رمز مكان حرف عربي
+  function masked(w){
+    const x=String(w).replace(/[\u064B-\u065F\u0640]/g,"");if(!/[\u0621-\u064A].*[0-9*#@$_]|[0-9*#@$_].*[\u0621-\u064A]/.test(x)||(x.match(/[\u0621-\u064A]/g)||[]).length<2)return null;
+    const parts=x.split(/[0-9*#@$_]+/).map(fold);const inner=parts.length>1&&parts[0]&&parts[parts.length-1];if(!inner)return null;
+    const re=new RegExp("^(?:ال|يا|و)?"+parts.join("[\\u0621-\\u064A]?")+"$");return MANY.find(m=>re.test(m))||null}
+  function hit(w,call,name){
+    const v=strip(fold(w));if(!v[0])return false;
+    if(v.some(f=>INSF.has(f)))return true;
+    if(v.some(f=>ANIF.has(f))&&(name||call||/^يا/.test(v[0])))return true;
+    const m=masked(w);return!!m}
+  const LINK=/(?:https?:\/\/|www\.)\S+|[a-z0-9-]+\s?\.\s?(?:com|net|org|io|me|gg|sa|app|link|tv|ly|xyz|site|online|live)(?![a-z0-9])\S*/gi;
+  const HANDLE=/@[\p{L}\p{N}_.]{3,}|(?:سنابي|سنابتي|انستقرامي|انستاي|حسابي|تليجرامي|تيليجرامي|سناب|انستا|انستقرام|snap|snapchat|insta|instagram|telegram|discord|ديسكورد|تيليجرام|تلجرام)\s*[:=]?\s*(?=[a-z0-9._-]*[0-9._-])[a-z0-9._-]{4,}|(?:سنابي|حسابي|انستقرامي|my snap|my insta)\s*[:=]?\s*[a-z][a-z0-9._-]{3,}/giu;
+  const LAT=s=>s.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const PHONE=/\+?\d(?:[\s.\-_()،,]*\d){7,}/g;
+  function hard(s,name){
+    let t=LAT(String(s||"")).replace(LINK,"•••").replace(HANDLE,"•••").replace(PHONE,"•••");
+    if(name&&t.replace(/\D/g,"").length>5)return"•••";
+    // حروف متفرقة: «ك ل ب»
+    t=t.replace(/(^|[^\p{L}\p{N}])([\p{L}\p{N}](?:[\s.\-_*،,]+[\p{L}\p{N}](?![\p{L}\p{N}])){2,})/gu,(m,b,w)=>{const j=w.replace(/[^\p{L}\p{N}]/gu,"");return badWord(j)||hit(j,true,true)?b+"•••":m});
+    const a=t.split(/(\s+)/);let prev="";
+    for(let i=0;i<a.length;i++){const w=a[i];if(!w||/^\s+$/.test(w))continue;const f=fold(w);
+      if(hit(w,CALL.has(prev),name)||prev==="كل"&&(f==="تبن"||f==="زق")||prev==="اقتل"&&f==="نفسك")a[i]="•••";
+      prev=f}
+    return a.join("")}
+  const isBad=(s,lvl)=>bad(s)||!!lvl&&hard(s,lvl==="name").includes("•••")&&!String(s).includes("•••");
+  function filter(s,lvl){
+    if(!lvl)return clean(s);
+    if(lvl==="name")return isBad(s,"name")?"":String(s||"");
+    const h=hard(clean(s));return h.includes("•••")?h:clean(s)}
 
   // ===== عداد تنازلي =====
   function cd(ms){return`<b data-mmend="${Date.now()+Math.max(0,ms)}">${Math.ceil(Math.max(0,ms)/1000)}</b>`}
@@ -74,6 +116,16 @@
   }
   const okAd=m=>/^\d{5}$/.test(m.code)&&typeof m.n==="number"&&typeof m.max==="number"&&typeof m.t==="number";
 
+  // ===== إحصائيات الأونلاين (GoatCounter)، للتقرير اليومي =====
+  // «بحث عن لاعبين» كل ما أحد يدوّر، و«أونلاين: لقى ناس» مرة لكل بحث أول ما يصير معه أحد باللوبي. الفرق بينهم = اللي ما لقوا.
+  // «أونلاين: غرفة جديدة» و«أونلاين: بدأ اللعب» مرة لكل غرفة، و«أونلاين: اندمج» لو غرفة فاضية انضمت لثانية.
+  const seg=location.pathname.replace(/\/index\.html$/,"/").split("/").filter(Boolean).pop()||"";
+  const gname=()=>seg==="top10"?"توب ١٠":(NG.find(x=>x.id===seg)||{}).n||seg;
+  const stat=(e,once)=>{try{window.FX&&FX.track&&FX.track(gname()+" · "+e,once)}catch(x){}};
+  const SK="mm_searching";
+  const searching=on=>{try{if(on)sessionStorage.setItem(SK,seg);else sessionStorage.removeItem(SK)}catch(x){}};
+  function statFound(){try{if(sessionStorage.getItem(SK)!==seg)return}catch(x){return}searching(false);stat("أونلاين: لقى ناس")}
+
   // ===== البحث: ندور لوبي مفتوح، ولو ما فيه نفتح واحد =====
   let cur=null;
   function find(o){
@@ -89,7 +141,7 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
 <button class="mm-go" type="submit">ابحث عن لاعبين</button><button class="mm-x" type="button" data-mmx>إلغاء</button></form>`;
       const inp=ov.querySelector("#mmName");if(!o.name)setTimeout(()=>inp.focus(),50);
       ov.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const n=inp.value.trim().slice(0,18);if(!n)return;
-        if(bad(n))return askName("اختار اسم ثاني، هذا الاسم ما ينفع");o.name=n;search()});
+        if(isBad(n,"name"))return askName("اختار اسم ثاني، هذا الاسم ما ينفع");o.name=n;search()});
       ov.querySelector("[data-mmx]").addEventListener("click",close);
     }
     function search(){
@@ -98,7 +150,7 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
       S.net=conn(o,(sub,m)=>{if(sub!=="o"||!okAd(m))return;if(m.open)S.ads[m.code]={...m,seen:Date.now()};else delete S.ads[m.code]});
       // نسأل «فيه لوبي؟» واللوبيات المفتوحة ترد على طول، فما نحتاج إعلانات كثيرة
       S.timers.push(setTimeout(()=>S.net.pub("q",{q:1}),700),setTimeout(()=>S.net.pub("q",{q:1}),1700),setTimeout(()=>S.net.pub("q",{q:1}),3300),setTimeout(()=>S.net.pub("q",{q:1}),4300),setTimeout(decide,5200));
-      window.FX&&FX.track&&FX.track((o.game||"")+" · بحث عن لاعبين");
+      window.FX&&FX.track&&FX.track((o.game||"")+" · بحث عن لاعبين");searching(true);
     }
     function decide(){
       if(S.done)return;const now=Date.now();
@@ -111,7 +163,7 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
       else o.onHost(String(10000+Math.floor(Math.random()*90000)),name);
     }
     S.stop=()=>{S.timers.forEach(clearTimeout);S.net&&S.net.end();ov.remove()};
-    if(o.auto&&o.name&&!bad(o.name))search();else askName();
+    if(o.auto&&o.name&&!isBad(o.name,"name"))search();else askName();
   }
   function stop(){if(cur){const s=cur;cur=null;s.stop()}}
 
@@ -120,10 +172,11 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
   let adv=null;
   function advertise(o){
     unadvertise();const A={o,merged:false,ads:{}};adv=A;
+    try{const g=o.get();if(g)stat("أونلاين: غرفة جديدة",g.code)}catch(e){}
     A.net=conn(o,(sub,m)=>{if(sub==="q"){if(Date.now()-(A.lastQ||0)>800){A.lastQ=Date.now();tick()}return}
       if(sub!=="o"||!okAd(m)||A.merged)return;let me;try{me=o.get()}catch(e){return}if(!me||m.code===me.code)return;
       if(!m.open||m.n>=m.max||!me.open||me.n!==1)return;
-      if(m.n>1||m.t<me.t){A.merged=true;try{A.net.pub("o",{...me,open:false})}catch(e){}unadvertise();o.onMerge(m.code)}});
+      if(m.n>1||m.t<me.t){A.merged=true;try{A.net.pub("o",{...me,open:false})}catch(e){}unadvertise();stat("أونلاين: اندمج",me.code);o.onMerge(m.code)}});
     const tick=()=>{let me;try{me=o.get()}catch(e){return}if(!me)return;
       if(me.open||A.wasOpen)A.net.pub("o",{code:me.code,n:me.n,max:me.max,t:me.t,open:!!me.open&&me.n<me.max});A.wasOpen=me.open};
     // إعلان كل ١٠ ثواني بس (عشان الدمج ولو اللوبي تقفل)، والباقي رد على اللي يسأل
@@ -148,10 +201,11 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
     let want=0;if(n>=m.min){if(rd===n)want=3000;else if(rd*2>n)want=30000}
     if(!want){if(H.nextAt||m.w){H.nextAt=0;m.w=0;o.commit()}return}
     if(m.w!==want){m.w=want;H.nextAt=H.nextAt?Math.min(H.nextAt,now+want):now+want;return o.commit()}
-    if(now>=H.nextAt){H.nextAt=0;m.w=0;o.start()}
+    if(now>=H.nextAt){H.nextAt=0;m.w=0;stat("أونلاين: بدأ اللعب",H.code);o.start()}
   }
   function lobbyHtml(o){
     const s=o.s,m=s.mm,ids=s.players.map(x=>x.pid),n=ids.length,mine=m.rd[o.me];
+    if(n>1&&ids.includes(o.me))statFound();
     const row=p=>{const r=p===s.host?1:m.rd[p];return`<li><span class="nm">${esc(o.nameOf(p))}${p===o.me?' <span class="you">أنت</span>':""}${p===s.host?' <span class="mute">(القائد)</span>':""}</span><span>${r===1?"✅ جاهز":r===0?"⏳ ينتظر ناس":"… ما اختار"}</span></li>`};
     const rd=ids.filter(p=>p===s.host||m.rd[p]===1).length;
     const status=n<m.min?`ننتظر ${m.min-n===1?"لاعب واحد":(m.min-n)+" لاعبين"} على الأقل عشان تبدون`:o.ms>0?`اللعب يبدأ بعد ${cd(o.ms)} ثانية`:`لما يجهز أكثر من نصكم يبدأ العد`;
@@ -160,5 +214,62 @@ ${o.isHost?`<p class="mute" style="font-size:15px">أنت القائد وجاه�
 <ul class="list" style="text-align:start">${ids.map(row).join("")}</ul><p class="mute" style="font-size:14px;margin-bottom:0">${rd} من ${n} جاهزين · 💬 تقدرون تسولفون من زر الشات</p></div>`;
   }
 
-  window.Match={find,stop,advertise,unadvertise,advertising:()=>!!adv,lobbyAct,lobbyTick,lobbyHtml,clean,bad,cd};
+  // ===== تصويت «وش نلعب بعدها؟» لما تخلص اللعبة =====
+  // المضيف يفتح التصويت (nextOpen)، والكل يصوّت على لعبة أو يعيد نفسها، وصوت كل واحد يطلع للكل.
+  // لو اتفقوا نمشي على طول. لو اختلفوا ياخذون ٢٠ ثانية يتفقون فيها (والشات شغّال)، وبعدها تفوز الأغلبية، والقائد يحسم التعادل.
+  // H.nv={v:{pid:لعبة},dl:0|1,go:null|{g,code}}، ووقته بـ H.nextAt مثل باقي العدادات
+  const NG=[{id:"top10",i:"🔟",n:"توب 10",min:2},{id:"bara",i:"🕵️",n:"الدخيل",min:3},{id:"jaras",i:"🔔",n:"الجرس",min:2},{id:"saar",i:"🏷️",n:"خمّن السعر",min:2},{id:"tabiqhum",i:"🤝",n:"طابق أو اختلف",min:3},{id:"talmiha",i:"💡",n:"كود نيمز",min:4},{id:"sitmiya",i:"❓",n:"سؤال وجواب",min:2},{id:"qool",i:"🤐",n:"قول بس لا تقول",min:4}];
+  const NVOTE=30000,NAGREE=20000,NGO=2500;
+  const ngame=g=>NG.find(x=>x.id===g);
+  function nextOpen(H){H.nv={v:{},dl:0,go:null};H.nextAt=Date.now()+NVOTE}
+  function nextAct(H,a){
+    if(!a||a.k!=="nv")return null;if(!H.nv||H.nv.go||!ngame(a.g))return"ok";
+    if(H.nv.v[a.pid]===a.g)return"ok";H.nv.v[a.pid]=a.g;SEEN[a.pid]=Date.now();return"commit";
+  }
+  // o={H, ids, cur:"top10"|"bara"|"jaras", commit, again(), go(g,code)}
+  function nextTick(o){
+    const H=o.H,nv=H.nv,now=Date.now(),ids=o.ids,n=ids.length;
+    if(nv.go){if(now>=H.nextAt){H.nextAt=0;o.go(nv.go.g,nv.go.code)}return}
+    const ok=g=>{const x=ngame(g);return!!x&&n>=x.min};
+    const vs=ids.map(p=>nv.v[p]).filter(ok),all=vs.length>=n,same=vs.length>0&&vs.every(g=>g===vs[0]);
+    const decide=g=>{
+      if(!ok(g))g=o.cur;
+      if(g===o.cur){H.nv=null;H.nextAt=0;return o.again()}
+      nv.go={g,code:String(10000+Math.floor(Math.random()*90000))};H.nextAt=now+NGO;return o.commit();
+    };
+    if(all&&same)return decide(vs[0]);
+    if(all&&!nv.dl){nv.dl=1;H.nextAt=Math.min(H.nextAt||Infinity,now+NAGREE);return o.commit()}
+    if(now<H.nextAt)return;
+    if(!nv.dl&&vs.length&&!same){nv.dl=1;H.nextAt=now+NAGREE;return o.commit()}
+    if(same)return decide(vs[0]);
+    // خلص الوقت: الأغلبية تفوز، ولو تعادلوا يحسمها صوت القائد، ولو ما صوّت نعيد نفس اللعبة
+    const c={};vs.forEach(g=>c[g]=(c[g]||0)+1);const mx=Math.max(0,...Object.values(c)),tops=Object.keys(c).filter(g=>c[g]===mx);
+    const lead=nv.v[H.host];
+    decide(tops.length===1?tops[0]:tops.includes(lead)?lead:o.cur);
+  }
+  // رابط اللعبة الجاية. الكل يروح لنفس الكود، والقائد يفتح الغرفة فيه
+  function nextUrl(g,code,name,host){
+    const q=new URLSearchParams(location.search),b=q.get("broker");
+    return`../${g}/?mmgo=${code}&nm=${encodeURIComponent(name||"")}${host?"&mmh=1":""}${b?"&broker="+encodeURIComponent(b):""}`;
+  }
+  let nvGone=0;
+  function nextGo(g,code,name,host){if(nvGone)return;nvGone=1;location.href=nextUrl(g,code,name,host)}
+  // o={s, me, isHost, nameOf, ms, cur, name}  (اللاعب يروح للعبة الجاية من هنا بعد ما يروح القائد)
+  function nextHtml(o){
+    const s=o.s,nv=s.nv,ids=s.players.map(x=>x.pid),n=ids.length,mine=nv.v[o.me];
+    if(nv.go){
+      if(!o.isHost&&!nvGone)setTimeout(()=>nextGo(nv.go.g,nv.go.code,o.name,false),o.ms+1500);
+      const x=ngame(nv.go.g);return`<div class="card pop" style="text-align:center"><h2>${x.i} رايحين لـ${esc(x.n)}</h2><p class="mute dots">ننقلكم كلكم مع بعض</p></div>`;
+    }
+    const btn=x=>{const off=n<x.min,me=mine===x.id,cnt=ids.filter(p=>nv.v[p]===x.id).length;
+      return`<button class="${me?"go":"wide"}" data-nv="${x.id}" ${off?"disabled":""} style="margin:4px 0">${x.id===o.cur?"🔁 نعيد "+esc(x.n):x.i+" "+esc(x.n)}${off?` <span style="font-size:14px">(تبي ${x.min} لاعبين)</span>`:cnt?` · ${cnt}`:""}</button>`};
+    const opts=[ngame(o.cur),...NG.filter(x=>x.id!==o.cur)];
+    const row=p=>{const v=ngame(nv.v[p]);return`<li><span class="nm">${esc(o.nameOf(p))}${p===o.me?' <span class="you">أنت</span>':""}${p===s.host?' <span class="mute">(القائد)</span>':""}</span><span>${v?(v.id===o.cur?"🔁 نعيدها":v.i+" "+esc(v.n)):"🤔 ما صوّت"}</span></li>`};
+    const status=nv.dl?`اختلفتوا! عندكم ${cd(o.ms)} ثانية تتفقون، وبعدها تفوز الأغلبية، ولو تعادلتوا يحسمها القائد`:`صوّتوا، باقي ${cd(o.ms)} ثانية`;
+    return`<div class="card pop" style="text-align:center"><h2>🗳️ وش نلعب الحين؟</h2><p class="mute" style="margin:2px 0 8px">${status}</p>
+${opts.map(btn).join("")}
+<ul class="list" style="text-align:start;margin-top:10px">${ids.map(row).join("")}</ul><p class="mute" style="font-size:14px;margin-bottom:0">💬 تناقشوا من زر الشات · لو اتفقتوا كلكم نمشي على طول</p></div>`;
+  }
+
+  window.Match={find,stop,advertise,unadvertise,advertising:()=>!!adv,lobbyAct,lobbyTick,lobbyHtml,clean:filter,bad:isBad,cd,nextOpen,nextAct,nextTick,nextHtml,nextGo};
 })();

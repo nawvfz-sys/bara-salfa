@@ -107,6 +107,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
 <script src="../shared/party.js"></script>
+<script src="../shared/live.js"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -644,9 +645,12 @@ function onNet(){
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name})}
 function onMsg(sub,m){
+  window.Live&&Live.recv(sub,m);if(sub==="lv")return;
   if(sub==="state"){
     if(isHost)return;
     if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
+    // نفس الحالة بوقت أحدث (بعد تحديث الصفحة تجينا أول نسخة محفوظة وقتها قديم): ناخذ الأقل، لأن القديم دايم يبين وقت أكثر
+    if(st&&m.sid===st.sid&&m.seq===st.seq&&!isHost){const k=st.left?"left":"";if(k&&m[k]&&!st.paused&&m[k]<st[k]-(performance.now()-recvAt)){st.left=m.left;recvAt=performance.now()}return}
     if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
     st=m;recvAt=performance.now();clearTimeout(L.joinT);
     if(view==="join"){view="room";ls.set("wk_last",{code,host:false})}
@@ -680,7 +684,7 @@ function newHost(name){
      desc:null,card:-1,cn:0,res:[],skipsUsed:0,deadline:0,left:0,ev:null,evn:0};
 }
 function newOne(){newHost("");H.one=1;H.players=[];H.names={};window.FX&&FX.track&&FX.track("مثّلها · جوال واحد")}
-function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;pub("state",H,true)}
+function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;if(st===H)recvAt=performance.now();pub("state",H,true)}
 function commit(){window.Party&&Party.fix(H,"wala");H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();ls.set("wk_host",H);ls.set("wk_last",{code,host:true});afterState();render()}
 function ev(t,extra){H.evn++;H.ev={n:H.evn,t,...extra}}
 const teamOf=(s,p)=>{const x=s.players.find(y=>y.pid===p);return x?x.team:-1};
@@ -715,7 +719,7 @@ function endTurn(timeUp){
 function hostAct(a){
   if(!H)return;if(H.one&&(a.k==="ok"||a.k==="skip"||a.k==="flag"))a.pid=H.desc;const p=a.pid;
   if(a.k==="hello"){
-    const name=String(a.name||"").trim().slice(0,18)||"لاعب";
+    const name=(window.uniqName||((a,b,n)=>n))(H.players,p,String(a.name||"").trim().slice(0,18)||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name)return pubState();ex.name=name}
     else{if(H.players.length>=20)return;H.players.push({pid:p,name,team:smallestTeam()})}
@@ -941,6 +945,7 @@ else{const last=ls.get("wk_last",null),hs=ls.get("wk_host",null);
   else if(last&&!last.host&&me.name)enterAsPlayer(last.code);
   else render()}
 window.__wk={CARDS,CATS};
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one});
 }
 </script>
 </body>

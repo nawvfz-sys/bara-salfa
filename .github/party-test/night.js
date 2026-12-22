@@ -15,7 +15,7 @@ const ok=(c,m)=>{console.log((c?"✓ ":"✗ ")+m);if(!c)fails++};
   const all=async(ps,re,what)=>{const t0=Date.now();const r=await Promise.all(ps.map(p=>p.waitForURL(re,{timeout:T}).then(()=>true,()=>false)));ok(r.every(Boolean),`${what} (${((Date.now()-t0)/1000).toFixed(1)}ث) ${ps.filter((p,i)=>!r[i]).map(p=>p._n).join(",")}`);};
   const inRoom=async(host,key,n,what)=>{const t0=Date.now();const r=await host.waitForFunction(([k,n])=>{const h=JSON.parse(localStorage.getItem(k)||"null");return h&&h.players&&h.players.length>=n},[key,n],{timeout:T}).then(()=>true,()=>false);
     const h=await ls(host,key);ok(r,`${what}: ${h&&h.players?h.players.length:0} من ${n} داخل الغرفة (${((Date.now()-t0)/1000).toFixed(1)}ث)`)};
-  const back2=async(host)=>{await host.click(".pt-bar button");await host.click(".pt-bar button")};
+  const back2=async(host)=>{await host.click(".pt-bar button");const q=await host.$('[data-a="yes"]');if(q)return q.click();await host.click(".pt-bar button")}; // لعبة ما خلصت والنتيجة شغالة: يسأل
 
   const host=await mk("المضيف");const P=[];for(const n of ["سعد","فهد","ريم","نورة"])P.push(await mk(n));
   await host.goto(base+"party/"+Q);await host.click("#bNew");await host.fill("#inName","نواف");await host.click("#fCreate button[type=submit]");
@@ -59,7 +59,7 @@ const ok=(c,m)=>{console.log((c?"✓ ":"✗ ")+m);if(!c)fails++};
   // المضيف يضغط رجوع المتصفح من اللعبة
   await host.evaluate(()=>{const r=JSON.parse(localStorage.getItem("pt_res"));r.r={kind:"team",t:[7,3]};localStorage.setItem("pt_res",JSON.stringify(r))});
   await host.goto(base+"party/"+Q+"#"+code);await host.waitForSelector("#bAllLobby",{timeout:T});ok(true,"المضيف فتح الجَمعة واللعبة شغالة: يشوف بطاقة اللعبة الشغالة");
-  await host.click("#bAllLobby");await host.click("#bAllLobby");
+  await host.click("#bAllLobby");await host.click("#bAllLobby");{const q=await host.$('[data-a="yes"]');if(q)await q.click()}
   await all(P,/\/party\//,"زر «رجّع الكل» من صفحة الجَمعة رجّع الكل");
   const L=(await ls(host,"pt_host")).league;ok(L.t[0]+L.t[1]===3,"نقاط قول بس انحسبت "+JSON.stringify(L.t));
   // ٣: توب ١٠ والمضيف يغير لعبة مباشرة
