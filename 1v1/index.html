@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="robots" content="noindex">
 <meta name="theme-color" content="#fff4dc">
 <title>تحدي 1v1</title>
+<meta name="description" content="العب أونلاين ضد خصم واحد: أول من يفوز بلعبتين ياخذ التحدي.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -29,7 +29,6 @@ button:focus-visible,input:focus-visible{outline:4px solid #7b5cff;outline-offse
 input{width:100%;font:700 20px Tajawal,sans-serif;text-align:center;color:var(--ink);background:var(--bg);border:3px solid var(--line);border-radius:16px;min-height:56px;padding:8px 12px;margin:6px 0 12px}
 label{font-weight:800}
 .hero{text-align:center;padding:10px 0 4px}.hero .em{font-size:58px;line-height:1.1}
-.beta{display:inline-block;background:var(--acc);color:#fff;border:2px solid var(--line);border-radius:999px;font-weight:800;font-size:13.5px;padding:2px 12px;transform:rotate(-2deg)}
 ol{margin:6px 0 0;padding-inline-start:22px}li{margin:4px 0}
 .err{color:light-dark(#b3200d,#ff9a8a);font-weight:800}
 /* النتيجة */
@@ -105,20 +104,20 @@ const cd=()=>Match.cd(D.left());
 function board(){const s=D.state,o=D.opp(),a=s.pts[D.me.pid]||0,b=s.pts[o.pid]||0;
   return`<div class="vs"><div class="pl" style="--c:var(--me)"><div class="n">${esc(nm(D.me.pid))}</div><div class="p">${a}</div><small>أنت${lead()?" · القائد 👑":""}</small></div><i>ضد</i><div class="pl" style="--c:var(--op)"><div class="n">${esc(o.name)}</div><div class="p">${b}</div><small>${lead()?"":"القائد 👑"}</small></div></div>`}
 function rounds(){const s=D.state,o=D.opp();
-  return`<ol class="rounds">${Array.from({length:D.ROUNDS},(_,i)=>{const r=s.log[i];if(!r)return`<li class="off"><span aria-hidden="true">${i+1}</span><span class="g">${i===s.log.length&&s.game&&(s.phase==="go"||s.phase==="game")?D.byId(s.game).n:"اللعبة "+(i+1)}</span><b>…</b></li>`;
-    const g=D.byId(r.g),p=r.p[D.me.pid];return`<li><span aria-hidden="true">${g.i}</span><span class="g">${g.n}<br><span class="mute" style="font-size:14px">أنت <bdi dir="ltr">${r.s[D.me.pid]}</bdi> · ${esc(o.name)} <bdi dir="ltr">${r.s[o.pid]}</bdi></span></span><b>${p===D.WIN?`لك +${D.WIN}`:p?`تعادل +${D.TIE}`:`له +${D.WIN}`}</b></li>`}).join("")}</ol>`}
+  return`<ol class="rounds">${Array.from({length:s.phase==="final"?s.log.length:Math.max(3,s.log.length+1)},(_,i)=>{const r=s.log[i];if(!r)return`<li class="off"><span aria-hidden="true">${i+1}</span><span class="g">${i===s.log.length&&s.game&&(s.phase==="go"||s.phase==="game")?D.byId(s.game).n:"اللعبة "+(i+1)}</span><b>…</b></li>`;
+    const g=D.byId(r.g),p=r.p[D.me.pid];return`<li><span aria-hidden="true">${g.i}</span><span class="g">${g.n}<br><span class="mute" style="font-size:14px">أنت <bdi dir="ltr">${r.s[D.me.pid]}</bdi> · ${esc(o.name)} <bdi dir="ltr">${r.s[o.pid]}</bdi></span></span><b>${p?"فزت ✓":r.p[o.pid]?"فاز "+esc(o.name):"تعادل"}</b></li>`}).join("")}</ol>`}
 
-function vHome(){return`<div class="hero"><span class="beta">نسخة تجربة</span><div class="em" aria-hidden="true">⚔️</div><h1>تحدي 1v1</h1><p class="mute">خصم واحد، 3 ألعاب، والأعلى نقاط يفوز.</p></div>
+function vHome(){return`<div class="hero"><div class="em" aria-hidden="true">⚔️</div><h1>تحدي 1v1</h1><p class="mute">خصم واحد، وأول من يفوز بلعبتين ياخذ التحدي.</p></div>
 <form class="card" id="fName"><label for="inName">اسمك باللعبة</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(D.me.name)}" placeholder="لا تكتب اسمك الحقيقي" required>
 ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go" type="submit">العب 1v1</button></form>
-<div class="card"><h2>كيف تمشي؟</h2><ol><li>ندوّر لك خصم. لو ما فيه أحد تفتح غرفة وتصير القائد.</li><li>القائد يختار أول لعبة.</li><li>بعد كل لعبة تصوّتون على اللي بعدها. لو اختلفتوا لكم 20 ثانية بالشات، وبعدها يمشي اختيار القائد.</li><li>الفوز بأي لعبة +${D.WIN} نقاط، والتعادل +${D.TIE} لكل واحد.</li></ol></div>`}
+<div class="card"><h2>كيف تمشي؟</h2><ol><li>ندوّر لك خصم. لو ما فيه أحد تفتح غرفة وتصير القائد.</li><li>القائد يختار أول لعبة.</li><li>بعد كل لعبة تصوّتون على اللي بعدها. لو اختلفتوا لكم 20 ثانية بالشات، وبعدها يمشي اختيار القائد.</li><li>Best of 3: أول من يفوز بلعبتين ياخذ التحدي. اللعبة اللي تنتهي بتعادل ما تنحسب.</li></ol></div>`}
 
 function vWait(){const s=D.state;return`<div class="hero"><div class="em radar" aria-hidden="true">🔎</div><h2>ننتظر خصمك</h2><p class="mute">لك <span id="el">0:00</span> تنتظر. خلّ الصفحة مفتوحة، ونعطيك صوت أول ما يدخل.</p></div>
 <div class="card"><h2>${s.pick?"أول لعبة: "+D.byId(s.pick).n:"اختار أول لعبة"}</h2><p class="mute">${s.pick?"نبدأ فيها أول ما يدخل خصمك. تقدر تغيّرها.":"أنت القائد، فالاختيار لك."}</p>${tiles({on:s.pick})}</div>${quit()}`}
 
 function vPick(){return`${board()}<div class="card c"><h2>${lead()?"اختار أول لعبة":esc(D.opp().name)+" يختار أول لعبة"}</h2><p class="mute">باقي ${cd()} ثانية${lead()?"، وبعدها نختار عنك":""}</p>${tiles({off:!lead()})}</div>${quit("اطلع")}`}
 
-function vGo(){const s=D.state,g=D.byId(s.game);return`${board()}<div class="card c"><p class="mute">اللعبة ${s.log.length+1} من ${D.ROUNDS}</p><div class="bigg" style="--c:${g.c}" aria-hidden="true">${g.i}</div><h2>${g.n}</h2><p>${g.d}</p><div class="time">${cd()}</div></div>${s.log.length?`<div class="card">${rounds()}</div>`:""}${quit(s.log.length?"انسحب من التحدي":"اطلع")}`}
+function vGo(){const s=D.state,g=D.byId(s.game);return`${board()}<div class="card c"><p class="mute">اللعبة ${s.log.length+1} · أول من يفوز بلعبتين</p><div class="bigg" style="--c:${g.c}" aria-hidden="true">${g.i}</div><h2>${g.n}</h2><p>${g.d}</p><div class="time">${cd()}</div></div>${s.log.length?`<div class="card">${rounds()}</div>`:""}${quit(s.log.length?"انسحب من التحدي":"اطلع")}`}
 
 function vGame(){const s=D.state,g=D.byId(s.game),f=D.finished(s.gcode);return`${board()}<div class="card c"><div class="bigg" style="--c:${g.c}" aria-hidden="true">${g.i}</div><h2>${g.n}</h2><p class="mute dots">${f?"ننتظر "+esc(D.opp().name)+" يرجع من اللعبة":"ندخلكم اللعبة"}</p>${f?"":`<button class="go" id="bBack">ادخل اللعبة</button>`}</div>${quit("انسحب من التحدي")}`}
 
@@ -129,9 +128,9 @@ ${tiles({on:mine,tag:g=>(mine===g?'<em class="me">أنت</em>':"")+(his===g?`<em
 
 function vFinal(){const s=D.state,o=D.opp(),a=s.pts[D.me.pid]||0,b=s.pts[o.pid]||0,l=s.left;
   const w=l?(l===D.me.pid?-1:1):a===b?0:a>b?1:-1;
-  const sub=l?(l===D.me.pid?"انقطعت عن التحدي، فانحسب الفوز لخصمك":`${esc(o.name)} طلع من التحدي، فالفوز لك`):w>0?"كفو! أنت بطل التحدي":w<0?"قريبة! خذ ثأرك بتحدي جديد":"نفس النقاط بعد 3 ألعاب";
+  const sub=l?(l===D.me.pid?"انقطعت عن التحدي، فانحسب الفوز لخصمك":`${esc(o.name)} طلع من التحدي، فالفوز لك`):w>0?"كفو! أنت بطل التحدي":w<0?"قريبة! خذ ثأرك بتحدي جديد":"تساويتوا بعد "+s.log.length+" ألعاب";
   const mine=s.again&&s.again[D.me.pid],his=s.again&&s.again[o.pid],off=l||s.off;
-  return`<div class="hero"><div class="em" aria-hidden="true">${w>0?"🏆":w<0?"😅":"🤝"}</div><h1 style="font-size:clamp(40px,12vw,58px)">${w>0?"فزت بالتحدي!":w<0?`فاز ${esc(o.name)}`:"تعادل!"}</h1><p class="mute">${sub}</p></div>${board()}<div class="card">${rounds()}</div>
+  return`<div class="hero"><div class="em" aria-hidden="true">${w>0?"🏆":w<0?"😅":"🤝"}</div><h1 style="font-size:clamp(40px,12vw,58px)">${w>0?"فزت بالتحدي!":w<0?`فاز ${esc(o.name)}`:"تعادل!"}</h1><p class="mute">${sub}</p></div>${board()}${s.log.length?`<div class="card">${rounds()}</div>`:""}
 ${off?(s.off&&!l?`<p class="mute c">${esc(o.name)} طلع</p>`:""):`<button class="go" id="bAgain" ${mine?"disabled":""}>${mine?`ننتظر موافقة ${esc(o.name)}…`:his?`${esc(o.name)} يبي تحدي ثاني، موافق؟`:"تحدي جديد مع نفس الخصم"}</button>`}
 <button class="${off?"go":"wide"}" id="bNew">خصم جديد</button>${quit("الصفحة الأولى").replace('data-hard="1"','data-hard=""')}`}
 

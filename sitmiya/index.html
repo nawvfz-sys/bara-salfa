@@ -1496,7 +1496,6 @@ function vHome(){const last=ls.get("b6_last",null),hs=ls.get("b6_host",null);con
 <div class="hero">${logo}<h1>${GAME}</h1><p class="mute">اختاروا الفئة والنقاط، وكل فريق يجاوب بدوره.</p></div>
 <button class="go" id="bTV">📺 شاشة وحدة للكل</button>
 <button class="wide" id="bCreate">سوّ غرفة، أنا المضيف</button>
-<button class="wide" id="bRand">🎲 العب مع ناس عشوائيين</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع ${last.host&&hs.tv?"للعبتك":"لغرفة "+esc(last.code)}</button>`:""}
 <div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}<p class="mute">فيه ${AR(CATS.length)} فئة و${AR(Object.keys(QB).length)} سؤال، وما يتكرر السؤال عند نفس المضيف لين تخلص أسئلة فئته.</p></div>
@@ -1602,7 +1601,7 @@ ${lastMsg()}${s.last?repHtml(s.last.q,s.last.l):""}
 ${s.mm?"":isHost?`<button class="go" id="bStart">لوحة جديدة بنفس الإعدادات</button><button class="wide" id="bLobby">غيّر الفئات والإعدادات</button>${undo?`<button class="wide" id="bUndo">↩ غلطت بالحكم، رجّعني</button>`:""}`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ لوحة جديدة</p>`}
 ${boardHtml(false)}${hostEnd()}`}
 
-function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت اللعبة</div><p class="mute">شكرا على اللعب</p></div>${st&&st.mm?`<button class="go" id="bRand">🎲 دوّر على لوبي ثاني</button>`:""}<button class="${st&&st.mm?"wide":"go"}" data-go="home">الرئيسية</button>`}
+function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت اللعبة</div><p class="mute">شكرا على اللعب</p></div><button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
@@ -1656,7 +1655,6 @@ app.addEventListener("click",e=>{
   if(id==="bJoin"){code=null;return go("join")}
   if(id==="bResume"){const last=ls.get("b6_last",null);if(!last)return;if(last.host){H=ls.get("b6_host",null);if(!H||H.v!==2)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code,true)}return}
   if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب ${GAME}، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
-  if(id==="bRand")return mmFind();
   if(!st)return;
   if(id==="bLeave"&&isHost&&H&&H.mm)return sure(b)&&mmLeaveHost();
   if(d.nv&&st.nv&&!st.nv.go){send({k:"nv",g:d.nv});window.FX&&FX.sound&&FX.sound("tick");return}
@@ -1712,8 +1710,8 @@ else{const last=ls.get("b6_last",null),hs=ls.get("b6_host",null);
 // جاي من تصويت «وش نلعب الحين؟»: القائد يفتح الغرفة بالكود، والباقين يدخلونها جاهزين
 if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,5),nm=(Q.get("nm")||me.name||"").slice(0,20),h=Q.get("mmh")==="1";history.replaceState(null,"",location.pathname);
   if(c&&nm){if(h)setTimeout(()=>mmHost(c,nm),100);else setTimeout(()=>{mmJoin(c,nm);L.rdy=1;if(window.Duel)return clearTimeout(L.joinT);setTimeout(()=>{if(!st&&view==="room")mmFind(true)},15000)},1800)}}
-// جاي من فلتر «العب أونلاين» بالرئيسية: نبدأ البحث على طول
-if(Q.get("rand")==="1"){history.replaceState(null,"",location.pathname+location.hash);if(view==="home"&&window.Match)setTimeout(()=>mmFind(!!me.name),250)}
+// روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
+if(Q.get("rand")==="1")location.replace("../1v1/");
 window.__b6={CATS,QB,hintOf};
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.tv});
 }

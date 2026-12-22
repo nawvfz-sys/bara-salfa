@@ -1,4 +1,4 @@
-/* تحدي 1v1: اثنين، 3 ألعاب، ونقاط تتجمع.
+/* تحدي 1v1: اثنين، best of 3: أول واحد يفوز بلعبتين ياخذ التحدي.
    صفحة التحدي (1v1/) فيها البحث والاختيار والتصويت والنتيجة، وصفحات الألعاب تستخدم هالملف بس لما يفتحها التحدي
    (?duel=<كود التحدي>). بدون هالرابط ما يغيّر شي في اللعبة.
    ينضاف بعد shared/match.js.
@@ -10,9 +10,10 @@
      hb    نبضة كل 4 ثواني من الاثنين، عشان نعرف لو أحد انقطع
      full  الغرفة اكتملت
      chat  الشات
-   النقاط: الفوز في أي لعبة +3 والتعادل +1 لكل واحد، مهما كان فرق النقاط داخل اللعبة */
+   pts = عدد الألعاب اللي فاز فيها كل واحد. اللعبة اللي تنتهي بتعادل ما تنحسب لأحد ويلعبون غيرها،
+   وبعد 5 ألعاب نوقف حتى لو محد وصل لفوزين: الأكثر فوز ياخذها، ولو تساووا تعادل */
 (function(){
-  const NS="duel/v1/",ROUNDS=3,WIN=3,TIE=1;
+  const NS="duel/v1/",NEED=2,MAX=5;
   const T_PICK=20000,T_GO1=8000,T_GO=5000,T_VOTE=30000,T_AGREE=20000,T_WARN=15000,T_GONE=50000,T_RES=9000;
   // الألعاب اللي تضبط لشخصين، وإعداداتها أقصر من اللعب العشوائي عشان 3 ألعاب ما تطول
   const GAMES=[
@@ -21,6 +22,7 @@
     {id:"top10",i:"🔟",n:"توب 10",d:"3 قوائم، خمّن أكثر",k:"t10",c:"#24c2a8",t:"#14201e",set:H=>Object.assign(H.set,{rounds:3})},
     {id:"saar",i:"🏷️",n:"خمّن السعر",d:"6 منتجات، الأقرب يكسب",k:"pr",c:"#0f4d38",t:"#fff",set:H=>Object.assign(H,{total:6})},
   ];
+  const over=(pts,n)=>Object.values(pts).some(v=>v>=NEED)||n>=MAX;
   const byId=id=>GAMES.find(g=>g.id===id);
   const Q=new URLSearchParams(location.search);
   const seg=location.pathname.replace(/\/index\.html$/,"/").split("/").filter(Boolean).pop()||"";
@@ -124,10 +126,10 @@
   // نتيجة اللعبة اللي خلصت، نقراها من نفس الجوال
   function takeResult(){
     const r=ls.get("du_res");if(!H||H.phase!=="game"||!r||r.gc!==H.gcode)return;
-    const a=H.host,b=H.players.find(x=>x.pid!==a).pid,p={[a]:r.a===r.b?TIE:r.a>r.b?WIN:0,[b]:r.a===r.b?TIE:r.b>r.a?WIN:0};
+    const a=H.host,b=H.players.find(x=>x.pid!==a).pid,p={[a]:r.a>r.b?1:0,[b]:r.b>r.a?1:0};
     H.log.push({g:H.game,s:{[a]:r.a,[b]:r.b},p});for(const k in p)H.pts[k]=(H.pts[k]||0)+p[k];
     H.v={};H.dl=0;H.again={};
-    if(H.log.length>=ROUNDS){phase("final");window.FX&&FX.track&&FX.track("تحدي 1v1 · كمّلوا 3 ألعاب")}else phase("vote",T_VOTE);
+    if(over(H.pts,H.log.length)){phase("final");window.FX&&FX.track&&FX.track("تحدي 1v1 · كمّلوا التحدي")}else phase("vote",T_VOTE);
     commit();
   }
   function hostTick(){
@@ -200,7 +202,7 @@
     if(then)setTimeout(then,1000);else call("change");
   }
 
-  const D=window.Duel={GAMES,ROUNDS,WIN,TIE,me,byId,esc,NS,BROKERS,
+  const D=window.Duel={GAMES,NEED,MAX,me,byId,esc,NS,BROKERS,
     get state(){return st},get isHost(){return isHost},get code(){return code},opp,inIt,
     on(o){Object.assign(cb,o)},send,pub,leave,openGame,finished,
     left:()=>st&&(isHost?H.endAt?Math.max(0,H.endAt-Date.now()):0:Math.max(0,(st.ms||0)-(performance.now()-rv))),
@@ -232,9 +234,9 @@
 .du-warn{position:fixed;top:max(8px,env(safe-area-inset-top));left:12px;right:12px;max-width:520px;margin:0 auto;z-index:9500;background:#2a1206;color:#ffe3c2;border:2px solid #ff9f43;border-radius:16px;padding:8px 14px;font:800 15px/1.5 Tajawal,sans-serif;text-align:center}.du-warn[hidden]{display:none}`;
   document.head.append(css);
   const bar=document.createElement("div");bar.className="du-bar";
-  bar.innerHTML=`<span>⚔️ لعبة ${ctx.n} من ${ROUNDS}<b dir="rtl"></b></span><button type="button">انسحب</button>`;
+  bar.innerHTML=`<span>⚔️ لعبة ${ctx.n}<b dir="rtl"></b></span><button type="button">انسحب</button>`;
   document.body.prepend(bar);
-  const pts=()=>{const o=opp();bar.querySelector("b").textContent=st&&o&&st.log.length?`أنت ${st.pts[me.pid]||0} · ${EN(o.name)} ${st.pts[o.pid]||0}`:""};
+  const pts=()=>{const o=opp();bar.querySelector("b").textContent=st&&o&&st.log.length?`أنت ${st.pts[me.pid]||0} · ${EN(o.name)} ${st.pts[o.pid]||0}`:"أول من يفوز بلعبتين"};
   function quit(b){
     if(shown)return toHub();
     if(!sure){const t=b.textContent;sure=1;b.classList.add("sure");b.textContent="متأكد؟ تخسر التحدي";setTimeout(()=>{sure=0;if(b.isConnected){b.classList.remove("sure");b.textContent=t}},4000);return}
@@ -258,11 +260,11 @@
     const s=o.s,x=s.players.find(p=>p.pid!==s.host),val=p=>!p?0:+(s.scores||{})[G.team?p.team:p.pid]||0;
     const a=val(s.players.find(p=>p.pid===s.host)),b=val(x);
     if(!shown){shown=true;D.end=Date.now()+T_RES;ls.set("du_res",{gc:ctx.gc,g:G.id,a,b});D.seen(ctx.gc);setTimeout(toHub,T_RES);bar.querySelector("button").hidden=true}
-    const mine=o.isHost?a:b,his=o.isHost?b:a,w=mine===his?0:mine>his?1:-1,on=opp()?opp().name:"خصمك";
+    const mine=o.isHost?a:b,his=o.isHost?b:a,w=mine===his?0:mine>his?1:-1,on=opp()?opp().name:"خصمك",P=st&&st.pts||{},A=(P[me.pid]||0)+(w>0),B=(P[opp()?opp().pid:""]||0)+(w<0),end=over({A,B},ctx.n);
     return`<div class="card pop" style="text-align:center"><h2>${w>0?"فزت بهاللعبة! 🎉":w<0?`فاز ${esc(on)} بهاللعبة`:"تعادلتوا 🤝"}</h2>
 <p style="font-weight:800;font-size:20px;margin:4px 0">أنت <bdi dir="ltr">${mine}</bdi> · ${esc(on)} <bdi dir="ltr">${his}</bdi></p>
-<p class="mute" style="margin:2px 0 8px">${w>0?`+${WIN} نقاط لك في التحدي`:w<0?`+${WIN} نقاط له في التحدي`:`+${TIE} نقطة لكل واحد في التحدي`} · نرجعكم للتحدي بعد ${M.cd(D.end-Date.now())} ثانية</p>
-<button class="go" data-du="hub">${ctx.n>=ROUNDS?"النتيجة النهائية 🏆":"كمّل التحدي"}</button></div>`};
+<p class="mute" style="margin:2px 0 8px">${w?`التحدي الحين: أنت <bdi dir="ltr">${A}</bdi> · ${esc(on)} <bdi dir="ltr">${B}</bdi>`:"ما تنحسب لأحد"} · نرجعكم للتحدي بعد ${M.cd(D.end-Date.now())} ثانية</p>
+<button class="go" data-du="hub">${end?"النتيجة النهائية 🏆":"كمّل التحدي"}</button></div>`};
 
   D.resume();
 })();
