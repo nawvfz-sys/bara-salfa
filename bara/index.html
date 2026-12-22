@@ -191,7 +191,7 @@ function commit(){window.Party&&Party.fix(H,"bara");
 function inR(pid){return H.inRound.includes(pid)}
 function hostAct(a){
   if(!H)return;const p=a.pid;
-  {const r=window.Match&&H.mm?Match.lobbyAct(H,a):null;if(r==="commit")return commit();if(r==="ok")return}
+  {const r=window.Match&&H.mm?(Match.nextAct(H,a)||Match.lobbyAct(H,a)):null;if(r==="commit")return commit();if(r==="ok")return}
   if(a.k==="hello"){
     const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18))||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
@@ -281,22 +281,26 @@ function mmTake(){
 }
 // لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
 function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("bs_host");ls.set("bs_last",{code,host:false});mmHb=Date.now()}
+// التصويت اختار لعبة ثانية: القائد يروح يفتح غرفتها بنفس الكود، والباقين يلحقونه
+function mmMove(g,c){Match.unadvertise();ls.del("bs_host");ls.del("bs_last");Match.nextGo(g,c,me.name,true)}
 function mmLeaveHost(){pub("hb",{sid:H.sid,h:me.pid,bye:1});Match.unadvertise();ls.del("bs_host");ls.del("bs_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;go("home")}
 const mmLobby=()=>{if(!Match.advertising())mmAdv();Match.lobbyTick({H,ids:H.players.map(x=>x.pid),commit,start:()=>startRound(-1),remove:p=>removeP(p)})};
+const MMR=3;// كل ٣ جولات نصوّت وش نلعب بعدها
 const MMT={roles:60000,vote:45000,guess:25000,next:12000};
 setInterval(()=>{
   if(!isHost||!H||!H.mm||H.phase==="ended")return;const now=Date.now(),n=H.players.length;
   if(H.phase==="lobby")return mmLobby();
+  if(H.nv)return Match.nextTick({H,ids:H.players.map(x=>x.pid),cur:"bara",commit,again:()=>{H.scores={};H.delta={};if(H.players.length>=3)startRound(-1);else{H.phase="lobby";H.mmk="lobby";commit()}},go:mmMove});
   if(H.phase==="pick"){if(n>=3)return startRound(-1);H.phase="lobby";return commit()}
   // كل مرحلة لها وقت، ولو خلص نمشي للي بعدها
   const k=H.phase+H.round+(H.guess!=null?"g":"");
   if(H.mmk!==k){H.mmk=k;const d=H.phase==="reveal"?(H.guess!=null?MMT.next:MMT.guess):MMT[H.phase]||0;H.nextAt=d?now+d:0;return commit()}
   if(!H.nextAt||now<H.nextAt)return;H.nextAt=0;
-  if(H.phase==="reveal"&&H.guess!=null){if(n>=3)return startRound(-1);H.phase="lobby";H.nextAt=now+15000;H.mmk="lobby";return commit()}
+  if(H.phase==="reveal"&&H.guess!=null){if(H.round%MMR===0){Match.nextOpen(H);return commit()}if(n>=3)return startRound(-1);H.phase="lobby";H.nextAt=now+15000;H.mmk="lobby";return commit()}
   forceNext();
 },1000);
 const mmLeft=()=>st&&st.nxl?Math.max(0,st.nxl-(performance.now()-L.rv)):0;
-const mmCd=t=>{const ms=mmLeft();return ms?`<p class="mute" style="text-align:center">${t} ${Match.cd(ms)} ثانية</p>`:""};
+const mmCd=t=>{if(st&&st.nv)return"";const ms=mmLeft();return ms?`<p class="mute" style="text-align:center">${t} ${Match.cd(ms)} ثانية</p>`:""};
 function cluesCard(){const s=st;if(!s.mm||!s.clues)return"";const ps=s.inRound.filter(p=>s.clues[p]);if(!ps.length)return"";
   return`<div class="card"><h2>التلميحات</h2><ul class="list">${ps.map(p=>`<li><span class="nm"><b>${esc(nameOf(p))}</b>${p===me.pid?'<span class="you">أنت</span>':""}</span><span>«${esc(s.clues[p])}»</span></li>`).join("")}</ul></div>`}
 function mmRoles(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.ready[p]).length,isOut=s.out===me.pid;
@@ -485,7 +489,8 @@ function vEnded(){return`<div class="card wait"><div class="big" style="font-siz
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
   if(!isHost&&!st.players.some(x=>x.pid===me.pid)&&st.phase!=="ended")return`${header()}<div class="card wait"><p class="mute dots">ندخلك الغرفة</p></div>`;
-  return({lobby:vLobby,pick:vPick,roles:vRoles,vote:vVote,reveal:vReveal,ended:vEnded}[st.phase]||vLobby)();
+  const v=({lobby:vLobby,pick:vPick,roles:vRoles,vote:vVote,reveal:vReveal,ended:vEnded}[st.phase]||vLobby)();
+  return st.mm&&st.nv&&window.Match&&st.phase!=="ended"?v.replace(header(),header()+`${Match.nextHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-L.rv)),cur:"bara",name:me.name})}`):v;
 }
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom,local:vLocal};
 let lastKey="";
@@ -519,6 +524,7 @@ app.addEventListener("click",e=>{
   if(id==="bJoin"){code=null;return go("join")}
   if(id==="bRand")return mmFind();
   if(id==="bLeave"&&isHost&&H&&H.mm)return mmLeaveHost();
+  if(d.nv&&st&&st.nv&&!st.nv.go){send({k:"nv",g:d.nv});window.FX&&FX.sound&&FX.sound("tick");return}
   if(d.mmrdy!=null&&st&&st.mm&&!isHost){L.rdy=+d.mmrdy;send({k:"rdy",v:L.rdy});window.FX&&FX.sound&&FX.sound("tick");return}
   if(id==="bResume"){const last=ls.get("bs_last",null);if(!last)return;if(last.host){H=ls.get("bs_host",null);if(!H)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code)}return}
   if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب الدخيل، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
@@ -551,6 +557,9 @@ else{const last=ls.get("bs_last",null),hs=ls.get("bs_host",null);
   else if(last&&!last.host&&me.name)enterAsPlayer(last.code);
   else render()}
 // جاي من فلتر «العب أونلاين» بالرئيسية: نبدأ البحث على طول
+// جاي من تصويت «وش نلعب الحين؟»: القائد يفتح الغرفة بالكود، والباقين يدخلونها جاهزين
+if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,5),nm=(Q.get("nm")||me.name||"").slice(0,20),h=Q.get("mmh")==="1";history.replaceState(null,"",location.pathname);
+  if(c&&nm){if(h)setTimeout(()=>mmHost(c,nm),100);else setTimeout(()=>{mmJoin(c,nm);L.rdy=1;setTimeout(()=>{if(!st&&view==="room")mmFind(true)},15000)},1800)}}
 if(Q.get("rand")==="1"){history.replaceState(null,"",location.pathname+location.hash);if(view==="home"&&window.Match)setTimeout(()=>mmFind(!!me.name),250)}
 }
 </script>
