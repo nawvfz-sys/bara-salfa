@@ -1,0 +1,9 @@
+{
+  "name": "estraha-reports",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "rooms.playestraha.com/report", "zone_name": "playestraha.com" }],
+  "vars": { "ORIGINS": "https://playestraha.com" },
+  "d1_databases": [{ "binding": "DB", "database_name": "estraha-reports", "database_id": "b29c8e1a-bb86-44f1-8d59-a4bb3e481b27" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4601", "simple": { "limit": 30, "period": 60 } }]
+}

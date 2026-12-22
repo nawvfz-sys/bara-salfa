@@ -152,6 +152,7 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
+<script src="../shared/party.js"></script>
 <script>
 {
 // ===== الكلمات =====
@@ -179,12 +180,14 @@ const Q=new URLSearchParams(location.search);
 const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// كل رقم يطلع في الشاشة بالإنجليزي، حتى لو السؤال أو اسم اللاعب مكتوب بأرقام عربية
+const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)٫(?=\d)/g,"$1.").replace(/(\d)٬(?=\d)/g,"$1,").replace(/٪/g,"%");
+const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rnd=n=>Math.floor(Math.random()*n);
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const uid=()=>Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]).join("");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
-const AR=n=>String(n).replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[d]);
+const AR=n=>String(n);
 const POOL=[...new Set(WORDS)];
 
 // توحيد الكتابة عشان نمنع تلميح هو نفسه كلمة من اللوحة
@@ -268,7 +271,7 @@ function newHost(name){
      cap:[null,null],words:[],kx:"",ks:0,rev:[],first:0,turn:0,stage:"clue",clue:null,left:0,clues:[],picks:{},last:null,wins:[0,0],win:null};
 }
 function pubState(){pub("state",H,true)}
-function commit(){H.seq++;st=H;KEY=dec(H);pubState();ls.set("sh_host",H);ls.set("sh_last",{code,host:true});afterState();render()}
+function commit(){window.Party&&Party.fix(H,"talmiha");H.seq++;st=H;KEY=dec(H);pubState();ls.set("sh_host",H);ls.set("sh_last",{code,host:true});afterState();render()}
 const teamOf=p=>{const x=(st||H).players.find(y=>y.pid===p);return x?x.team:-1};
 function myTeam(){return st?teamOf(me.pid):-1}
 function teamSize(t){return H.players.filter(x=>x.team===t).length}
@@ -335,7 +338,7 @@ function removeP(p){
   for(const t of[0,1])if(H.cap[t]===p)H.cap[t]=null;
 }
 function startRound(){
-  if(H.players.length<4)return toast("تحتاجون ٤ لاعبين على الأقل، اثنين بكل فريق");
+  if(H.players.length<4)return toast("تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق");
   if(teamSize(0)<2||teamSize(1)<2)return toast("كل فريق يحتاج لاعبين على الأقل: قائد وواحد يخمّن");
   window.FX&&FX.track&&FX.track("تلميحة · بدأ اللعب",H.code);
   if(H.round>0)rotateCaps();fixCaps();
@@ -350,7 +353,7 @@ function startRound(){
 
 // ===== الواجهة =====
 let toastT;
-function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
+function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
 const logo=`<svg viewBox="0 0 200 160" aria-hidden="true"><g transform="translate(30 8)">
 <rect x="0" y="0" width="42" height="34" rx="7" fill="#f5a524"/><rect x="48" y="0" width="42" height="34" rx="7" fill="#efe6d2"/><rect x="96" y="0" width="42" height="34" rx="7" fill="#4aa8ff"/>
 <rect x="0" y="40" width="42" height="34" rx="7" fill="#efe6d2"/><rect x="48" y="40" width="42" height="34" rx="7" fill="#1b1b20" stroke="#ff4f64" stroke-width="3"/><rect x="96" y="40" width="42" height="34" rx="7" fill="#f5a524"/>
@@ -363,19 +366,19 @@ const amCap=()=>st&&st.cap&&st.cap.includes(me.pid);
 
 function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>تنقسمون فريقين: <b style="color:var(--t0)">الشمس ☀</b> و<b style="color:var(--t1)">القمر ☾</b>. كل فريق له <b>قائد</b>.</li>
-<li>تطلع لوحة فيها ٢٥ كلمة عند الكل. القائد بس يشوف بجواله أي كلمات لفريقه، وأي كلمات محايدة، ووين <b>الكلمة القاتلة 💀</b>.</li>
-<li>بدوره، القائد يعطي فريقه <b>تلميح بكلمة وحدة ورقم</b>، مثل «بحر ٢» يعني فيه كلمتين لكم لها علاقة بالبحر. ممنوع يتكلم أو يأشر بغير كذا.</li>
+<li>تطلع لوحة فيها 25 كلمة عند الكل. القائد بس يشوف بجواله أي كلمات لفريقه، وأي كلمات محايدة، ووين <b>الكلمة القاتلة 💀</b>.</li>
+<li>بدوره، القائد يعطي فريقه <b>تلميح بكلمة وحدة ورقم</b>، مثل «بحر 2» يعني فيه كلمتين لكم لها علاقة بالبحر. ممنوع يتكلم أو يأشر بغير كذا.</li>
 <li>الفريق يتناقش، وكل واحد يقدر يأشر على كلمة من جواله، وبعدين واحد منهم يضغط <b>اكشف</b>.</li>
 <li>لو طلعت لكم، كملوا (لين عدد التلميح وزيادة وحدة). لو طلعت محايدة أو للخصم، ينتهي دوركم.</li>
 <li>أول فريق يكشف كل كلماته يفوز. واللي يكشف الكلمة القاتلة يخسر على طول.</li>
-<li>الفريق اللي يبدأ عنده ٩ كلمات، والثاني ٨.</li></ol>`}
+<li>الفريق اللي يبدأ عنده 9 كلمات، والثاني 8.</li></ol>`}
 
 function vHome(){const last=ls.get("sh_last",null),hs=ls.get("sh_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 <div class="hero pop">${logo}<h1>تلميحة</h1><p class="mute">قائد يلمّح بكلمة ورقم، وفريقه يفك التلميح. انتبهوا من الكلمة القاتلة.</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
-<div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}<p class="mute">تحتاجون ٤ لاعبين أو أكثر، كل واحد بجواله. فيه ${AR(POOL.length)} كلمة.</p></div>`}
+<div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}<p class="mute">تحتاجون 4 لاعبين أو أكثر، كل واحد بجواله. فيه ${AR(POOL.length)} كلمة.</p></div>`}
 
 function vCreate(){return`
 <div class="top"><button class="link" data-go="home">رجوع</button></div>
@@ -529,8 +532,11 @@ app.addEventListener("toggle",e=>{if(e.target.id==="dSet")L.setOpen=e.target.ope
 function leave(){send({k:"leave"});ls.del("sh_last");setTimeout(disconnect,500);st=null;go("home")}
 
 // البداية
+// جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("sh"):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
+else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("sh_me",me);if(PT.host){const hs=ls.get("sh_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
 else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h);else go("join")}
 else{const last=ls.get("sh_last",null),hs=ls.get("sh_host",null);
   if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}

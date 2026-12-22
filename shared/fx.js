@@ -106,6 +106,19 @@ document.addEventListener("click",e=>{
   const b=e.target.closest("[data-fx-snd]");if(!b)return;
   FX.on=!FX.on;localStorage.setItem(KEY,FX.on?"1":"0");b.textContent=FX.on?"🔊":"🔇";if(FX.on){FX.sound("good");FX.buzz(20)}
 });
+/* الأرقام اللي تنكتب من كيبورد عربي تتحول إنجليزي بنفس الخانة */
+function enDigits(e){
+  const i=e.target;if(e.isComposing||!i||!/^(INPUT|TEXTAREA)$/.test(i.tagName)||!/[٠-٩]/.test(i.value))return;
+  const s=i.selectionStart,n=i.selectionEnd;i.value=i.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  try{i.setSelectionRange(s,n)}catch(x){}
+}
+document.addEventListener("input",enDigits,true);document.addEventListener("compositionend",enDigits,true);
+/* QR كود للانضمام في كل صفحة فيها كود غرفة: shared/qr.js */
+const HERE=(document.currentScript||{}).src;
+document.addEventListener("DOMContentLoaded",()=>{
+  if(!HERE||!document.getElementById("app"))return;
+  ["qrcode.min.js","qr.js"].forEach(f=>{const s=document.createElement("script");s.async=false;s.src=new URL(f,HERE).href;document.head.append(s)});
+});
 /* نقرة خفيفة على كل زر */
 document.addEventListener("pointerdown",e=>{
   ac();const b=e.target.closest("button,a.link,.fx-bar a");if(!b||b.disabled||b.hasAttribute("data-fx-snd"))return;
