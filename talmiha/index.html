@@ -519,7 +519,7 @@ function turnBox(){const s=st,t=s.turn,T=TEAMS[t],mt=myTeam(),cap=s.cap[t]===me.
     <div class="nums${L.numAll||L.num===0||L.num>5?" all":""}">${[1,2,3,4,5,6,7,8,9,0].map(n=>`<button type="button" data-num="${n}" class="${n===0||n>5?"nx ":""}${L.num===n?"on":""}">${n===0?"∞":AR(n)}</button>`).join("")}<button type="button" class="nmore" id="bNums" aria-label="أرقام أكثر">+</button></div>
     <p class="err" id="cErr" style="margin:6px 0 0;min-height:1.4em">${esc(L.cerr)}</p></form>
     <p class="mute tip" style="margin:0">الرقم = كم كلمة لكم لها علاقة بالتلميح. ∞ يعني خمّنوا براحتكم.</p></div>`;
-    return`<div class="turn" style="border-color:${T.c}"><div class="who" style="color:${T.c}">دور ${tName(t)}</div><div class="big dots" style="font-size:24px;margin-top:4px">${esc(nameOf(s.cap[t]))} يفكر بتلميح</div>${mt===t&&!amCap()?`<p class="mute" style="margin:4px 0 0">${s.mm?"تناقشوا بشات «فريقي» 💬":"لا تطالعون جوال القائد 👀"}</p>`:""}</div>`}
+    return`<div class="turn" style="border-color:${T.c}"><div class="who" style="color:${T.c}">دور ${tName(t)}</div><div class="big dots" style="font-size:24px;margin-top:4px">${esc(nameOf(s.cap[t]))} يفكر بتلميح</div>${mt===t&&!amCap()?`<p class="mute" style="margin:4px 0 0">${s.mm?"لما يوصل التلميح، أشّر على كلمة عشان يشوف فريقك رأيك 👆":"لا تطالعون جوال القائد 👀"}</p>`:""}</div>`}
   const c=s.clue,can=canGuess(s,me.pid);
   return`<div class="turn" style="border-color:${T.c}"><div class="who" style="color:${T.c}">${tName(t)} يخمّن</div>
   <div class="clue">${esc(c.w)}<span class="num">${c.n===0?"∞":AR(c.n)}</span></div>
@@ -655,7 +655,8 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
   if(c&&nm){if(h)setTimeout(()=>mmHost(c,nm),100);else setTimeout(()=>{mmJoin(c,nm);L.rdy=1;setTimeout(()=>{if(!st&&view==="room")mmFind(true)},15000)},1800)}}
 // جاي من فلتر «العب أونلاين» بالرئيسية: نبدأ البحث على طول
 if(Q.get("rand")==="1"){history.replaceState(null,"",location.pathname+location.hash);if(view==="home"&&window.Match)setTimeout(()=>mmFind(!!me.name),250)}
-window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>st&&st.phase==="play"&&myTeam()>=0&&st.cap[myTeam()]!==me.pid?myTeam():st&&st.phase!=="play"&&myTeam()>=0?myTeam():null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"talmiha",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
+// بدون شات «فريقي»: عشان ما أحد يغش مع فريقه بالسر، وكل رسالة يشوفها الكل
+window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"talmiha",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix});
 }
 </script>
