@@ -137,6 +137,7 @@ ol li{margin:4px 0}
 <script src="../shared/party.js"></script>
 <script src="../shared/live.js"></script>
 <script src="../shared/match.js"></script>
+<script src="../shared/duel.js"></script>
 <script src="../shared/chat.js"></script>
 <script>
 {
@@ -344,7 +345,7 @@ function hostAct(a){
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name)return pubState();ex.name=name}
     else{
-      if(H.players.length>=16)return;
+      if(H.players.length>=(H.mm&&H.mm.duel?2:16))return;
       const np={pid:p,name,team:H.set.teams?smallestTeam():0};H.players.push(np);
       if(H.phase==="play"&&!H.set.teams&&H.set.mode==="turns"&&!H.order.includes(p))H.order.push(p);
       if(H.phase==="play"&&H.set.teams&&!H.order.includes("t"+np.team)){H.order.push("t"+np.team)}
@@ -467,7 +468,7 @@ function mmFind(auto){if(!window.Match)return toast("حدّث الصفحة");Mat
 function mmJoin(c,name){me.name=name;ls.set("t10_me",me);L.rdy=null;enterAsPlayer(c)}
 // أول واحد يبحث يفتح لوبي ويصير قائده، ولوبيه يتعلن للي يبحثون بعده
 function mmHost(c,name){me.name=name;ls.set("t10_me",me);
-  newHost(name);code=c;H.code=c;H.mm={min:2,max:8,t:Date.now(),rd:{}};Object.assign(H.set,{mode:"race",teams:0,rounds:5,cat:"all",who:"boys",judge:0,tRace:90});fixTeams();enterAsHost();mmAdv()}
+  newHost(name);code=c;H.code=c;H.mm={min:2,max:8,t:Date.now(),rd:{}};Object.assign(H.set,{mode:"race",teams:0,rounds:5,cat:"all",who:"boys",judge:0,tRace:90});fixTeams();window.Duel&&Duel.setup(H);enterAsHost();mmAdv()}
 function mmAdv(){Match.advertise({ns:NS,brokers:BROKERS,get:()=>isHost&&H&&H.mm?{code:H.code,n:H.players.length,max:H.mm.max,open:H.phase==="lobby",t:H.mm.t}:null,
   onMerge:c=>{if(!isHost||!H)return;H.phase="ended";commit();pub("state",null,true);ls.del("t10_host");ls.del("t10_last");disconnect();H=null;isHost=false;st=null;L.rdy=null;enterAsPlayer(c)}})}
 // اللاعب يرسل اختياره كل ٤ ثواني وهو باللوبي، والمضيف يطلّع اللي اختفى ١٥ ثانية
@@ -479,7 +480,7 @@ let mmHb=0,mmBye=0;
 setInterval(()=>{if(isHost&&H&&H.mm&&H.phase!=="ended"&&view==="room")pub("hb",{sid:H.sid,h:me.pid})},3000);
 function mmOnHb(m){if(!m||!st||m.sid!==st.sid||m.h!==st.host)return;if(m.bye)mmBye=Date.now();else mmHb=Date.now()}
 setInterval(()=>{
-  if(isHost||!st||!st.mm||view!=="room"||st.phase==="ended")return;
+  if(isHost||!st||!st.mm||st.mm.duel||view!=="room"||st.phase==="ended")return;
   const now=Date.now();if(!mmHb)mmHb=now;
   const gone=mmBye>=mmHb?now-mmBye+8000:now-mmHb;if(gone<8000)return;
   const cands=st.players.map(x=>x.pid).filter(p=>p!==st.host&&!String(p).startsWith("l"));
@@ -765,7 +766,7 @@ else{const last=ls.get("t10_last",null),hs=ls.get("t10_host",null);
 // جاي من فلتر «العب أونلاين» بالرئيسية: نبدأ البحث على طول
 // جاي من تصويت «وش نلعب الحين؟»: القائد يفتح الغرفة بالكود، والباقين يدخلونها جاهزين
 if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,5),nm=(Q.get("nm")||me.name||"").slice(0,20),h=Q.get("mmh")==="1";history.replaceState(null,"",location.pathname);
-  if(c&&nm){if(h)setTimeout(()=>mmHost(c,nm),100);else setTimeout(()=>{mmJoin(c,nm);L.rdy=1;setTimeout(()=>{if(!st&&view==="room")mmFind(true)},15000)},1800)}}
+  if(c&&nm){if(h)setTimeout(()=>mmHost(c,nm),100);else setTimeout(()=>{mmJoin(c,nm);L.rdy=1;if(window.Duel)return clearTimeout(L.joinT);setTimeout(()=>{if(!st&&view==="room")mmFind(true)},15000)},1800)}}
 if(Q.get("rand")==="1"){history.replaceState(null,"",location.pathname+location.hash);if(view==="home"&&window.Match)setTimeout(()=>mmFind(!!me.name),250)}
 window.__t10={LISTS,norm,findItem};
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.one});

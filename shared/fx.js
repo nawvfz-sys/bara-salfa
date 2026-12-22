@@ -65,7 +65,7 @@ function phLoad(){
 }
 function gcFlush(){const g=window.goatcounter;if(!g||!g.count)return;
   while(gcq.length){const n=gcq.shift();try{g.count({path:n,title:n,event:true})}catch(e){}}}
-if(!/^(localhost|127\.|192\.168\.|$)/.test(location.hostname)&&location.protocol.startsWith("http")){
+if(!/^(localhost|127\.|192\.168\.|[^/]*\.workers\.dev$|$)/.test(location.hostname)&&location.protocol.startsWith("http")){
   window.goatcounter=window.goatcounter||{};
   const sc=document.createElement("script");sc.async=true;sc.src="https://gc.zgo.at/count.js";
   sc.setAttribute("data-goatcounter",`https://${GC}.goatcounter.com/count`);
