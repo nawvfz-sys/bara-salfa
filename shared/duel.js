@@ -231,11 +231,17 @@
 .du-bar b{color:#ffc93c}.du-bar button{flex:none;font:800 14.5px Tajawal,sans-serif;min-height:40px;width:auto;margin:0;padding:4px 14px;border-radius:999px;border:2px solid #ffc93c;background:#1d1a16;color:#fff;box-shadow:none;cursor:pointer}
 /* كود غرفة اللعبة ما يفيد هنا، التحدي لاثنين بس */.top .tag:first-child{display:none}
 .du-bar button.sure{background:#e2462f;border-color:#fff}
-.du-warn{position:fixed;top:max(8px,env(safe-area-inset-top));left:12px;right:12px;max-width:520px;margin:0 auto;z-index:9500;background:#2a1206;color:#ffe3c2;border:2px solid #ff9f43;border-radius:16px;padding:8px 14px;font:800 15px/1.5 Tajawal,sans-serif;text-align:center}.du-warn[hidden]{display:none}`;
+.du-warn{position:fixed;top:max(8px,env(safe-area-inset-top));left:12px;right:12px;max-width:520px;margin:0 auto;z-index:9500;background:#2a1206;color:#ffe3c2;border:2px solid #ff9f43;border-radius:16px;padding:8px 14px;font:800 15px/1.5 Tajawal,sans-serif;text-align:center}.du-warn[hidden]{display:none}
+.du-load{text-align:center;margin:30vh 16px 0;font:800 20px Tajawal,sans-serif}.du-load[hidden]{display:none}`;
   document.head.append(css);
   const bar=document.createElement("div");bar.className="du-bar";
   bar.innerHTML=`<span>⚔️ لعبة ${ctx.n}<b dir="rtl"></b></span><button type="button">انسحب</button>`;
   document.body.prepend(bar);
+  // قبل ما يدخل الغرفة ما نطلّع صفحة اللعبة الرئيسية وشرحها (مكتوب للفرق وغرف الأصحاب)
+  const app=document.getElementById("app"),load=document.createElement("p");
+  load.className="du-load";load.textContent="ندخلكم اللعبة…";app.before(load);
+  const cover=()=>{const home=!!app.querySelector("#bCreate,.hero");app.style.display=home?"none":"";load.hidden=!home};
+  new MutationObserver(cover).observe(app,{childList:true});cover();
   const pts=()=>{const o=opp();bar.querySelector("b").textContent=st&&o&&st.log.length?`أنت ${st.pts[me.pid]||0} · ${EN(o.name)} ${st.pts[o.pid]||0}`:"أول من يفوز بلعبتين"};
   function quit(b){
     if(shown)return toHub();

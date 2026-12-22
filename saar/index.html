@@ -1223,6 +1223,8 @@ function onMsg(sub,m){
     if(m.now)L.off=m.now-Date.now();
     st=m;L.recv=performance.now();clearTimeout(L.joinT);
     if(view==="join"){view="room";ls.set("pr_last",{code,host:false,t:Date.now()})}
+    // الضيف كمان يتذكر الأسئلة اللي مرت عليه، عشان لو سوى غرفة بعدين ما تتكرر عليه
+    if(st.round&&QS[st.q]&&!used.includes(st.q)){used.push(st.q);ls.set("pr_used",used)}
     resync();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
