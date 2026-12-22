@@ -115,7 +115,7 @@
       const sn=ls.get("pt_seen",null);
       if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
       if(!st&&sn&&sn.code===code&&sn.sid===m.sid&&m.seq<sn.seq)return;
-      st=m;ls.set("pt_seen",{code,sid:m.sid,seq:m.seq});ls.set("pt_last",{code,host:false});emit();
+      st=m;ls.set("pt_seen",{code,sid:m.sid,seq:m.seq,name:((m.players||[]).find(x=>x.pid===me.pid)||{}).name});ls.set("pt_last",{code,host:false});emit();
       // ننتظر شوي قبل ننتقل، عشان لو فيه حالة أحدث جاية من سيرفر ثاني ناخذها هي
       clearTimeout(folT);folT=setTimeout(()=>follow(st),600);
     }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
@@ -125,7 +125,7 @@
   function commit(){H.seq++;st=H;pub("state",H,true);ls.set("pt_host",H);ls.set("pt_last",{code,host:true});emit()}
   function hostAct(a){
     if(!H)return;const p=a.pid;
-    if(a.k==="hello"){const name=String(a.name||"").trim().slice(0,18)||"لاعب";
+    if(a.k==="hello"){const name=(window.uniqName||((a,b,n)=>n))(H.players,p,String(a.name||"").trim().slice(0,18)||"لاعب");
       const ex=H.players.find(x=>x.pid===p);
       if(ex){if(ex.name===name)return pub("state",H,true);ex.name=name}
       else{if(H.players.length>=30)return;H.players.push({pid:p,name})}
@@ -255,7 +255,9 @@
       if(isHost&&H){
         if(H.gcode===gc&&(H.phase==="starting"||H.phase==="game"))ready(gc);else follow(H);
       }
-      return{host:isHost&&H&&H.gcode===gc,code:gc,name:me.name||"لاعب",pid:me.pid};
+      // الاسم من قائمة الجَمعة، عشان اللي صار «ريم 2» يبقى «ريم 2» في كل لعبة
+      const sn=ls.get("pt_seen",null),mine=((H||st||{}).players||[]).find(x=>x.pid===me.pid)||(sn&&sn.code===pc?sn:null);
+      return{host:isHost&&H&&H.gcode===gc,code:gc,name:mine&&mine.name||me.name||"لاعب",pid:me.pid};
     },
   };
 
