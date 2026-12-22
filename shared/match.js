@@ -166,7 +166,7 @@ ${o.isHost?`<p class="mute" style="font-size:15px">أنت القائد وجاه�
   // المضيف يفتح التصويت (nextOpen)، والكل يصوّت على لعبة أو يعيد نفسها، وصوت كل واحد يطلع للكل.
   // لو اتفقوا نمشي على طول. لو اختلفوا ياخذون ٢٠ ثانية يتفقون فيها (والشات شغّال)، وبعدها تفوز الأغلبية، والقائد يحسم التعادل.
   // H.nv={v:{pid:لعبة},dl:0|1,go:null|{g,code}}، ووقته بـ H.nextAt مثل باقي العدادات
-  const NG=[{id:"top10",i:"🔟",n:"توب 10",min:2},{id:"bara",i:"🕵️",n:"الدخيل",min:3},{id:"jaras",i:"🔔",n:"الجرس",min:2},{id:"saar",i:"🏷️",n:"خمّن السعر",min:2},{id:"tabiqhum",i:"🤝",n:"طابق أو اختلف",min:3},{id:"talmiha",i:"💡",n:"كود نيمز",min:4},{id:"sitmiya",i:"❓",n:"سؤال وجواب",min:2},{id:"mafia",i:"🎩",n:"المافيا",min:5}];
+  const NG=[{id:"top10",i:"🔟",n:"توب 10",min:2},{id:"bara",i:"🕵️",n:"الدخيل",min:3},{id:"jaras",i:"🔔",n:"الجرس",min:2},{id:"saar",i:"🏷️",n:"خمّن السعر",min:2},{id:"tabiqhum",i:"🤝",n:"طابق أو اختلف",min:3},{id:"talmiha",i:"💡",n:"كود نيمز",min:4},{id:"sitmiya",i:"❓",n:"سؤال وجواب",min:2},{id:"mafia",i:"🎩",n:"المافيا",min:5},{id:"ghadr",i:"🌙",n:"ليلة الغدر",min:5}];
   const NVOTE=30000,NAGREE=20000,NGO=2500;
   const ngame=g=>NG.find(x=>x.id===g);
   function nextOpen(H){H.nv={v:{},dl:0,go:null};H.nextAt=Date.now()+NVOTE}

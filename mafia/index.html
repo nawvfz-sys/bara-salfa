@@ -227,7 +227,7 @@ function pubAll(force){
   if(!H._s)return;
   H.inGame.forEach(p=>{if(p===me.pid)return;const o=privFor(p),j=JSON.stringify(o);if(force||privCache[p]!==j){privCache[p]=j;pub("p_"+p,o,true)}});
 }
-function commit(){window.Party&&Party.fix(H,"mafia");L.recv=performance.now();H.seq++;st=pubView();pubAll(false);ls.set("mf_host",H);ls.set("mf_last",{code,host:true});ls.set("mf_cfg",H.cfg);render()}
+function commit(){window.Party&&Party.fix(H,"mafia");L.recv=performance.now();if(H.mm)H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;H.seq++;st=pubView();pubAll(false);ls.set("mf_host",H);ls.set("mf_last",{code,host:true});ls.set("mf_cfg",H.cfg);render()}
 const isIn=p=>H.inGame.includes(p);
 const aliveIn=()=>H.inGame.filter(p=>H.alive[p]);
 function gamePool(){return H.cfg.hostPlays?H.players.map(x=>x.pid):H.players.filter(x=>x.pid!==H.host).map(x=>x.pid)}
