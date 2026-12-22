@@ -3,97 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c1022">
+<meta name="theme-color" content="#000">
 <title>ليلة الغدر</title>
 <meta name="description" content="ليلة الغدر: لعبة جماعية بينكم خونة. كل صبح دليل، وكل ليلة غدر. غرفة بكود أو جوال واحد للكل.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:dark;--bg:#0c1022;--card:#161b34;--ink:#eef0f7;--mute:#a3a9c4;--red:#c8283a;--red2:#ff5c6c;--line:#2c3358;--soft:#1f2645;--gold:#f2c14e;--ok:#4cc38a}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:radial-gradient(120% 60% at 50% -10%,#1f2a5a 0,var(--bg) 60%) fixed var(--bg);color:var(--ink);font:17px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
-main{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(60px,env(safe-area-inset-bottom))}
-h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.15;margin:0}
-h1{font-size:clamp(52px,16vw,76px);color:var(--red2)}
-h2{font-size:28px;margin-bottom:8px}
-p{margin:6px 0 12px}
-.mute{color:var(--mute);font-size:15px}
-.card{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:18px;margin:14px 0}
-button{font:700 18px Tajawal,sans-serif;border:2px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);padding:12px 16px;min-height:52px;cursor:pointer;touch-action:manipulation}
-button:active{transform:scale(.98)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button:disabled{opacity:.4;cursor:default;transform:none}
-.go{background:var(--red);border-color:var(--red);color:#fff;width:100%;font-size:22px;margin-top:8px}
-.wide{width:100%;margin-top:10px}
-input{font:600 18px Tajawal,sans-serif;width:100%;padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--soft);color:var(--ink);min-height:54px;margin:6px 0}
-label{font-weight:700;display:block;margin-top:8px}
-.hero{text-align:center;padding:10px 0 0}
-.hero svg{width:min(48%,180px);height:auto}
-.list{list-style:none;margin:0;padding:0}
-.list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
-.list li:last-child{border:0}
-.av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--soft);border:2px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:15px}
-.av.on{background:var(--ok);border-color:var(--ok);color:#10261b}
-.av.dead{background:none;color:var(--mute)}
-.nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.nm.dead{text-decoration:line-through;color:var(--mute)}
-.x{min-height:38px;padding:2px 12px;font-size:15px}
-.tag{display:inline-block;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 12px;font-weight:700;font-size:14px}
-.tag.r{background:var(--red);border-color:var(--red);color:#fff}
-.you{background:var(--gold);color:#241a00;border-radius:8px;padding:0 7px;font-size:12px;margin-inline-start:6px;vertical-align:2px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.code{font-family:Lalezar,sans-serif;font-size:clamp(60px,20vw,92px);letter-spacing:.1em;text-align:center;direction:ltr;line-height:1;margin:4px 0;color:var(--gold)}
-.reveal{min-height:230px;display:grid;place-items:center;text-align:center;cursor:pointer;user-select:none;-webkit-user-select:none}
-.reveal .big{font-size:clamp(44px,13vw,64px)}
-.mteam{background:linear-gradient(160deg,#5a0f18,#2a0a10);border-color:var(--red)}
-.clue{border-color:var(--gold);background:linear-gradient(160deg,#2b2a14,#161b34)}
-.tteam{background:linear-gradient(160deg,#123a2b,#0f1f1a);border-color:var(--ok)}
-.jteam{background:linear-gradient(160deg,#4a3a08,#221b06);border-color:var(--gold)}
-.picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.picks button{min-height:58px;line-height:1.25}
-.picks button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.picks button small{display:block;font-size:12px;font-weight:500;opacity:.8}
-.picks .skip{grid-column:1/-1}
-.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
-.row:last-child{border:0}
-.row .t{flex:1}
-.row .t b{display:block}
-.row .t small{color:var(--mute);font-size:13px;display:block;line-height:1.35}
-.step{display:flex;align-items:center;gap:6px;flex:none}
-.step button{width:44px;min-height:44px;padding:0;font-size:24px;line-height:1}
-.step output{width:1.6em;text-align:center;font-family:Lalezar,sans-serif;font-size:26px}
-.sw{width:54px;height:32px;min-height:32px;padding:0;border-radius:99px;position:relative;flex:none}
-.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:22px;height:22px;border-radius:50%;background:var(--mute);transition:.15s}
-.sw.on{background:var(--ok);border-color:var(--ok)}
-.sw.on::after{inset-inline-start:27px;background:#fff}
-.seg{display:flex;gap:6px;flex:none}
-.seg button{min-height:40px;padding:4px 10px;font-size:14px}
-.seg button.on{background:var(--ink);color:var(--bg)}
-.bar{display:flex;align-items:center;gap:10px;margin:8px 0}
-.bar b{width:5.5em;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bar span{height:22px;background:var(--mute);border-radius:6px;display:block}
-.bar span.hit{background:var(--red)}
-.bar i{font-style:normal;font-weight:800}
-.news{font-size:21px;font-weight:700;line-height:1.6}
-.news p{margin:0 0 10px}
-.night{text-align:center}
-.moon{font-size:56px;line-height:1}
-.link{background:none;border:0;color:var(--ink);text-decoration:underline;padding:6px 4px;min-height:44px;font-weight:600;font-size:15px}
-.err{color:var(--red2);font-weight:700}
-.okc{color:var(--ok);font-weight:700}
-.net{position:fixed;top:8px;inset-inline:0;margin:auto;width:max-content;background:var(--red);color:#fff;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;z-index:9}
-.toast{position:fixed;inset-inline:16px;bottom:18px;max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;z-index:9}
-.wait{text-align:center;padding:22px 10px}
-.dots::after{content:"";animation:d 1.4s steps(4) infinite}
-@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-table{width:100%;border-collapse:collapse;font-size:15px}
-td{padding:6px 4px;border-bottom:1px solid var(--line)}
-@media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
-</style>
+<link rel="preload" href="../shared/fonts/marhey-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../shared/fx.css">
-<style>.card{box-shadow:5px 5px 0 #03040b}.go{box-shadow:3px 3px 0 #03040b}.go:active{box-shadow:1px 1px 0 #03040b;transform:translate(2px,2px)}</style>
+<style>
+.night{background:color-mix(in srgb,var(--dark) 60%,#000);text-align:center}
+.moon{font-size:52px;line-height:1.1}
+.news{font-size:22px;font-weight:700;line-height:1.55}.news p{margin:0 0 10px}
+.clue{background:var(--gold);color:#12272d;box-shadow:none}.clue .mute{color:#4d3a05}
+</style>
+<script src="../shared/cast.js"></script>
 <script src="../shared/fx.js"></script>
 </head>
 <body>
@@ -393,7 +316,7 @@ function forceNext(){
 // ===== الواجهة =====
 let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3200)}
-const logo=`<svg viewBox="0 0 200 150" aria-hidden="true"><circle cx="122" cy="58" r="44" fill="#e9e4d4"/><circle cx="142" cy="46" r="40" fill="#0c1022"/><path d="M14 132c18-16 30-22 46-22 12 0 18 6 28 6 14 0 24-14 44-14 22 0 38 14 56 30z" fill="#05070f"/><rect x="74" y="92" width="10" height="26" rx="2" fill="#05070f"/><path d="M60 108l8-40 8 40z" fill="#c8ccd8" transform="rotate(-24 68 88)"/><rect x="58" y="104" width="20" height="5" rx="2" fill="#d8323f" transform="rotate(-24 68 88)"/><circle cx="40" cy="30" r="2" fill="#e9e4d4"/><circle cx="64" cy="18" r="1.5" fill="#e9e4d4"/><circle cx="176" cy="104" r="2" fill="#e9e4d4"/><circle cx="24" cy="74" r="1.5" fill="#e9e4d4"/></svg>`;
+const logo=FX.cast("main");
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const RN=r=>ROLES[r]?.n||"";
 const myP=()=>isHost?(H&&H._s&&isIn(me.pid)?privFor(me.pid):null):(priv&&st&&priv.g===st.game?priv:null);

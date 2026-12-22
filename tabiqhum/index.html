@@ -3,89 +3,38 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#5fd068">
+<meta name="theme-color" content="#000">
 <title>طابقهم</title>
 <meta name="description" content="لعبة طابقهم للجلسات: سؤال واحد، كل واحد يكتب جوابه من جواله، وتاخذ نقطة عن كل واحد جاوب مثلك.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#5fd068,#0f1a12);--card:light-dark(#fff,#1c2a20);--ink:light-dark(#10231a,#e6f8e9);--mute:light-dark(#2f5a3d,#9cc3a6);--red:#ff4d6d;--line:light-dark(#10231a,#e6f8e9);--soft:light-dark(#e3fbe6,#26392b)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
-main{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(60px,env(safe-area-inset-bottom))}
-h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.1;margin:0}
-h1{font-size:clamp(42px,12.5vw,62px)}
-h2{font-size:30px;margin-bottom:8px}
-p{margin:6px 0 12px}
-.mute{color:var(--mute);font-size:15px}
-.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px;margin:14px 0;box-shadow:5px 5px 0 var(--line)}
-button{font:700 18px Tajawal,sans-serif;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:12px 16px;min-height:52px;cursor:pointer;box-shadow:3px 3px 0 var(--line);touch-action:manipulation}
-button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
-button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-button:disabled{opacity:.45;cursor:default;transform:none}
-.go{background:var(--red);color:#fff;width:100%;font-size:22px;margin-top:8px}
-.wide{width:100%;margin-top:10px}
-input{font:600 18px Tajawal,sans-serif;width:100%;padding:12px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);min-height:54px;margin:6px 0}
-label{font-weight:700;display:block;margin-top:8px}
-.hero{text-align:center;padding:8px 0 0}
-.hero svg{width:min(62%,240px);height:auto}
-.list{list-style:none;margin:0;padding:0}
-.list li{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:2px dashed color-mix(in srgb,var(--line) 25%,transparent)}
-.list li:last-child{border:0}
-.av{flex:none;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800}
-.av.on{background:var(--red);color:#fff}
-.nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.x{min-height:40px;padding:4px 12px;font-size:15px;box-shadow:none;border-width:2px}
-.tag{display:inline-block;background:var(--soft);border:2px solid var(--line);border-radius:999px;padding:2px 12px;font-weight:700;font-size:15px}
-.you{background:var(--red);color:#fff;border-radius:8px;padding:0 7px;font-size:12px;margin-inline-start:6px;vertical-align:2px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-.code{font-family:Lalezar,sans-serif;font-size:clamp(60px,20vw,96px);letter-spacing:.1em;text-align:center;direction:ltr;line-height:1;margin:4px 0}
-.pts{font-family:Lalezar,sans-serif;font-size:26px}
-.plus{color:var(--red);font-weight:800;font-size:15px}
-.link{background:none;border:0;box-shadow:none;color:var(--ink);text-decoration:underline;padding:6px 4px;min-height:44px;font-weight:600;font-size:15px}
-.link:active{transform:none}
-.err{color:var(--red);font-weight:700}
-.net{position:fixed;top:8px;inset-inline:0;margin:auto;width:max-content;background:var(--red);color:#fff;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;z-index:9}
-.toast{position:fixed;inset-inline:16px;bottom:18px;max-width:520px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;z-index:9}
-.wait{text-align:center;padding:26px 10px}
-.dots::after{content:"";animation:d 1.4s steps(4) infinite}
-@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-@media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.94);opacity:.3}to{transform:none;opacity:1}}}
-/* خاص باللعبة */
-.q{background:var(--ink);color:var(--bg);text-align:center;padding:24px 18px}
-.q .big{font-size:clamp(30px,9vw,44px);line-height:1.25}
-.q .mute{color:color-mix(in srgb,var(--bg) 75%,transparent)}
-.seg{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
-.seg button{flex:1;min-height:46px;padding:4px 10px;font-size:17px;box-shadow:none;border-width:2px}
-.seg button.on{background:var(--ink);color:var(--bg)}
-.tmr{height:12px;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin:6px 0}
-.tmr i{display:block;height:100%;background:var(--red);transition:width .25s linear}
-.tmrt{font-family:Lalezar,sans-serif;font-size:28px;direction:ltr}
-.mine{text-align:center}
-.mine .big{font-size:40px;margin:6px 0;word-break:break-word}
-.grp{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px 14px;margin:10px 0;box-shadow:3px 3px 0 var(--line);display:flex;gap:12px;align-items:flex-start}
-.grp.host{cursor:pointer;user-select:none;-webkit-user-select:none}
-.grp.sel{background:var(--red);color:#fff;transform:translate(1px,1px);box-shadow:2px 2px 0 var(--line)}
-.grp.sel .mute{color:#ffe0e6}
-.grp.top1{background:var(--ink);color:var(--bg)}
-.grp.top1 .mute{color:color-mix(in srgb,var(--bg) 75%,transparent)}
-.grp .n{flex:none;width:46px;height:46px;border-radius:14px;border:3px solid currentColor;display:grid;place-items:center;font:28px Lalezar,sans-serif}
-.grp .body{flex:1}
-.grp .lbl{font:26px/1.2 Lalezar,sans-serif;word-break:break-word}
-.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.who span,.who button{font:700 14px Tajawal,sans-serif;border:2px solid currentColor;border-radius:999px;padding:2px 10px;background:transparent;color:inherit;min-height:0;box-shadow:none}
-.who button::after{content:" ✕";opacity:.7}
-.who .raw{font-weight:500;opacity:.8;border:0;padding:0;border-radius:0}
-.who b{font-weight:800;margin-inline-start:4px}
-.crown{font-size:14px;font-weight:800;background:var(--red);color:#fff;border-radius:999px;padding:1px 9px;margin-inline-start:6px;vertical-align:4px}
-.res{text-align:center}
-.res .big{font-size:56px}
-.winner{text-align:center;background:var(--red);color:#fff}
-.winner .big{font-size:clamp(44px,13vw,64px)}
-</style>
+<link rel="preload" href="../shared/fonts/marhey-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../shared/fx.css">
+<style>
+/* السؤال */
+.card.q{background:var(--acc);color:#fff;padding:26px 18px;box-shadow:none;margin:14px 0}
+.q .big{font:800 clamp(28px,8vw,42px)/1.35 var(--text)}
+.q .mute{color:#e2f6e6}
+.tmr{height:12px;border-radius:4px;overflow:hidden;background:color-mix(in srgb,var(--ink) 14%,transparent);margin:6px 0}
+.tmr i{display:block;height:100%;background:var(--acc);transition:width .25s linear}
+.tmrt{font:800 28px/1.2 var(--disp);direction:ltr}
+.mine{text-align:center}.mine .big{font-size:36px;margin:6px 0;word-break:break-word}
+/* الإجابات المتطابقة */
+.grp{background:var(--card);border-radius:26px;padding:13px 14px;margin:12px 0;box-shadow:none;display:flex;gap:12px;align-items:flex-start}
+.grp.host{cursor:pointer;user-select:none;-webkit-user-select:none}
+.grp.sel{outline:4px solid var(--gold);outline-offset:2px}
+.grp.top1{background:var(--gold);color:#12272d;box-shadow:none}.grp.top1 .mute{color:#4d3a05}
+.grp .n{flex:none;width:48px;height:48px;border-radius:16px;background:color-mix(in srgb,currentColor 13%,transparent);display:grid;place-items:center;font:800 24px/1 var(--disp)}
+.grp .body{flex:1}.grp .lbl{font:800 23px/1.4 var(--disp);word-break:break-word}
+.who{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.who span,.who button{font:700 16px/1.4 var(--text);border-radius:10px;padding:3px 10px;background:color-mix(in srgb,currentColor 11%,transparent);color:inherit;min-height:0;box-shadow:none}
+.who button::after{content:" ✕";opacity:.7}
+.who .raw{font-weight:400;opacity:.8;padding:0;background:none}.who b{font-weight:800;margin-inline-start:4px}
+.crown{font-size:15px;font-weight:800;background:#12272d;color:#fff;border-radius:10px;padding:2px 9px;margin-inline-start:6px;vertical-align:4px}
+.card.res{text-align:center}.res .big{font-size:50px}
+.winner{text-align:center;background:var(--gold);color:#12272d;box-shadow:none}.winner .mute{color:#4d3a05}
+</style>
+<script src="../shared/cast.js"></script>
 <script src="../shared/fx.js"></script>
 </head>
 <body>
@@ -300,7 +249,7 @@ function tick(){
 // ===== الواجهة =====
 let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
-const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#10231a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M10 112c20-26 40-26 60 0s40 26 60 0 40-26 60 0" fill="none" stroke="#fff" stroke-width="9"/><rect x="22" y="20" width="62" height="46" rx="12" fill="#fff"/><rect x="136" y="20" width="62" height="46" rx="12" fill="#ff4d6d"/><path d="M42 66l-6 14 18-14M178 66l6 14-18-14"/></g><g font-family="Lalezar,sans-serif" font-size="30" text-anchor="middle"><text x="53" y="54" fill="#10231a">تمر</text><text x="167" y="54" fill="#fff">تمر</text></g><text x="110" y="56" font-family="Lalezar,sans-serif" font-size="40" text-anchor="middle" fill="#10231a">=</text></svg>`;
+const logo=FX.cast("main");
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const pointsHtml=`<ul style="padding-inline-start:20px;margin:6px 0"><li>كل واحد جاوب نفس جوابك: <b>+1</b></li><li>إذا جوابك هو الأكثر بين الكل (بدون تعادل): <b>+1 زيادة</b></li><li>إذا محد جاوب مثلك: <b>0</b></li></ul>`;
 
