@@ -1,0 +1,32 @@
+/* صفحات الموقع الثابتة: الباقات، الشروط، الخصوصية، من نحن */
+:root{color-scheme:light dark;--bg:light-dark(#fff4dc,#141118);--card:light-dark(#fff,#221d28);--ink:light-dark(#1d1a16,#f7efe2);--mute:light-dark(#6a5d48,#b4a9bd);--line:light-dark(#1d1a16,#f7efe2)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 Tajawal,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:720px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px max(48px,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}
+.top a{color:var(--ink);font-weight:800;text-decoration:none;border:3px solid var(--line);border-radius:999px;padding:6px 14px;background:var(--card);box-shadow:3px 3px 0 var(--line)}
+h1{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:clamp(40px,11vw,62px);line-height:1.05;margin:18px 0 4px}
+h2{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:28px;line-height:1.2;margin:30px 0 6px}
+h3{font-size:19px;margin:18px 0 4px}
+p,li{margin:6px 0}
+ul,ol{padding-inline-start:22px}
+a{color:inherit}
+.lead{color:var(--mute);margin:0 0 14px}
+.box{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:18px;box-shadow:6px 6px 0 var(--line);margin:18px 0}
+.plan{background:#ffc93c;color:#1d1a16}
+.plan h2{margin-top:0}
+.price{font-family:Lalezar,Tajawal,sans-serif;font-size:56px;line-height:1;margin:6px 0}
+.price small{font-family:Tajawal,sans-serif;font-size:18px;font-weight:800}
+.free{background:#24c2a8;color:#0c2420}
+.buy{display:block;width:100%;font:800 19px Tajawal,sans-serif;text-align:center;border:3px solid #1d1a16;border-radius:16px;min-height:56px;padding:12px;background:#1d1a16;color:#fff;box-shadow:0 4px 0 #000;cursor:pointer;margin-top:12px}
+.buy[disabled]{opacity:.75;cursor:default}
+.note{font-size:14.5px;color:inherit;opacity:.85}
+.pm{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.pm li{margin:0;border:2px solid currentColor;border-radius:10px;padding:2px 10px;font-weight:800;font-size:15px;direction:ltr}
+.en{direction:ltr;text-align:left;font-family:system-ui,sans-serif;font-size:15.5px;line-height:1.65}
+.en h2{font-family:system-ui,sans-serif;font-weight:800;font-size:22px}
+.updated{color:var(--mute);font-size:14.5px}
+.legal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin:34px 0 0;padding:14px 0 0;border-top:2px dashed var(--line);font-size:15px;font-weight:700;list-style:none}
+.legal a{text-decoration:none}
+.legal a:hover{text-decoration:underline}
+.foot{text-align:center;color:var(--mute);font-size:14px;margin-top:10px}
