@@ -66,6 +66,19 @@
     if(st.length&&!(st[1]&&st[1][1]===st[0][1]))p[st[0][0]]=1;
     return{p,t};
   }
+  // هل اللعبة وصلت لنهايتها؟ لو رجعوا للجَمعة قبلها نسأل المضيف يحسبها أو لا
+  function finOf(id,G){
+    const ph=G.phase;
+    switch(id){
+      case"bara":return ph==="lobby"||ph==="reveal";
+      case"tabiqhum":case"saar":return ph==="lobby"||ph==="done";
+      case"talmiha":return ph!=="play";
+      case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
+      case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}
+      case"qool":case"wala":{const s=G.scores||[0,0],t=G.set&&G.set.target;return ph!=="play"&&!(G.turn%2)&&(!t||Math.max(s[0],s[1])>=t&&s[0]!==s[1])}
+    }
+    return true;
+  }
   const rnd=n=>{const c=window.crypto;if(!c||!c.getRandomValues)return Math.floor(Math.random()*n);const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do c.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
   const uid=()=>Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]).join("");
   const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -139,12 +152,31 @@
     H.players.forEach(x=>{if(!(L.teams[x.pid]===0||L.teams[x.pid]===1)){const t=c[0]<=c[1]?0:1;L.teams[x.pid]=t;c[t]++}});
     H.players.forEach(x=>L.names[x.pid]=x.name)}
   // نضيف نتيجة آخر لعبة للوحة (مرة وحدة لكل غرفة)
-  function applyPending(){
-    const L=H&&H.league;if(!L||!L.on||!L.locked)return;const res=ls.get("pt_res",null);
-    if(!res||res.gcode!==H.gcode||L.counted.includes(res.gcode))return;
-    L.counted=[...L.counted,res.gcode].slice(-50);const a=awardsOf(res.r);if(!a)return;
+  const pending=()=>{const L=H&&H.league;if(!L||!L.on||!L.locked)return null;const res=ls.get("pt_res",null);
+    return res&&res.gcode===H.gcode&&!L.counted.includes(res.gcode)?res:null};
+  function applyPending(skip){
+    const L=H&&H.league,res=pending();if(!res)return;
+    L.counted=[...L.counted,res.gcode].slice(-50);const a=skip?null:awardsOf(res.r);if(!a)return;
     for(const k in a.p)L.p[k]=(L.p[k]||0)+a.p[k];L.t=[L.t[0]+a.t[0],L.t[1]+a.t[1]];
     L.log=[...L.log,{g:res.game,p:a.p,t:a.t}].slice(-30);
+  }
+
+  // اللعبة ما خلصت وفيها نقاط: نسأل المضيف قبل ما تنحسب بالنتيجة التراكمية
+  const undecided=()=>{const r=pending();return r&&r.fin===false&&awardsOf(r.r)?r:null};
+  let askEl=null;
+  function settle(then){
+    const r=undecided();if(!r){applyPending();return then()}
+    if(askEl)return;
+    const o=askEl=document.createElement("div");o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+    o.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(5,0,20,.78);display:grid;place-items:center;padding:16px;font-family:Tajawal,system-ui,sans-serif";
+    const b="display:block;width:100%;min-height:50px;margin:10px 0 0;padding:10px 14px;border-radius:14px;font:800 18px Tajawal,sans-serif;cursor:pointer;box-shadow:none;";
+    o.innerHTML=`<div style="width:100%;max-width:380px;box-sizing:border-box;background:#1d0f3f;color:#f7f2ff;border:2px solid #ff4fa3;border-radius:22px;padding:20px;text-align:center">
+<b style="font-size:23px;line-height:1.35;display:block">«${byId(r.game).n}» ما خلصت، نحسب نقاطها؟</b><p style="margin:6px 0 4px;font-size:16px;opacity:.85">نقاطها الحين بتدخل في نتيجة الجَمعة</p>
+<button type="button" data-a="yes" style="${b}border:0;background:#ff4fa3;color:#2a0015">احسبها</button><button type="button" data-a="no" style="${b}border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff">لا تحسبها</button><button type="button" data-a="back" style="${b}border:0;background:transparent;color:#ffd1e8;text-decoration:underline">كمّل اللعب</button></div>`;
+    o.addEventListener("click",e=>{const x=e.target.closest("[data-a]");if(!x)return;const a=x.dataset.a;o.remove();askEl=null;
+      if(a==="back"){if(PAGE==="lobby")Party.backToGame();return}
+      applyPending(a==="no");then()});
+    document.body.append(o);o.querySelector("button").focus();
   }
 
   /* ---------- التنقل ---------- */
@@ -208,9 +240,9 @@
       if(c||last&&!last.host){Party.join(c||last.code);return true}
       return false;
     },
-    pick(id){if(!isHost||!H||!byId(id))return;const L=H.league;if(L&&L.on&&(!L.locked||byId(id).nopts))return;applyPending();H.phase="starting";H.game=id;H.gcode=code5();H.gen++;H.played=[...(H.played||[]),id].slice(-30);commit();
-      window.FX&&FX.track&&FX.track("الجَمعة · "+byId(id).n);nav(gameURL(H))},
-    toLobby(){if(!isHost||!H)return;applyPending();H.phase="lobby";H.game=null;H.gcode=null;commit();if(PAGE!=="lobby")nav(lobbyURL())},
+    pick(id){if(!isHost||!H||!byId(id))return;const L=H.league;if(L&&L.on&&(!L.locked||byId(id).nopts))return;settle(()=>{H.phase="starting";H.game=id;H.gcode=code5();H.gen++;H.played=[...(H.played||[]),id].slice(-30);commit();
+      window.FX&&FX.track&&FX.track("الجَمعة · "+byId(id).n);nav(gameURL(H))})},
+    toLobby(){if(!isHost||!H)return;settle(()=>{H.phase="lobby";H.game=null;H.gcode=null;commit();if(PAGE!=="lobby")nav(lobbyURL())})},
     // للمضيف وهو في صفحة الجَمعة واللعبة شغالة
     backToGame(){if(isHost&&H&&H.gcode&&byId(H.game))nav(gameURL(H))},
     // للاعب: يطلع لصفحة الجَمعة بنفسه، وما نرجعه للعبة إلا لو بدأت وحدة جديدة
@@ -229,7 +261,7 @@
     teamName(t,n){const L=H&&H.league;if(!isHost||!L||L.locked)return;n=String(n||"").trim().slice(0,14);if(!n)return;L.tn[t]=n;commit()},
     lockTeams(){const L=H&&H.league;if(!isHost||!L||L.locked)return;balance();const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
       if(!c[0]||!c[1])return"لازم يكون في كل فريق لاعب واحد على الأقل";L.locked=1;commit();window.FX&&FX.track&&FX.track("الجَمعة · ثبتوا الفرق");return""},
-    final(on){if(!isHost||!H||!H.league)return;applyPending();H.phase=on?"final":"lobby";H.game=null;H.gcode=null;commit()},
+    final(on){if(!isHost||!H||!H.league)return;settle(()=>{H.phase=on?"final":"lobby";H.game=null;H.gcode=null;commit()})},
     teamOf(pid){const L=st&&st.league;return L&&L.on?L.teams[pid]:undefined},
     // تستدعيها اللعبة في كل commit عند المضيف: تثبت الفرق وتحفظ آخر نتيجة
     fix(G,id){
@@ -241,7 +273,7 @@
           G.players.forEach(x=>{if(x.team===-1&&(id==="top10"||id==="jaras"||id==="sitmiya"))return;const t=L.teams[x.pid];if(t===0||t===1)x.team=t});
           if(id==="talmiha"&&G.cap)G.cap=G.cap.map((c,t)=>{const x=G.players.find(y=>y.pid===c);return x&&x.team===t?c:null});
         }
-        ls.set("pt_res",{gcode:H.gcode,game:id,r:resultOf(id,G)});
+        ls.set("pt_res",{gcode:H.gcode,game:id,r:resultOf(id,G),fin:finOf(id,G)});
       }catch(e){}
     },
     // تستدعيها اللعبة وقت البداية
@@ -274,7 +306,7 @@
     document.head.append(css);
     const d=document.createElement("div");d.className="pt-bar";
     const tag=`<span class="pt-tag">🎉 الجَمعة <b>${code}</b></span>`;
-    d.innerHTML=isHost?`${tag}<button type="button" data-fx-snd>↩ رجّع الكل للجَمعة</button>`:`${tag}<button type="button" class="pt-solo" data-fx-snd>↩ الجَمعة</button>`;
+    d.innerHTML=isHost?`${tag}<button type="button">↩ رجّع الكل للجَمعة</button>`:`${tag}<button type="button" class="pt-solo">↩ الجَمعة</button>`;
     document.body.prepend(d);
     // لو الفرق مثبتة من الجَمعة: نخفي أزرار تغيير الفريق ونوضح لكل واحد فريقه
     const lk=document.createElement("style");document.head.append(lk);
@@ -286,6 +318,7 @@
     let b=d.querySelector("button");let sure=0,t;
     if(b&&!isHost){const sb=b;sb.addEventListener("click",()=>{sb.disabled=true;Party.selfLobby()});b=null}
     if(b)b.addEventListener("click",()=>{
+      if(undecided()){clearTimeout(t);sure=0;b.classList.remove("sure");b.textContent="↩ رجّع الكل للجَمعة";return Party.toLobby()}
       if(!sure){sure=1;b.classList.add("sure");b.textContent="اضغط مرة ثانية للتأكيد";clearTimeout(t);t=setTimeout(()=>{sure=0;b.classList.remove("sure");b.textContent="↩ رجّع الكل للجَمعة"},4000);return}
       b.disabled=true;b.textContent="يرجعكم…";Party.toLobby()});
   }

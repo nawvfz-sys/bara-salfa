@@ -101,6 +101,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
 <script src="../shared/party.js"></script>
+<script src="../shared/live.js"></script>
 <script>
 {
 // ===== الأدوار =====
@@ -144,7 +145,7 @@ let clients=[];
 const netUp=()=>clients.some(c=>c.connected);
 function connect(){
   disconnect();
-  const subs=isHost?[NS+code+"/act"]:[NS+code+"/state",NS+code+"/p_"+me.pid];
+  const subs=(isHost?["/act"]:["/state","/p_"+me.pid]).concat("/lv").map(x=>NS+code+x);
   for(const url of BROKERS){
     let c;try{c=mqtt.connect(url,{clientId:"mf_"+uid(),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30})}catch(e){continue}
     c.on("connect",()=>{c.subscribe(subs,{qos:1});onNet()});
@@ -164,6 +165,7 @@ function onNet(){
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name})}
 function onMsg(sub,m){
+  window.Live&&Live.recv(sub,m);if(sub==="lv")return;
   if(isHost){if(sub==="act"&&m&&typeof m.pid==="string")hostAct(m);return}
   if(sub==="state"){
     if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
@@ -547,7 +549,10 @@ function vOne(){const s=st,ph=s.phase;
   return`${header()}<div class="card reveal ${ph==="night"?"night":""}" data-one="take" data-p="${esc(p)}"><div><p class="mute">${t}</p><p class="mute">عطوا الجوال لـ</p><div class="big">${nm}</div><p class="mute">${nm}، اضغط هنا لما يصير الجوال معك ومحد يشوف الشاشة.</p></div></div>
 <p class="mute" style="text-align:center">باقي ${q.length} من ${ph==="roles"?s.inGame.length:aliveIn().length}</p>`}
 const INGAME=["roles","night","morning","vote","verdict"];
-function vRoom(){const h=vRoomIn();return h&&isHost&&H&&INGAME.includes(H.phase)&&!(H.one&&O.cur)?h+`<button class="wide link" id="bStop" style="margin-top:22px">⏹ إنهاء اللعبة الحين</button>`:h}
+// المضيف اللي مات أو يتفرج لازم يقدر يكمّل اللعبة لو أحد تأخر
+const FORCE={roles:"ابدأ الليل بدون اللي ما جهزوا",night:"طلّع الصبح بدون اللي ما خلصوا",vote:"اكشف بالأصوات اللي وصلت"};
+const forceBtn=h=>!H.one&&FORCE[H.phase]&&!h.includes('id="bForce"')?`<button class="wide link" id="bForce">${FORCE[H.phase]}</button>`:"";
+function vRoom(){const h=vRoomIn();return h&&isHost&&H&&INGAME.includes(H.phase)&&!(H.one&&O.cur)?h+forceBtn(h)+`<button class="wide link" id="bStop" style="margin-top:22px">⏹ إنهاء اللعبة الحين</button>`:h}
 function vRoomIn(){
   if(isHost&&H&&H.one&&["roles","night","vote"].includes(H.phase))return vOne();
   if(isHost&&H&&H.one){O.cur=null;me.pid=REAL}
@@ -631,6 +636,7 @@ else{const last=ls.get("mf_last",null),hs=ls.get("mf_host",null);
   if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}
   else if(last&&!last.host&&me.name)enterAsPlayer(last.code);
   else render()}
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one});
 }
 </script>
 </body>
