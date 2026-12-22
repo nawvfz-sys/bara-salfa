@@ -105,6 +105,7 @@ label{font-weight:700;display:block;margin-top:10px}
 .av.fc{background:none!important;border-radius:0}.av.fc svg,.fcx svg{width:100%;height:100%;display:block;overflow:visible}.av.on.fc{position:relative}.av.on.fc::after{content:"";position:absolute;inset-inline-end:-7px;bottom:-5px;width:24px;height:24px;border-radius:50%;border:3px solid var(--card);background:#0a7d5d url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l5 5 9-10'/%3E%3C/svg%3E") center/14px no-repeat}
 .pf{display:flex;align-items:center;gap:10px;text-align:start;padding-inline:12px}.pf .face{width:42px;height:42px;flex:none;overflow:visible}
 .big>.face{display:block;width:120px;height:120px;margin:6px auto 4px;overflow:visible}
+.turn .big{display:flex;align-items:center;gap:8px}.turn .big>.face{width:46px;height:46px;margin:0;flex:none}
 .fcx{flex:none;width:42px;height:42px;margin-inline-start:-4px}
 .av[style*="--c"],.av[style*="background"]{color:#fff}
 .av.on{background:var(--ok);color:#fff}

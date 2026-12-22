@@ -314,7 +314,7 @@ function skipList(){
   for(const p in H.pd||{})H.ps[p]=(H.ps[p]||0)-H.pd[p];
   // القائمة اللي تخطيناها ما ترجع مرة ثانية في نفس اللعبة
   H.skipped=H.skipped||[];if(!H.skipped.includes(H.lq))H.skipped.push(H.lq);
-  const r=H.round,cat=LISTS[H.li].c;H.round--;startRound(cat);if(H.round<r)H.round=r;
+  const r=H.round,cat=LISTS[H.li].c;H.round--;startRound(cat);if(H.round<r)H.round=r;H.swapR=H.round;commit();
 }
 // القوائم المسموحة: حسب الفئة، وبدون قوائم الكورة لو اللعبة للبنات، وبدون اللي تخطيناها
 function listOk(i,c){if(H.set.who==="girls"&&LISTS[i].b)return false;return c==="all"||LISTS[i].c===c}
@@ -330,7 +330,7 @@ function pickIds(catOv){
   H.skipped=[];return all.filter(i=>listOk(i,H.set.cat));
 }
 function gameOver(s){return !!(s.set.rounds&&s.round>=s.set.rounds&&s.phase==="done")}
-function newGame(){H.scores={};H.delta={};H.ps={};H.pd={};H.round=0;H.skipped=[];startRound()}
+function newGame(){H.scores={};H.delta={};H.ps={};H.pd={};H.round=0;H.skipped=[];H.swapR=0;startRound()}
 function startRound(catOv){
 window.FX&&FX.track&&FX.track("توب ١٠ · بدأ اللعب",H.code);
   const s=H.set;
@@ -442,7 +442,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>الإجابة الصح تنكشف عند الكل، ونقاطها نفس رقمها: رقم 10 يعطيك <b>10 نقاط</b>، ورقم 1 يعطيك نقطة.</li>
 <li><b>بالدور:</b> كل فريق (أو لاعب) ياخذ تخمين واحد بدوره. الغلط أو خلصان الوقت يحسب عليه ✗، وثلاث ✗ يطلع من الجولة.</li>
 <li><b>سباق:</b> الكل يكتب بنفس الوقت، وأول واحد يجيب الإجابة ياخذ نقاطها.</li>
-<li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح.</li><li>ما عجبتكم القائمة؟ المضيف يضغط «غيّر القائمة» وتطلع قائمة ثانية، والقائمة اللي تخطيتوها ما ترجع لكم بنفس اللعبة.</li><li><b>المضيف حكم:</b> لو اختاره المضيف، ما يلعب مع أي فريق، وتطلع عنده القائمة كاملة. اللعيبة يقولون إجاباتهم بصوت عالي (أو يكتبونها)، والمضيف يضغط الإجابة الصح عشان تنكشف عند الكل وتنحسب للفريق.</li><li>قبل ما تبدون، المضيف يختار مين بيلعب (شباب أو بنات، والبنات بدون قوائم الكورة) وكم جولة.</li></ol>`}
+<li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح.</li><li>ما عجبتكم القائمة؟ المضيف يضغط «🔄 غيّر القائمة لأنها مكررة» وتطلع قائمة ثانية على طول، وما تنحسب جولة ولا تنحسب نقاطها، والقائمة اللي تخطيتوها ما ترجع لكم بنفس اللعبة.</li><li><b>المضيف حكم:</b> لو اختاره المضيف، ما يلعب مع أي فريق، وتطلع عنده القائمة كاملة. اللعيبة يقولون إجاباتهم بصوت عالي (أو يكتبونها)، والمضيف يضغط الإجابة الصح عشان تنكشف عند الكل وتنحسب للفريق.</li><li>قبل ما تبدون، المضيف يختار مين بيلعب (شباب أو بنات، والبنات بدون قوائم الكورة) وكم جولة.</li></ol>`}
 
 function vHome(){const last=ls.get("t10_last",null),hs=ls.get("t10_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 <div class="hero pop">${logo}<h1>توب 10</h1><p class="mute">خمّنوا القائمة من جوالاتكم. كل ما كانت الإجابة أصعب، نقاطها أكثر.</p></div>
@@ -540,6 +540,7 @@ function updPlay(){
     else if(e.dup)m=`<div class="msg dup pop">${who}: «${esc(e.g)}» انقالت قبل، جرب غيرها</div>`;
     else m=`<div class="msg no pop">${who}: «${esc(e.g)}» مو في القائمة ✗</div>`;
   }else if(Object.keys(L.pend).length)m=`<div class="msg info dots">نرسل تخمينك</div>`;
+  else if(s.swapR&&s.swapR===s.round)m=`<div class="msg info pop">🔄 المضيف غيّر القائمة لأنها مكررة، ما تنحسب جولة</div>`;
   $("pMsg").innerHTML=m;
   // اللوحة
   $("pBoard").innerHTML=boardHtml();
@@ -562,7 +563,7 @@ function hostPlayTools(){const s=st;let h="";
     if(turns)h+=`<button class="wide" id="bJNo" style="background:var(--acc,#e2462f);color:#fff">✗ جواب غلط على ${esc(keyName(k))}</button>`}
   if(L.fix!=null&&s.log[L.fix]){const e=s.log[L.fix];const left=[...Array(10).keys()].filter(i=>s.found[i]==null);
     h+=`<div class="card"><h2 style="font-size:22px">«${esc(e.g)}» من ${esc(nameOf(e.p))}، وش يقصد؟</h2><p class="mute">هذي الإجابات اللي ما انكشفت. اختار وحدة وتنحسب له.</p><div class="fix">${left.map(i=>`<button data-acc="${i}">${i+1}. ${esc(disp(s.li,i))}</button>`).join("")}</div><button class="wide link" id="bFixX">إلغاء</button></div>`}
-  if(s.phase==="play")h+=`<div class="seg"><button id="bSkipL">⏭ غيّر القائمة</button>${s.set.mode==="turns"?`<button id="bSkip">تخطّى الدور</button>`:""}<button id="bStop">أنهِ الجولة واكشف</button></div>`;
+  if(s.phase==="play")h+=`${s.mm?"":`<button class="wide" id="bSkipL">🔄 غيّر القائمة لأنها مكررة</button>`}<div class="seg">${s.set.mode==="turns"?`<button id="bSkip">تخطّى الدور</button>`:""}<button id="bStop">أنهِ الجولة واكشف</button></div>`;
   return h}
 function tick(){if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=sec;const low=sec<=10;tm.classList.toggle("low",low);if(tb){const tot=+$("pTurn").dataset.total||1;tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}}
 setInterval(tick,250);
@@ -639,7 +640,7 @@ app.addEventListener("click",e=>{
   if(id==="bShuf"){shuffleTeams();return commit()}
   if(id==="bStart"){H.delta={};if(gameOver(H))return newGame();return startRound()}
   if(id==="bSkip"&&H.phase==="play"){advance();return commit()}
-  if(id==="bSkipL"&&H.phase==="play"){const n=Object.keys(H.found).length;if(n&&!d.sure){b.dataset.sure=1;b.textContent="بتنلغي نقاط هالقائمة، متأكد؟";return}return skipList()}
+  if(id==="bSkipL"&&H.phase==="play"&&!H.mm)return skipList();
   if(id==="bStop"&&H.phase==="play"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}endRound();return commit()}
   if(d.jrev!=null){const i=+d.jrev;if(H.phase!=="play")return;if(H.set.mode==="turns")return judgeReveal(i,H.order[H.cur]);L.jpick=i;return render()}
   if(d.jto!=null&&L.jpick!=null)return judgeReveal(L.jpick,d.jto);
