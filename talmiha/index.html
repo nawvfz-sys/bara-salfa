@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0c1418">
-<title>تلميحة</title>
-<meta name="description" content="لعبة تلميحة للجلسات: فريقين، وكل فريق له قائد يعطي تلميح بكلمة ورقم، والباقين يكشفون الكلمات من جوالاتهم.">
+<title>كود نيمز</title>
+<meta name="description" content="لعبة كود نيمز للجلسات: فريقين، وكل فريق له قائد يعطي تلميح بكلمة ورقم، والباقين يكشفون الكلمات من جوالاتهم.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -148,7 +148,7 @@ ol li{margin:4px 0}
 <script src="../shared/fx.js"></script>
 </head>
 <body>
-<main id="app"><div class="hero"><h1>تلميحة</h1><p class="mute">جاري التحميل…</p></div></main>
+<main id="app"><div class="hero"><h1>كود نيمز</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
@@ -266,7 +266,7 @@ setInterval(()=>{if(!st||isHost||view!=="room")return;if(st.phase!=="ended"&&!st
 
 // ===== محرك المضيف =====
 function newHost(name){
-  code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("تلميحة · غرفة جديدة");
+  code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("كود نيمز · غرفة جديدة");
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},
      cap:[null,null],words:[],kx:"",ks:0,rev:[],first:0,turn:0,stage:"clue",clue:null,left:0,clues:[],picks:{},last:null,wins:[0,0],win:null};
 }
@@ -340,7 +340,7 @@ function removeP(p){
 function startRound(){
   if(H.players.length<4)return toast("تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق");
   if(teamSize(0)<2||teamSize(1)<2)return toast("كل فريق يحتاج لاعبين على الأقل: قائد وواحد يخمّن");
-  window.FX&&FX.track&&FX.track("تلميحة · بدأ اللعب",H.code);
+  window.FX&&FX.track&&FX.track("كود نيمز · بدأ اللعب",H.code);
   if(H.round>0)rotateCaps();fixCaps();
   let pool=POOL.filter(w=>!used.includes(w));
   if(pool.length<25){used=[];pool=POOL.slice()}
@@ -374,7 +374,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>الفريق اللي يبدأ عنده 9 كلمات، والثاني 8.</li></ol>`}
 
 function vHome(){const last=ls.get("sh_last",null),hs=ls.get("sh_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
-<div class="hero pop">${logo}<h1>تلميحة</h1><p class="mute">قائد يلمّح بكلمة ورقم، وفريقه يفك التلميح. انتبهوا من الكلمة القاتلة.</p></div>
+<div class="hero pop">${logo}<h1>كود نيمز</h1><p class="mute">قائد يلمّح بكلمة ورقم، وفريقه يفك التلميح. انتبهوا من الكلمة القاتلة.</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
@@ -487,7 +487,7 @@ let wl=null;async function wake(){try{wl=await navigator.wakeLock?.request("scre
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&view==="room")wake()});
 
 function enterAsHost(){view="room";connect();commit();wake()}
-function enterAsPlayer(c){window.FX&&FX.track&&FX.track("تلميحة · لاعب دخل غرفة",c);
+function enterAsPlayer(c){window.FX&&FX.track&&FX.track("كود نيمز · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
   const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("sh_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);
@@ -508,7 +508,7 @@ app.addEventListener("click",e=>{
   if(id==="bCreate")return go("create");
   if(id==="bJoin"){code=null;return go("join")}
   if(id==="bResume"){const last=ls.get("sh_last",null);if(!last)return;if(last.host){H=ls.get("sh_host",null);if(!H)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code)}return}
-  if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب تلميحة، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
+  if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب كود نيمز، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
   if(d.team!=null)return send({k:"team",t:+d.team});
   if(d.cap)return send({k:"cap"});
   if(d.num!=null){L.num=+d.num;document.querySelectorAll("[data-num]").forEach(x=>x.classList.toggle("on",+x.dataset.num===L.num));return}
