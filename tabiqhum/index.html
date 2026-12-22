@@ -242,7 +242,7 @@ const allDone=()=>H.inRound.length>0&&H.inRound.every(x=>H.done[x]);
 function hostAct(a){
   if(!H)return;const p=a.pid;
   if(a.k==="hello"){
-    const name=String(a.name||"").trim().slice(0,18)||"لاعب";
+    const name=(window.uniqName||((a,b,n)=>n))(H.players,p,String(a.name||"").trim().slice(0,18)||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name){H.now=Date.now();return pub("state",H,true)}ex.name=name}
     else{if(H.players.length>=20)return;H.players.push({pid:p,name});H.teams[p]=smallTeam()}

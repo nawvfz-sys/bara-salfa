@@ -9,6 +9,17 @@ try{if(localStorage.getItem("games_epoch")!==EPOCH){wipe();localStorage.setItem(
 const KEY="games_sound";
 const FX=window.FX={on:localStorage.getItem(KEY)!=="0",view:null,reset:wipe};
 
+/* اسمين متشابهين في نفس الغرفة: الثاني يصير «ريم 2». المضيف يستدعيها لما أحد يدخل أو يغيّر اسمه */
+window.uniqName=(players,pid,name)=>{
+  const key=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase();
+  const taken=n=>players.some(x=>x.pid!==pid&&key(x.name)===key(n));
+  const base=name.slice(0,15).trim(),cur=(players.find(x=>x.pid===pid)||{}).name||"";
+  // اللي أخذ رقم يبقى عليه، عشان اسمه ما يتغير وسط اللعب
+  if(cur.startsWith(base+" ")&&/^\d+$/.test(cur.slice(base.length+1))&&!taken(cur))return cur;
+  if(!taken(name))return name;
+  let i=2;while(taken(base+" "+i))i++;return base+" "+i;
+};
+
 /* إحصائيات الزوار (GoatCounter): بدون كوكيز وبدون بيانات شخصية. غيّر الرمز هنا لو تغيّر الحساب */
 const GC="nawvfz";
 const gcq=[];

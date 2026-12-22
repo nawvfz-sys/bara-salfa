@@ -285,7 +285,7 @@ function canGuess(s,p){if(!s||s.phase!=="play"||s.stage!=="guess")return false;c
 function hostAct(a){
   if(!H)return;const p=a.pid;
   if(a.k==="hello"){
-    const name=String(a.name||"").trim().slice(0,18)||"لاعب";
+    const name=(window.uniqName||((a,b,n)=>n))(H.players,p,String(a.name||"").trim().slice(0,18)||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name)return pubState();ex.name=name}
     else{if(H.players.length>=20)return;H.players.push({pid:p,name,team:smallestTeam()})}
