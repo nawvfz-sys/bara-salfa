@@ -82,9 +82,11 @@
     st=m;rv=performance.now();oppAt=Date.now();ls.set("du_seen",{sid:m.sid,seq:m.seq});
     if(inIt()){clearTimeout(joinT);ls.set("du_last",{code,host:false,t:Date.now()})}
     else hello();
-    call("change");
+    keepEnd();call("change");
     clearTimeout(folT);folT=setTimeout(follow,500);
   }
+  // القائد طلع وغرفته تنمسح بعده، فنحفظ النهاية عشان تطلع للي بقى لما يرجع لصفحة التحدي
+  function keepEnd(){if(st.phase==="final"&&st.left)ls.set("du_end",st)}
   const live0=s=>["pick","go","game","vote"].includes(s.phase);
 
   /* ---------- القائد ---------- */
@@ -144,7 +146,7 @@
   }
 
   /* ---------- مين انقطع ---------- */
-  function hostGone(){dead=true;st=Object.assign({},st,{phase:"final",left:st.host});send({k:"claim"});call("change");follow()}
+  function hostGone(){dead=true;st=Object.assign({},st,{phase:"final",left:st.host});send({k:"claim"});keepEnd();call("change");follow()}
   setInterval(()=>{
     const now=Date.now();
     // الجوال كان مقفول أو النت عندي أنا مقطوع: ما نحسبها على الخصم
@@ -187,7 +189,7 @@
     ss.set("du_ctx",{dc:code,gc:st.gcode,g:g.id,n:st.log.length+1,t:Date.now(),b:Q.get("broker")||""});
     nav("../"+g.id+"/?"+q);
   }
-  function forget(){ls.del("du_last");ls.del("du_host");ss.del("du_ctx");GAMES.forEach(x=>{const l=ls.get(x.k+"_last");if(ctx&&l&&l.code===ctx.gc)dropGame(x.id)})}
+  function forget(){ls.del("du_last");ls.del("du_host");ls.del("du_end");ss.del("du_ctx");GAMES.forEach(x=>{const l=ls.get(x.k+"_last");if(ctx&&l&&l.code===ctx.gc)dropGame(x.id)})}
   function leave(then){
     if(isHost&&H){if(opp()&&live()){H.left=me.pid;phase("final");commit()}else if(opp()&&!H.left&&!H.off){H.off=1;H.offBy=me.pid;commit()}
       const C=clients,t=NS+code+"/state";setTimeout(()=>C.forEach(c=>{try{c.connected&&c.publish(t,"",{qos:1,retain:true})}catch(e){}}),700)}
@@ -205,14 +207,15 @@
     setName(n){me.name=n;ls.set("du_me",me)},
     host(c){code=c||code5();isHost=true;dead=false;
       H={sid:uid(),seq:0,code,host:me.pid,phase:"wait",players:[{pid:me.pid,name:me.name}],pick:null,game:null,gcode:null,log:[],pts:{},v:{},dl:0,again:{},left:null,endAt:0,ms:0,t:Date.now()};
-      connect();commit()},
-    join(c){code=c;isHost=false;H=null;st=null;dead=false;connect();clearTimeout(joinT);joinT=setTimeout(()=>{if(!inIt()){D.drop();call("full")}},9000);call("change")},
+      ls.del("du_end");connect();commit()},
+    join(c){code=c;isHost=false;H=null;st=null;dead=false;ls.del("du_end");connect();clearTimeout(joinT);joinT=setTimeout(()=>{if(!inIt()){D.drop();call("full")}},9000);call("change")},
     // نسكر الغرفة بدون ما نعلم أحد (دمج أو غرفة مليانة)
     drop(){if(isHost&&H)pub("state",null,true);clearTimeout(joinT);disconnect();forget();code=null;isHost=false;H=null;st=null},
     pick(g){if(!isHost||!H||!byId(g))return;if(H.phase==="wait"){H.pick=H.pick===g?null:g;commit()}else if(H.phase==="pick"){choose(g);commit()}},
     resume(){const l=ls.get("du_last");if(!l||Date.now()-l.t>36e5)return false;
       if(l.host){const h=ls.get("du_host");if(!h||h.code!==l.code)return false;H=st=h;code=h.code;isHost=true;connect();rv=performance.now();setTimeout(follow,800);return true}
-      code=l.code;connect();clearTimeout(joinT);joinT=setTimeout(()=>{if(!st){D.drop();call("change")}},12000);return true},
+      code=l.code;const e=ls.get("du_end");if(e&&e.code===code){st=e;dead=true;rv=performance.now();connect();return true}
+      connect();clearTimeout(joinT);joinT=setTimeout(()=>{if(!st){D.drop();call("change")}},12000);return true},
     seen(gc){const d=ls.get("du_done")||[];if(!d.includes(gc)){d.push(gc);ls.set("du_done",d.slice(-20))}},
   };
 
