@@ -52,10 +52,10 @@ h1 span{display:inline-block}
 .sitmiya{--c:#6cc9f2;--t:#0d2433}
 .party{--c:#ff8fa3;--t:#1d1a16}
 .party .art{font-size:72px;line-height:1;text-align:center;width:112px}
-.adslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;margin:22px 0 0;text-decoration:none;color:var(--ink);background:repeating-linear-gradient(-45deg,var(--card) 0 14px,color-mix(in srgb,var(--card) 88%,var(--ink)) 14px 28px);border:3px dashed var(--line);border-radius:22px;padding:12px 16px;text-align:center}
-.adslot b{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:30px;line-height:1.1}
-.adslot span{font-size:14px;font-weight:700;color:var(--mute)}
-.adslot:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
+.kx-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;margin:22px 0 0;text-decoration:none;color:var(--ink);background:repeating-linear-gradient(-45deg,var(--card) 0 14px,color-mix(in srgb,var(--card) 88%,var(--ink)) 14px 28px);border:3px dashed var(--line);border-radius:22px;padding:12px 16px;text-align:center}
+.kx-slot b{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:30px;line-height:1.1}
+.kx-slot span{font-size:14px;font-weight:700;color:var(--mute)}
+.kx-slot:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
 .how{margin-top:26px;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:5px 5px 0 var(--line)}
 .how h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:26px;margin:0 0 4px}
 .how ol{margin:4px 0;padding-inline-start:20px}
@@ -116,7 +116,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <p class="sub">اختاروا لعبة. واحد يسوي غرفة، والباقي يدخلون بالكود من جوالاتهم.</p>
 </div>
 
-<a class="adslot" id="adSlot" href="https://x.com/NAWVFZ" target="_blank" rel="noopener"><b>مساحة إعلانية</b><span>تبي تعلن هنا؟ راسلني على إكس <bdi dir="ltr">@NAWVFZ</bdi></span></a>
+<a class="kx-slot" id="kxSlot" href="https://x.com/NAWVFZ" target="_blank" rel="noopener"><b>مساحة إعلانية</b><span>تبي تعلن هنا؟ راسلني على إكس <bdi dir="ltr">@NAWVFZ</bdi></span></a>
 <nav class="grid" aria-label="الألعاب">
   <a class="g sup" id="supCard" href="https://ko-fi.com/playestraha" data-k="sup">
     <div><h2>ادعمنا</h2><p>بدعمك لأنك كفو تستاهل 🫡 الألعاب مجانية، ودعمك يخليها تكبر.</p><div class="meta"><b>Ko-fi</b><b>PayPal</b></div></div>
@@ -228,7 +228,7 @@ f.onsubmit=async e=>{e.preventDefault();const v=t.value.trim().slice(0,500);if(!
   sb.disabled=false;
   if(!ok){m.textContent="ما قدرنا نرسله، جرب مرة ثانية أو راسلني على إكس @NAWVFZ";return}
   t.value="";m.textContent="وصلني، شكرا لك! 🫡";FX.sound&&FX.sound("good");setTimeout(()=>d.close(),1600)}})();
-document.getElementById("adSlot").addEventListener("click",()=>FX.track("ad-slot-click"));
+document.getElementById("kxSlot").addEventListener("click",()=>FX.track("ad-slot-click"));
 </script>
 </body>
 </html>
