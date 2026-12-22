@@ -44,7 +44,7 @@ h1 span{display:inline-block}
 .play{position:absolute;inset-inline-end:14px;bottom:12px;width:44px;height:44px;border-radius:50%;background:var(--t);color:var(--c);display:grid;place-items:center;border:0}
 .play svg{width:20px;height:20px}
 .g .art{margin-bottom:18px}
-.live{position:absolute;top:12px;inset-inline-end:14px;background:#e2462f;color:#fff;border:2px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:800;padding:1px 10px}
+.live:not(.mmst){position:absolute;top:12px;inset-inline-end:14px;background:#e2462f;color:#fff;border:2px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:800;padding:1px 10px}
 .bara{--c:#ffc93c;--t:#1d1a16}
 .top10{--c:#24c2a8;--t:#14201e}
 .mafia{--c:#1d1724;--t:#f6efe4}
@@ -97,7 +97,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   .g:nth-child(2){animation-delay:.07s}.g:nth-child(3){animation-delay:.14s}.g:nth-child(4){animation-delay:.21s}.g:nth-child(5){animation-delay:.28s}.g:nth-child(6){animation-delay:.35s}
   .g .art{transition:transform .3s cubic-bezier(.2,.9,.3,1.4)}
   .g:hover .art{transform:rotate(-6deg) scale(1.06)}
-  .live{animation:pulse 1.6s ease-in-out infinite}
+  .live:not(.mmst){animation:pulse 1.6s ease-in-out infinite}
 }
 @keyframes pop{from{opacity:0;transform:scale(.6) rotate(-4deg)}to{opacity:1;transform:none}}
 @keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
