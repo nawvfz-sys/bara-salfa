@@ -473,7 +473,6 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 function vHome(){const last=ls.get("sh_last",null),hs=ls.get("sh_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 <div class="hero pop">${logo}<h1>كود نيمز</h1><p class="mute">قائد يلمّح بكلمة ورقم، وفريقه يفك التلميح. انتبهوا من الكلمة القاتلة.</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
-<button class="wide" id="bRand">🎲 العب مع ناس عشوائيين</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
 <div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}<p class="mute">تحتاجون 4 لاعبين أو أكثر، كل واحد بجواله. فيه ${AR(POOL.length)} كلمة.</p></div>`}
@@ -563,7 +562,7 @@ ${s.mm?"":isHost?`<button class="go" id="bNew">لوحة جديدة</button><p cl
 <p class="secret">هذي اللوحة كاملة بالألوان</p>${boardHtml()}${histHtml()}
 <div class="card"><h2>الفرق</h2>${teamCols()}${isHost&&!s.mm?`<div class="tools" style="margin-top:10px"><button id="bShuf">وزّع الفرق عشوائي</button><button id="bCaps">قادة عشوائي</button></div>`:""}</div>${hostEnd()}`}
 
-function vEnded(){return`<div class="card wait"><div class="big" style="font-size:34px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p>${st?`<div class="tally"><span class="tag">☀ الشمس ${AR(st.wins[0])}</span><span class="tag">☾ القمر ${AR(st.wins[1])}</span></div>`:""}</div>${st&&st.mm?`<button class="go" id="bRand">🎲 دوّر على لوبي ثاني</button>`:""}<button class="${st&&st.mm?"wide":"go"}" data-go="home">الرئيسية</button>`}
+function vEnded(){return`<div class="card wait"><div class="big" style="font-size:34px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p>${st?`<div class="tally"><span class="tag">☀ الشمس ${AR(st.wins[0])}</span><span class="tag">☾ القمر ${AR(st.wins[1])}</span></div>`:""}</div><button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
@@ -617,7 +616,6 @@ app.addEventListener("click",e=>{
   if(d.w!=null){const i=+d.w;if(!canGuess(st,me.pid)||st.rev[i]!=null)return;L.sel=L.sel===i?null:i;send({k:"pick",i});if(!isHost)render();return}
   if(id==="bRev"&&L.sel!=null){const i=L.sel;L.sel=null;b.disabled=true;send({k:"reveal",i,t:st.turn,ci:st.clues.length});return}
   if(id==="bPass"){if(!d.sure){d.sure=1;b.innerHTML="متأكد؟";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.innerHTML="خلصنا،<br>مرّر"}},3000);return}L.sel=null;send({k:"pass",ci:st.clues.length});return}
-  if(id==="bRand")return mmFind();
   if(id==="bLeave"&&isHost&&H&&H.mm)return mmLeaveHost();
   if(d.nv&&st&&st.nv&&!st.nv.go){send({k:"nv",g:d.nv});window.FX&&FX.sound&&FX.sound("tick");return}
   if(d.mmrdy!=null&&st&&st.mm&&!isHost){L.rdy=+d.mmrdy;send({k:"rdy",v:L.rdy});window.FX&&FX.sound&&FX.sound("tick");return}
@@ -653,8 +651,8 @@ window.__sh={POOL,norm,clueProblem,dec};
 // جاي من تصويت «وش نلعب الحين؟»: القائد يفتح الغرفة بالكود، والباقين يدخلونها جاهزين
 if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,5),nm=(Q.get("nm")||me.name||"").slice(0,20),h=Q.get("mmh")==="1";history.replaceState(null,"",location.pathname);
   if(c&&nm){if(h)setTimeout(()=>mmHost(c,nm),100);else setTimeout(()=>{mmJoin(c,nm);L.rdy=1;setTimeout(()=>{if(!st&&view==="room")mmFind(true)},15000)},1800)}}
-// جاي من فلتر «العب أونلاين» بالرئيسية: نبدأ البحث على طول
-if(Q.get("rand")==="1"){history.replaceState(null,"",location.pathname+location.hash);if(view==="home"&&window.Match)setTimeout(()=>mmFind(!!me.name),250)}
+// روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
+if(Q.get("rand")==="1")location.replace("../1v1/");
 // بدون شات «فريقي»: عشان ما أحد يغش مع فريقه بالسر، وكل رسالة يشوفها الكل
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"talmiha",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix});
