@@ -6,11 +6,12 @@
      team()       رقم فريقي أو null لو ما فيه فرق
      nameOf(pid)  اسم اللاعب من حالة الغرفة (عشان محد ينتحل اسم غيره)
      active()     true لما يكون داخل غرفة أونلاين
+     canAll()     (اختياري) false لو «الكل» مقفول الحين، مثل الليل بالمافيا: يبقى «فريقي» بس
    Chat.recv(msg) نناديها لما توصل رسالة chat
    Chat.reset()   لما يطلع من الغرفة */
 (function(){
   const MAX=120,KEEP=80;
-  let O=null,msgs=[],seen=new Set(),open=false,tab="all",unread={all:0,team:0},mute=new Set(),lastSend=0,room="",draft="";
+  let lastCa="",O=null,msgs=[],seen=new Set(),open=false,tab="all",unread={all:0,team:0},mute=new Set(),lastSend=0,room="",draft="";
   // كل رقم يطلع في الشاشة بالإنجليزي، حتى لو السؤال أو اسم اللاعب مكتوب بأرقام عربية
   const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)٫(?=\d)/g,"$1.").replace(/(\d)٬(?=\d)/g,"$1,").replace(/٪/g,"%");
   const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -48,13 +49,16 @@
   function draw(focus){
     if(!O)return;ui();let act=false;try{act=!!O.active()}catch(e){}
     if(!act){btn.hidden=true;panel.hidden=true;return}
+    const canAll=(()=>{try{return!O.canAll||!!O.canAll()}catch(e){return true}})();
+    if(!canAll&&myTeam()==null){btn.hidden=true;panel.hidden=true;return}
+    if(!canAll)tab="team";
     if(tab==="team"&&myTeam()==null)tab="all";
     const n=unread.all+(myTeam()!=null?unread.team:0);
     btn.hidden=open;btn.innerHTML=`💬${n?`<i>${n>9?"9+":n}</i>`:""}`;
     panel.hidden=!open;if(!open)return;
     unread[tab]=0;const me=O.me(),list=msgs.filter(m=>visible(m)&&(tab==="team"?m.s==="team":m.s!=="team"));
     const hasTeam=myTeam()!=null;
-    panel.innerHTML=`<div class="ch-h"><button data-ch="all" class="${tab==="all"?"on":""}">الكل${unread.all?`<b>${unread.all}</b>`:""}</button>${hasTeam?`<button data-ch="team" class="${tab==="team"?"on":""}">فريقي${unread.team?`<b>${unread.team}</b>`:""}</button>`:""}<button class="ch-x" data-ch="x" aria-label="سكّر">✕</button></div>
+    panel.innerHTML=`<div class="ch-h">${canAll?`<button data-ch="all" class="${tab==="all"?"on":""}">الكل${unread.all?`<b>${unread.all}</b>`:""}</button>`:""}${hasTeam?`<button data-ch="team" class="${tab==="team"?"on":""}">فريقي${unread.team?`<b>${unread.team}</b>`:""}</button>`:""}<button class="ch-x" data-ch="x" aria-label="سكّر">✕</button></div>
 <div class="ch-l">${list.length?list.map(m=>`<p class="${m.pid===me.pid?"ch-me":""}"><span class="ch-n" ${m.pid!==me.pid?`data-ch="mute" data-p="${esc(m.pid)}" title="اضغط تكتمه"`:""}>${esc(nm(m))}:</span> ${esc(m.t)}</p>`).join(""):`<p class="ch-e">${tab==="team"?"هنا تتكلم مع فريقك بس، الفريق الثاني ما يشوف.":"اكتب للكل. احترم الباقين، ولا تكتب معلومات عنك."}<br>تبي تكتم أحد؟ اضغط على اسمه.</p>`}
 ${mute.size?`<p class="ch-e" style="margin-top:6px">كتمت ${mute.size}. ${[...mute].map(p=>`<span class="ch-n" data-ch="mute" data-p="${esc(p)}">↩ ${esc(nm({pid:p}))}</span>`).join(" ")}</p>`:""}</div>
 <form class="ch-f"><input id="chIn" maxlength="${MAX}" autocomplete="off" enterkeyhint="send" placeholder="${tab==="team"?"رسالة لفريقك":"رسالة للكل"}" value="${esc(draft)}"><button type="submit">أرسل</button></form>`;
@@ -65,6 +69,7 @@ ${mute.size?`<p class="ch-e" style="margin-top:6px">كتمت ${mute.size}. ${[..
     const inp=panel.querySelector("#chIn");const t=(inp?inp.value:"").trim().slice(0,MAX);if(!t)return;
     const now=Date.now();if(now-lastSend<1200)return;lastSend=now;
     const me=O.me(),s=tab==="team"&&myTeam()!=null?"team":"all";
+    if(s==="all"&&O.canAll){try{if(!O.canAll())return}catch(e){}}
     const m={id:rid(),pid:me.pid,n:me.name,t:clean(t),s,tm:s==="team"?myTeam():null};
     draft="";add(m,true);try{O.pub(m)}catch(e){}draw(true);
   }
@@ -80,6 +85,7 @@ ${mute.size?`<p class="ch-e" style="margin-top:6px">كتمت ${mute.size}. ${[..
     draw(open&&document.activeElement&&document.activeElement.id==="chIn")}}
   function reset(){msgs=[];seen=new Set();unread={all:0,team:0};open=false;draft="";draw()}
   function attach(o){O=o;ui();draw();setInterval(()=>{let r="";try{r=O.room?O.room():""}catch(e){}if(r!==room){room=r;msgs=[];seen=new Set();unread={all:0,team:0};open=false}
-    const act=(()=>{try{return!!O.active()}catch(e){return false}})();if(btn.hidden===(act&&!open)||panel.hidden===(act&&open))draw()},700)}
+    const act=(()=>{try{return!!O.active()}catch(e){return false}})();const ca=(()=>{try{return!O.canAll||!!O.canAll()}catch(e){return true}})()+"|"+myTeam();if(ca!==lastCa){lastCa=ca;return draw()}
+    if(btn.hidden===(act&&!open)||panel.hidden===(act&&open))draw()},700)}
   window.Chat={attach,recv,reset};
 })();
