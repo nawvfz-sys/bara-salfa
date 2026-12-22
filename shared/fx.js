@@ -29,7 +29,7 @@ FX.track=(name,once)=>{
 };
 /* GoatCounter يحسب نفس الاسم مرة وحدة لكل زيارة (حوالي 8 ساعات). عشان نعد الغرف نفسها، الغرفة الثانية من نفس الجهاز
    تنرسل باسم «… (2)» والثالثة «… (3)» لين 20. مجموعها = عدد الغرف */
-const NTH=/ · (غرفة جديدة|أونلاين: غرفة جديدة|أونلاين: بدأ اللعب|جَمعة جديدة)$/;
+const NTH=/ · (غرفة جديدة|أونلاين: غرفة جديدة|أونلاين: بدأ اللعب|جَمعة جديدة|لقى خصم|بدأت أول لعبة|كمّلوا التحدي|انتهى بانسحاب|غرفة لعبة)$/;
 function nth(name){
   if(!NTH.test(name))return name;
   try{const o=JSON.parse(localStorage.getItem("gc_nth")||"{}"),now=Date.now(),v=o[name]&&now-o[name].t<8*36e5?o[name]:{n:0,t:now};
@@ -38,7 +38,8 @@ function nth(name){
 /* Google Analytics (GA4): نفس الأحداث بأسماء إنجليزية، واسم اللعبة في game */
 const GA="G-1BFHVRN0KE"; /* خاصية «Estraha (playestraha.com)» في حساب Robez */
 const GA_EV={"غرفة جديدة":"room_created","لاعب دخل غرفة":"player_joined","بدأ اللعب":"game_started",
-  "بحث عن لاعبين":"online_search","أونلاين: لقى ناس":"online_matched","أونلاين: غرفة جديدة":"online_room_created","أونلاين: بدأ اللعب":"online_game_started","أونلاين: اندمج":"online_room_merged"};
+  "بحث عن لاعبين":"online_search","أونلاين: لقى ناس":"online_matched","أونلاين: غرفة جديدة":"online_room_created","أونلاين: بدأ اللعب":"online_game_started","أونلاين: اندمج":"online_room_merged",
+  "لقى خصم":"duel_matched","لقى خصم بعد البحث":"duel_search_matched","بدأت أول لعبة":"duel_started","كمّلوا التحدي":"duel_completed","انتهى بانسحاب":"duel_forfeited","غرفة لعبة":"duel_game_room"};
 function gaEvent(name){try{if(!window.gtag)return;const [g,e]=String(name).split(" · ");
   if(e&&GA_EV[e])gtag("event",GA_EV[e],{game:g});else gtag("event",String(name).replace(/[^a-z0-9_]/gi,"_").slice(0,40)||"event")}catch(e){}}
 /* PostHog: نفس أحداث GA وفتح الصفحات بس. بدون تسجيل شاشة ولا التقاط ضغطات، عشان الأسماء والشات ما تنرسل.

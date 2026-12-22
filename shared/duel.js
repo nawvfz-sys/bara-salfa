@@ -51,6 +51,16 @@
   const inIt=()=>!!st&&st.players.some(x=>x.pid===me.pid);
   const live=()=>!!st&&["pick","go","game","vote"].includes(st.phase)&&!!opp();
 
+  /* ---------- الإحصائيات ----------
+     «بحث عن لاعبين» و«لقى خصم بعد البحث» لكل لاعب، والفرق بينهم = اللي دوّر وما لقى أحد.
+     «غرفة لعبة» = الغرف اللي فتحها التحدي، عشان نطرحها من غرف الأصحاب.
+     «لقى خصم» و«بدأت أول لعبة» و«كمّلوا التحدي» و«انتهى بانسحاب» مرة وحدة لكل تحدي (انسحاب أو انقطاع بعد ما بدأت أول لعبة) */
+  const stat=e=>{try{window.FX&&FX.track&&FX.track("تحدي 1v1 · "+e)}catch(x){}};
+  const begun=s=>!!s&&(s.phase==="game"||live0(s)&&s.log.length>0);
+  function statFound(){if(!HUB||!opp()||!inIt())return;
+    try{if(sessionStorage.getItem("mm_searching")!==seg)return;sessionStorage.removeItem("mm_searching")}catch(x){return}
+    stat("لقى خصم بعد البحث")}
+
   /* ---------- الشبكة ---------- */
   const netUp=()=>clients.some(c=>c.connected);
   function connect(){
@@ -84,7 +94,7 @@
     st=m;rv=performance.now();oppAt=Date.now();ls.set("du_seen",{sid:m.sid,seq:m.seq});
     if(inIt()){clearTimeout(joinT);ls.set("du_last",{code,host:false,t:Date.now()})}
     else hello();
-    keepEnd();call("change");
+    statFound();keepEnd();call("change");
     clearTimeout(folT);folT=setTimeout(follow,500);
   }
   // القائد طلع وغرفته تنمسح بعده، فنحفظ النهاية عشان تطلع للي بقى لما يرجع لصفحة التحدي
@@ -104,8 +114,7 @@
       const n=window.uniqName(H.players,p,Match.clean(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
       H.players.push({pid:p,name:n});oppAt=Date.now();
       if(H.pick)choose(H.pick);else phase("pick",T_PICK);
-      window.FX&&FX.track&&FX.track("تحدي 1v1 · لقى خصم");
-      commit();return call("found");
+      stat("لقى خصم");commit();statFound();return call("found");
     }
     if(!mine)return;
     if(a.k==="leave"&&p!==H.host)return drop(p);
@@ -119,6 +128,7 @@
   function drop(p){
     if(H.phase==="final"){if(!H.left){H.off=1;commit()}return}
     if(!H.log.length&&(H.phase==="pick"||H.phase==="go")){H.players=H.players.filter(x=>x.pid!==p);H.pick=H.game||null;H.game=H.gcode=null;phase("wait");commit();return call("lost")}
+    if(begun(H))stat("انتهى بانسحاب");
     H.left=p;phase("final");commit();
   }
   function choose(g){H.game=g;H.gcode=code5();H.v={};H.dl=0;phase("go",H.log.length?T_GO:T_GO1)}
@@ -129,7 +139,7 @@
     const a=H.host,b=H.players.find(x=>x.pid!==a).pid,p={[a]:r.a>r.b?1:0,[b]:r.b>r.a?1:0};
     H.log.push({g:H.game,s:{[a]:r.a,[b]:r.b},p});for(const k in p)H.pts[k]=(H.pts[k]||0)+p[k];
     H.v={};H.dl=0;H.again={};
-    if(over(H.pts,H.log.length)){phase("final");window.FX&&FX.track&&FX.track("تحدي 1v1 · كمّلوا التحدي")}else phase("vote",T_VOTE);
+    if(over(H.pts,H.log.length)){phase("final");stat("كمّلوا التحدي")}else phase("vote",T_VOTE);
     commit();
   }
   function hostTick(){
@@ -137,7 +147,7 @@
     if(H.phase==="game")return HUB&&takeResult();
     if(!HUB)return;
     if(H.phase==="pick"&&due){choose(fresh());return commit()}
-    if(H.phase==="go"&&due){phase("game");commit();return setTimeout(follow,500)}
+    if(H.phase==="go"&&due){if(!H.log.length)stat("بدأت أول لعبة");phase("game");commit();return setTimeout(follow,500)}
     if(H.phase==="vote"){
       const v=H.players.map(x=>H.v[x.pid]),both=v[0]&&v[1];
       if(both&&v[0]===v[1]){choose(v[0]);return commit()}
@@ -148,7 +158,7 @@
   }
 
   /* ---------- مين انقطع ---------- */
-  function hostGone(){dead=true;st=Object.assign({},st,{phase:"final",left:st.host});send({k:"claim"});keepEnd();call("change");follow()}
+  function hostGone(){if(begun(st))stat("انتهى بانسحاب");dead=true;st=Object.assign({},st,{phase:"final",left:st.host});send({k:"claim"});keepEnd();call("change");follow()}
   setInterval(()=>{
     const now=Date.now();
     // الجوال كان مقفول أو النت عندي أنا مقطوع: ما نحسبها على الخصم
@@ -187,13 +197,13 @@
     q.set("duel",code);
     const lh=ls.get(g.k+"_host"),ll=ls.get(g.k+"_last"),back=c&&c.gc===st.gcode&&ll&&ll.code===st.gcode&&(!isHost||lh&&lh.code===st.gcode);
     // لو كان داخل اللعبة وطلع منها بالغلط نرجعه لنفس الغرفة، وغيرها نفتح غرفة جديدة
-    if(!back){GAMES.forEach(x=>dropGame(x.id));q.set("mmgo",st.gcode);q.set("nm",me.name);if(isHost)q.set("mmh","1")}
+    if(!back){GAMES.forEach(x=>dropGame(x.id));if(isHost)stat("غرفة لعبة");q.set("mmgo",st.gcode);q.set("nm",me.name);if(isHost)q.set("mmh","1")}
     ss.set("du_ctx",{dc:code,gc:st.gcode,g:g.id,n:st.log.length+1,t:Date.now(),b:Q.get("broker")||""});
     nav("../"+g.id+"/?"+q);
   }
   function forget(){ls.del("du_last");ls.del("du_host");ls.del("du_end");ss.del("du_ctx");GAMES.forEach(x=>{const l=ls.get(x.k+"_last");if(ctx&&l&&l.code===ctx.gc)dropGame(x.id)})}
   function leave(then){
-    if(isHost&&H){if(opp()&&live()){H.left=me.pid;phase("final");commit()}else if(opp()&&!H.left&&!H.off){H.off=1;H.offBy=me.pid;commit()}
+    if(isHost&&H){if(opp()&&live()){if(begun(H))stat("انتهى بانسحاب");H.left=me.pid;phase("final");commit()}else if(opp()&&!H.left&&!H.off){H.off=1;H.offBy=me.pid;commit()}
       const C=clients,t=NS+code+"/state";setTimeout(()=>C.forEach(c=>{try{c.connected&&c.publish(t,"",{qos:1,retain:true})}catch(e){}}),700)}
     else if(st&&!dead)send({k:"leave"});
     forget();window.Match&&HUB&&Match.unadvertise();
