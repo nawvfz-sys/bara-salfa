@@ -7,7 +7,7 @@
 const ENTITY={
   name:"Estraha Company",        // اسم النشاط فقط، بدون أي اسم شخصي
   docLabel:"رقم وثيقة العمل الحر",
-  doc:"[رقم الوثيقة]",
+  doc:"",                        // رقم وثيقة العمل الحر: فاضي = ما يطلع
   vat:"",                        // فاضي: ما يطلع
   address:"",                    // فاضي: ما يطلع
   email:"support@playestraha.com",
