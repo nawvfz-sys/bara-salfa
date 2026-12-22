@@ -135,6 +135,7 @@ ol li{margin:4px 0}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
 <script src="../shared/party.js"></script>
+<script src="../shared/live.js"></script>
 <script src="../shared/match.js"></script>
 <script src="../shared/chat.js"></script>
 <script>
@@ -280,10 +281,13 @@ function onNet(){
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name})}
 function onMsg(sub,m){
+  window.Live&&Live.recv(sub,m);if(sub==="lv")return;
   if(sub==="state"){
     if(isHost){if(m&&H&&H.mm&&m.sid===H.sid&&m.host!==me.pid&&(m.seq>H.seq||(m.seq===H.seq&&m.host<me.pid)))mmDemote();else return}
     if(m&&st&&m.sid===st.sid)mmHb=Date.now();
     if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
+    // نفس الحالة بوقت أحدث (بعد تحديث الصفحة تجينا أول نسخة محفوظة وقتها قديم): ناخذ الأقل، لأن القديم دايم يبين وقت أكثر
+    if(st&&m.sid===st.sid&&m.seq===st.seq&&!isHost){const k=st.left?"left":"nxl";if(k&&m[k]&&!st.paused&&m[k]<st[k]-(performance.now()-recvAt)){st.left=m.left;st.nxl=m.nxl;recvAt=performance.now()}return}
     if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
     if(m.lq){const i=LISTS.findIndex(l=>l.q===m.lq);if(i>=0)m.li=i;else if(m.phase==="play"||m.phase==="done")toast("عندك نسخة قديمة من اللعبة، حدّث الصفحة")}
     st=m;recvAt=performance.now();clearTimeout(L.joinT);
@@ -321,7 +325,7 @@ function newHost(name){
      players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},li:-1,found:{},log:[],scores:{},delta:{},order:[],cur:0,strikes:{},deadline:0,left:0};
 }
 function newOne(){newHost("الليدر");H.one=1;H.set.judge=1;H.set.mode="turns";H.set.teams=2;fixTeams();window.FX&&FX.track&&FX.track("توب ١٠ · شاشة وحدة")}
-function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;pub("state",H,true)}
+function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;if(st===H)recvAt=performance.now();pub("state",H,true)}
 function commit(){window.Party&&Party.fix(H,"top10");H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();ls.set("t10_host",H);ls.set("t10_last",{code,host:true});afterState();render()}
 // الحكم: المضيف ما يلعب مع أي فريق، يشوف كل الإجابات ويكشفها للكل
 const isJ=(s,p)=>!!(s.set.judge&&p===s.host);
@@ -336,7 +340,7 @@ function hostAct(a){
   if(!H)return;const p=a.pid;
   {const r=window.Match&&H.mm?(Match.nextAct(H,a)||Match.lobbyAct(H,a)):null;if(r==="commit")return commit();if(r==="ok")return}
   if(a.k==="hello"){
-    const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18))||"لاعب");
+    const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name)return pubState();ex.name=name}
     else{
@@ -457,7 +461,8 @@ setInterval(()=>{
 },400);
 
 // ===== لعب مع ناس عشوائيين =====
-const mc=s=>window.Match?Match.clean(s):s;
+// مع العشوائيين الفلتر أشد
+const mc=(s,k)=>window.Match?Match.clean(s,H&&H.mm?k||"text":""):s;
 function mmFind(auto){if(!window.Match)return toast("حدّث الصفحة");Match.find({ns:NS,game:"توب ١٠",brokers:BROKERS,name:me.name,auto,onJoin:mmJoin,onHost:mmHost})}
 function mmJoin(c,name){me.name=name;ls.set("t10_me",me);L.rdy=null;enterAsPlayer(c)}
 // أول واحد يبحث يفتح لوبي ويصير قائده، ولوبيه يتعلن للي يبحثون بعده
@@ -744,7 +749,7 @@ app.addEventListener("toggle",e=>{if(e.target.id==="dSet")L.setOpen=e.target.ope
 function leave(){send({k:"leave"});ls.del("t10_last");setTimeout(disconnect,500);st=null;go("home")}
 
 // الشات
-window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>st&&st.set.teams&&!isJ(st,me.pid)?(st.players.find(x=>x.pid===me.pid)||{}).team:null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&!st.one&&st.phase!=="ended",room:()=>view==="room"?code||"":""});
+window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>st&&st.set.teams&&!isJ(st,me.pid)?(st.players.find(x=>x.pid===me.pid)||{}).team:null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&!st.one&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"top10",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
 
 // البداية
 // جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
@@ -763,6 +768,7 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
   if(c&&nm){if(h)setTimeout(()=>mmHost(c,nm),100);else setTimeout(()=>{mmJoin(c,nm);L.rdy=1;setTimeout(()=>{if(!st&&view==="room")mmFind(true)},15000)},1800)}}
 if(Q.get("rand")==="1"){history.replaceState(null,"",location.pathname+location.hash);if(view==="home"&&window.Match)setTimeout(()=>mmFind(!!me.name),250)}
 window.__t10={LISTS,norm,findItem};
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.one});
 }
 </script>
 </body>

@@ -11,7 +11,9 @@
    Match.lobbyAct(H, a)   بداية hostAct: يرجع "commit" أو "ok" أو null
    Match.lobbyTick({H, ids, commit, start, remove})   كل ثانية عند المضيف وهو باللوبي
    Match.lobbyHtml({s, me, isHost, nameOf, ms})        كرت اللوبي
-   Match.clean(text) / Match.bad(text) / Match.cd(ms)
+   Match.clean(text,lvl) / Match.bad(text,lvl) / Match.cd(ms)
+     lvl: فاضي = غرف الأصحاب (الفلتر الأساسي). "text" و"name" = اللعب العشوائي، أشد: يمسك السب الخفيف والأرقام والروابط والحسابات.
+     clean(اسم,"name") يرجع فاضي لو الاسم ما ينفع
    Match.nextOpen(H) / nextAct(H,a) / nextTick({H,ids,cur,commit,again,go}) / nextHtml({s,me,isHost,nameOf,ms,cur,name}) / nextGo(g,code,name,host)
      تصويت «وش نلعب بعدها؟» لما تخلص اللعبة، والقروب كله ينتقل للعبة اللي فازت
 */
@@ -35,6 +37,44 @@
     return RF.some(r=>f.includes(r))};
   function bad(s){s=String(s||"");if(s.split(/\s+/).some(badWord))return true;const all=fold(s);return RF.some(r=>all.includes(r))}
   function clean(s){s=String(s||"");if(!bad(s))return s;const out=s.split(/(\s+)/).map(w=>/\s/.test(w)||!badWord(w)?w:"•••").join("");return bad(out)?"•••":out}
+
+  // ===== الفلتر الأشد: بس في اللعب مع ناس عشوائيين =====
+  const INS=["غبي","غبيه","اغبياء","غبيين","سافل","سافله","نذل","نذله","خسيس","خسيسه","وسخ","وسخه","قذر","قذره","تافه","تافهه","متخلف","متخلفه","منحط","واطي","زق","زقه","كلزق","كلتبن","عبيط","بهيمه","بهايم","حيوانه","كسم","كسمها",
+    "kalb","kalba","klb","7mar","7imar","hmar","himar","ghabi","ghbi","8abi","7ayawan","7aywan","hayawan","teez","tiz","6eez","kos","kuss","kosomk","kosomak","ksomk","kosomik","zebi","zbi","sharmoota","sharmota","sharmuta","sharmouta","4armoo6a","gahba","qahba","q7ba","ga7ba","9a7ba","manyak","manyook","mnyok","khawal","a7a","5ara","khara","idiot","stupid","moron","retard","dumbass"].map(fold);
+  // أسماء حيوانات: عادية كجواب أو كلمة باللعب، وتنمنع كاسم لاعب أو لو انقالت لأحد («يا حمار»، «انت كلب»)
+  const ANI=["كلب","كلبه","كلاب","حمار","حماره","حمير","حيوان","خنزير","خنزيره","خنازير","تيس","بقره","ثور","قرد","قرده","جحش","dog","donkey","pig","monkey"].map(fold);
+  const CALL=new Set(["يا","انت","انتي","انته","انتا","انتو","انتم","انتوا","ولد","ابن","بنت","وجه","ya","enta","inta","ent","enti","you","u","ur"].map(fold));
+  const INSF=new Set(INS),ANIF=new Set(ANI),MANY=[...INSF,...ANIF,...WF,...RF].filter(w=>w.length>=3&&/^[\u0621-\u064A]+$/.test(w));
+  const strip=f=>{const o=[f];for(const p of["ال","يا","وال","و","يال"])if(f.startsWith(p)&&f.length-p.length>1)o.push(f.slice(p.length));return o};
+  // «ق7بة» و«حم*ر»: رقم أو رمز مكان حرف عربي
+  function masked(w){
+    const x=String(w).replace(/[\u064B-\u065F\u0640]/g,"");if(!/[\u0621-\u064A].*[0-9*#@$_]|[0-9*#@$_].*[\u0621-\u064A]/.test(x)||(x.match(/[\u0621-\u064A]/g)||[]).length<2)return null;
+    const parts=x.split(/[0-9*#@$_]+/).map(fold);const inner=parts.length>1&&parts[0]&&parts[parts.length-1];if(!inner)return null;
+    const re=new RegExp("^(?:ال|يا|و)?"+parts.join("[\\u0621-\\u064A]?")+"$");return MANY.find(m=>re.test(m))||null}
+  function hit(w,call,name){
+    const v=strip(fold(w));if(!v[0])return false;
+    if(v.some(f=>INSF.has(f)))return true;
+    if(v.some(f=>ANIF.has(f))&&(name||call||/^يا/.test(v[0])))return true;
+    const m=masked(w);return!!m}
+  const LINK=/(?:https?:\/\/|www\.)\S+|[a-z0-9-]+\s?\.\s?(?:com|net|org|io|me|gg|sa|app|link|tv|ly|xyz|site|online|live)(?![a-z0-9])\S*/gi;
+  const HANDLE=/@[\p{L}\p{N}_.]{3,}|(?:سنابي|سنابتي|انستقرامي|انستاي|حسابي|تليجرامي|تيليجرامي|سناب|انستا|انستقرام|snap|snapchat|insta|instagram|telegram|discord|ديسكورد|تيليجرام|تلجرام)\s*[:=]?\s*(?=[a-z0-9._-]*[0-9._-])[a-z0-9._-]{4,}|(?:سنابي|حسابي|انستقرامي|my snap|my insta)\s*[:=]?\s*[a-z][a-z0-9._-]{3,}/giu;
+  const LAT=s=>s.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const PHONE=/\+?\d(?:[\s.\-_()،,]*\d){7,}/g;
+  function hard(s,name){
+    let t=LAT(String(s||"")).replace(LINK,"•••").replace(HANDLE,"•••").replace(PHONE,"•••");
+    if(name&&t.replace(/\D/g,"").length>5)return"•••";
+    // حروف متفرقة: «ك ل ب»
+    t=t.replace(/(^|[^\p{L}\p{N}])([\p{L}\p{N}](?:[\s.\-_*،,]+[\p{L}\p{N}](?![\p{L}\p{N}])){2,})/gu,(m,b,w)=>{const j=w.replace(/[^\p{L}\p{N}]/gu,"");return badWord(j)||hit(j,true,true)?b+"•••":m});
+    const a=t.split(/(\s+)/);let prev="";
+    for(let i=0;i<a.length;i++){const w=a[i];if(!w||/^\s+$/.test(w))continue;const f=fold(w);
+      if(hit(w,CALL.has(prev),name)||prev==="كل"&&(f==="تبن"||f==="زق")||prev==="اقتل"&&f==="نفسك")a[i]="•••";
+      prev=f}
+    return a.join("")}
+  const isBad=(s,lvl)=>bad(s)||!!lvl&&hard(s,lvl==="name").includes("•••")&&!String(s).includes("•••");
+  function filter(s,lvl){
+    if(!lvl)return clean(s);
+    if(lvl==="name")return isBad(s,"name")?"":String(s||"");
+    const h=hard(clean(s));return h.includes("•••")?h:clean(s)}
 
   // ===== عداد تنازلي =====
   function cd(ms){return`<b data-mmend="${Date.now()+Math.max(0,ms)}">${Math.ceil(Math.max(0,ms)/1000)}</b>`}
@@ -91,7 +131,7 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
 <button class="mm-go" type="submit">ابحث عن لاعبين</button><button class="mm-x" type="button" data-mmx>إلغاء</button></form>`;
       const inp=ov.querySelector("#mmName");if(!o.name)setTimeout(()=>inp.focus(),50);
       ov.querySelector("form").addEventListener("submit",e=>{e.preventDefault();const n=inp.value.trim().slice(0,18);if(!n)return;
-        if(bad(n))return askName("اختار اسم ثاني، هذا الاسم ما ينفع");o.name=n;search()});
+        if(isBad(n,"name"))return askName("اختار اسم ثاني، هذا الاسم ما ينفع");o.name=n;search()});
       ov.querySelector("[data-mmx]").addEventListener("click",close);
     }
     function search(){
@@ -113,7 +153,7 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
       else o.onHost(String(10000+Math.floor(Math.random()*90000)),name);
     }
     S.stop=()=>{S.timers.forEach(clearTimeout);S.net&&S.net.end();ov.remove()};
-    if(o.auto&&o.name&&!bad(o.name))search();else askName();
+    if(o.auto&&o.name&&!isBad(o.name,"name"))search();else askName();
   }
   function stop(){if(cur){const s=cur;cur=null;s.stop()}}
 
@@ -219,5 +259,5 @@ ${opts.map(btn).join("")}
 <ul class="list" style="text-align:start;margin-top:10px">${ids.map(row).join("")}</ul><p class="mute" style="font-size:14px;margin-bottom:0">💬 تناقشوا من زر الشات · لو اتفقتوا كلكم نمشي على طول</p></div>`;
   }
 
-  window.Match={find,stop,advertise,unadvertise,advertising:()=>!!adv,lobbyAct,lobbyTick,lobbyHtml,clean,bad,cd,nextOpen,nextAct,nextTick,nextHtml,nextGo};
+  window.Match={find,stop,advertise,unadvertise,advertising:()=>!!adv,lobbyAct,lobbyTick,lobbyHtml,clean:filter,bad:isBad,cd,nextOpen,nextAct,nextTick,nextHtml,nextGo};
 })();

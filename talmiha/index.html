@@ -153,6 +153,7 @@ ol li{margin:4px 0}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
 <script src="../shared/party.js"></script>
+<script src="../shared/live.js"></script>
 <script src="../shared/match.js"></script>
 <script src="../shared/chat.js"></script>
 <script>
@@ -244,6 +245,7 @@ function onNet(){
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name})}
 function onMsg(sub,m){
+  window.Live&&Live.recv(sub,m);if(sub==="lv")return;
   if(sub==="state"){
     if(isHost){if(m&&H&&H.mm&&m.sid===H.sid&&m.host!==me.pid&&(m.seq>H.seq||(m.seq===H.seq&&m.host<me.pid)))mmDemote();else return}
     if(m&&st&&m.sid===st.sid)mmHb=Date.now();
@@ -283,6 +285,10 @@ function myTeam(){return st?teamOf(me.pid):-1}
 function teamSize(t){return H.players.filter(x=>x.team===t).length}
 function smallestTeam(){return teamSize(0)<=teamSize(1)?0:1}
 function capOk(t){const c=H.cap[t];return c&&H.players.some(x=>x.pid===c&&x.team===t)}
+// القائد اللي انقطع عنه النت: زر للمضيف يحط بداله واحد متصل من نفس الفريق
+function capFix(){const off=H.off||[];return[0,1].filter(t=>off.includes(H.cap[t])&&H.players.some(x=>x.team===t&&!off.includes(x.pid)))
+  .map(t=>({t:"غيّر قائد "+tName(t),f(){const ps=H.players.filter(x=>x.team===t),i=ps.findIndex(x=>x.pid===H.cap[t]);
+    for(let k=1;k<ps.length;k++){const x=ps[(i+k)%ps.length];if(!off.includes(x.pid)){H.cap[t]=x.pid;delete H.picks[x.pid];toastAll(`${x.name} صار قائد ${tName(t)}`);return commit()}}}}))}
 function fixCaps(){for(const t of[0,1]){if(!capOk(t)){const ps=H.players.filter(x=>x.team===t);H.cap[t]=ps.length?ps[rnd(ps.length)].pid:null}}}
 function rotateCaps(){for(const t of[0,1]){const ps=H.players.filter(x=>x.team===t);if(!ps.length){H.cap[t]=null;continue}const i=ps.findIndex(x=>x.pid===H.cap[t]);H.cap[t]=ps[(i+1)%ps.length].pid}}
 function remaining(s,key,t){let n=0;for(let i=0;i<25;i++)if(key[i]===t&&s.rev[i]==null)n++;return n}
@@ -292,7 +298,7 @@ function hostAct(a){
   if(!H)return;const p=a.pid;
   {const r=window.Match&&H.mm?(Match.nextAct(H,a)||Match.lobbyAct(H,a)):null;if(r==="commit")return commit();if(r==="ok")return}
   if(a.k==="hello"){
-    const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18))||"لاعب");
+    const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name)return pubState();ex.name=name}
     else{if(H.players.length>=20)return;H.players.push({pid:p,name,team:smallestTeam()})}
@@ -309,7 +315,7 @@ function hostAct(a){
   }
   if(a.k==="clue"){
     if(H.phase!=="play"||H.stage!=="clue"||H.cap[H.turn]!==p)return;
-    const w=String(a.w||"").trim().slice(0,24),n=+a.n;if(H.mm&&window.Match&&Match.bad(w))return;
+    const w=String(a.w||"").trim().slice(0,24),n=+a.n;if(H.mm&&window.Match&&Match.bad(w,"text"))return;
     if(clueProblem(w,H)||!(n>=0&&n<=9))return;
     H.clue={w,n,t:H.turn};H.left=n===0?99:n+1;H.stage="guess";H.picks={};
     H.clues.push({t:H.turn,w,n,hit:[]});return commit();
@@ -363,7 +369,8 @@ function startRound(){
 }
 
 // ===== لعب مع ناس عشوائيين =====
-const mc=s=>window.Match?Match.clean(s):s;
+// مع العشوائيين الفلتر أشد
+const mc=(s,k)=>window.Match?Match.clean(s,H&&H.mm?k||"text":""):s;
 function mmFind(auto){if(!window.Match)return toast("حدّث الصفحة");Match.find({ns:NS,game:"كود نيمز",brokers:BROKERS,name:me.name,auto,onJoin:mmJoin,onHost:mmHost})}
 function mmJoin(c,name){me.name=name;ls.set("sh_me",me);L.rdy=null;enterAsPlayer(c)}
 // أول واحد يبحث يفتح لوبي ويصير قائده، ولوبيه يتعلن للي يبحثون بعده
@@ -631,7 +638,8 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
   if(c&&nm){if(h)setTimeout(()=>mmHost(c,nm),100);else setTimeout(()=>{mmJoin(c,nm);L.rdy=1;setTimeout(()=>{if(!st&&view==="room")mmFind(true)},15000)},1800)}}
 // جاي من فلتر «العب أونلاين» بالرئيسية: نبدأ البحث على طول
 if(Q.get("rand")==="1"){history.replaceState(null,"",location.pathname+location.hash);if(view==="home"&&window.Match)setTimeout(()=>mmFind(!!me.name),250)}
-window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>st&&st.phase==="play"&&myTeam()>=0&&st.cap[myTeam()]!==me.pid?myTeam():st&&st.phase!=="play"&&myTeam()>=0?myTeam():null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":""});
+window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>st&&st.phase==="play"&&myTeam()>=0&&st.cap[myTeam()]!==me.pid?myTeam():st&&st.phase!=="play"&&myTeam()>=0?myTeam():null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"talmiha",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix});
 }
 </script>
 </body>
