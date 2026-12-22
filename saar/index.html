@@ -143,6 +143,7 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 <script src="mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
+<script src="../shared/party.js"></script>
 <script>
 {
 const CATS=["بقالة وتموينات", "حلويات وسناكات ومشروبات", "مطاعم ووجبات", "قهوة ومقاهي", "سيارات", "جوالات وإلكترونيات", "ألعاب فيديو واشتراكات", "عطور وتجميل", "ملابس وأحذية وساعات", "أثاث وأجهزة منزلية", "ذهب وفخامة", "سفر وطيران وترفيه", "خدمات ورسوم وفواتير", "رياضة", "أطفال ومدرسة", "حيوانات أليفة"];
@@ -1158,7 +1159,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 const uid=()=>Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]).join("");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 // الأرقام كلها بالإنجليزي (0-9) في كل الشاشات
-const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g,".").replace(/٬/g,",").replace(/٪/g,"%");
+const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)٫(?=\d)/g,"$1.").replace(/(\d)٬(?=\d)/g,"$1,").replace(/٪/g,"%");
 const ar=n=>EN(String(n));
 const plus=n=>`<bdi dir="ltr">+${ar(n)}</bdi>`;
 
@@ -1232,7 +1233,7 @@ function newHost(name){
   code=String(10000+rnd(90000));isHost=true;A={};window.FX&&FX.track&&FX.track("خمّن السعر · غرفة جديدة");
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,total:10,dur:30,rule:"near",cats:[],players:[{pid:me.pid,name}],names:{[me.pid]:name},inRound:[],q:-1,done:{},end:0,ans:{},rank:[],delta:{},scores:{}};
 }
-function commit(){
+function commit(){window.Party&&Party.fix(H,"saar");
   H.seq++;H.now=Date.now();st=H;pub("state",H,true);
   ls.set("pr_host",H);ls.set("pr_ans",{r:H.round,a:A});ls.set("pr_last",{code,host:true,t:Date.now()});render();
 }
@@ -1501,8 +1502,11 @@ app.addEventListener("click",e=>{
 });
 
 // البداية
+// جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("pr"):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
+else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("pr_me",me);if(PT.host){const hs=ls.get("pr_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
 else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h);else go("join")}
 else{const last=ls.get("pr_last",null),hs=ls.get("pr_host",null),fresh=last&&(!last.t||Date.now()-last.t<12*3600e3);
   if(fresh&&last.host&&hs&&hs.phase!=="ended"){H=hs;const sa=ls.get("pr_ans",null);A=sa&&sa.r===H.round?sa.a||{}:{};code=H.code;isHost=true;enterAsHost()}
