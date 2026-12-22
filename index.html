@@ -3,167 +3,155 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff4dc">
+<meta name="theme-color" content="#b4dcd0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#10303a" media="(prefers-color-scheme:dark)">
 <title>ألعاب الاستراحة</title>
 <meta name="description" content="ست ألعاب جماعية للجلسات: الدخيل، توب 10، المافيا، قول بس لا تقول، مثّلها، والجرس. غرفة بكود واحد وكل واحد من جواله.">
 <link rel="icon" href="shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="shared/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="shared/fonts/kufam-arabic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="shared/fx.css">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff4dc,#141118);--card:light-dark(#fff,#221d28);--ink:light-dark(#1d1a16,#f7efe2);--mute:light-dark(#6a5d48,#b4a9bd);--line:light-dark(#1d1a16,#f7efe2)}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Tajawal,system-ui,sans-serif;min-height:100vh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-main{max-width:620px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px max(48px,env(safe-area-inset-bottom))}
-.hero{text-align:center;padding:14px 0 8px;position:relative}
-.dice{display:flex;justify-content:center;gap:10px;margin-bottom:10px}
-.dice i{width:22px;height:22px;border-radius:7px;border:3px solid var(--line);display:block}
-h1{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:clamp(50px,15vw,84px);line-height:1;margin:0;letter-spacing:-.5px}
-h1 span{display:inline-block}
-.sub{color:var(--mute);margin:8px 0 0;font-size:17px}
-.grid{display:grid;gap:16px;margin-top:22px}
-.g{--c:#ffc93c;--t:#1d1a16;position:relative;display:grid;grid-template-columns:1fr 112px;align-items:center;gap:8px;text-decoration:none;color:var(--t);
-  background:var(--c);border:3px solid var(--line);border-radius:26px;padding:18px 18px 16px;box-shadow:6px 6px 0 var(--line);overflow:hidden;
-  transition:transform .12s ease,box-shadow .12s ease}
-.g:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--line)}
-.g:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
-.g h2{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:clamp(32px,9vw,42px);line-height:1.05;margin:0}
-.g p{margin:4px 0 10px;font-size:15.5px;font-weight:500;opacity:.88}
-.g .art{width:112px;height:auto;align-self:center}
-.meta{display:flex;flex-wrap:wrap;gap:6px}
-.meta b{font-size:13px;font-weight:800;border:2px solid currentColor;border-radius:999px;padding:1px 10px;background:color-mix(in srgb,#fff 35%,transparent)}
-.play{position:absolute;inset-inline-end:14px;bottom:12px;width:44px;height:44px;border-radius:50%;background:var(--t);color:var(--c);display:grid;place-items:center;border:0}
-.play svg{width:20px;height:20px}
-.g .art{margin-bottom:18px}
-.live{position:absolute;top:12px;inset-inline-end:14px;background:#e2462f;color:#fff;border:2px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:800;padding:1px 10px}
-.bara{--c:#ffc93c;--t:#1d1a16}
-.top10{--c:#24c2a8;--t:#14201e}
-.mafia{--c:#1d1724;--t:#f6efe4}
-.mafia .meta b{background:transparent}
-.qool{--c:#7b5cff;--t:#fff}
-.qool .meta b{background:transparent}
-.wala{--c:#ff8a3d;--t:#2a1608}
-.jaras{--c:#4b7bff;--t:#fff}
-.jaras .meta b{background:transparent}
-.mawja{--c:#5fd068;--t:#10231a}
-.ghadr{--c:#7a1f3d;--t:#fff3e6}
-.ghadr .meta b{background:transparent}
-.talmiha{--c:#f2c14e;--t:#2a1d05}
-.sitmiya{--c:#6cc9f2;--t:#0d2433}
-.party{--c:#ff8fa3;--t:#1d1a16}
-.party .art{font-size:72px;line-height:1;text-align:center;width:112px}
-.adslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;margin:22px 0 0;text-decoration:none;color:var(--ink);background:repeating-linear-gradient(-45deg,var(--card) 0 14px,color-mix(in srgb,var(--card) 88%,var(--ink)) 14px 28px);border:3px dashed var(--line);border-radius:22px;padding:12px 16px;text-align:center}
-.adslot b{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:30px;line-height:1.1}
-.adslot span{font-size:14px;font-weight:700;color:var(--mute)}
-.adslot:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
-.how{margin-top:26px;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:5px 5px 0 var(--line)}
-.how h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:26px;margin:0 0 4px}
-.how ol{margin:4px 0;padding-inline-start:20px}
-.how li{margin:4px 0}
-.beta{display:inline-block;margin:0 auto 10px;background:#e2462f;color:#fff;border:2px solid var(--line);border-radius:999px;font-weight:800;font-size:13.5px;padding:2px 12px;transform:rotate(-2deg)}
-.idea{display:block;margin:22px auto 0;font:800 16px Tajawal,sans-serif;color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:999px;padding:9px 22px;min-height:48px;box-shadow:4px 4px 0 var(--line);cursor:pointer}
-.idea:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
-dialog.sug{width:min(92vw,460px);background:var(--card);color:var(--ink);border:3px solid var(--line);border-radius:22px;padding:18px;box-shadow:6px 6px 0 var(--line)}
-dialog.sug::backdrop{background:rgba(20,17,24,.55)}
-.sug h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:26px;margin:0 0 4px}
-.sug p{margin:0 0 10px;color:var(--mute);font-size:15px}
-.sug textarea{width:100%;min-height:120px;font:16px/1.5 Tajawal,sans-serif;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px;resize:vertical}
-.sug .row{display:flex;gap:10px;margin-top:12px}
-.sug button{flex:1;font:800 16px Tajawal,sans-serif;border:3px solid var(--line);border-radius:999px;min-height:46px;cursor:pointer}
-.sug .send:disabled{opacity:.6}
-.sug .send{background:#24c2a8;color:#14201e}
-.sug .cancel{background:transparent;color:var(--ink)}
-.sug .msg{margin:10px 0 0;font-weight:700;color:var(--ink);min-height:1.5em}
-.foot a{color:inherit;font-weight:800}
-.foot{text-align:center;color:var(--mute);font-size:14px;margin-top:22px}
-@media(min-width:560px){.g{grid-template-columns:1fr 140px}.g .art{width:140px}}
-@media(prefers-reduced-motion:no-preference){
-  h1 span{animation:pop .6s cubic-bezier(.2,.9,.3,1.4) both}
-  h1 span:nth-child(2){animation-delay:.08s}
-  .dice i{animation:bob 2.6s ease-in-out infinite}
-  .dice i:nth-child(2){animation-delay:.2s}.dice i:nth-child(3){animation-delay:.4s}.dice i:nth-child(4){animation-delay:.6s}.dice i:nth-child(5){animation-delay:.8s}
-  .g{animation:up .5s cubic-bezier(.2,.8,.2,1) both}
-  .g:nth-child(2){animation-delay:.07s}.g:nth-child(3){animation-delay:.14s}.g:nth-child(4){animation-delay:.21s}.g:nth-child(5){animation-delay:.28s}.g:nth-child(6){animation-delay:.35s}
-  .g .art{transition:transform .3s cubic-bezier(.2,.9,.3,1.4)}
-  .g:hover .art{transform:rotate(-6deg) scale(1.06)}
-  .live{animation:pulse 1.6s ease-in-out infinite}
-}
-@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-4deg)}to{opacity:1;transform:none}}
-@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(12deg)}}
-@keyframes pulse{50%{transform:scale(1.07)}}
-.sup{--c:#ffd8a8;--t:#2a1608}
-.sup .art{width:104px}
-@media(min-width:560px){.sup .art{width:124px}}
-.pay{display:grid;gap:12px;margin-top:6px}
-.pay a{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--t);background:var(--c);border:3px solid var(--line);border-radius:18px;padding:12px 14px;box-shadow:4px 4px 0 var(--line);font-weight:800}
-.pay a:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+:root{--street:light-dark(#22343b,#081a20);--dado:light-dark(#1f7b70,#0c4640)}
+body{overflow-x:clip}
+body::before{display:none}
+main{max-width:none;padding:0;background:var(--street)}
+.wrap{max-width:1180px;margin:0 auto;padding-inline:18px}
+
+/* الجدار الأول: الاسم مرسوم على الجدار */
+.sky{background:var(--wall);padding:max(14px,env(safe-area-inset-top)) 0 30px;position:relative}
+.bunt{display:block;width:100%;height:30px;margin-bottom:6px}
+.tools{display:flex;justify-content:space-between;align-items:center}
+.beta{font-weight:800;font-size:16px;color:var(--mute)}
+#bSnd{width:48px;min-height:48px;padding:0;display:grid;place-items:center;background:none;box-shadow:none}
+#bSnd svg{width:26px;height:26px}
+h1{font-weight:900;line-height:1.12;margin:2px 0 0;font-size:clamp(56px,19vw,150px);letter-spacing:-.01em;color:var(--ink)}
+h1 span{display:block}
+h1 span:first-child{font-size:.36em;color:light-dark(#b52c20,#f2b21b);margin-bottom:-.1em}
+.sub{font-size:20px;line-height:1.45;max-width:25em;margin:12px 0 0;text-wrap:pretty}
+/* إعلانين ملصقين على الجدار */
+.ads{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:24px;max-width:640px}
+.sup,.adslot{display:block;text-decoration:none;color:#12272d;padding:16px 14px 14px;position:relative;border-radius:3px;box-shadow:0 3px 0 rgb(0 0 0/.18)}
+.sup{background:#f2b21b;rotate:-.8deg}.adslot{background:#fcf8ea;rotate:.7deg}
+.sup::before,.adslot::before{content:"";position:absolute;top:-7px;left:50%;width:46px;height:15px;translate:-50% 0;background:rgb(255 255 255/.55)}
+.sup b,.adslot b{display:block;font:900 21px/1.35 var(--disp)}
+.sup span,.adslot span{display:block;font-size:16px;line-height:1.35;margin-top:4px}
+
+/* الشارع: كل لعبة باب */
+.grid{display:grid;grid-template-columns:1fr 1fr;max-width:1500px;margin:0 auto}
+.g{display:grid;grid-template-rows:auto 1fr;text-decoration:none;color:#f4f7ef;-webkit-touch-callout:none}
+.g:focus-visible{outline:none}.g:focus-visible .door{outline:6px solid var(--gold)}
+.bay{position:relative;padding:44px 0 0;overflow:hidden;
+  background:linear-gradient(transparent 0 calc(100% - 92px),light-dark(#f4f7ef,#3b8a80) 0 calc(100% - 87px),var(--dado) 0),var(--wall)}
+/* اللمبة فوق الباب، وضوها بالليل */
+.bay::before{content:"";position:absolute;inset:0;background:radial-gradient(75% 62% at 50% 22px,light-dark(transparent,rgb(255 214 130/.42)),transparent)}
+.bay::after{content:"";position:absolute;top:12px;left:50%;width:34px;height:12px;translate:-50% 0;border-radius:17px 17px 0 0;background:light-dark(#12272d,#ffe3a1)}
+.bay .door{width:min(67%,190px);margin:0 auto;font-size:150px;transition:scale .25s var(--ease)}
+/* الرصيف */
+.kerb{height:15px;background:linear-gradient(90deg,#f2b21b 50%,#12181b 0) 0 0/33.334% 100%;box-shadow:inset 0 5px 0 rgb(255 255 255/.22)}
+.g>div:last-child{padding:14px 14px 28px}
+.g h2{font-size:clamp(21px,5.9vw,27px);font-weight:900;line-height:1.35;margin:0}
+.g p{font-size:17px;line-height:1.4;margin:5px 0 8px;color:#d3dfdc;text-wrap:pretty}
+.meta{font-weight:800;font-size:15.500px;color:#f2b21b}
+.meta b{font-weight:800}.meta b+b::before{content:"، "}
+/* غرفتك الشغالة: لوحة الرقم على الباب، والباب موارب */
+.live{position:absolute;z-index:2;top:50%;left:50%;translate:-50% -50%;font:900 17px/1.2 var(--disp);color:#fff;background:var(--plate);border-radius:7px;padding:9px 13px 7px;box-shadow:inset 0 0 0 2px var(--plate),inset 0 0 0 4px #fff,0 3px 0 rgb(0 0 0/.35);white-space:nowrap;text-align:center}
+.live small{display:block;font:800 14px/1.2 var(--text)}
+/* أحد يطل من الباب */
+.eyes{position:absolute;top:34%;left:50%;width:22%;display:flex;gap:3px;justify-content:center;opacity:0}
+.eyes i{width:42%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 55%,#12181b 0 34%,#fff 38%)}
+.peek .din{background:#0b0f11}.peek .eyes{opacity:1}
+.peek .leaf.r{transform:rotateY(54deg)}
+
+.after{background:var(--wall);padding:34px 0 48px}
+.after .wrap{max-width:700px}
+.how h3{font-size:30px;font-weight:900;margin-bottom:8px}
+.how ol{margin:0;padding-inline-start:26px;font-size:19px}
+.idea{display:block;margin:24px 0 0;background:var(--ink);color:var(--wall);box-shadow:0 4px 0 var(--edge);padding-inline:24px}
+.foot{margin:28px 0 0;font-size:17px;color:var(--ink)}.foot a{color:inherit;font-weight:800}
+
+dialog.sug{width:min(92vw,460px);background:var(--card);color:var(--ink);border:0;border-radius:18px;padding:22px}
+dialog.sug::backdrop{background:rgb(6 20 25/.7)}
+dialog.sug[open]{animation:fxUp .3s var(--ease)}
+.sug h3{font-size:25px;font-weight:900;margin:0 0 4px}
+.sug p{margin:0 0 12px;color:var(--mute)}
+.sug textarea{min-height:120px;resize:vertical;font-weight:400}
+.sug .row{display:flex;gap:10px;margin-top:14px;padding:0}
+.sug .row button{flex:1}
+.sug .send{background:var(--acc);color:#fff;box-shadow:0 4px 0 var(--accd)}
+.sug .msg{margin:8px 0 0;padding:0;min-height:1.5em;text-align:start;font-size:17px}
+.pay{display:grid;gap:12px}
+.pay a{display:flex;align-items:center;gap:14px;text-decoration:none;border-radius:12px;padding:14px}
+.pay a:active{transform:translateY(2px)}
 .pay a.off{opacity:.45;pointer-events:none}
 .pay svg{width:40px;height:40px;flex:none}
-.pay b{display:block;font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:24px;line-height:1.1}
-.pay small{display:block;font-size:14px;font-weight:600;opacity:.85}
-.pay .kofi{--c:#29abe0;--t:#fff}
-.pay .pp{--c:#ffc439;--t:#142c8e}
+.pay b{display:block;font:900 21px/1.3 var(--disp)}.pay small{display:block;font-size:16px}
+.pay .kofi{background:#1576a3;color:#fff}.pay .pp{background:#ffc439;color:#142c8e}
+
+@media(min-width:700px){
+  .grid{grid-template-columns:repeat(5,1fr)}
+  .sky .wrap{display:grid;grid-template-columns:1fr minmax(260px,330px);column-gap:40px;align-items:end}
+  .tools{grid-column:1/-1}.ads{grid-column:2;grid-row:2/4;grid-template-columns:1fr;margin:0}
+  h1{font-size:clamp(84px,12.2vw,160px)}.sub{font-size:22px}
+  .g>div:last-child{padding-inline:20px}
+}
+@media(hover:hover){.g:hover .door:not(.peek) .leaf.r{transform:rotateY(34deg)}}
+@media(prefers-reduced-motion:no-preference){
+  h1 span{animation:fxUp .5s var(--ease) both}h1 span:nth-child(2){animation-delay:.06s}
+  .bunt path{transform-box:fill-box;transform-origin:50% 0;animation:sway 3.6s ease-in-out infinite}
+  .bunt path:nth-child(3n){animation-delay:-1.2s}.bunt path:nth-child(3n+1){animation-delay:-2.3s}
+  .peek .eyes i{animation:blink 2.4s linear infinite}
+}
+@keyframes sway{50%{transform:rotate(5deg) skewX(3deg)}}
+@keyframes blink{0%,44%,50%,100%{scale:1 1}47%{scale:1 .08}}
 </style>
+<script src="shared/doors.js"></script>
 <script src="shared/fx.js"></script>
 </head>
 <body>
 <main>
-<div class="hero">
-  <span class="beta">إطلاق تجريبي</span>
-  <div class="dice" aria-hidden="true"><i style="background:#ffc93c"></i><i style="background:#24c2a8"></i><i style="background:#e0313f"></i><i style="background:#7b5cff"></i><i style="background:#ff8a3d"></i><i style="background:#4b7bff"></i></div>
+<header class="sky"><svg class="bunt" viewBox="0 0 1200 30" preserveAspectRatio="xMidYMin slice" aria-hidden="true"><path d="M0 0h30l-15 25z" fill="#d8392b"/><path d="M30 0h30l-15 25z" fill="#f2b21b"/><path d="M60 0h30l-15 25z" fill="#fcf8ea"/><path d="M90 0h30l-15 25z" fill="#12968c"/><path d="M120 0h30l-15 25z" fill="#2456c4"/><path d="M150 0h30l-15 25z" fill="#ef7a2b"/><path d="M180 0h30l-15 25z" fill="#d8392b"/><path d="M210 0h30l-15 25z" fill="#f2b21b"/><path d="M240 0h30l-15 25z" fill="#fcf8ea"/><path d="M270 0h30l-15 25z" fill="#12968c"/><path d="M300 0h30l-15 25z" fill="#2456c4"/><path d="M330 0h30l-15 25z" fill="#ef7a2b"/><path d="M360 0h30l-15 25z" fill="#d8392b"/><path d="M390 0h30l-15 25z" fill="#f2b21b"/><path d="M420 0h30l-15 25z" fill="#fcf8ea"/><path d="M450 0h30l-15 25z" fill="#12968c"/><path d="M480 0h30l-15 25z" fill="#2456c4"/><path d="M510 0h30l-15 25z" fill="#ef7a2b"/><path d="M540 0h30l-15 25z" fill="#d8392b"/><path d="M570 0h30l-15 25z" fill="#f2b21b"/><path d="M600 0h30l-15 25z" fill="#fcf8ea"/><path d="M630 0h30l-15 25z" fill="#12968c"/><path d="M660 0h30l-15 25z" fill="#2456c4"/><path d="M690 0h30l-15 25z" fill="#ef7a2b"/><path d="M720 0h30l-15 25z" fill="#d8392b"/><path d="M750 0h30l-15 25z" fill="#f2b21b"/><path d="M780 0h30l-15 25z" fill="#fcf8ea"/><path d="M810 0h30l-15 25z" fill="#12968c"/><path d="M840 0h30l-15 25z" fill="#2456c4"/><path d="M870 0h30l-15 25z" fill="#ef7a2b"/><path d="M900 0h30l-15 25z" fill="#d8392b"/><path d="M930 0h30l-15 25z" fill="#f2b21b"/><path d="M960 0h30l-15 25z" fill="#fcf8ea"/><path d="M990 0h30l-15 25z" fill="#12968c"/><path d="M1020 0h30l-15 25z" fill="#2456c4"/><path d="M1050 0h30l-15 25z" fill="#ef7a2b"/><path d="M1080 0h30l-15 25z" fill="#d8392b"/><path d="M1110 0h30l-15 25z" fill="#f2b21b"/><path d="M1140 0h30l-15 25z" fill="#fcf8ea"/><path d="M1170 0h30l-15 25z" fill="#12968c"/></svg>
+<div class="wrap">
+  <div class="tools"><span class="beta">إطلاق تجريبي</span><button type="button" id="bSnd" data-fx-snd aria-label="الصوت"></button></div>
   <h1><span>ألعاب</span> <span>الاستراحة</span></h1>
   <p class="sub">اختاروا لعبة. واحد يسوي غرفة، والباقي يدخلون بالكود من جوالاتهم.</p>
-</div>
-
+  <div class="ads">
+    <a class="sup" id="supCard" href="https://ko-fi.com/playestraha" data-k="sup"><b>ادعمنا</b><span>الألعاب مجانية، ودعمك يخليها تكبر.</span></a>
 <a class="adslot" id="adSlot" href="https://x.com/NAWVFZ" target="_blank" rel="noopener"><b>مساحة إعلانية</b><span>تبي تعلن هنا؟ راسلني على إكس <bdi dir="ltr">@NAWVFZ</bdi></span></a>
+  </div>
+</div></header>
 <nav class="grid" aria-label="الألعاب">
-  <a class="g sup" id="supCard" href="https://ko-fi.com/playestraha" data-k="sup">
-    <div><h2>ادعمنا</h2><p>بدعمك لأنك كفو تستاهل 🫡 الألعاب مجانية، ودعمك يخليها تكبر.</p><div class="meta"><b>Ko-fi</b><b>PayPal</b></div></div>
-    <svg class="art" viewBox="0 0 200 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M30 60h110v40a40 40 0 0 1-40 40H70a40 40 0 0 1-40-40z" fill="#fff"/><path d="M140 72h12a18 18 0 0 1 0 36h-14" fill="none"/><path d="M85 112c-16-10-24-18-24-28a11 11 0 0 1 24-4 11 11 0 0 1 24 4c0 10-8 18-24 28z" fill="#e2462f" stroke-width="5"/><path d="M62 18q-8 12 0 22M88 12q-8 14 0 28M114 18q-8 12 0 22" fill="none"/></g></svg>
-  </a>
   <a class="g bara" href="bara/" data-k="bs">
     <div><h2>الدخيل</h2><p>الكل يعرف السالفة إلا واحد. اكشفوه قبل يعرفها.</p><div class="meta"><b>3 لاعبين وأكثر</b><b>تصويت</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true" style="color:#1d1a16"><g stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M20 20h120a14 14 0 0 1 14 14v50a14 14 0 0 1-14 14H70l-26 22 4-22H20A14 14 0 0 1 6 84V34a14 14 0 0 1 14-14z" fill="#fff"/><path d="M150 58h50a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-8l3 18-22-18h-23a12 12 0 0 1-12-12V70a12 12 0 0 1 12-12z" fill="#e2462f"/></g><g fill="#1d1a16"><circle cx="50" cy="59" r="8"/><circle cx="80" cy="59" r="8"/><circle cx="110" cy="59" r="8"/></g><text x="176" y="106" font-family="Lalezar,sans-serif" font-size="46" text-anchor="middle" fill="#fff">؟</text></svg>
   </a>
   <a class="g top10" href="top10/" data-k="t10">
     <div><h2>توب 10</h2><p>خمّنوا القائمة. كل ما كانت الإجابة أصعب، نقاطها أكثر.</p><div class="meta"><b>فرق أو فردي</b><b>سرعة</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#14201e" stroke-width="6" stroke-linejoin="round"><rect x="20" y="78" width="50" height="62" rx="8" fill="#fff"/><rect x="85" y="30" width="50" height="110" rx="8" fill="#ff5a36"/><rect x="150" y="56" width="50" height="84" rx="8" fill="#ffc93c"/></g><g font-family="Lalezar,sans-serif" font-size="38" text-anchor="middle" fill="#14201e"><text x="45" y="124">3</text><text x="110" y="100" fill="#fff">1</text><text x="175" y="114">2</text></g><path d="M96 20l14-14 14 14" fill="none" stroke="#14201e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </a>
   <a class="g mafia" href="mafia/" data-k="mf">
     <div><h2>المافيا</h2><p>الليل يمر بالجوالات، والنقاش بصوت عالي. مين القاتل؟</p><div class="meta"><b>5 لاعبين وأكثر</b><b>أدوار سرية</b></div></div>
-    <svg class="art" viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="112" rx="92" ry="20" fill="#e0313f"/><path d="M42 110c6-34 14-62 26-72 10-8 22 2 32 2s22-10 32-2c12 10 20 38 26 72z" fill="#0b090e" stroke="#f6efe4" stroke-width="4"/><path d="M48 96c34 8 70 8 104 0l4 12c-38 9-74 9-112 0z" fill="#e0313f"/><circle cx="160" cy="34" r="16" fill="#f2c14e"/><circle cx="168" cy="28" r="14" fill="#1d1724"/></svg>
   </a>
   <a class="g qool" href="qool/" data-k="qb">
     <div><h2>قول بس لا تقول</h2><p>وصّف الكلمة لفريقك بدون الكلمات الممنوعة، والوقت يجري.</p><div class="meta"><b>فريقين</b><b>مؤقت</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#1a1433" stroke-width="6" stroke-linejoin="round"><path d="M18 22h120a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H70l-28 24v-24H18A14 14 0 0 1 4 88V36a14 14 0 0 1 14-14z" fill="#fff"/><circle cx="160" cy="92" r="48" fill="#ff4d6d"/></g><path d="M126 92h68" stroke="#fff" stroke-width="12" stroke-linecap="round"/><g fill="#1a1433"><circle cx="46" cy="62" r="8"/><circle cx="78" cy="62" r="8"/><circle cx="110" cy="62" r="8"/></g></svg>
   </a>
   <a class="g wala" href="wala/" data-k="wk">
     <div><h2>مثّلها</h2><p>مثّل اللي على جوالك وفريقك يخمّن، بس ولا كلمة!</p><div class="meta"><b>فريقين</b><b>تمثيل</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="92" cy="78" r="58" fill="#fff"/><path d="M62 66q8-8 16 0M106 66q8-8 16 0" fill="none"/><path d="M70 104h44" fill="none"/><rect x="83" y="76" width="18" height="52" rx="9" fill="#ffc93c"/><rect x="150" y="18" width="62" height="46" rx="12" fill="#d7263d"/><path d="M164 32l34 18M198 32l-34 18" stroke="#fff"/></g></svg>
   </a>
   <a class="g sitmiya" href="sitmiya/" data-k="b6">
     <div><h2>سؤال وجواب</h2><p>لوحة فئات، وكل سؤال بـ200 أو 400 أو 600. اختاروا وجاوبوا بالدور.</p><div class="meta"><b>فريقين وأكثر</b><b>شاشة وحدة</b></div></div>
-    <svg class="art" viewBox="0 0 220 170" aria-hidden="true"><g stroke="#0d2433" stroke-width="6" stroke-linejoin="round"><rect x="62" y="10" width="126" height="46" rx="12" fill="#fff" transform="rotate(-4 125 33)"/><rect x="28" y="62" width="142" height="46" rx="12" fill="#ffc93c"/><rect x="50" y="114" width="150" height="46" rx="12" fill="#ff8a3d" transform="rotate(3 125 137)"/></g><g font-family="Lalezar,sans-serif" font-size="37" text-anchor="middle" fill="#0d2433"><text x="125" y="46" transform="rotate(-4 125 33)">200</text><text x="99" y="98">400</text><text x="125" y="150" transform="rotate(3 125 137)">600</text></g></svg>
   </a>
   <a class="g jaras" href="jaras/" data-k="jr">
     <div><h2>الجرس</h2><p>أسئلة ورا بعض من الفئات اللي تختارونها. أسرع واحد يضرب الجرس يجاوب.</p><div class="meta"><b>فريقين وأكثر</b><b>جرس</b></div></div>
-    <svg class="art" viewBox="0 0 220 170" aria-hidden="true"><g stroke="#121a33" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 70c-12-6-18-18-14-30M192 70c12-6 18-18 14-30" fill="none" stroke="#fff"/><rect x="34" y="132" width="152" height="26" rx="10" fill="#ffc93c"/><path d="M52 132c0-52 22-86 58-86s58 34 58 86z" fill="#ff4d3d"/><rect x="98" y="28" width="24" height="20" rx="6" fill="#fff"/><path d="M78 100c2-18 10-30 22-36" fill="none" stroke="#fff" stroke-width="7"/></g></svg>
   </a>
   <a class="g mawja" href="tabiqhum/" data-k="mw">
     <div><h2>طابقهم</h2><p>سؤال واحد، وكل واحد يكتب جوابه بالسر. نقطة عن كل واحد جاوب مثلك.</p><div class="meta"><b>3 لاعبين وأكثر</b><b>جاوب مثلهم</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#10231a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M10 112c20-26 40-26 60 0s40 26 60 0 40-26 60 0" fill="none" stroke="#fff" stroke-width="9"/><rect x="22" y="20" width="62" height="46" rx="12" fill="#fff"/><rect x="136" y="20" width="62" height="46" rx="12" fill="#ff4d6d"/><path d="M42 66l-6 14 18-14M178 66l6 14-18-14"/></g><g font-family="Lalezar,sans-serif" font-size="30" text-anchor="middle"><text x="53" y="54" fill="#10231a">تمر</text><text x="167" y="54" fill="#fff">تمر</text></g><text x="110" y="56" font-family="Lalezar,sans-serif" font-size="40" text-anchor="middle" fill="#10231a">=</text></svg>
   </a>
   <a class="g ghadr" href="ghadr/" data-k="lg">
     <div><h2>ليلة الغدر</h2><p>بينكم خونة يجنّدون بالسر. دوّروا الدليل واكشفوهم قبل يكثرون.</p><div class="meta"><b>5 لاعبين وأكثر</b><b>أدوار سرية</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2a0a16" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="168" cy="36" r="20" fill="#fff3e6"/><circle cx="178" cy="29" r="17" fill="#7a1f3d" stroke="none"/><path d="M30 128c0-34 18-58 44-58s44 24 44 58z" fill="#fff3e6"/><circle cx="74" cy="52" r="22" fill="#fff3e6"/><path d="M128 128c0-30 14-50 34-50s34 20 34 50z" fill="#2a0a16"/><circle cx="162" cy="62" r="17" fill="#2a0a16"/><path d="M150 60h24" stroke="#ffc93c" stroke-width="5"/></g><path d="M100 96l16-30 6 4-14 30z" fill="#ffc93c" stroke="#2a0a16" stroke-width="4" stroke-linejoin="round"/></svg>
   </a>
   <a class="g talmiha" href="talmiha/" data-k="sh">
     <div><h2>تلميحة</h2><p>فريقين، وقائد كل فريق يلمّح بكلمة وحدة عشان فريقه يلقى كلماته.</p><div class="meta"><b>فريقين</b><b>تلميح</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2a1d05" stroke-width="6" stroke-linejoin="round"><rect x="14" y="62" width="58" height="38" rx="9" fill="#fff"/><rect x="80" y="62" width="58" height="38" rx="9" fill="#2a1d05"/><rect x="146" y="62" width="58" height="38" rx="9" fill="#fff"/><rect x="14" y="108" width="58" height="34" rx="9" fill="#ff8a3d"/><rect x="80" y="108" width="58" height="34" rx="9" fill="#fff"/><rect x="146" y="108" width="58" height="34" rx="9" fill="#24c2a8"/><path d="M92 8h36a10 10 0 0 1 10 10v18a10 10 0 0 1-10 10h-12l-8 10-4-10h-12a10 10 0 0 1-10-10V18A10 10 0 0 1 92 8z" fill="#fff"/></g><path d="M101 27h18" stroke="#2a1d05" stroke-width="6" stroke-linecap="round"/></svg>
   </a>
 </nav>
-
+<div class="after"><div class="wrap">
 <section class="how">
   <h3>كيف تبدأون؟</h3>
   <ol>
@@ -172,6 +160,9 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
     <li>الباقي يدخلون الكود من جوالاتهم، والمضيف يمشي اللعب بزر التالي.</li>
   </ol>
 </section>
+<button class="idea" id="bIdea" type="button">عندي اقتراح</button>
+<p class="foot">نصيحة: خلّ الجوال على الصوت عشان تسمعون التنبيهات.<br>تابعني على إكس: <a href="https://x.com/NAWVFZ" target="_blank" rel="noopener" dir="ltr">@NAWVFZ</a></p>
+</div></div>
 <dialog class="sug" id="dSup">
   <h3>ادعمنا 🫡</h3>
   <p>اختار الطريقة اللي تناسبك. أي مبلغ يفرق معنا.</p>
@@ -181,7 +172,6 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   </div>
   <div class="row"><button class="cancel" type="button" id="cSup">إغلاق</button></div>
 </dialog>
-<button class="idea" id="bIdea" type="button">💡 عندي اقتراح</button>
 <dialog class="sug" id="dSug">
   <form method="dialog" id="fSug">
     <h3>عندك اقتراح؟</h3>
@@ -191,8 +181,44 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
     <div class="row"><button class="send" type="submit">أرسل</button><button class="cancel" type="button" id="cSug">إلغاء</button></div>
   </form>
 </dialog>
-<p class="foot">نصيحة: خلّ الجوال على الصوت عشان تسمعون التنبيهات 🔊<br>تابعني على إكس: <a href="https://x.com/NAWVFZ" target="_blank" rel="noopener" dir="ltr">@NAWVFZ</a></p>
 </main>
+<script>
+// الأبواب: كل لعبة لها بابها. تضغط عليه يكبر لين ياخذ الشاشة، وصفحة اللعبة تكمّل من نفس الباب
+(()=>{
+const calm=matchMedia("(prefers-reduced-motion: reduce)").matches,doors=[];
+const idOf=a=>a.getAttribute("href").replace(/\/.*$/,"");
+document.querySelectorAll(".grid .g").forEach(a=>{
+  const bay=document.createElement("span");bay.innerHTML=`<span class="bay" style="display:block">${Doors.html(idOf(a))}</span><span class="kerb" style="display:block"></span>`;a.prepend(bay);
+  const door=bay.querySelector(".door");door.querySelector(".din").innerHTML='<span class="eyes"><i></i><i></i></span>';
+  doors.push({a,door});
+  // نحمّل صفحة اللعبة أول ما تنلمس، فتفتح بدون انتظار
+  const pre=()=>{if(a.dataset.pre)return;a.dataset.pre=1;const l=document.createElement("link");l.rel="prefetch";l.href=a.href;document.head.append(l)};
+  a.addEventListener("pointerenter",pre);a.addEventListener("touchstart",pre,{passive:true});
+});
+// من مقاس الباب على الجدار إلى الشاشة كاملة، والعكس
+function frame(door,gate){const d=door.getBoundingClientRect(),g=gate.firstElementChild,w=g.offsetWidth,h=g.offsetHeight;
+  return{g,k:[{transform:`translate(${d.left+d.width/2-innerWidth/2}px,${d.top+d.height/2-innerHeight/2}px) scale(${d.width/w},${d.height/h})`},{transform:"none"}]}}
+let busy=0;
+doors.forEach(({a,door})=>a.addEventListener("click",e=>{
+  if(calm||e.metaKey||e.ctrlKey||e.shiftKey||e.button)return;e.preventDefault();if(busy)return;busy=1;
+  const id=idOf(a);door.classList.remove("peek","ajar");FX.sound("knock");FX.buzz([20,60,30]);
+  const gate=FX.gate.make(id),{g,k}=frame(door,gate),go=()=>{FX.gate.mark(id);location.href=a.href};
+  g.animate(k,{duration:520,easing:"cubic-bezier(.6,0,.25,1)",fill:"both"}).onfinish=go;
+}));
+addEventListener("pageshow",()=>{busy=0});
+const back=FX.gate.took(),hit=back&&!calm&&doors.find(x=>idOf(x.a)===back);
+if(hit){hit.a.scrollIntoView({block:"center",behavior:"instant"});
+  const gate=FX.gate.make(back),{g,k}=frame(hit.door,gate);
+  g.animate(k.reverse(),{duration:560,easing:"cubic-bezier(.5,0,.2,1)",fill:"both"}).onfinish=()=>gate.remove()}
+// كل شوي أحد يطل من باب
+if(!calm){let last=null;const peek=()=>{
+  if(!document.hidden&&!busy){const vis=doors.filter(({door})=>{const r=door.getBoundingClientRect();return r.top>0&&r.bottom<innerHeight&&!door.matches(".ajar")&&door!==last});
+    const x=vis[Math.random()*vis.length|0];if(x){last=x.door;x.door.classList.add("peek");setTimeout(()=>x.door.classList.remove("peek"),2300)}}
+  setTimeout(peek,3600+Math.random()*2600)};setTimeout(peek,1600)}
+// زر الصوت
+const sb=document.getElementById("bSnd");sb.innerHTML=FX.sndIcon();
+})();
+</script>
 <script>
 // زر الدعم: بطاقة أول الألعاب تفتح خيارين. حط رابط PayPal هنا (paypal.me/...). لو فاضي، الخيار يطلع باهت
 const KOFI="https://ko-fi.com/playestraha",PAYPAL="https://paypal.me/INAWVFZ";
@@ -206,12 +232,10 @@ d.querySelectorAll(".pay a").forEach(a=>a.addEventListener("click",()=>FX.track(
 if(/^#\d{5}$/.test(location.hash))location.replace("bara/"+location.hash);
 // لو عندك غرفة شغالة في لعبة، نوضح لك
 (()=>{const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
-const play=`<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>`;
 document.querySelectorAll(".g").forEach(a=>{
-  a.insertAdjacentHTML("beforeend",play);
   const k=a.dataset.k,last=get(k+"_last"),hs=get(k+"_host");
   const live=last&&last.code&&(last.host?hs&&hs.phase!=="ended":true)&&(!last.t||Date.now()-last.t<12*3600e3);
-  if(live)a.insertAdjacentHTML("afterbegin",`<span class="live">غرفتك ${last.code}</span>`);
+  if(live){a.querySelector(".door").classList.add("ajar");a.querySelector(".bay").insertAdjacentHTML("beforeend",`<span class="live"><small>غرفتك</small>${last.code}</span>`)}
 });})();
 // عندي اقتراح: يوصل إيميل عن طريق Web3Forms (المفتاح عام وآمن)، ونسخة احتياط في GoatCounter
 const W3F="bed40d94-8f08-4b92-a219-8e41579409d8";

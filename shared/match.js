@@ -39,15 +39,16 @@
   setInterval(()=>{document.querySelectorAll("[data-mmend]").forEach(el=>{const v=String(Math.max(0,Math.ceil((+el.dataset.mmend-Date.now())/1000)));if(el.textContent!==v)el.textContent=v})},250);
 
   // ===== الواجهة =====
-  const css=`.mm-ov{position:fixed;inset:0;z-index:9999;background:rgba(5,0,20,.72);display:grid;place-items:center;padding:16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
-.mm-box{width:100%;max-width:380px;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,rgba(0,0,0,.15));border-radius:22px;padding:20px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.5)}
-.mm-box h2{margin:0 0 6px;font-size:26px}.mm-box p{margin:6px 0}.mm-mute{opacity:.75;font-size:15px}
-.mm-box input{width:100%;box-sizing:border-box;font:inherit;font-size:20px;padding:12px;border-radius:14px;border:2px solid var(--line,#ccc);background:rgba(255,255,255,.08);color:inherit;text-align:center;margin:8px 0}
-.mm-box button{width:100%;font:inherit;font-weight:800;font-size:19px;padding:13px;border-radius:14px;border:0;margin-top:8px;cursor:pointer}
-.mm-go{background:var(--acc,#e2462f);color:#fff}.mm-x{background:transparent!important;color:inherit!important;opacity:.8;text-decoration:underline;box-shadow:none!important;border:0!important;transform:none!important}
-.mm-err{color:#ff6b6b;font-weight:700}.mm-n{font-size:44px;font-weight:900;line-height:1.1}
-.mm-spin{width:46px;height:46px;margin:6px auto 10px;border-radius:50%;border:5px solid rgba(127,127,127,.3);border-top-color:var(--acc,#e2462f);animation:mmspin 1s linear infinite}
-@keyframes mmspin{to{transform:rotate(360deg)}}`;
+  const css=`.mm-ov{position:fixed;inset:0;z-index:9999;background:rgb(6 20 25/.75);display:grid;place-items:center;padding:16px}
+.mm-box{width:100%;max-width:380px;background:var(--card);color:var(--ink);border-radius:18px;padding:22px;text-align:center;animation:fxUp .3s var(--ease)}
+.mm-box h2{margin:0 0 6px}.mm-box p{margin:6px 0}.mm-mute{color:var(--mute);font-size:17px}
+.mm-box input{text-align:center;margin:10px 0}
+.mm-box button{width:100%;margin-top:10px;background:var(--soft)}
+.mm-box .mm-go{background:var(--acc);color:var(--onacc);box-shadow:0 5px 0 var(--accd);font:800 20px/1.35 var(--disp);min-height:60px}
+.mm-box .mm-x{background:none;color:inherit;text-decoration:underline;text-underline-offset:4px;box-shadow:none}
+.mm-err{color:var(--red2);font-weight:800}.mm-n{font:900 46px/1.2 var(--disp)}
+.mm-spin{width:46px;height:46px;margin:12px auto 16px;background:var(--acc);clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);animation:mmspin 1.4s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes mmspin{to{transform:rotate(180deg)}}`;
   let styled=false;
   // كل رقم يطلع في الشاشة بالإنجليزي، حتى لو السؤال أو اسم اللاعب مكتوب بأرقام عربية
   const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/(\d)٫(?=\d)/g,"$1.").replace(/(\d)٬(?=\d)/g,"$1,").replace(/٪/g,"%");

@@ -17,19 +17,20 @@
   const clean=s=>window.Match?Match.clean(s):s;
   const rid=()=>Math.random().toString(36).slice(2,12);
   const css=`.ch-btn[hidden],.ch-p[hidden]{display:none!important}
-.ch-btn{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;width:58px;height:58px;border-radius:50%;border:0;font-size:27px;background:var(--acc,#e2462f);color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.4);cursor:pointer;padding:0}
-.ch-btn i{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:11px;background:#fff;color:#c00;font:800 13px/22px system-ui;font-style:normal;padding:0 5px;box-sizing:border-box}
-.ch-p{position:fixed;left:0;right:0;bottom:0;z-index:9001;max-width:560px;margin:0 auto;height:min(62vh,520px);display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,rgba(0,0,0,.15));border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom)}
-.ch-h{display:flex;gap:6px;align-items:center;padding:10px 10px 6px}
-.ch-h button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:8px 14px;cursor:pointer;background:rgba(127,127,127,.18);color:inherit;box-shadow:none;margin:0;width:auto}
-.ch-h button.on{background:var(--acc,#e2462f);color:#fff}.ch-h .ch-x{margin-inline-start:auto;background:transparent;font-size:22px;padding:4px 10px}
-.ch-h b{font-size:11px;background:#fff;color:#c00;border-radius:8px;padding:0 5px;margin-inline-start:4px}
-.ch-l{flex:1;overflow-y:auto;padding:4px 12px;font-size:16px;line-height:1.45}
-.ch-l p{margin:6px 0;word-wrap:break-word}.ch-l .ch-n{font-weight:800;cursor:pointer}.ch-l .ch-me{opacity:.75}.ch-l .ch-t{font-size:12px;opacity:.6;margin-inline-start:6px;border:1px solid currentColor;border-radius:6px;padding:0 4px}
-.ch-e{opacity:.6;text-align:center;font-size:14px;margin-top:20px}
-.ch-f{display:flex;gap:8px;padding:8px 10px 10px;border-top:1px solid var(--line,rgba(0,0,0,.12))}
-.ch-f input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid var(--line,#ccc);background:rgba(255,255,255,.08);color:inherit;margin:0}
-.ch-f button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:0 16px;background:var(--acc,#e2462f);color:#fff;cursor:pointer;margin:0;width:auto;box-shadow:none}`;
+.ch-btn{position:fixed;left:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:9000;width:56px;height:56px;border-radius:14px;background:var(--ink);color:var(--wall);box-shadow:0 4px 0 var(--edge);padding:0;display:grid;place-items:center}
+.ch-btn svg{width:28px;height:28px}
+.ch-btn i{position:absolute;top:-7px;right:-7px;min-width:24px;height:24px;border-radius:8px;background:var(--red);color:#fff;font:900 14px/24px var(--disp);font-style:normal;padding:0 6px;box-sizing:border-box}
+.ch-p{position:fixed;left:0;right:0;bottom:0;z-index:9001;max-width:560px;margin:0 auto;height:min(62vh,520px);display:flex;flex-direction:column;background:var(--card);color:var(--ink);border-radius:18px 18px 0 0;box-shadow:0 0 0 100vmax rgb(6 20 25/.45);padding-bottom:env(safe-area-inset-bottom);animation:fxUp .28s var(--ease)}
+.ch-h{display:flex;gap:6px;align-items:center;padding:12px 12px 6px}
+.ch-h button{min-height:44px;padding:6px 16px;background:var(--soft);box-shadow:none}
+.ch-h button.on{background:var(--acc);color:var(--onacc)}.ch-h .ch-x{margin-inline-start:auto;background:none;font-size:22px;padding:4px 12px}
+.ch-h b{font-size:13px;background:var(--red);color:#fff;border-radius:6px;padding:1px 6px;margin-inline-start:6px}
+.ch-l{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:4px 16px;font-size:18px;line-height:1.45}
+.ch-l p{margin:8px 0;word-wrap:break-word}.ch-l .ch-n{font-weight:800;cursor:pointer}.ch-l .ch-me{opacity:.75}.ch-l .ch-t{font-size:14px;background:var(--soft);margin-inline-start:6px;border-radius:5px;padding:1px 6px}
+.ch-e{color:var(--mute);text-align:center;margin-top:24px}
+.ch-f{display:flex;gap:8px;padding:10px 12px 12px}
+.ch-f input{flex:1;min-width:0;margin:0}
+.ch-f button{background:var(--acc);color:var(--onacc);box-shadow:0 4px 0 var(--accd)}`;
   let btn,panel;
   function ui(){
     if(btn)return;const st=document.createElement("style");st.textContent=css;document.head.append(st);
@@ -50,7 +51,7 @@
     if(!act){btn.hidden=true;panel.hidden=true;return}
     if(tab==="team"&&myTeam()==null)tab="all";
     const n=unread.all+(myTeam()!=null?unread.team:0);
-    btn.hidden=open;btn.innerHTML=`💬${n?`<i>${n>9?"9+":n}</i>`:""}`;
+    btn.hidden=open;btn.innerHTML=`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4 4h16a1.500 1.500 0 0 1 1.500 1.500v10A1.500 1.500 0 0 1 20 17h-8l-5 4.500V17H4a1.500 1.500 0 0 1-1.500-1.500v-10A1.500 1.500 0 0 1 4 4z"/></svg>${n?`<i>${n>9?"9+":n}</i>`:""}`;
     panel.hidden=!open;if(!open)return;
     unread[tab]=0;const me=O.me(),list=msgs.filter(m=>visible(m)&&(tab==="team"?m.s==="team":m.s!=="team"));
     const hasTeam=myTeam()!=null;

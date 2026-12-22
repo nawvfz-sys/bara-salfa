@@ -3,121 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4b7bff">
+<meta name="theme-color" content="#b4dcd0" media="(prefers-color-scheme:light)"><meta name="theme-color" content="#10303a" media="(prefers-color-scheme:dark)">
 <title>الجرس</title>
 <meta name="description" content="لعبة الجرس للجلسات: أسئلة ورا بعض من الفئات اللي تختارونها، وأسرع واحد يضغط الجرس من جواله يجاوب.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#4b7bff,#0f1530);--card:light-dark(#fff,#1b2242);--ink:light-dark(#121a33,#eef1ff);--mute:light-dark(#4a5578,#a7b0d6);--acc:#ff4d3d;--line:light-dark(#121a33,#eef1ff);--soft:light-dark(#eaf0ff,#262f57);--gold:#ffc93c}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
-main{max-width:600px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 14px max(60px,env(safe-area-inset-bottom))}
-h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.15;margin:0}
-h1{font-size:clamp(60px,18vw,88px);color:#fff;text-shadow:4px 4px 0 var(--line)}
-h2{font-size:27px;margin-bottom:8px}
-p{margin:6px 0 12px}
-.mute{color:var(--mute);font-size:15px}
-.hero .mute{color:light-dark(#eef2ff,#a7b0d6);font-size:17px}
-.card{background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px;margin:14px 0;box-shadow:5px 5px 0 var(--line)}
-button{font:700 18px Tajawal,sans-serif;border:3px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);padding:10px 14px;min-height:50px;cursor:pointer;box-shadow:3px 3px 0 var(--line);touch-action:manipulation}
-button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
-button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-button:disabled{opacity:.45;cursor:default;transform:none}
-.go{background:var(--acc);color:#fff;width:100%;font-size:22px;margin-top:8px}
-.wide{width:100%;margin-top:10px}
-input{font:600 19px Tajawal,sans-serif;width:100%;padding:12px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);min-height:54px;margin:6px 0}
-label{font-weight:700;display:block;margin-top:8px}
-.hero{text-align:center;padding:6px 0 0}
-.hero svg{width:min(52%,200px);height:auto}
-.list{list-style:none;margin:0;padding:0}
-.list li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:2px dashed color-mix(in srgb,var(--line) 22%,transparent)}
-.list li:last-child{border:0}
-.av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
-.nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.x{min-height:38px;padding:2px 12px;font-size:15px;box-shadow:none;border-width:2px}
-.tag{display:inline-block;background:var(--soft);border:2px solid var(--line);border-radius:999px;padding:2px 12px;font-weight:700;font-size:15px;color:var(--ink)}
-.tag.hot{background:var(--gold);color:#121a33}
-.you{background:var(--acc);color:#fff;border-radius:8px;padding:0 7px;font-size:12px;margin-inline-start:6px;vertical-align:2px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.code{font-family:Lalezar,sans-serif;font-size:clamp(60px,20vw,96px);letter-spacing:.1em;text-align:center;direction:ltr;line-height:1;margin:4px 0}
-.seg{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
-.seg button{flex:1 1 auto;min-height:46px;padding:6px 10px;font-size:16px;box-shadow:none;border-width:2px}
-.seg button.on{background:var(--ink);color:var(--card)}
-.hint{color:var(--mute);font-size:14.5px;margin:-2px 0 10px;line-height:1.5}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
-.chips button{min-height:42px;padding:4px 12px;font-size:15.5px;box-shadow:none;border-width:2px;border-radius:999px}
-.chips button.on{background:var(--gold);color:#121a33}
-/* شريط النقاط */
-.sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:12px 0}
-.sb>div{border:3px solid var(--line);border-radius:16px;padding:6px 8px;color:#fff;text-align:center;box-shadow:3px 3px 0 var(--line);position:relative}
-.sb b{display:block;font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.sb .pts{font-family:Lalezar,sans-serif;font-size:28px;line-height:1.1}
-.sb .now{outline:4px solid var(--gold);outline-offset:2px}
-.sb .aids{font-size:13px;font-weight:800;opacity:.95}
-.sb .aids s{opacity:.35;text-decoration:none}
-/* اللوحة */
-.brow{margin:0 0 12px}
-.brow:last-child{margin:0}
-.bcat{font-weight:800;font-size:16px;margin:0 0 5px;display:flex;align-items:center;gap:6px}
-.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
-.tile{min-height:48px;padding:0;border-radius:12px;font-family:Lalezar,sans-serif;font-size:clamp(17px,5vw,22px);font-weight:400;background:var(--soft);box-shadow:2px 2px 0 var(--line);border-width:2.5px}
-.tile.can{background:var(--gold);color:#121a33}
-.tile.done{background:transparent;border-style:dashed;box-shadow:none;color:var(--mute);font-size:14px;opacity:1}
-.tile.won{color:#fff;border-style:solid;opacity:.85}
-.tile:disabled{opacity:1}
-.tile.can:disabled{opacity:1}
-/* السؤال */
-.qmeta{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
-body.tv main{max-width:900px}body.tv .q{font-size:clamp(32px,6.5vw,60px)}body.tv .ans{font-size:clamp(30px,6vw,52px)}body.tv .sb .pts{font-size:40px}body.tv .sb b{font-size:18px}
-.q{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(27px,7.6vw,38px);line-height:1.3;text-align:center;margin:6px 0 4px}
-.ans{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(26px,7vw,34px);text-align:center;background:#1f9d55;color:#fff;border-radius:16px;padding:8px 12px;margin:10px 0 4px;line-height:1.3}
-.turn{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
-.timer{font-family:Lalezar,sans-serif;font-size:30px;min-width:2.2em;text-align:center;direction:ltr}
-.timer.low{color:var(--acc)}
-.tbar{height:8px;border-radius:9px;background:color-mix(in srgb,var(--line) 15%,transparent);overflow:hidden;margin-top:6px}
-.tbar i{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .25s linear}
-.tbar i.low{background:var(--acc)}
-.bell{display:block;margin:16px auto 6px;width:min(64vw,240px);aspect-ratio:1;border-radius:50%;background:var(--acc);color:#fff;font-family:Lalezar,sans-serif;font-size:clamp(34px,10vw,46px);border-width:5px;box-shadow:0 9px 0 var(--line);line-height:1.1}
-.bell small{display:block;font:800 16px Tajawal,sans-serif;opacity:.9}
-.bell:active{transform:translateY(7px);box-shadow:0 2px 0 var(--line)}
-.bell:disabled{background:var(--soft);color:var(--mute);box-shadow:0 4px 0 var(--line)}
-.msg{text-align:center;font-weight:800;font-size:19px;border-radius:14px;padding:10px;margin:10px 0;min-height:44px}
-.msg.ok{background:#1f9d55;color:#fff}
-.msg.no{background:var(--acc);color:#fff}
-.msg.info{background:var(--soft);border:2px solid var(--line)}
-.msg.buzz{background:var(--gold);color:#121a33;font-size:24px;font-family:Lalezar,Tajawal,sans-serif;font-weight:400;border:3px solid var(--line)}
-.judge{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
-.judge button{font-size:22px;min-height:64px;color:#fff}
-.peek summary{cursor:pointer;font-weight:800;padding:6px 0;color:var(--mute)}
-.pts{font-family:Lalezar,sans-serif;font-size:26px}
-.plus{color:#1f9d55;font-weight:800;font-size:15px}
-.link{background:none;border:0;box-shadow:none;color:var(--ink);text-decoration:underline;padding:6px 4px;min-height:44px;font-weight:600;font-size:15px}
-.hero~.link,main>.link{color:#fff}
-.link:active{transform:none}
-.err{color:var(--acc);font-weight:700}
-.net{position:fixed;top:8px;inset-inline:0;margin:auto;width:max-content;background:var(--acc);color:#fff;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;z-index:9}
-.toast{position:fixed;inset-inline:16px;bottom:18px;max-width:520px;margin:auto;background:var(--ink);color:var(--card);border-radius:14px;padding:12px 16px;font-weight:700;text-align:center;z-index:9}
-.wait{text-align:center;padding:22px 10px}
-.dots::after{content:"";animation:d 1.4s steps(4) infinite}
-@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
-.teams{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.teams button{min-height:56px;color:#fff}
-.teams button.on{outline:4px solid var(--ink);outline-offset:2px}
-.aidrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.aidrow button{font-size:16px;min-height:54px;line-height:1.25;padding:6px 8px}
-.aidrow button.on{background:var(--gold);color:#121a33}
-.adj{display:flex;align-items:center;gap:8px;padding:5px 0}
-.adj span{flex:1;font-weight:800}
-.adj button{min-height:40px;min-width:56px;padding:2px 8px;font-size:15px;box-shadow:none;border-width:2px}
-details summary{cursor:pointer;font-weight:800;padding:6px 0}
-.win{font-family:Lalezar,sans-serif;font-size:clamp(40px,12vw,58px);text-align:center;line-height:1.1;margin:4px 0}
-@media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}
- .bell:not(:disabled){animation:ring 1.8s ease-in-out infinite}@keyframes ring{0%,100%{transform:none}8%{transform:rotate(-4deg)}16%{transform:rotate(4deg)}24%{transform:none}}}
-</style>
+<link rel="preload" href="../shared/fonts/kufam-arabic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../shared/fx.css">
+<style>
+/* الجرس */
+.bell{display:block;margin:24px auto 44px;width:min(66vw,256px);aspect-ratio:1;border-radius:50%;font:900 clamp(38px,11vw,54px)/1.2 var(--disp);color:#fff;
+  background:radial-gradient(circle at 50% 42%,#ec5344 0 46%,var(--red) 47% 100%);box-shadow:0 0 0 10px var(--gold),0 16px 0 10px #a0720a}
+.bell small{display:block;font:800 19px/1.3 var(--text)}
+.bell:active{transform:translateY(11px);box-shadow:0 0 0 10px var(--gold),0 5px 0 10px #a0720a}
+.bell:disabled{opacity:1;background:var(--soft);color:var(--mute);box-shadow:0 0 0 10px var(--card),0 14px 0 10px var(--edge)}
+.peek summary{color:var(--mute)}
+@media(prefers-reduced-motion:no-preference){.bell:not(:disabled){animation:ring 2.2s ease-in-out infinite}@keyframes ring{0%,24%,100%{rotate:0deg}5%{rotate:-3deg}11%{rotate:3deg}17%{rotate:-2deg}}}
+</style>
+<script src="../shared/doors.js"></script>
 <script src="../shared/fx.js"></script>
 </head>
 <body>
@@ -2993,7 +2896,7 @@ BANK.trim().split("\n").forEach(l=>{l=l.trim();if(!l)return;
 });
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c]));
 
-const TEAMS=[{n:"الأحمر",c:"#e2462f"},{n:"الأزرق",c:"#2f6fe2"},{n:"الأخضر",c:"#1f9d55"},{n:"البنفسجي",c:"#8e44ad"}];
+const TEAMS=[{n:"الأحمر",c:"#d8392b"},{n:"الأزرق",c:"#2456c4"},{n:"الأخضر",c:"#1d8a4c"},{n:"البنفسجي",c:"#8e44ad"}];
 const NS="jaras/v1/";
 const Q=new URLSearchParams(location.search);
 const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
@@ -3240,7 +3143,7 @@ setInterval(()=>{
 },500);
 function mmNote(){const s=st;if(!s||!s.mm)return"";const ms=Math.max(0,(s.nxl||0)-(performance.now()-recvAt));
   if(s.phase==="lobby")return`<div class="card" style="text-align:center"><h2>🎲 غرفة عشوائية</h2><p class="mute">${s.players.length>=2&&ms?`اللعب يبدأ بعد ${Match.cd(ms)} ثانية`:"ننتظر باقي اللاعبين يدخلون…"}</p><p class="hint">اللي يضغط الجرس أول يكتب جوابه، والموقع يصححه.</p></div>`;
-  if((s.phase==="reveal"||s.phase==="over")&&ms)return`<p class="mute" style="text-align:center;color:#fff">${s.phase==="over"?"لعبة جديدة":"السؤال اللي بعده"} بعد ${Match.cd(ms)} ثانية</p>`;
+  if((s.phase==="reveal"||s.phase==="over")&&ms)return`<p class="mute" style="text-align:center">${s.phase==="over"?"لعبة جديدة":"السؤال اللي بعده"} بعد ${Match.cd(ms)} ثانية</p>`;
   return""}
 function triesHtml(){const c=st.cur;if(!st.mm||!c||!c.tries||!c.tries.length)return"";
   return c.tries.map(x=>`<div class="msg ${x.ok?"ok":"no"}" style="font-size:17px">${esc(nameOf(x.p))}: «${esc(x.t)}» ${x.ok?"✓":"✗"}</div>`).join("")}
@@ -3250,7 +3153,7 @@ setInterval(()=>{const a=L.ans;if(!a||isHost||!st||st.phase!=="buzz"||tid(st)!==
 // ===== الواجهة =====
 let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
-const logo=`<svg viewBox="0 0 220 170" aria-hidden="true"><g stroke="#121a33" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 70c-12-6-18-18-14-30M192 70c12-6 18-18 14-30M40 44c-6-4-8-10-6-16M180 44c6-4 8-10 6-16" fill="none" stroke="#fff"/><rect x="34" y="132" width="152" height="26" rx="10" fill="#ffc93c"/><path d="M52 132c0-52 22-86 58-86s58 34 58 86z" fill="#ff4d3d"/><rect x="98" y="28" width="24" height="20" rx="6" fill="#fff"/><path d="M78 100c2-18 10-30 22-36" fill="none" stroke="#fff" stroke-width="7"/></g></svg>`;
+const logo=FX.door("ajar");
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const tName=t=>"فريق "+TEAMS[t].n;
 const tCol=t=>TEAMS[t]?.c||"#777";
@@ -3275,13 +3178,13 @@ ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(la
 <h2 style="margin-top:12px">📺 شاشة وحدة؟</h2><p>اعرض جوالك على التلفزيون، وأنت الليدر: الأسئلة تطلع كبيرة للكل، واللي يعرف يرفع يده أو يصارخ باسم فريقه، وأنت تضغط على فريقه وتحكم. ما يحتاج نت ولا جوالات للباقين.</p></div>`}
 
 function vCreate(){return`
-<div class="top"><button class="link" data-go="home" style="color:#fff">رجوع</button></div>
+<div class="top"><button class="link" data-go="home">رجوع</button></div>
 <div class="card"><h2>سوّ غرفة</h2>
 <form id="fCreate"><label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(me.name)}" placeholder="مثلا نواف" required>
 <button class="go" type="submit">سوّ الغرفة</button></form></div>`}
 
 function vJoin(){return`
-<div class="top"><button class="link" data-go="home" style="color:#fff">رجوع</button></div>
+<div class="top"><button class="link" data-go="home">رجوع</button></div>
 <div class="card"><h2>ادخل الغرفة</h2>
 <form id="fJoin"><label for="inCode">كود الغرفة</label><input id="inCode" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(code||"")}" placeholder="12345" style="font-size:30px;text-align:center;letter-spacing:.2em;direction:ltr" required>
 <label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(me.name)}" placeholder="اسمك" required>
@@ -3320,12 +3223,12 @@ function teamPicker(){const s=st,mine=s.players.find(x=>x.pid===me.pid);if(!mine
 
 function playersCard(){const s=st;const row=x=>`<li><span class="av" style="background:${tCol(x.team)}">${esc(x.name.slice(0,1))}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}${x.pid===s.host?` <span class="mute">(${x.team<0?"الحكم":"المضيف"})</span>`:""}${x.local?' <span class="mute">(بدون جوال)</span>':""}</span>${isHost&&x.team>=0&&(s.phase==="lobby"||s.phase==="over")&&s.set.teams>1?`<button class="x" data-move="${esc(x.pid)}" aria-label="انقله للفريق اللي بعده">⇄</button>`:""}${isHost&&x.pid!==me.pid?`<button class="x" data-kick="${esc(x.pid)}">طلّع</button>`:""}</li>`;
  const judge=s.players.filter(x=>x.team<0);
- return`<div class="card"><h2>اللعيبة (${AR(s.players.length)})</h2>${judge.length?`<ul class="list">${judge.map(row).join("")}</ul>`:""}${TEAMS.slice(0,s.set.teams).map((t,i)=>{const ps=s.players.filter(x=>x.team===i);return`<p style="margin:10px 0 2px;font-weight:800;color:${t.c}">فريق ${t.n} (${AR(ps.length)})</p><ul class="list">${ps.map(row).join("")||'<li class="mute">ما فيه أحد</li>'}</ul>`}).join("")}
+ return`<div class="card"><h2>اللعيبة (${AR(s.players.length)})</h2>${judge.length?`<ul class="list">${judge.map(row).join("")}</ul>`:""}${TEAMS.slice(0,s.set.teams).map((t,i)=>{const ps=s.players.filter(x=>x.team===i);return`<p style="margin:10px 0 2px;font-weight:800;color:color-mix(in srgb,${t.c} 50%,var(--ink))">فريق ${t.n} (${AR(ps.length)})</p><ul class="list">${ps.map(row).join("")||'<li class="mute">ما فيه أحد</li>'}</ul>`}).join("")}
 ${isHost&&(s.phase==="lobby"||s.phase==="over")?`<div style="margin-top:14px;border-top:3px solid var(--line);padding-top:10px"><h2 style="font-size:22px;margin:0">ضيف لاعب بدون جوال</h2><p class="hint" style="margin:2px 0 4px">لو أحد ما عنده جوال، أو تبي اللعب كله من جوالك: اكتب اسمه واختار فريقه. أنت تختار الأسئلة وتحكم عن الكل.</p><input id="inAdd" maxlength="18" autocomplete="off" placeholder="اسم اللاعب"><div class="teams">${TEAMS.slice(0,s.set.teams).map((t,i)=>`<button data-addp="${i}" style="background:${t.c}">+ ${t.n}</button>`).join("")}</div></div>`:""}</div>`}
 
 function playerBoard(title){const s=st,ps=s.ps||{};const rows=s.players.filter(x=>x.team>=0).map(x=>[x.pid,ps[x.pid]||0]);rows.sort((a,b)=>b[1]-a[1]);if(!rows.length||!s.game)return"";
  const medal=["🥇","🥈","🥉"];return`<div class="card"><h2>${title}</h2><ul class="list">${rows.map(([p,v])=>{const rank=rows.findIndex(r=>r[1]===v);return`<li><span class="av" style="background:${tCol(teamOf(s,p))}">${rank<3&&v>0?medal[rank]:AR(rank+1)}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span><span class="pts">${AR(v)}</span></li>`}).join("")}</ul></div>`}
-function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd" style="color:#fff">${st&&st.tv?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave" style="color:#fff">اطلع من الغرفة</button>`}
+function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">${st&&st.tv?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-recvAt))})}${hostEnd()}`;const s=st;return`${header()}${mmNote()}
 ${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p>اعرض شاشة جوالك على التلفزيون، واختار الإعدادات وعدد الفرق، وابدأ. كتابة أسماء اللعيبة تحت اختياري، لو تبون نقاط لكل واحد.</p></div><button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
@@ -3333,7 +3236,7 @@ ${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p>اعرض ش�
 ${teamPicker()}${playersCard()}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
-function adjustCard(){const s=st;return`<details class="card"><summary>تعديل النقاط يدويًا</summary>${s.order.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}: ${AR(s.scores[t]||0)}</span><button data-adj="${t}" data-v="-1">−1</button><button data-adj="${t}" data-v="1">+1</button></div>`).join("")}</details>`}
+function adjustCard(){const s=st;return`<details class="card"><summary>تعديل النقاط يدويًا</summary>${s.order.map(t=>`<div class="adj"><span style="color:color-mix(in srgb,${tCol(t)} 50%,var(--ink))">${esc(tName(t))}: ${AR(s.scores[t]||0)}</span><button data-adj="${t}" data-v="-1">−1</button><button data-adj="${t}" data-v="1">+1</button></div>`).join("")}</details>`}
 
 function timeLeft(){return Math.max(0,st.left-(performance.now()-recvAt))}
 function qCard(showAns){const s=st,c=s.cur,qq=QB[c.q],cat=CAT[qq.c];
@@ -3344,8 +3247,8 @@ ${(s.phase==="play"||s.phase==="buzz")&&(s.left||s.paused)?`<div class="turn" st
 
 function hostAnswer(){const s=st,qq=QB[s.cur.q];if(!isHost||s.mm)return"";
  if(s.tv)return s.phase==="buzz"?(L.peek===tid(s)?`<div class="ans">${esc(qq.a)}</div>`:`<button class="wide" id="bPeekTV">👀 اكشف الجواب عشان تحكم</button>`):"";
- if(s.set.judge)return`<div class="card" style="padding:12px"><div class="mute">الجواب (عندك بس)</div><div class="big" style="font-size:28px;color:#1f9d55">${esc(qq.a)}</div></div>`;
- return`<details class="card peek" style="padding:10px 16px"${L.peek===tid(s)?" open":""}><summary>👀 الجواب (عندك بس، لا تشوفه لو بتجاوب)</summary><div class="big" style="font-size:28px;color:#1f9d55">${esc(qq.a)}</div></details>`}
+ if(s.set.judge)return`<div class="card" style="padding:12px"><div class="mute">الجواب (عندك بس)</div><div class="big" style="font-size:28px">${esc(qq.a)}</div></div>`;
+ return`<details class="card peek" style="padding:10px 16px"${L.peek===tid(s)?" open":""}><summary>👀 الجواب (عندك بس، لا تشوفه لو بتجاوب)</summary><div class="big" style="font-size:28px">${esc(qq.a)}</div></details>`}
 
 function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
  let mid="";
@@ -3364,9 +3267,9 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
  const locks=c.lock.length?`<div class="msg no" style="font-size:16px">✗ ${c.lock.map(t=>esc(tName(t))+(c.minus&&c.minus[t]?" (−1)":"")).join("، ")} جاوب غلط</div>`:"";
  let host="";
  if(isHost&&!s.mm){
-  if(s.phase==="buzz")host=`<div class="card"><h2 style="font-size:22px">جوابه صح؟</h2><div class="judge"><button id="bOk" style="background:#1f9d55">✓ صح</button><button id="bNo" style="background:var(--acc)">✗ غلط</button></div></div>`;
+  if(s.phase==="buzz")host=`<div class="card"><h2 style="font-size:22px">جوابه صح؟</h2><div class="judge"><button id="bOk" style="background:#1d8a4c">✓ صح</button><button id="bNo" style="background:var(--acc)">✗ غلط</button></div></div>`;
   else if(s.tv)host=`<div class="card"><h2 style="font-size:22px;margin-bottom:6px">مين جاوب أول؟</h2><div class="teams">${el.map(t=>`<button data-tvbuzz="${t}" style="background:${tCol(t)}">🔔 ${esc(TEAMS[t].n)}</button>`).join("")}</div><button class="wide" id="bNone">محد عرف، اكشف الجواب</button></div>`;
-  else host=`<div class="card">${el.length?`<h2 style="font-size:20px;margin-bottom:2px">جاوبوا بدون جرس؟</h2><p class="hint" style="margin:0 0 6px">للاعبين اللي بدون جوال، أو لو جاوبوا بصوت عالي قبل يضغطون.</p>${el.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}</span><button data-give="${t}" style="background:#1f9d55;color:#fff">✓ صح</button><button data-nogive="${t}" style="background:var(--acc);color:#fff">✗ غلط</button></div>`).join("")}`:""}<button class="wide" id="bNone">محد عرف، اكشف الجواب</button></div>`;
+  else host=`<div class="card">${el.length?`<h2 style="font-size:20px;margin-bottom:2px">جاوبوا بدون جرس؟</h2><p class="hint" style="margin:0 0 6px">للاعبين اللي بدون جوال، أو لو جاوبوا بصوت عالي قبل يضغطون.</p>${el.map(t=>`<div class="adj"><span style="color:color-mix(in srgb,${tCol(t)} 50%,var(--ink))">${esc(tName(t))}</span><button data-give="${t}" style="background:#1d8a4c;color:#fff">✓ صح</button><button data-nogive="${t}" style="background:var(--acc);color:#fff">✗ غلط</button></div>`).join("")}`:""}<button class="wide" id="bNone">محد عرف، اكشف الجواب</button></div>`;
  }
  const swap=isHost&&!s.mm?`<button class="wide" id="bSwapQ">🔄 غيّر السؤال لأنه مكرر</button>`:"";
  const pause=isHost&&!s.mm&&(s.deadline||s.paused)?`<button class="wide" id="bPause">${s.paused?"▶ كمّل المؤقت":"⏸ وقّف المؤقت"}</button>`:"";
@@ -3377,7 +3280,7 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
 function vReveal(){const s=st,c=s.cur,r=c.res||{},last=s.qi>=s.list.length-1;
  const msg=r.t!=null?`<div class="msg ok pop">${r.p?esc(nameOf(r.p))+" جاب الجواب! ":""}+1 لـ${esc(tName(r.t))}</div>`:`<div class="msg no pop">${r.to?"خلص الوقت ⏰ ":""}محد جاوب صح</div>`;
  return`${header()}${scoreBar()}${qCard(true)}${triesHtml()}${msg}${mmNote()}
-${isHost?`<button class="go" id="bNext">${last?"شوف النتيجة 🏆":"السؤال اللي بعده"}</button>`:`<p class="mute dots" style="text-align:center;color:#fff">ننتظر ${esc(nameOf(s.host))} يجيب السؤال اللي بعده</p>`}
+${isHost?`<button class="go" id="bNext">${last?"شوف النتيجة 🏆":"السؤال اللي بعده"}</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يجيب السؤال اللي بعده</p>`}
 ${isHost&&!s.mm?adjustCard():""}${hostEnd()}`}
 
 function vOver(){const s=st,rows=s.order.map(t=>[t,s.scores[t]||0]).sort((a,b)=>b[1]-a[1]),top=rows[0][1],winners=rows.filter(r=>r[1]===top),mt=myTeam();
@@ -3385,13 +3288,13 @@ function vOver(){const s=st,rows=s.order.map(t=>[t,s.scores[t]||0]).sort((a,b)=>
  return`${header()}<div class="card" style="text-align:center"><div style="font-size:54px">🏆</div><div class="win" style="color:${tie?"var(--ink)":tCol(winners[0][0])}">${tie?"تعادل!":"فاز "+esc(tName(winners[0][0]))}</div>${!tie&&mt===winners[0][0]?'<p class="mute">مبروك عليكم 🎉</p>':""}</div>
 <div class="card"><h2>النتيجة</h2><ul class="list">${rows.map(([t,v])=>`<li><span class="av" style="background:${tCol(t)}">${AR(rows.findIndex(r=>r[1]===v)+1)}</span><span class="nm">${esc(tName(t))}${t===mt?'<span class="you">فريقك</span>':""}</span><span class="pts" dir="ltr">${AR(v)}</span></li>`).join("")}</ul></div>
 ${playerBoard("أكثر اللاعبين نقاط")}${mmNote()}
-${isHost?`<button class="go" id="bStart">جولة جديدة بنفس الإعدادات</button><button class="wide" id="bLobby">غيّر الفئات والإعدادات</button>`:`<p class="mute dots" style="text-align:center;color:#fff">ننتظر ${esc(nameOf(s.host))} يبدأ جولة جديدة</p>`}
+${isHost?`<button class="go" id="bStart">جولة جديدة بنفس الإعدادات</button><button class="wide" id="bLobby">غيّر الفئات والإعدادات</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ جولة جديدة</p>`}
 ${teamPicker()}${hostEnd()}`}
 
 function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st&&st.mm?`<button class="go" id="bRand">🎲 دوّر على لوبي ثاني</button>`:""}<button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
-  if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home" style="color:#fff">رجوع</button>`;
+  if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
   if(!isHost&&!st.players.some(x=>x.pid===me.pid)&&st.phase!=="ended")return`${header()}<div class="card wait"><p class="mute dots">ندخلك الغرفة</p></div>`;
   return({lobby:vLobby,play:vPlay,buzz:vPlay,reveal:vReveal,over:vOver,ended:vEnded}[st.phase]||vLobby)();
 }
