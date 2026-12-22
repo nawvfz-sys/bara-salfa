@@ -12,6 +12,8 @@
    Match.lobbyTick({H, ids, commit, start, remove})   كل ثانية عند المضيف وهو باللوبي
    Match.lobbyHtml({s, me, isHost, nameOf, ms})        كرت اللوبي
    Match.clean(text) / Match.bad(text) / Match.cd(ms)
+   Match.nextOpen(H) / nextAct(H,a) / nextTick({H,ids,cur,commit,again,go}) / nextHtml({s,me,isHost,nameOf,ms,cur,name}) / nextGo(g,code,name,host)
+     تصويت «وش نلعب بعدها؟» لما تخلص اللعبة، والقروب كله ينتقل للعبة اللي فازت
 */
 (function(){
   // ===== فلتر الكلمات =====
@@ -160,5 +162,62 @@ ${o.isHost?`<p class="mute" style="font-size:15px">أنت القائد وجاه�
 <ul class="list" style="text-align:start">${ids.map(row).join("")}</ul><p class="mute" style="font-size:14px;margin-bottom:0">${rd} من ${n} جاهزين · 💬 تقدرون تسولفون من زر الشات</p></div>`;
   }
 
-  window.Match={find,stop,advertise,unadvertise,advertising:()=>!!adv,lobbyAct,lobbyTick,lobbyHtml,clean,bad,cd};
+  // ===== تصويت «وش نلعب بعدها؟» لما تخلص اللعبة =====
+  // المضيف يفتح التصويت (nextOpen)، والكل يصوّت على لعبة أو يعيد نفسها، وصوت كل واحد يطلع للكل.
+  // لو اتفقوا نمشي على طول. لو اختلفوا ياخذون ٢٠ ثانية يتفقون فيها (والشات شغّال)، وبعدها تفوز الأغلبية، والقائد يحسم التعادل.
+  // H.nv={v:{pid:لعبة},dl:0|1,go:null|{g,code}}، ووقته بـ H.nextAt مثل باقي العدادات
+  const NG=[{id:"top10",i:"🔟",n:"توب 10",min:2},{id:"bara",i:"🕵️",n:"الدخيل",min:3},{id:"jaras",i:"🔔",n:"الجرس",min:2}];
+  const NVOTE=30000,NAGREE=20000,NGO=2500;
+  const ngame=g=>NG.find(x=>x.id===g);
+  function nextOpen(H){H.nv={v:{},dl:0,go:null};H.nextAt=Date.now()+NVOTE}
+  function nextAct(H,a){
+    if(!a||a.k!=="nv")return null;if(!H.nv||H.nv.go||!ngame(a.g))return"ok";
+    if(H.nv.v[a.pid]===a.g)return"ok";H.nv.v[a.pid]=a.g;SEEN[a.pid]=Date.now();return"commit";
+  }
+  // o={H, ids, cur:"top10"|"bara"|"jaras", commit, again(), go(g,code)}
+  function nextTick(o){
+    const H=o.H,nv=H.nv,now=Date.now(),ids=o.ids,n=ids.length;
+    if(nv.go){if(now>=H.nextAt){H.nextAt=0;o.go(nv.go.g,nv.go.code)}return}
+    const ok=g=>{const x=ngame(g);return!!x&&n>=x.min};
+    const vs=ids.map(p=>nv.v[p]).filter(ok),all=vs.length>=n,same=vs.length>0&&vs.every(g=>g===vs[0]);
+    const decide=g=>{
+      if(!ok(g))g=o.cur;
+      if(g===o.cur){H.nv=null;H.nextAt=0;return o.again()}
+      nv.go={g,code:String(10000+Math.floor(Math.random()*90000))};H.nextAt=now+NGO;return o.commit();
+    };
+    if(all&&same)return decide(vs[0]);
+    if(all&&!nv.dl){nv.dl=1;H.nextAt=Math.min(H.nextAt||Infinity,now+NAGREE);return o.commit()}
+    if(now<H.nextAt)return;
+    if(!nv.dl&&vs.length&&!same){nv.dl=1;H.nextAt=now+NAGREE;return o.commit()}
+    if(same)return decide(vs[0]);
+    // خلص الوقت: الأغلبية تفوز، ولو تعادلوا يحسمها صوت القائد، ولو ما صوّت نعيد نفس اللعبة
+    const c={};vs.forEach(g=>c[g]=(c[g]||0)+1);const mx=Math.max(0,...Object.values(c)),tops=Object.keys(c).filter(g=>c[g]===mx);
+    const lead=nv.v[H.host];
+    decide(tops.length===1?tops[0]:tops.includes(lead)?lead:o.cur);
+  }
+  // رابط اللعبة الجاية. الكل يروح لنفس الكود، والقائد يفتح الغرفة فيه
+  function nextUrl(g,code,name,host){
+    const q=new URLSearchParams(location.search),b=q.get("broker");
+    return`../${g}/?mmgo=${code}&nm=${encodeURIComponent(name||"")}${host?"&mmh=1":""}${b?"&broker="+encodeURIComponent(b):""}`;
+  }
+  let nvGone=0;
+  function nextGo(g,code,name,host){if(nvGone)return;nvGone=1;location.href=nextUrl(g,code,name,host)}
+  // o={s, me, isHost, nameOf, ms, cur, name}  (اللاعب يروح للعبة الجاية من هنا بعد ما يروح القائد)
+  function nextHtml(o){
+    const s=o.s,nv=s.nv,ids=s.players.map(x=>x.pid),n=ids.length,mine=nv.v[o.me];
+    if(nv.go){
+      if(!o.isHost&&!nvGone)setTimeout(()=>nextGo(nv.go.g,nv.go.code,o.name,false),o.ms+1500);
+      const x=ngame(nv.go.g);return`<div class="card pop" style="text-align:center"><h2>${x.i} رايحين لـ${esc(x.n)}</h2><p class="mute dots">ننقلكم كلكم مع بعض</p></div>`;
+    }
+    const btn=x=>{const off=n<x.min,me=mine===x.id,cnt=ids.filter(p=>nv.v[p]===x.id).length;
+      return`<button class="${me?"go":"wide"}" data-nv="${x.id}" ${off?"disabled":""} style="margin:4px 0">${x.id===o.cur?"🔁 نعيد "+esc(x.n):x.i+" "+esc(x.n)}${off?` <span style="font-size:14px">(تبي ${x.min} لاعبين)</span>`:cnt?` · ${cnt}`:""}</button>`};
+    const opts=[ngame(o.cur),...NG.filter(x=>x.id!==o.cur)];
+    const row=p=>{const v=ngame(nv.v[p]);return`<li><span class="nm">${esc(o.nameOf(p))}${p===o.me?' <span class="you">أنت</span>':""}${p===s.host?' <span class="mute">(القائد)</span>':""}</span><span>${v?(v.id===o.cur?"🔁 نعيدها":v.i+" "+esc(v.n)):"🤔 ما صوّت"}</span></li>`};
+    const status=nv.dl?`اختلفتوا! عندكم ${cd(o.ms)} ثانية تتفقون، وبعدها تفوز الأغلبية، ولو تعادلتوا يحسمها القائد`:`صوّتوا، باقي ${cd(o.ms)} ثانية`;
+    return`<div class="card pop" style="text-align:center"><h2>🗳️ وش نلعب الحين؟</h2><p class="mute" style="margin:2px 0 8px">${status}</p>
+${opts.map(btn).join("")}
+<ul class="list" style="text-align:start;margin-top:10px">${ids.map(row).join("")}</ul><p class="mute" style="font-size:14px;margin-bottom:0">💬 تناقشوا من زر الشات · لو اتفقتوا كلكم نمشي على طول</p></div>`;
+  }
+
+  window.Match={find,stop,advertise,unadvertise,advertising:()=>!!adv,lobbyAct,lobbyTick,lobbyHtml,clean,bad,cd,nextOpen,nextAct,nextTick,nextHtml,nextGo};
 })();
