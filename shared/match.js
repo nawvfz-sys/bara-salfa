@@ -116,6 +116,16 @@
   }
   const okAd=m=>/^\d{5}$/.test(m.code)&&typeof m.n==="number"&&typeof m.max==="number"&&typeof m.t==="number";
 
+  // ===== إحصائيات الأونلاين (GoatCounter)، للتقرير اليومي =====
+  // «بحث عن لاعبين» كل ما أحد يدوّر، و«أونلاين: لقى ناس» مرة لكل بحث أول ما يصير معه أحد باللوبي. الفرق بينهم = اللي ما لقوا.
+  // «أونلاين: غرفة جديدة» و«أونلاين: بدأ اللعب» مرة لكل غرفة، و«أونلاين: اندمج» لو غرفة فاضية انضمت لثانية.
+  const seg=location.pathname.replace(/\/index\.html$/,"/").split("/").filter(Boolean).pop()||"";
+  const gname=()=>seg==="top10"?"توب ١٠":(NG.find(x=>x.id===seg)||{}).n||seg;
+  const stat=(e,once)=>{try{window.FX&&FX.track&&FX.track(gname()+" · "+e,once)}catch(x){}};
+  const SK="mm_searching";
+  const searching=on=>{try{if(on)sessionStorage.setItem(SK,seg);else sessionStorage.removeItem(SK)}catch(x){}};
+  function statFound(){try{if(sessionStorage.getItem(SK)!==seg)return}catch(x){return}searching(false);stat("أونلاين: لقى ناس")}
+
   // ===== البحث: ندور لوبي مفتوح، ولو ما فيه نفتح واحد =====
   let cur=null;
   function find(o){
@@ -140,7 +150,7 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
       S.net=conn(o,(sub,m)=>{if(sub!=="o"||!okAd(m))return;if(m.open)S.ads[m.code]={...m,seen:Date.now()};else delete S.ads[m.code]});
       // نسأل «فيه لوبي؟» واللوبيات المفتوحة ترد على طول، فما نحتاج إعلانات كثيرة
       S.timers.push(setTimeout(()=>S.net.pub("q",{q:1}),700),setTimeout(()=>S.net.pub("q",{q:1}),1700),setTimeout(()=>S.net.pub("q",{q:1}),3300),setTimeout(()=>S.net.pub("q",{q:1}),4300),setTimeout(decide,5200));
-      window.FX&&FX.track&&FX.track((o.game||"")+" · بحث عن لاعبين");
+      window.FX&&FX.track&&FX.track((o.game||"")+" · بحث عن لاعبين");searching(true);
     }
     function decide(){
       if(S.done)return;const now=Date.now();
@@ -162,10 +172,11 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
   let adv=null;
   function advertise(o){
     unadvertise();const A={o,merged:false,ads:{}};adv=A;
+    try{const g=o.get();if(g)stat("أونلاين: غرفة جديدة",g.code)}catch(e){}
     A.net=conn(o,(sub,m)=>{if(sub==="q"){if(Date.now()-(A.lastQ||0)>800){A.lastQ=Date.now();tick()}return}
       if(sub!=="o"||!okAd(m)||A.merged)return;let me;try{me=o.get()}catch(e){return}if(!me||m.code===me.code)return;
       if(!m.open||m.n>=m.max||!me.open||me.n!==1)return;
-      if(m.n>1||m.t<me.t){A.merged=true;try{A.net.pub("o",{...me,open:false})}catch(e){}unadvertise();o.onMerge(m.code)}});
+      if(m.n>1||m.t<me.t){A.merged=true;try{A.net.pub("o",{...me,open:false})}catch(e){}unadvertise();stat("أونلاين: اندمج",me.code);o.onMerge(m.code)}});
     const tick=()=>{let me;try{me=o.get()}catch(e){return}if(!me)return;
       if(me.open||A.wasOpen)A.net.pub("o",{code:me.code,n:me.n,max:me.max,t:me.t,open:!!me.open&&me.n<me.max});A.wasOpen=me.open};
     // إعلان كل ١٠ ثواني بس (عشان الدمج ولو اللوبي تقفل)، والباقي رد على اللي يسأل
@@ -190,10 +201,11 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
     let want=0;if(n>=m.min){if(rd===n)want=3000;else if(rd*2>n)want=30000}
     if(!want){if(H.nextAt||m.w){H.nextAt=0;m.w=0;o.commit()}return}
     if(m.w!==want){m.w=want;H.nextAt=H.nextAt?Math.min(H.nextAt,now+want):now+want;return o.commit()}
-    if(now>=H.nextAt){H.nextAt=0;m.w=0;o.start()}
+    if(now>=H.nextAt){H.nextAt=0;m.w=0;stat("أونلاين: بدأ اللعب",H.code);o.start()}
   }
   function lobbyHtml(o){
     const s=o.s,m=s.mm,ids=s.players.map(x=>x.pid),n=ids.length,mine=m.rd[o.me];
+    if(n>1&&ids.includes(o.me))statFound();
     const row=p=>{const r=p===s.host?1:m.rd[p];return`<li><span class="nm">${esc(o.nameOf(p))}${p===o.me?' <span class="you">أنت</span>':""}${p===s.host?' <span class="mute">(القائد)</span>':""}</span><span>${r===1?"✅ جاهز":r===0?"⏳ ينتظر ناس":"… ما اختار"}</span></li>`};
     const rd=ids.filter(p=>p===s.host||m.rd[p]===1).length;
     const status=n<m.min?`ننتظر ${m.min-n===1?"لاعب واحد":(m.min-n)+" لاعبين"} على الأقل عشان تبدون`:o.ms>0?`اللعب يبدأ بعد ${cd(o.ms)} ثانية`:`لما يجهز أكثر من نصكم يبدأ العد`;
