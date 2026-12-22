@@ -256,9 +256,14 @@ const cards=[...grid.querySelectorAll(".g[data-mm]")],PUB=QB?[QB]:["wss://broker
 let on=false,cs=[],ads={},timer=null,loading=null,asked=0;
 const st=c=>{let el=c.querySelector(".mmst");if(!el){el=document.createElement("div");el.className="mmst";c.querySelector("h2").parentElement.append(el)}return el};
 function draw(){const now=Date.now();cards.forEach(c=>{const ns=c.dataset.mm,el=st(c),open=Object.values(ads[ns]||{}).some(a=>now-a.seen<25000&&a.open&&a.n<a.max);
+  c._open=open;
   if(open){el.className="mmst live";el.textContent="فيه لوبي ينتظرك، ادخل الحين"}
   else if(now-asked<3500){el.className="mmst";el.textContent="ندوّر على لوبي…"}
-  else{el.className="mmst";el.textContent="ما فيه لوبي الحين، افتح واحد وصر قائده"}})}
+  else{el.className="mmst";el.textContent="ما فيه لوبي الحين، افتح واحد وصر قائده"}});order()}
+// الألعاب اللي فيها لوبي ينتظر تطلع فوق. ما نحركها والواحد يلمس أو يمرر الشاشة، عشان ما تتحرك تحت صبعه وهو يضغط
+let touchT=0,ordT=null;["pointerdown","touchstart","wheel","scroll"].forEach(e=>addEventListener(e,()=>{touchT=Date.now()},{passive:true,capture:true}));
+function order(){const busy=Date.now()-touchT<1500;clearTimeout(ordT);if(busy){ordT=setTimeout(order,1600);return}
+  cards.forEach(c=>{const o=on&&c._open?"-1":"";if(c.style.order!==o)c.style.order=o})}
 function ask(){if(document.visibilityState!=="visible")return;asked=Date.now();cs.forEach(c=>{if(c.connected)c.grp.forEach(x=>{try{c.publish(x.dataset.mm+"mm/q",'{"q":1}',{qos:0})}catch(e){}})});draw();setTimeout(draw,3600)}
 const load=src=>new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=no;document.head.append(s)});
 function lib(){return loading||(loading=(window.mqtt?Promise.resolve():load("top10/mqtt.min.js")).then(()=>{if(QB&&QB.startsWith("wss://rooms.")){window.ROOMS_URL=QB;return load("rooms/client.js")}}))}
@@ -269,7 +274,7 @@ async function start(){asked=Date.now();draw();try{await lib()}catch(e){return}i
     c.on("message",(t,p)=>{let m;try{m=JSON.parse(p.toString())}catch(e){return}if(!m||!/^\d{5}$/.test(m.code))return;const ns=t.slice(0,-4);(ads[ns]=ads[ns]||{})[m.code]={open:!!m.open,n:+m.n||0,max:+m.max||8,seen:Date.now()};draw()});
     c.on("error",()=>{});cs.push(c)}
   timer=setInterval(ask,15000)}
-function stop(){clearInterval(timer);timer=null;cs.forEach(c=>{try{c.end(true)}catch(e){}});cs=[];ads={}}
+function stop(){clearInterval(timer);timer=null;cs.forEach(c=>{try{c.end(true)}catch(e){}});cs=[];ads={};cards.forEach(c=>{c._open=false;c.style.order=""})}
 function set(v,save){on=v;grid.classList.toggle("online",v);note.hidden=!v;bA.classList.toggle("on",!v);bO.classList.toggle("on",v);bA.setAttribute("aria-pressed",!v);bO.setAttribute("aria-pressed",v);
   cards.forEach(c=>{c.href=c.getAttribute("href").replace(/\?.*$/,"")+(v?"?rand=1"+(QB?"&broker="+encodeURIComponent(QB):""):"");const el=c.querySelector(".mmst");if(el)el.hidden=!v});
   if(save)try{localStorage.setItem("home_online",v?"1":"")}catch(e){}
