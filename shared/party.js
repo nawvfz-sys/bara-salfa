@@ -32,6 +32,7 @@
     {id:"ghadr",nopts:1,i:"🌙",n:"ليلة الغدر",d:"اكشفوا الخونة",min:5,k:"lg",c:"#7a1f3d",t:"#fff3e6"},
     {id:"sitmiya",i:"❓",n:"سؤال وجواب",d:"لوحة أسئلة بالدور",min:4,k:"b6",c:"#6cc9f2",t:"#0d2433"},
     {id:"talmiha",i:"💡",n:"تلميحة",d:"لمّح لفريقك بكلمة",min:4,k:"sh",c:"#f2c14e",t:"#2a1d05"},
+    {id:"saar",i:"🏷️",n:"خمّن السعر",d:"الأقرب للسعر يكسب",min:2,k:"pr",c:"#0f4d38",t:"#fff"},
   ];
   const byId=id=>GAMES.find(g=>g.id===id);
   const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya"];
@@ -42,7 +43,7 @@
     if(!G||!G.players)return null;
     const obj=o=>{const r={};for(const k in o||{})if(typeof o[k]==="number")r[k]=o[k];return r};
     switch(id){
-      case"bara":case"tabiqhum":return{kind:"solo",s:obj(G.scores)};
+      case"bara":case"tabiqhum":case"saar":return{kind:"solo",s:obj(G.scores)};
             case"qool":case"wala":return{kind:"team",t:[+(G.scores||[])[0]||0,+(G.scores||[])[1]||0]};
       case"talmiha":return{kind:"team",t:[+(G.wins||[])[0]||0,+(G.wins||[])[1]||0]};
       case"sitmiya":return{kind:"team",t:[+(G.scores||{})[0]||0,+(G.scores||{})[1]||0]};
