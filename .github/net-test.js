@@ -7,9 +7,10 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
   fs.readFile(f,(e,b)=>{if(e){r.writeHead(404);return r.end()}r.writeHead(200,{'content-type':f.endsWith('.js')?'text/javascript':f.endsWith('.html')?'text/html':'application/octet-stream'});r.end(b)})}).listen(8080);
 (async()=>{
   const block=fs.readFileSync(path.join(root,'rooms/client.js'),'utf8').split('const HOSTED=[')[1].split('\n  ];')[0];
-  const types=block.split('\n').filter(l=>/^\s*\{type:"/.test(l)).map(l=>l.match(/type:"(\w+)"/)[1]);
+  const lines=block.split('\n').filter(l=>/^\s*\{type:"/.test(l)),types=lines.map(l=>l.match(/type:"(\w+)"/)[1]);
   const only=process.env.ONLY;let bad=0;const b=await chromium.launch();
   for(let via=0;via<types.length;via++){
+    if(/\boff:true/.test(lines[via])){console.log(`OFF  via=${via} ${types[via]}`);continue}
     if(only&&!only.split(',').includes(types[via]))continue;
     const c1=await b.newContext(),c2=await b.newContext(),h=await c1.newPage(),g=await c2.newPage();
     const why=new Set();for(const p of [h,g])p.on('console',m=>{if(m.text().includes('room server refused'))why.add(m.text())});
