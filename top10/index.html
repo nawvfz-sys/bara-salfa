@@ -69,6 +69,12 @@ body.tv main{max-width:900px}body.tv .q{font-size:clamp(34px,6.5vw,62px)}body.tv
 .board li.hid .it{height:12px;border-radius:9px;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.14),rgba(255,255,255,.07));background-size:200% 100%;flex:1;color:transparent}
 .board li.got{background:linear-gradient(180deg,#ffe07a,var(--gold) 55%,#f7a21b);border-color:#ffe9a8;color:#2b1600;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 0 #a85a00,0 0 22px rgba(255,197,61,.25)}
 .board li.got .rk{background:#2b1600;color:var(--gold);box-shadow:none}
+.board li.rm{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:var(--mute);box-shadow:none}
+.board li.rm .rk{background:rgba(255,255,255,.12);color:var(--mute)}
+.board li.rm .it{text-decoration:line-through;text-decoration-thickness:2px}
+.board li.rm .by{background:rgba(255,255,255,.1);color:var(--mute);box-shadow:none}
+.board li .rmb{flex:none;min-height:34px;padding:2px 10px;font-size:13px;border-radius:999px;background:rgba(43,22,0,.12);border:1.5px solid rgba(43,22,0,.35);color:#2b1600}
+.board li .rmb.sure{background:#e11d5f;border-color:#e11d5f;color:#fff}
 .board li.miss{background:rgba(255,255,255,.04);box-shadow:none;border-style:dashed}
 .board li.miss .rk{background:rgba(255,255,255,.12);color:var(--mute);box-shadow:none}
 .board li.miss .it{color:var(--mute);font-weight:600}
@@ -368,7 +374,7 @@ function hostAct(a){
     seenN.add(a.n);
     const res=findItem(g,H.li,H.found);
     if(res&&res.avail){
-      H.found[res.i]={p,k,c:res.c};const pts=res.i+1;H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.one)addP(p,pts);
+      H.found[res.i]={p,k,c:res.c,ap:H.one?null:p};const pts=res.i+1;H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.one)addP(p,pts);
       H.log.push({p,k,g:gs,n:a.n,ok:1,i:res.i,c:res.c});
       if(Object.keys(H.found).length>=10)endRound();else if(turns)advance();
     }else if(res){
@@ -439,15 +445,22 @@ window.FX&&FX.track&&FX.track("توب ١٠ · بدأ اللعب",H.code);
 }
 function accept(j,i){
   const e=H.log[j];if(!e||e.ok||e.dup||H.found[i]!=null)return;
-  H.found[i]={p:e.p,k:e.k};const pts=i+1;H.scores[e.k]=(H.scores[e.k]||0)+pts;H.delta[e.k]=(H.delta[e.k]||0)+pts;addP(e.p,pts);
+  H.found[i]={p:e.p,k:e.k,ap:e.p};const pts=i+1;H.scores[e.k]=(H.scores[e.k]||0)+pts;H.delta[e.k]=(H.delta[e.k]||0)+pts;addP(e.p,pts);
   e.ok=1;e.i=i;e.fix=1;if(H.set.mode==="turns"&&H.strikes[e.k])H.strikes[e.k]--;
   if(Object.keys(H.found).length>=10&&H.phase==="play")endRound();
   L.fix=null;commit();
 }
+// المضيف يشيل إجابة انقبلت غلط: تنخصم نقاطها من الفريق (واللاعب)، وتبقى ظاهرة بالقائمة وما أحد ياخذها
+function unAccept(i){
+  const f=H.found[i];if(!f||f.x||(H.phase!=="play"&&H.phase!=="done"))return;const pts=i+1;
+  H.scores[f.k]=(H.scores[f.k]||0)-pts;H.delta[f.k]=(H.delta[f.k]||0)-pts;
+  if(f.ap&&H.ps){H.ps[f.ap]=(H.ps[f.ap]||0)-pts;H.pd=H.pd||{};H.pd[f.ap]=(H.pd[f.ap]||0)-pts}
+  f.x=1;L.rmSure=null;commit();
+}
 // الحكم يضغط الإجابة اللي قالوها: تنكشف عند الكل وتنحسب للفريق (أو اللاعب)
 function judgeReveal(i,k){
   if(!H||H.phase!=="play"||!H.set.judge||H.found[i]!=null||!(i>=0&&i<10)||!H.order.includes(k))return;
-  const pts=i+1;H.found[i]={k,jd:1};H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.set.teams)addP(k,pts);
+  const pts=i+1;H.found[i]={k,jd:1,ap:H.set.teams?null:k};H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.set.teams)addP(k,pts);
   H.log.push({k,jd:1,ok:1,i});L.jpick=null;
   if(Object.keys(H.found).length>=10)endRound();else if(H.set.mode==="turns")advance();
   if(H.log.length>60)H.log=H.log.slice(-60);commit();
@@ -646,7 +659,9 @@ function updPlay(){
   tick();
 }
 function boardHtml(){const s=st,done=s.phase!=="play";return Array.from({length:10},(_,i)=>{const f=s.found[i];
-  if(f)return`<li class="got${L.flash[i]?" new":""}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by" style="background:${keyColor(f.k)}">${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))} +${i+1}</span></li>`;
+  if(f&&f.x)return`<li class="got rm"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by">انشالت من ${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))}</span></li>`;
+  if(f){const rmB=isHost&&!s.mm&&(s.phase==="play"||s.phase==="done")?`<button class="rmb${L.rmSure===i?" sure":""}" data-rmv="${i}" aria-label="شيل الإجابة">${L.rmSure===i?"متأكد؟ تنخصم":"✗ شيل"}</button>`:"";
+    return`<li class="got${L.flash[i]?" new":""}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by" style="background:${keyColor(f.k)}">${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))} +${i+1}</span>${rmB}</li>`}
   if(!done&&isJ(s,me.pid)&&!s.one)return`<li class="jd${L.jpick===i?" pick":""}"><button data-jrev="${i}" aria-label="اكشف ${esc(disp(s.li,i))}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i))}</span><span class="pt">اكشف</span></button></li>`;
   if(done)return`<li class="miss"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i))}</span></li>`;
   return`<li class="hid"><span class="rk">${i+1}</span><span class="it" aria-label="مخفية"></span><span class="pt">+${i+1}</span></li>`}).join("")}
@@ -745,6 +760,7 @@ app.addEventListener("click",e=>{
   if(d.fix!=null){L.fix=+d.fix;render();return}
   if(id==="bFixX"){L.fix=null;return render()}
   if(d.acc!=null&&L.fix!=null)return accept(L.fix,+d.acc);
+  if(d.rmv!=null&&!H.mm){const i=+d.rmv;if(L.rmSure!==i){L.rmSure=i;render();clearTimeout(L.rmT);L.rmT=setTimeout(()=>{if(L.rmSure===i){L.rmSure=null;render()}},4000);return}return unAccept(i)}
   if(id==="bEnd"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";H.deadline=0;commit();setTimeout(()=>{pub("state",null,true);ls.del("t10_host");ls.del("t10_last");disconnect()},800);return}
 });
 app.addEventListener("toggle",e=>{if(e.target.id==="dSet")L.setOpen=e.target.open},true);
