@@ -2,7 +2,6 @@
 // الأسماء ما تكون جزء من كلام الصفحة نفسها: «مضيف» و«ضيف» كانوا يطلعون في رسالة الخطأ وينجح الاختبار بالغلط.
 // BASE=https://playestraha.com يجرب الموقع نفسه بدل الملفات المحلية (العدّادات مقفولة عشان ما تتغير الأرقام).
 // ONLY=ably,supabase يجرب هذي الأنواع بس.
-const {chromium}=require('playwright'),http=require('http'),fs=require('fs'),path=require('path');
 const BASE=process.env.BASE||'';
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path');
 const root=path.join(__dirname,'..'),SITE='https://playestraha.com';
