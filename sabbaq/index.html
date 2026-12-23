@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f766e">
+<meta name="theme-color" content="#1d1a16">
 <title>السبّاق</title>
 <meta name="description" content="لعبة أسئلة سريعة للجلسات: سؤال وأربع خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. فردي أو فريقين، وتقدرون تكتبون أسئلتكم.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
@@ -13,12 +13,8 @@
 <link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
-<link rel="stylesheet" href="../shared/rounds.css?v=a87d893c">
-<style>
-:root{--acc:#0f8a7e;--acc2:#0a5c54;--st:#10a394}
-.ed input{min-height:50px;font-size:17px}.ed input.ok{border-color:var(--ok)}
-.mq{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:2px dashed color-mix(in srgb,var(--mute) 45%,transparent)}.mq span{flex:1;font-weight:700}
-</style>
+<link rel="stylesheet" href="../shared/rounds.css?v=4ebf435d">
+<link rel="stylesheet" href="race.css?v=30f101b5">
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=2858b3c4"></script>
 <script src="../shared/fx.js?v=47b15b3b"></script>
@@ -31,8 +27,8 @@
 <script src="../shared/party.js?v=4d84a088"></script>
 <script src="../shared/live.js?v=dccd171f"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
-<script src="../shared/room.js?v=61cd4747"></script>
-<script src="../shared/rounds.js?v=3724534b"></script>
+<script src="../shared/room.js?v=e978d958"></script>
+<script src="../shared/rounds.js?v=9d1d619d"></script>
 <script src="data.js?v=b6fad71a"></script>
 <script>
 {
@@ -234,10 +230,49 @@ const save=()=>{try{localStorage.setItem("sq_mine",JSON.stringify(my))}catch(e){
 const mineOn=H=>H.set.src==="mine",sec=ms=>(ms/1000).toFixed(1);
 let shown="",t0=0;
 const btns=(s,R,f)=>`<div class="ops">${s.qq.c.map((c,i)=>`<button class="o o${s.qq.tf?1-i:i} ${f.cls(i)}" data-c="a" data-i="${i}" ${f.can?"":"disabled"}>${s.qq.tf?"":SH[i]}<span>${R.esc(c)}</span>${f.more?f.more(i):""}</button>`).join("")}</div>`;
-Rounds.start({
+// المضمار: صور art/ مرسومة بـ FLUX.2 klein من هاجن فيس
+const img=(n,c="",x="")=>`<img class="${c}" src="art/${n}.webp?v=1" alt="" draggable="false" ${x}>`;
+const COL=["red","blue","orange","purple","green","pink","cyan","white"];
+const car=(s,p,c="",x="")=>{const t=Rounds.teams(s)?Rounds.tOf(s,p):null,i=s.players.findIndex(y=>y.pid===p);return img("car_"+COL[t!=null?t:Math.max(0,i)%8],"car "+c,x)};
+const trk=(inner,c="",h="",y="")=>`<div class="trk ${c}" style="${h?`--h:${h};`:""}${y?`--y:${y}`:""}">${img(c==="hero"?"card":"track","bgi")}${inner}</div>`;
+const stp=(R,k,v,l,u)=>`<div class="stp"><button data-c="stp" data-k="${k}" data-v="-1" ${v===l[0]?"disabled":""} aria-label="أقل">−</button><b class="num" aria-live="polite">${v}${u?`<i>${u}</i>`:""}</b><button data-c="stp" data-k="${k}" data-v="1" ${v===l[l.length-1]?"disabled":""} aria-label="أكثر">+</button></div>`;
+const LST={n:[5,8,12,15,20,30],dur:[10,15,20,30]};
+const ui={
+  hero:()=>trk(`<h1 class="out g">السبّاق</h1>`,"hero","min(72vw,400px)","100%")+`<p class="tagl">جاوب صح وبسرعة، وسيارتك توصل قبلهم</p>`,
+  top:t=>trk(`<h1 class="out">${t}</h1>`,"low"),
+  waiting:(s,R)=>trk(`<p style="padding-top:12px;font-size:22px">سيارتك جاهزة، ${R.esc(R.nameOf(R.me.pid))}</p><p class="dots">ننتظر ${R.esc(R.nameOf(s.host))} يبدأ السباق</p>${car(s,R.me.pid,"hc idle")}`,"","236px"),
+  grid:(s,R)=>`<div class="card gridc"><h2>خط الانطلاق (${s.players.length})</h2><div class="slots">${s.players.map((x,i)=>`<div><i>${i+1}</i>${car(s,x.pid,"idle",`style="animation-delay:-${i*.09}s"`)}<strong>${x.pid===s.host?"👑 ":""}${R.esc(x.name)}${x.pid===R.me.pid?"<em>أنت</em>":""}</strong>${R.isHost&&x.pid!==R.me.pid?`<span class="hb"><button data-give="${R.esc(x.pid)}" aria-label="سلّم الغرفة لـ${R.esc(x.name)}">سلّمه</button><button data-kick="${R.esc(x.pid)}" aria-label="طلّع ${R.esc(x.name)}">طلّع</button></span>`:""}</div>`).join("")}</div></div>`,
+  lobby(s,R){if(!Rounds.teams(s))return"";return`<div class="card"><div class="top"><h2>الفريقين</h2>${R.isHost?`<button class="x" data-c="shuf">🔀 وزّع</button>`:""}</div><div class="tms">${[0,1].map(t=>`<div><b>${Rounds.TN[t]}</b>${s.players.filter(x=>x.team===t).map(x=>{const can=R.isHost||x.pid===R.me.pid;return`<button data-c="mv" data-team="${R.esc(x.pid)}" ${can?"":"disabled"} aria-label="انقل ${R.esc(x.name)} للفريق الثاني">${img("car_"+COL[t],"car")}<span>${R.esc(x.name)}</span></button>`}).join("")}</div>`).join("")}</div><p class="mute mid" style="margin:10px 0 0">اضغط على السيارة تنتقل للفريق الثاني</p></div>`},
+  settings(s,R,o){const st=s.set,mine=mineOn(s),m=(v,t,cs)=>`<button data-cfg="mode" data-v="${v}" class="${st.mode===v?"on":""}" aria-pressed="${st.mode===v}">${cs.map(([c,x,y])=>img("car_"+c,"",`style="left:${x}%;top:${y}px"`)).join("")}<span>${t}</span></button>`;
+    return`<div class="modes">${m("solo","كل واحد لحاله",[["orange",48,0],["purple",22,30],["green",4,60]])}${m("teams","فريقين",[["red",50,3],["red",32,32],["blue",16,60],["blue",2,31]])}</div>
+<div class="set col"><b>الأسئلة</b>${R.seg("src",[["bank","منوّعة"],["tf","صح أو خطأ"],["mine","أسئلتي أنا"]])}${mine&&R.isHost?editor(R):""}</div>
+${mine?"":`<div class="set"><b>عدد الأسئلة</b>${stp(R,"n",st.n,LST.n)}</div>`}<div class="set"><b>وقت الجواب</b>${stp(R,"dur",st.dur,LST.dur,"ث")}</div>
+${st.src==="bank"?`<div class="set col"><b>الصعوبة</b>${R.seg("diff",[[0,"منوّع"],[1,"سهل"],[2,"وسط"],[3,"صعب"]])}</div>`:""}
+<div class="set"><b>نيترو<small>سؤال مفاجئ نقاطه دبل</small></b><button class="sw ${st.gold?"on":""}" role="switch" aria-checked="${!!st.gold}" aria-label="نيترو" data-cfg="gold" data-v="${st.gold?0:1}"></button></div>
+<div class="set"><b>المضيف يلعب معهم<small>${mine?"ما يقدر، لأنه يعرف الأجوبة":st.hp?"":"يقدّم الأسئلة بس"}</small></b><button class="sw ${st.hp?"on":""}" role="switch" aria-checked="${!!st.hp}" aria-label="المضيف يلعب معهم" data-cfg="hp" data-v="${st.hp?0:1}" ${mine?"disabled":""}></button></div>
+${st.src==="bank"?`<details class="more"><summary>الفئات: ${o.catN} ▾</summary>${o.chips()}</details>`:""}`},
+  cd(s,R,ms){const g=Rounds.isGold(s),n=Math.min(3,Math.max(1,Math.ceil(ms/1000)));
+    return trk(`<div class="gan" data-live>${[3,2,1].map(i=>`<i data-l="${i}" class="${n<=i?"on":""}"></i>`).join("")}</div><br><span class="pill ${g?"n":""}">${s.tb?"جولة حسم ⚔️":g?"نيترو! النقاط دبل ×2":`السؤال ${s.round}`}</span><div class="cdn out ${g?"g":""}" data-cd>${n}</div>${s.tb&&s.who&&!Rounds.teams(s)?`<p>${s.who.map(p=>R.esc(R.nameOf(p))).join(" ضد ")}</p>`:""}${g?img("nitro","hc"):img("hero","hc idle")}`,"","min(76vh,590px)")},
+  timer(s,R){const T=s.dur*1000,ms=R.left(),v=R.sent,el=v?v.ms:T-ms,me=s.pr===R.me.pid?null:R.me.pid;
+    return`<div class="worth"><span>⏱️ <b class="num" data-tm>${Math.ceil(ms/1000)}</b></span><span class="p">${v?`جاوبت في <b class="num">${sec(v.ms)}</b> ث`:`الصح الحين بـ <b class="num" data-pts>${worth(s,el)}</b>`}</span></div><div class="road ${ms<5500?"hot":""}" data-t="${v?v.ms:""}"><div class="fin"></div>${me?car(s,me,"",`style="--p:${(1-el/T).toFixed(3)}"`):img("car_red","car",`style="--p:${(1-el/T).toFixed(3)}"`)}</div>`},
+  finale(s,R){const e=R.esc;
+    if(Rounds.teams(s)){const[a,b]=s.ts,w=a===b?null:a>b?0:1,l=w==null?s.players.map(x=>x.pid):Rounds.mem(s,w);
+      return trk(`<p>${w==null?"وصلوا مع بعض":"وصل أول"}</p><div class="big out g">${w==null?"تعادل!":`فاز ${Rounds.TN[w]}!`}</div>${img("trophy","cup")}<div class="pd">${l.slice(0,4).map(p=>`<div>${car(s,p)}<p>${e(R.nameOf(p))}</p></div>`).join("")}</div><span class="pill" dir="ltr" style="margin:6px 0 16px">${Rounds.num(Rounds.fmt(b))} - ${Rounds.num(Rounds.fmt(a))}</span>`,"fin2")}
+    const rows=Object.entries(s.scores||{}).filter(([p,v])=>v>0&&R.nameOf(p)).sort((x,y)=>y[1]-x[1]);
+    if(!rows.length)return trk(`<div class="big out" style="padding-top:18px">محد وصل!</div>${img("broken","cup","style=\"width:200px;margin-bottom:16px\"")}`,"fin2");
+    const top=rows.filter(r=>r[1]===rows[0][1]),place=v=>rows.filter(r=>r[1]>v).length+1,p3=rows.slice(0,3),H=[0,146,126,112],C=["","#ffc93c","#d9dde6","#eda768"];
+    return trk(`<p>${top.length>1?"وصلوا مع بعض":"وصل أول"}</p><div class="big out g">${top.length>2?"كلكم أبطال":top.map(r=>e(R.nameOf(r[0]))).join(" و")}</div>${img("trophy","cup")}<div class="pd">${[p3[1],p3[0],p3[2]].filter(Boolean).map(([p,v])=>`<div>${car(s,p)}<div class="bk" style="--h:${H[Math.min(3,place(v))]}px;--c:${C[Math.min(3,place(v))]}"><b class="num">${place(v)}</b><span>${e(R.nameOf(p))}</span><small>${Rounds.fmt(v)}</small></div></div>`).join("")}</div>`,"fin2")},
+  move(s,app){const A=Arena,G=A.G;if(!A.on)return;const q=x=>A.all(app,x);
+    if(s.phase==="cd"){G.from(q(".gan"),{y:-190,duration:.5,ease:"back.out(1.4)",clearProps:"transform"});G.from(q(".trk .hc"),{y:260,duration:.55,ease:"back.out(1.3)",clearProps:"y"})}
+    if(s.phase==="play")G.from(q(".qq"),{y:-60,rotation:-2,duration:.45,ease:"back.out(2)",clearProps:"transform"});
+    if(s.phase==="reveal"){G.from(q(".ln .car"),{x:()=>innerWidth*.7,duration:.9,ease:"power3.out",stagger:.12,clearProps:"transform"});A.pop(q(".ln em"),{delay:.7})}
+    if(s.phase==="done"){A.pop(q(".cup"),{delay:.55,duration:.7});G.from(q(".pd .car"),{x:()=>innerWidth,duration:.8,ease:"power3.out",stagger:.15,delay:.2,clearProps:"transform"})}}
+};
+const worth=(s,el)=>Math.max(500,Math.round((1-Math.max(0,el)/(s.dur*1000)/2)*1000))*(Rounds.isGold(s)?2:1);
+Rounds.start({ui,
   id:"sabbaq",key:"sq",name:"السبّاق",art:"cheetah",min:2,max:40,tag:"سؤال وخيارات على كل جوال. الصح ياخذ نقاط، والأسرع ياخذ أكثر",data:D,
   n:[12,[5,8,12,15,20,30]],dur:[20,[10,15,20,30]],set:{src:"bank",hp:1},
-  rules:`<ol><li>3، 2، 1، ويطلع السؤال للكل بنفس اللحظة ومعه الخيارات.</li><li>الصح ياخذ لين <b>1000</b> نقطة، وكل ما تأخرت تنقص لين 500.</li><li>⭐ سؤال الذهب واحد عشوائي، نقاطه دبل.</li><li>في الفرق: نقاط الفريق هي متوسط نقاط لاعبيه، فالكل لازم يركز.</li><li>لو تعادلتوا: سؤال حسم بين المتعادلين.</li><li>تقدرون <b>تكتبون أسئلتكم</b> عن الشلة والعايلة وتنحفظ بجوالك.</li></ol>`,
+  rules:`<div class="how"><div>${img("lights")}<p><b>3، 2، 1، انطلق</b><span>السؤال يطلع للكل بنفس اللحظة ومعه 4 خيارات.</span></p></div><div>${img("car_red")}<p><b>الأسرع ياخذ أكثر</b><span>الصح ياخذ لين 1000 نقطة، وتنقص لين 500 كل ما تأخرت.</span></p></div><div>${img("nitro")}<p><b>سؤال النيترو</b><span>سؤال واحد مفاجئ، نقاطه دبل.</span></p></div><div>${img("trophy")}<p><b>لحالك أو فريقين</b><span>نقاط الفريق متوسط لاعبيه. ولو تعادلتوا، سؤال حسم.</span></p></div></div><p class="mute" style="margin:12px 0 0">وتقدرون تكتبون أسئلتكم عن الشلة، وتنحفظ بجوالك.</p>`,
   init(H){H.my=my.length},took(H){H.my=my.length;if(H.pr)H.set.hp=0},
   extra:(s,R)=>`<label>الأسئلة</label>${R.seg("src",[["bank","أسئلة الموقع"],["tf","صح أو خطأ"],["mine","أسئلتي أنا"]])}${mineOn(s)&&R.isHost?editor(R):""}`+
     `<label>المضيف</label>${mineOn(s)?`<p class="mute" style="margin:0">يقدّم بس، لأنه يعرف الأجوبة</p>`:R.seg("hp",[[1,"يلعب معهم"],[0,"يقدّم بس"]])}`,
@@ -262,20 +297,29 @@ Rounds.start({
     l.sort((m,k)=>k.y-m.y||m.ms-k.ms);H.rv={x,n,l,why:R.S.why||""};
     if(!Rounds.teams(H))return{p};
     return{p,t:[0,1].map(t=>{const m=H.inr.filter(q=>Rounds.tOf(H,q)===t&&(a[q]||!(H.off||[]).includes(q)));return m.length?Math.round(m.reduce((s,q)=>s+p[q],0)/m.length):0})}},
-  q:(s,R)=>`<div class="qq ${Rounds.isGold(s)?"g2":""}">${Rounds.isGold(s)?`<span class="x2">سؤال الذهب ×2</span>`:""}${s.qq.tf?`<span class="cat">صح أو خطأ؟</span>`:s.qq.k?`<span class="cat">${s.qq.k}</span>`:""}<span>${R.esc(s.qq.q)}</span>${s.phase==="reveal"&&s.rv.why?`<small>${R.esc(s.rv.why)}</small>`:""}</div>`,
+  q:(s,R)=>`<div class="qq ${Rounds.isGold(s)?"g2":""}">${Rounds.isGold(s)?`<span class="x2">نيترو ×2</span>`:""}${s.qq.tf?`<span class="cat">صح أو خطأ؟</span>`:s.qq.k?`<span class="cat">${s.qq.k}</span>`:""}<span>${R.esc(s.qq.q)}</span>${s.phase==="reveal"&&s.rv.why?`<small>${R.esc(s.rv.why)}</small>`:""}</div>`,
   in(s,R,o){if(shown!==s.key){shown=s.key;t0=performance.now()}const v=R.sent;return btns(s,R,{can:o.can,cls:i=>v&&v.i===i?"sel":o.did?"dim":""})},
   result:(s,R,v)=>{const m=s.rv.l.find(x=>x.p===R.me.pid),k=s.rv.l.filter(x=>x.y).findIndex(x=>x.p===R.me.pid);return Rounds.teams(s)?`<div class="big out">${Rounds.plus(v)}</div><p>لفريقك${m&&m.y?`، وجوابك صح في ${sec(m.ms)} ث`:""}</p>`:v>0?`<div class="big out">${Rounds.plus(v)}</div><p>${k===0?"أسرع واحد! ⚡":`جاوبت في ${sec(m.ms)} ث`}</p>`:""},
   rev(s,R){const v=(s.rv.l.find(x=>x.p===R.me.pid)||{}).i,g=s.rv.l.filter(x=>x.y);
     return btns(s,R,{cls:i=>(i===s.rv.x?"good":"dim")+(v===i?" sel":""),more:i=>`<span class="cnt">${s.rv.n[i]}</span>`})+
-    (g.length?`<details class="more"><summary>⚡ الأسرع: ${R.esc(R.nameOf(g[0].p))} في ${sec(g[0].ms)} ث ▾</summary><div class="rows">${s.rv.l.slice(0,20).map(x=>`<div class="rw ${x.y?"y":"n"}"><span>${R.esc(R.nameOf(x.p))}<small dir="rtl">${sec(x.ms)} ثانية</small></span><em class="${x.y?"":"z"}">+${s.delta[x.p]||0}</em></div>`).join("")}</div></details>`:`<p class="mid b">محد عرفها!</p>`)},
+    lanes(s,R)},
   awards(s,R){const k=Object.entries(s.stat.ok).sort((a,b)=>b[1]-a[1]),v=k.map(([p,n])=>[p,s.stat.ms[p]/n]).sort((a,b)=>a[1]-b[1])[0];
     return[k[0]&&{i:"🎯",t:"الأكثر دقة",n:R.nameOf(k[0][0]),d:Rounds.cnt(k[0][1],["جواب واحد صح","جوابين صح","أجوبة صح","جواب صح"])},v&&{i:"⚡",t:"أسرع إصبع",n:R.nameOf(v[0]),d:`بمعدل ${sec(v[1])} ثانية`}]},
   submit(f,R){if(f.dataset.f!=="mq")return;const g=i=>R.$("mq"+i).value.replace(/\s+/g," ").trim(),q=g(0),c=[1,2,3,4].map(g);
     if(!q||c.some(x=>!x))return R.toast("اكتب السؤال و4 خيارات");if(new Set(c.map(Room.norm)).size<4)return R.toast("فيه خيارين مثل بعض");
     if(my.length>=50)return R.toast("وصلت 50 سؤال، احذف بعضها");my.push({q,c});save();[0,1,2,3,4].forEach(i=>{R.$("mq"+i).value=""});R.L.drafts={};if(R.H){R.H.my=my.length;R.commit()}R.toast("انحفظ السؤال ✓");const i=R.$("mq0");i&&i.focus()},
-  click(d,b,R){if(d.c==="a")R.submit({i:+d.i,ms:Math.round(performance.now()-t0)});
+  tick(s,R){
+    if(s.phase==="cd"){const n=Math.ceil((s.goAt-(Date.now()+(R.isHost?0:R.L.off)))/1000);document.querySelectorAll(".gan i").forEach(e=>e.classList.toggle("on",n<=+e.dataset.l))}
+    const r=s.phase==="play"&&document.querySelector(".road");if(!r)return;const T=s.dur*1000,ms=R.left(),v=r.dataset.t,el=v?+v:T-ms,c=r.querySelector(".car"),p=document.querySelector("[data-pts]");
+    r.classList.toggle("hot",ms<5500);if(c)c.style.setProperty("--p",Math.max(0,1-el/T).toFixed(3));if(p)p.textContent=worth(s,el)},
+  click(d,b,R){if(d.c==="stp"&&R.isHost&&R.H.phase==="lobby"){const l=LST[d.k],i=l.indexOf(R.H.set[d.k])+ +d.v;if(l&&l[i]){R.H.set[d.k]=l[i];R.commit()}return}
+    if(d.c==="a")R.submit({i:+d.i,ms:Math.round(performance.now()-t0)});
     if(d.c==="del"){my.splice(+d.i,1);save();if(R.H){R.H.my=my.length;R.commit()}}}
 });
+// كل واحد جاوب له حارة: الصح يوصل لقدام حسب سرعته، والغلط تتعطل سيارته
+function lanes(s,R){const l=s.rv.l,ok=l.filter(x=>x.y),m0=ok.length?ok[0].ms:0,d=Math.max(1500,ok.length?ok[ok.length-1].ms-m0:0),show=l.slice(0,8),me=l.find(x=>x.p===R.me.pid);if(me&&!show.includes(me))show.push(me);
+  if(!l.length)return`<p class="mid b">محد جاوب!</p>`;
+  return(ok.length?"":`<p class="mid b">محد عرفها!</p>`)+`<div class="race">${show.map((x,i)=>`<div class="ln ${x.p===R.me.pid?"me":""} ${x.y&&!i?"f":""}"><span>${R.esc(R.nameOf(x.p))}<small>${sec(x.ms)} ث</small></span><div class="tr">${x.y?car(s,x.p,"",`style="--p:${(1-.62*(x.ms-m0)/d).toFixed(3)}"`):img("broken","car brk",`style="--p:.04"`)}</div><em class="${x.y?"":"z"}">${x.y?"+"+(s.delta[x.p]||0):"✗"}</em></div>`).join("")}</div>`}
 function editor(R){return`<label>أسئلتك (${my.length})</label>${my.map((x,i)=>`<div class="mq"><span>${i+1}. ${R.esc(x.q)}</span><button type="button" class="x" data-c="del" data-i="${i}" aria-label="احذف السؤال ${i+1}">احذف</button></div>`).join("")}
 <form data-f="mq" class="ed"><label for="mq0">سؤال جديد</label><input id="mq0" data-keep="mq0" maxlength="120" autocomplete="off" placeholder="مثلا: مين أكثر واحد يتأخر؟"><input id="mq1" data-keep="mq1" class="ok" maxlength="50" autocomplete="off" placeholder="✓ الجواب الصح" aria-label="الجواب الصح">${[2,3,4].map(i=>`<input id="mq${i}" data-keep="mq${i}" maxlength="50" autocomplete="off" placeholder="خيار غلط" aria-label="خيار غلط ${i-1}">`).join("")}<button class="wide" type="submit">➕ أضف السؤال</button></form>`}
 }

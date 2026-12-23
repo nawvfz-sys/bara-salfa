@@ -1,0 +1,17 @@
+/* بطاقة السبّاق في الصفحة الرئيسية والجَمعة. الرسومات من art/ (FLUX.2 klein من هاجن فيس) */
+.g.sabbaq{--c:#1d1a16;--t:#fff;display:block;padding:0;background:#1d1a16;color:#fff;text-align:start}
+.g.sabbaq .sc{position:relative;display:block;height:clamp(214px,60vw,310px);overflow:hidden;background:#13a3b0;isolation:isolate}
+.g.sabbaq .sc>img{position:absolute;z-index:-1;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.g.sabbaq h2{position:absolute;top:7px;right:16px;margin:0;font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:clamp(56px,17vw,86px);line-height:1;color:#ffd23f;transform:skewX(-7deg);text-shadow:0 6px 0 #1d1a16,3px 0 0 #1d1a16,-3px 0 0 #1d1a16,0 -3px 0 #1d1a16,3px 3px 0 #1d1a16,-3px 3px 0 #1d1a16,3px -3px 0 #1d1a16,-3px -3px 0 #1d1a16}
+.g.sabbaq .nw{position:absolute;left:8px;top:8px;width:clamp(82px,23vw,112px);aspect-ratio:1;display:grid;place-items:center;font:400 clamp(24px,6.8vw,33px)/1 Lalezar,sans-serif;color:#fff;text-shadow:0 2px 0 #7d1408,1.5px 0 0 #7d1408,-1.5px 0 0 #7d1408,0 -1.5px 0 #7d1408;background:url(art/burst.webp) center/contain no-repeat;transform:rotate(-12deg)}
+.g.sabbaq .ft{position:relative;display:block;padding:13px 16px 15px}
+.g.sabbaq .ft::before{content:"";position:absolute;inset:0 0 auto;height:12px;background:repeating-conic-gradient(#fff 0 25%,#1d1a16 0 50%) 0 0/12px 12px;margin-top:-6px;border-block:3px solid #1d1a16}
+.g.sabbaq .rw b{display:block;font-weight:800;font-size:18px;line-height:1.35;margin-top:4px}.g.sabbaq .rw small{display:block;font-weight:500;font-size:14.5px;opacity:.85;line-height:1.4}
+.g.sabbaq .rw{display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px}
+.g.sabbaq .md{width:clamp(134px,38vw,164px);aspect-ratio:480/280;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:400 clamp(16px,4.5vw,20px)/1 Lalezar,sans-serif;color:#ffe9a8;background:url(art/plate.webp) center/100% 100% no-repeat;white-space:nowrap;transform:rotate(-2deg)}
+.g.sabbaq .md i{display:flex;align-items:center;gap:12px}.g.sabbaq .md img{width:25px;height:27px;object-fit:contain}.g.sabbaq .md img+img{margin-inline-start:-17px;filter:hue-rotate(215deg)}
+.g.sabbaq .cta{display:block;text-align:center;margin-top:11px;background:#ffc93c;color:#1d1a16;border-radius:18px;padding:9px 20px 7px;font:400 25px/1.3 Lalezar,sans-serif;box-shadow:inset 0 -5px 0 #d99a10}
+.g.sabbaq .play{display:none!important}
+.g.sabbaq .live,.g.sabbaq .lastp{z-index:2;inset:auto auto auto 12px!important;top:calc(clamp(214px,60vw,310px) - 42px)!important}
+@media(max-width:350px){.g.sabbaq .rw small{display:none}}
+@media(prefers-reduced-motion:no-preference){.g.sabbaq .nw{animation:sqNw 2.4s ease-in-out infinite}@keyframes sqNw{50%{transform:rotate(-5deg) scale(1.07)}}.g.sabbaq .sc>img{animation:sqSc 7s ease-in-out infinite alternate}@keyframes sqSc{from{transform:scale(1.01)}to{transform:scale(1.06) translateY(1%)}}}

@@ -17,6 +17,7 @@
      took(H,R)          (اختياري) هالجوال صار المضيف
      view(st,R)         الشاشة لكل مرحلة غير اللوبي
      hero(R)            (اختياري) بداية الصفحة الرئيسية بدل logo والاسم
+     top(t)             (اختياري) عنوان شاشتي «سوّ غرفة» و«ادخل»، grid(st,R) قائمة اللاعبين، waiting(st,R) بطاقة انتظار المضيف
      morph:1            (اختياري) تحديث الشاشة بدون رسمها من جديد. العنصر اللي عليه data-live ما ينلمس داخله
      click(d,b,R)       ضغطة على زر داخل اللعبة. submit(form,R) إرسال نموذج
    })
@@ -212,14 +213,14 @@ function start(G){
   function nameOf(p){const s=st||H;return s&&((s.names||{})[p]||(s.players.find(x=>x.pid===p)||{}).name)||"لاعب"}
   const header=()=>`<div class="top"><span class="tag">غرفة ${esc(st.code)}</span>${G.head&&st.phase!=="lobby"?`<span class="tag">${G.head(st,R)}</span>`:""}</div>`;
   const foot=()=>isHost?`<div class="mid"><button class="link" data-h="out">اطلع وسلّم الغرفة لغيرك</button> · <button class="link" data-h="end">إنهاء الغرفة</button></div>`:`<div class="mid"><button class="link" data-h="leave">اطلع من الغرفة</button></div>`;
-  function players(){const s=st;return`<div class="card"><h2>اللعيبة (${s.players.length})</h2><ul class="list">${s.players.map((x,i)=>`<li><span class="av">${x.pid===s.host?"👑":i+1}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}</span>${isHost&&x.pid!==me.pid?`<button class="x" data-give="${esc(x.pid)}" aria-label="سلّم الغرفة لـ${esc(x.name)}">👑 سلّمه</button><button class="x" data-kick="${esc(x.pid)}" aria-label="طلّع ${esc(x.name)}">طلّع</button>`:""}</li>`).join("")}</ul></div>`}
+  function players(){const s=st;if(G.grid)return G.grid(s,R);return`<div class="card"><h2>اللعيبة (${s.players.length})</h2><ul class="list">${s.players.map((x,i)=>`<li><span class="av">${x.pid===s.host?"👑":i+1}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}</span>${isHost&&x.pid!==me.pid?`<button class="x" data-give="${esc(x.pid)}" aria-label="سلّم الغرفة لـ${esc(x.name)}">👑 سلّمه</button><button class="x" data-kick="${esc(x.pid)}" aria-label="طلّع ${esc(x.name)}">طلّع</button>`:""}</li>`).join("")}</ul></div>`}
   const canResume=()=>{const l=ls.get(K("last"),null),h=ls.get(K("host"),null);return l&&(l.host?h&&h.phase!=="ended":true)?l:null};
   const V={
     home(){const l=canResume();return`${G.hero?G.hero(R):`<div class="hero pop">${G.logo}<h1>${G.name}</h1><p class="mute">${G.tag}</p></div>`}
 <button class="go" data-h="create">سوّ غرفة، أنا المضيف</button><button class="wide" data-h="join">ادخل غرفة بالكود</button>
 ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)}</button>`:""}<div class="card"><h2>طريقة اللعب</h2>${G.rules}</div>`},
-    create(){return`<div class="top"><button class="link" data-h="home">رجوع</button></div><h2>سوّ غرفة</h2><form data-f="create"><label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(me.name)}" placeholder="مثلا نواف" required><button class="go" type="submit">سوّ الغرفة</button></form>`},
-    join(){return`<div class="top"><button class="link" data-h="home">رجوع</button></div><h2>ادخل الغرفة</h2><form data-f="join"><label for="inCode">كود الغرفة</label><input id="inCode" class="codein" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(code||"")}" placeholder="12345" required><label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(me.name)}" placeholder="اسمك" required>${L.err?`<p class="err">${esc(L.err)}</p>`:""}<button class="go" type="submit" id="bGo">ادخل</button></form>`},
+    create(){return`<div class="top"><button class="link" data-h="home">رجوع</button></div>${G.top?G.top("سوّ غرفة"):`<h2>سوّ غرفة</h2>`}<form data-f="create"><label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(me.name)}" placeholder="مثلا نواف" required><button class="go" type="submit">سوّ الغرفة</button></form>`},
+    join(){return`<div class="top"><button class="link" data-h="home">رجوع</button></div>${G.top?G.top("ادخل الغرفة"):`<h2>ادخل الغرفة</h2>`}<form data-f="join"><label for="inCode">كود الغرفة</label><input id="inCode" class="codein" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(code||"")}" placeholder="12345" required><label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(me.name)}" placeholder="اسمك" required>${L.err?`<p class="err">${esc(L.err)}</p>`:""}<button class="go" type="submit" id="bGo">ادخل</button></form>`},
     room(){const s=st;
       if(!s)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><div class="mid"><button class="link" data-h="home">رجوع</button></div>`;
       if(s.phase==="ended")return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${Object.keys(s.scores||{}).length?R.scores():""}<button class="go" data-h="home">الرئيسية</button>`;
@@ -228,7 +229,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
       const link=location.origin+location.pathname+"#"+s.code,ok=s.players.length>=MIN,why=!ok?`تحتاجون ${MIN===2?"لاعبين اثنين":MIN+" لاعبين"} على الأقل`:G.block&&G.block(s,R)||"";
       return`${header()}${isHost?`<div class="card mid"><p class="mute" style="margin:0">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare" data-h="copy">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend" data-h="share">أرسل</button>`:""}</div></div>
 <div class="card"><h2>الإعدادات</h2>${G.settings(s,R)}${why?`<p class="err">${why}</p>`:""}<button class="go" data-h="start" ${why?"disabled":""}>${s.played?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
-      :`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}${G.lobby?G.lobby(s,R):""}${players()}${foot()}`}
+      :G.waiting?G.waiting(s,R):`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}${G.lobby?G.lobby(s,R):""}${players()}${foot()}`}
   };
   // نفس الشاشة وتغيّر فيها شي بسيط: نعدّل اللي تغيّر بس، عشان الحركة والأزرار ما تنرسم من جديد (G.morph)
   function morph(a,b){
