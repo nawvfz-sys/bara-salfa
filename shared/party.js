@@ -18,7 +18,7 @@
      الألعاب الفردية: الأول +5، الثاني +3، الثالث +2، وكل من سجّل شي +1 (المتعادلين ياخذون نفس النقاط)
      ألعاب الفرق: الفريق الفايز +3 والتعادل +1 للكل، وأحسن لاعب بالفريق (لو اللعبة تحسب للأفراد) +1 للوحة الأفراد */
 (function(){
-  const NS=/\.workers\.dev$/.test(location.hostname)?"party/test1/":"party/v1/"; // رابط التجربة له غرفه
+  const NS=/\.workers\.dev$/.test(location.hostname)?"party/v9/":"party/v1/"; // رابط التجربة له غرفه
   const Q=new URLSearchParams(location.search);
   const BROKERS=Q.get("pbroker")?Q.get("pbroker").split(","):Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
   const GAMES=[

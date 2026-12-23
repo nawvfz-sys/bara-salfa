@@ -51,7 +51,7 @@ const unseal=(t,k)=>{try{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;
 const T=Object.assign({beat:8000,game:30000,lobby:75000,bye:12000,step:6000},window.ROOM_T||{});
 
 function start(G){
-  const K=k=>G.key+"_"+k,NS=G.id+(/\.workers\.dev$/.test(location.hostname)?"/test1/":"/v1/"),app=$("app"),MIN=G.min||2,MAX=G.max||20;
+  const K=k=>G.key+"_"+k,NS=G.id+(/\.workers\.dev$/.test(location.hostname)?"/v9/":"/v1/"),app=$("app"),MIN=G.min||2,MAX=G.max||20;
   const me=ls.get(K("me"),null)||{pid:uid(),name:""};ls.set(K("me"),me);
   let view="home",code=null,isHost=false,H=null,st=null,clients=[],lastKey="",hold=0,resumed=false;
   const L={err:"",sent:{},off:0,joinT:null,back:0,note:null,hb:0,bye:0,drafts:{}};
