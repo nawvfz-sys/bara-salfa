@@ -267,7 +267,7 @@ function onMsg(sub,m){
     if(view==="join"){view="room";ls.set("sh_last",{code,host:false})}
     afterState();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
-  else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
+  else if(sub==="chat"&&m&&window.Chat){if(!sawKey(m.pid))Chat.recv(m)}
   else if(sub==="hb")mmOnHb(m);
 }
 function afterState(){
@@ -291,7 +291,7 @@ function newHost(name){
      cap:[null,null],words:[],kx:"",ks:0,rev:[],first:0,turn:0,stage:"clue",clue:null,left:0,clues:[],picks:{},last:null,wins:[0,0],win:null};
 }
 function pubState(){pub("state",H,true)}
-function commit(){window.Party&&Party.fix(H,"talmiha");L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;H.seq++;st=H;KEY=dec(H);pubState();ls.set("sh_host",H);ls.set("sh_last",{code,host:true});afterState();render()}
+function commit(){window.Party&&Party.fix(H,"talmiha");if(H.phase==="play"){H.saw=H.saw||[];H.cap.forEach(p=>p&&!H.saw.includes(p)&&H.saw.push(p))}L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;H.seq++;st=H;KEY=dec(H);pubState();ls.set("sh_host",H);ls.set("sh_last",{code,host:true});afterState();render()}
 const teamOf=p=>{const x=(st||H).players.find(y=>y.pid===p);return x?x.team:-1};
 function myTeam(){return st?teamOf(me.pid):-1}
 function teamSize(t){return H.players.filter(x=>x.team===t).length}
@@ -377,7 +377,7 @@ function startRound(){
   const words=shuffle(pool).slice(0,25);used.push(...words);ls.set("sh_used",used);
   const first=H.round%2===0?rnd(2):1-H.first;
   const key=shuffle([...Array(first===0?9:8).fill(0),...Array(first===1?9:8).fill(1),...Array(7).fill(2),3]);
-  H.round++;H.words=words;H.ks=rnd(26);H.kx=enc(key,H.ks);H.rev=Array(25).fill(null);H.first=first;H.turn=first;H.stage="clue";H.clue=null;H.left=0;H.clues=[];H.picks={};H.last=null;H.win=null;H.lname="";H.phase="play";L.prev=null;
+  H.round++;H.words=words;H.ks=rnd(26);H.kx=enc(key,H.ks);H.rev=Array(25).fill(null);H.first=first;H.turn=first;H.stage="clue";H.clue=null;H.left=0;H.clues=[];H.picks={};H.last=null;H.win=null;H.lname="";H.saw=[];H.phase="play";L.prev=null;
   commit();
 }
 
@@ -459,6 +459,8 @@ const logo=`<svg viewBox="0 0 200 160" aria-hidden="true"><g transform="translat
 <g transform="translate(118 104) rotate(-30)"><circle cx="0" cy="0" r="17" fill="none" stroke="#3ee6b5" stroke-width="7"/><rect x="15" y="-4" width="44" height="8" rx="3" fill="#3ee6b5"/><rect x="44" y="2" width="6" height="11" rx="2" fill="#3ee6b5"/><rect x="53" y="2" width="6" height="8" rx="2" fill="#3ee6b5"/></g></svg>`;
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const tName=t=>"فريق "+TEAMS[t].n;
+// اللي شاف ألوان اللوحة (قائد الحين أو كان قائد بنفس اللوحة) ما يكتب بالشات لين تخلص، عشان ما يغشش فريقه
+const sawKey=p=>!!st&&st.phase==="play"&&((st.saw||[]).includes(p)||st.cap.includes(p));
 const amCap=()=>st&&st.cap&&st.cap.includes(me.pid);
 
 function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
@@ -654,7 +656,7 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 // روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
 if(Q.get("rand")==="1")location.replace("../1v1/");
 // بدون شات «فريقي»: عشان ما أحد يغش مع فريقه بالسر، وكل رسالة يشوفها الكل
-window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"talmiha",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
+window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,noSend:()=>sawKey(me.pid)?"أنت تشوف ألوان الكلمات، فما تقدر تكتب لين تخلص اللوحة 🤫":"",nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"talmiha",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix});
 }
 </script>
