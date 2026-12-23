@@ -1952,7 +1952,7 @@ function award(t){
   const minus=c.dbl&&t!==own?VAL[c.l]:0;if(minus)H.scores[own]=(H.scores[own]||0)-minus;
   H.board[c.b].s[c.l]=t==null?"x":"t"+t;
   H.last={t,v,q:c.q,l:c.l,minus,own};H.cur=null;H.turn++;H.paused=0;H.deadline=0;
-  H.phase=H.board.every(r=>r.s.every(x=>x))?"over":"board";commit();
+  H.phase=H.board.every(r=>r.s.every(x=>x))?"over":"board";if(H.phase==="over")window.FX&&FX.track(GAME+" · خلصت",H.code+"-"+H.game);commit();
 }
 // المضيف يغيّر السؤال لأنه مكرر: سؤال ثاني من نفس الفئة والقيمة على طول، والوقت يبدأ من جديد وما ينحسب شي
 function dupQ(){const c=H.cur;if(!c)return;const q=spare(H.board[c.b].c,c.l);if(!q||q===c.q)return toast("ما فيه أسئلة ثانية بهالفئة");

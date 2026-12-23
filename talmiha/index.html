@@ -363,7 +363,7 @@ function reveal(i,p){
   commit();
 }
 function endTurn(){H.turn=1-H.turn;H.stage="clue";H.clue=null;H.left=0;H.picks={}}
-function finish(t,why){H.phase="done";H.win={t,why,who:why==="left"?H.lname||"":""};H.wins[t]++;H.picks={}}
+function finish(t,why){if(why!=="left"){window.FX&&FX.track&&FX.track("كود نيمز · خلصت",H.code)}H.phase="done";H.win={t,why,who:why==="left"?H.lname||"":""};H.wins[t]++;H.picks={}}
 function removeP(p){
   if(H.phase==="play"){const x=H.players.find(x=>x.pid===p);if(x)H.lname=x.name} // عشان نقول للباقين مين طلع
   H.players=H.players.filter(x=>x.pid!==p);delete H.picks[p];

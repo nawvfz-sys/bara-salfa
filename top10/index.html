@@ -411,7 +411,7 @@ function advance(){
   for(let s=1;s<=n;s++){const j=(H.cur+s)%n;if((H.strikes[H.order[j]]||0)<STRIKES){H.cur=j;H.deadline=Date.now()+H.set.tTurn*1000;return}}
   endRound();
 }
-function endRound(){H.phase="done";H.deadline=0;L.fix=null;L.jpick=null}
+function endRound(){H.phase="done";if(!H.set.rounds||gameOver(H))window.FX&&FX.track&&FX.track("توب ١٠ · خلصت",H.code);H.deadline=0;L.fix=null;L.jpick=null}
 function addP(p,pts){H.ps=H.ps||{};H.pd=H.pd||{};H.ps[p]=(H.ps[p]||0)+pts;H.pd[p]=(H.pd[p]||0)+pts}
 // تخطي القائمة: نرجع نقاط هالجولة ونجيب قائمة ثانية بنفس رقم الجولة
 function skipList(){

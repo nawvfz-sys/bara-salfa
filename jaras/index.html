@@ -3731,7 +3731,7 @@ function startGame(){
   nextQ();
 }
 function nextQ(){
-  H.qi++;if(H.qi>=H.list.length){H.phase="over";H.cur=null;H.deadline=0;H.paused=0;return commit()}
+  H.qi++;if(H.qi>=H.list.length){window.FX&&FX.track&&FX.track("الجرس · خلصت",H.code+"-"+H.game);H.phase="over";H.cur=null;H.deadline=0;H.paused=0;return commit()}
   const q=H.list[H.qi];if(!used.includes(q)){used.push(q);ls.set("jr_used2",used)}
   H.sw=0;H.cur={q,lock:[],buzz:null,res:null,minus:{}};H.phase="play";H.paused=0;H.deadline=H.set.tq?Date.now()+H.set.tq*1000:0;commit();
 }
