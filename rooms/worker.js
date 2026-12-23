@@ -13,7 +13,6 @@
      - كل اتصال: ٣٠٠ رسالة دفعة وحدة، وبعدها ١٠٠ بالثانية. الزايد ينرمى.
      - كتابة الرسائل المحفوظة على التخزين: ٢٠٠ دفعة وحدة لكل غرفة، وبعدها ١٠ بالثانية.
        لو تعدّت، الرسالة توصل للكل عادي وتنحفظ بالذاكرة، والكتابة تتأجل لين يصير فيه رصيد.
-     - اتصال يرمي أكثر من ٢٠٠٠ رسالة بالدقيقة ينقفل.
 
    إعداد اختياري: ORIGINS (Text) روابط الموقع المسموحة مفصولة بفاصلة */
 import { DurableObject } from "cloudflare:workers";
@@ -24,7 +23,6 @@ const EMPTY_MS = 5 * 60e3;      // الغرفة تنمسح بعد ٥ دقايق 
 const ROOM_RE = /^[a-z0-9]{2,20}\/v\d+\/[A-Za-z0-9_-]{1,40}$/;
 const MSG_BURST = 300, MSG_RATE = 100;     // رسائل كل اتصال
 const WRITE_BURST = 200, WRITE_RATE = 10;  // كتابات التخزين لكل غرفة
-const KICK_DROPS = 2000;                   // رسائل مرمية بالدقيقة قبل ما ينقفل الاتصال
 
 function match(filter, topic) {
   const f = filter.split("/"), t = topic.split("/");
@@ -76,11 +74,9 @@ export class Room extends DurableObject {
   // يرجع false لو الاتصال تعدّى حده (والرسالة تنرمى)
   allow(ws, now) {
     let l = this.lim.get(ws);
-    if (!l) { l = { b: bucket(MSG_BURST), drops: 0, since: now }; this.lim.set(ws, l); }
-    if (take(l.b, MSG_BURST, MSG_RATE, now)) return true;
-    if (now - l.since > 60e3) { l.drops = 0; l.since = now; }
-    if (++l.drops > KICK_DROPS) { try { ws.close(1008, "rate_limited"); } catch {} }
-    return false;
+    // ما نقفل الاتصال: client.js يعيد الاتصال بعد ٢٫٥ ثانية فيصير يدور، فنرمي الزايد بس
+    if (!l) { l = { b: bucket(MSG_BURST) }; this.lim.set(ws, l); }
+    return take(l.b, MSG_BURST, MSG_RATE, now);
   }
 
   // نكتب الموضوع على التخزين لو فيه رصيد، وإلا نأجله
