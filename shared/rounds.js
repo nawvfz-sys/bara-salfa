@@ -39,7 +39,7 @@ const cnt=(n,a)=>n===1?a[0]:n===2?a[1]:n+" "+(n<11?a[2]:a[3]);
 const UI={num,fmt,bst,art,teams,tOf,mem,small,deal,tag,plus,cnt,TN,
   hero:(G)=>()=>bst("hero",`${art(G.art,230,"cut")}<h1 class="out">${G.name}</h1>`)+`<p class="tagl">${G.tag}</p>`,
   timer(s,R){if(!s.end)return"";const ms=R.left();return`<div class="tbar ${ms<5500?"hot":""}"><b class="num" data-tm>${Math.ceil(ms/1000)}</b><span><i data-tb style="width:${(ms/(s.dur*1000)*100).toFixed(1)}%"></i></span></div>`},
-  tug(s,R){const[a,b]=s.ts||[0,0],w=a+b?Math.max(28,Math.min(72,a/(a+b)*100)):50,me=tOf(s,R.me.pid);
+  tug(s,R){const[a,b]=s.ts||[0,0],w=a+b?Math.max(37,Math.min(63,a/(a+b)*100)):50,me=tOf(s,R.me.pid);
     return`<div class="hudt" style="--w:${w.toFixed(0)}%"><div><b class="num">${fmt(a)}</b><span>${TN[0]}${me===0?"<small>فريقك</small>":""}</span></div><div><b class="num">${fmt(b)}</b><span>${TN[1]}${me===1?"<small>فريقك</small>":""}</span></div></div>`},
   pips(s){if(s.tb||!s.total||s.total>15||!s.round)return"";return`<div class="pps" aria-hidden="true">${Array.from({length:s.total},(_,i)=>`<i class="${i+1<s.round?"on":i+1===s.round?"now":""}"></i>`).join("")}</div>`},
   // تقسيم الفرق باللوبي. كل واحد ينقل نفسه، والمضيف ينقل أي أحد
