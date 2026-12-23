@@ -89,7 +89,7 @@
 .lk .tbar i,.lk .tmr i{border-radius:0 99px 99px 0;box-shadow:inset 0 4px 0 rgba(255,255,255,.35)}
 .lk .pts{font-family:NumP,Lalezar,sans-serif;font-weight:800}
 
-@media(max-width:380px){.lk .list li{flex-wrap:wrap}.lk .list .nm{min-width:4.2em}.list .av.lk-av{width:40px;height:40px}.lk .list .x{padding:4px 8px;font-size:13px}}
+@media(max-width:380px){.lk .list li{flex-wrap:wrap}.lk .list li{gap:6px}.lk .list .nm{min-width:3.6em}.list .av.lk-av{width:40px;height:40px}.lk .list .x{padding:4px 6px;font-size:12px;min-width:0}}
 @media(max-width:350px){.lk-hero .in{min-height:200px}}
 @media(prefers-reduced-motion:no-preference){
   .lk-stage::before,.lk-rays::before{animation:lkRays 90s linear infinite}@keyframes lkRays{to{transform:rotate(1turn)}}
