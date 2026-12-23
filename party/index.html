@@ -439,6 +439,7 @@ if(typeof mqtt!=="undefined"&&window.Party){
     if(hs&&hs.code===h&&hs.host===Party.me.pid||Party.me.name){Party.resume(h);enterRoom()}
     else{joinCode=h;go("join")}
   }else if(Party.resume())enterRoom();
+  else if(location.hash==="#new")go("create"); // زر «سوّ جَمعة» في الصفحة الرئيسية
   else render();
 }else render();
 }

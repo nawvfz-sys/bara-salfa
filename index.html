@@ -73,13 +73,32 @@ h1 span{display:inline-block}
 .duel .ft{display:flex;align-items:center;gap:10px;padding:11px 14px 12px;border-top:3px solid #1d1a16}.duel .ft>span:first-child{flex:1;font-weight:800;font-size:18px;line-height:1.3}.duel small{display:block;font-weight:500;font-size:14px;opacity:.85}
 .duel .cta{flex:none;background:#ffc93c;color:#1d1a16;border-radius:99px;padding:7px 18px 5px;font:400 21px/1.3 Lalezar,sans-serif;box-shadow:inset 0 -4px 0 #d99a10}.duel .play{display:none}
 @media(prefers-reduced-motion:no-preference){.duel .rays{animation:dRays 90s linear infinite}.duel img{animation:dBob 2.6s ease-in-out infinite}.duel .w{animation-delay:-1.3s}@keyframes dRays{to{transform:rotate(1turn)}}@keyframes dBob{50%{transform:translateY(-5px)}}}
-/* مربع الجَمعة بنفس ثيم صفحتها (party/index.html) */
-.party{--c:#ff4fa3;--t:#fff;border-color:transparent;background:linear-gradient(180deg,#3a1f78,#1d1140) padding-box,linear-gradient(135deg,#ff4fa3,#9b5cff 50%,#38e1ff) border-box;box-shadow:0 16px 40px rgba(5,0,20,.55),0 0 34px rgba(255,79,163,.22)}
-.party:active{box-shadow:0 8px 20px rgba(5,0,20,.55)}
-.party h2{justify-self:start;width:max-content;max-width:100%;padding-top:4px;background:linear-gradient(180deg,#fff 0%,#ffd1ea 38%,#ff4fa3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a0f3d)}
-.party .meta b{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#b4a6d8}
-.party .art{filter:drop-shadow(0 10px 20px rgba(255,79,163,.3))}
-.party .play{background:linear-gradient(180deg,#ff8cc6,#ff4fa3 45%,#e0206f);color:#fff;box-shadow:0 3px 0 #7a0f3d}
+/* الجَمعة: خدمة للشلة مو لعبة، فهي شريط بعرض الشاشة فوق الألعاب، بألوان صفحتها (party/index.html) */
+.jam{position:relative;margin:20px calc(50% - 50vw) 0;padding:15px max(16px,calc(50vw - 294px)) 20px;text-align:center;color:#f7f2ff;overflow:hidden;
+  background:radial-gradient(90% 90% at 50% -20%,#6a35cf 0%,rgba(91,43,184,0) 70%),radial-gradient(50% 70% at 100% 100%,rgba(255,79,163,.24),transparent 70%),radial-gradient(50% 70% at 0 100%,rgba(56,225,255,.14),transparent 70%),#1b0e3f}
+.jam::before,.jam::after{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,#ff4fa3,#9b5cff 50%,#38e1ff)}.jam::after{inset:auto 0 0}
+.jam h2{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:clamp(22px,6.2vw,28px);line-height:1.25;margin:0}
+.jam h2 b{display:block;width:max-content;margin:0 auto;font-weight:400;font-size:1.65em;line-height:1.1;padding-top:.1em;filter:drop-shadow(0 4px 0 #7a0f3d);background:linear-gradient(180deg,#fff 0%,#ffd1ea 38%,#ff4fa3 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.jam p{text-wrap:balance;margin:2px auto 0;max-width:470px;color:#d3c8ef;font-size:15px;line-height:1.4}
+.jam .way{position:relative;display:grid;grid-template-columns:auto repeat(4,1fr);align-items:center;gap:clamp(8px,2.6vw,16px);max-width:360px;margin:12px auto 14px}
+.jam .way::before{content:"";position:absolute;inset:50% 12px auto;border-top:4px dotted rgba(255,255,255,.34);margin-top:-2px}
+.jam .kod,.jam .st{position:relative;height:clamp(42px,12vw,52px)}
+.jam .kod{display:grid;align-content:center;padding:0 clamp(12px,3.6vw,18px);border-radius:13px;background:linear-gradient(180deg,#fff,#ffd1ea);color:#7a0f3d;box-shadow:0 5px 0 #b0467f;font:400 clamp(17px,4.8vw,20px)/1 Lalezar,sans-serif;transform:rotate(-3deg)}
+.jam .kod small{display:block;font:800 11.5px/1.2 Tajawal,sans-serif}
+.jam .st{display:grid;place-items:center;border-radius:14px;background:var(--c);border:2.5px solid #f7efe2;overflow:hidden}
+.jam .st svg{width:82%;height:auto}
+.jam .do{display:grid;grid-template-columns:1fr 1.12fr;gap:10px;max-width:470px;margin:0 auto}
+.jam .mk{display:grid;place-items:center;text-decoration:none;color:#fff;font:400 22px/1.15 Lalezar,Tajawal,sans-serif;min-height:52px;border-radius:14px;background:linear-gradient(180deg,#ff8cc6,#ff4fa3 45%,#e0206f);box-shadow:0 5px 0 #7a0f3d,0 12px 26px rgba(255,79,163,.32);text-shadow:0 2px 0 rgba(122,15,61,.5)}
+.jam .mk:active{transform:translateY(4px);box-shadow:0 2px 0 #7a0f3d}
+.jam form{display:grid;grid-template-columns:1fr auto;gap:8px}
+.jam input{width:100%;min-height:52px;border:1.5px solid rgba(255,255,255,.2);border-radius:14px;background:#0c051e;color:#fff;text-align:center;letter-spacing:.2em;font:400 23px/1 Lalezar,sans-serif;padding:6px 2px 2px}
+.jam input::placeholder{color:#a294d6;letter-spacing:0;font:700 16px Tajawal,sans-serif}.jam input:focus{outline:none;border-color:#ff4fa3;box-shadow:0 0 0 4px rgba(255,79,163,.2)}
+.jam form button{min-height:52px;padding:0 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.2);background:rgba(255,255,255,.1);color:#fff;font:800 17px Tajawal,sans-serif;cursor:pointer}
+.jam form button:active{transform:translateY(2px)}
+.jam .mk:focus-visible,.jam form button:focus-visible{outline:3px solid #38e1ff;outline-offset:3px}
+.jam+.grid{margin-top:22px}
+@media(max-width:350px){.jam form button{padding:0 9px}.jam input::placeholder{font-size:14px}}
+@media(prefers-reduced-motion:no-preference){.jam .st{animation:jamHop 6s ease-in-out infinite}.jam .st:nth-of-type(3){animation-delay:.6s}.jam .st:nth-of-type(4){animation-delay:1.2s}.jam .st:nth-of-type(5){animation-delay:1.8s}@keyframes jamHop{0%,14%,100%{transform:none;box-shadow:none}7%{transform:translateY(-8px) scale(1.07);box-shadow:0 0 0 4px rgba(255,79,163,.55),0 10px 24px rgba(255,79,163,.5)}}}
 .stream{--c:#0f5a61;--t:#fff}.stream .meta b{background:transparent}
 /* بانر المعلن 1280×209. الكلام كله في النص، فعلى الجوال نقص الأطراف الفاضية عشان يكبر وينقرا */
 .kx-slot{display:block;margin:22px 0 0;border:3px solid var(--line);border-radius:22px;overflow:hidden;background:#f4f4f6}
@@ -152,25 +171,17 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <span class="ft"><span>3 جولات سريعة<small>أونلاين ضد خصم واحد</small></span><span class="cta">العب الحين</span></span>
 </a>
 <a class="kx-slot" id="kxSlot" href="https://allsb.co" target="_blank" rel="sponsored noopener"><img src="shared/ads/allsb.jpg" width="1280" height="209" alt="إعلان Allsb.co: كل خصومات البنوك السعودية في مكان واحد. شوف عروض بطاقتك"></a>
+<section class="jam" id="jam" aria-labelledby="jamT">
+  <h2 id="jamT"><b>الجَمعة</b> سهرتكم كلها بكود واحد</h2>
+  <p>تدخلون مرة وحدة، والمضيف ينقلكم كلكم من لعبة للعبة بدون أكواد جديدة.</p>
+  <div class="way" aria-hidden="true"><span class="kod"><small>كود</small>واحد</span><span class="st bara"></span><span class="st top10"></span><span class="st mafia"></span><span class="st jaras"></span></div>
+  <div class="do"><a class="mk" id="jamGo" href="party/#new">سوّ جَمعة</a>
+  <form id="jamF"><input id="jamC" inputmode="numeric" maxlength="5" autocomplete="off" dir="ltr" aria-label="كود الجَمعة" placeholder="عندك كود؟" required><button type="submit">ادخل</button></form></div>
+</section>
 <nav class="grid" id="grid" aria-label="الألعاب">
   <a class="g sup" id="supCard" href="https://ko-fi.com/playestraha" data-k="sup">
     <div><h2>ادعمنا</h2><p>بدعمك لأنك كفو تستاهل 🫡 الألعاب مجانية، ودعمك يخليها تكبر.</p><div class="meta"><b>Ko-fi</b><b>PayPal</b></div></div>
     <svg class="art" viewBox="0 0 200 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M30 60h110v40a40 40 0 0 1-40 40H70a40 40 0 0 1-40-40z" fill="#fff"/><path d="M140 72h12a18 18 0 0 1 0 36h-14" fill="none"/><path d="M85 112c-16-10-24-18-24-28a11 11 0 0 1 24-4 11 11 0 0 1 24 4c0 10-8 18-24 28z" fill="#e2462f" stroke-width="5"/><path d="M62 18q-8 12 0 22M88 12q-8 14 0 28M114 18q-8 12 0 22" fill="none"/></g></svg>
-  </a>
-  <a class="g party" href="party/" data-k="pt">
-    <div><h2>الجَمعة</h2><p>كود واحد للسهرة كلها. المضيف يختار اللعبة، والكل ينتقل لها مع بعض بدون أكواد جديدة.</p><div class="meta"><b>كل الألعاب</b><b>جديد</b></div></div>
-    <svg class="art" viewBox="0 0 260 190" aria-hidden="true">
-<defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3d9"/><stop offset=".5" stop-color="#ff4fa3"/><stop offset="1" stop-color="#c0185e"/></linearGradient>
-<linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6cf"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
-<g transform="rotate(-18 110 120)"><path d="M70 170 L104 60 L150 106 Z" fill="url(#lg1)" stroke="#7a0f3d" stroke-width="5" stroke-linejoin="round"/>
-<path d="M86 120 L127 88 M80 140 L140 98 M74 158 L146 104" stroke="#fff" stroke-opacity=".55" stroke-width="6" stroke-linecap="round"/>
-<ellipse cx="127" cy="83" rx="33" ry="13" transform="rotate(45 127 83)" fill="#3a1f78" stroke="#7a0f3d" stroke-width="5"/></g>
-<g stroke-linecap="round" stroke-width="7" fill="none"><path d="M160 66 q18-26 44-18" stroke="#38e1ff"/><path d="M168 92 q30-6 50 14" stroke="#ffcf4a"/><path d="M146 46 q2-24 22-34" stroke="#ff4fa3"/></g>
-<g><rect x="196" y="22" width="14" height="14" rx="3" fill="#9b5cff" transform="rotate(20 203 29)"/><circle cx="226" cy="64" r="7" fill="#4ade80"/><rect x="214" y="128" width="12" height="12" rx="3" fill="#ff4fa3" transform="rotate(-25 220 134)"/><circle cx="182" cy="140" r="6" fill="#38e1ff"/><circle cx="122" cy="22" r="6" fill="#ffcf4a"/></g>
-<path d="M40 40l5 13 13 5-13 5-5 13-5-13-13-5 13-5z" fill="url(#lg2)"/>
-<path d="M236 168l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd1ea"/>
-<path d="M22 120l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#38e1ff"/>
-</svg>
   </a>
   <a class="g mazad" href="mazad/" data-k="mz">
     <div><h2>مزاد الكلمات</h2><p>كم اسم تقدر تجيب؟ زايد على خصمك، أو زاود عن خويك وخله يتورط!</p><div class="meta"><b>فريقين</b><b>جديد</b></div></div>
@@ -298,6 +309,14 @@ d.addEventListener("click",e=>{if(e.target===d)d.close()});
 d.querySelectorAll(".pay a").forEach(a=>a.addEventListener("click",()=>FX.track("support-"+a.dataset.t)))})();
 // روابط الدخيل القديمة (الكود بعد #) تروح للعبة
 if(/^#\d{5}$/.test(location.hash))location.replace("bara/"+location.hash);
+// شريط الجَمعة: رسمات الألعاب من بطاقاتها، والكود يدخّلك على طول، ولو عندك جَمعة شغالة ترجع لها
+(()=>{const $=i=>document.getElementById(i),go=$("jamGo"),c=$("jamC");
+document.querySelectorAll("#jam .st").forEach(e=>{const a=document.querySelector("#grid ."+e.classList[1]+" svg.art");a&&e.append(a.cloneNode(true))});
+go.addEventListener("click",()=>FX.track("الرئيسية · سوّ جَمعة"));
+c.oninput=()=>{c.value=c.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");c.setCustomValidity("")};
+$("jamF").onsubmit=e=>{e.preventDefault();if(!/^\d{5}$/.test(c.value)){c.setCustomValidity("الكود 5 أرقام");c.reportValidity();return}FX.track("الرئيسية · دخول جَمعة");location.href="party/#"+c.value};
+let l=null;try{l=JSON.parse(localStorage.getItem("pt_last"))}catch(e){}
+if(l&&/^\d{5}$/.test(l.code)){go.textContent="جَمعتك "+l.code;go.href="party/#"+l.code}})();
 // لو عندك غرفة شغالة في لعبة، نوضح لك
 (()=>{const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const play=`<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>`;
