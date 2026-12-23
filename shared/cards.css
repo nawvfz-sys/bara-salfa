@@ -16,15 +16,15 @@
 @media(prefers-reduced-motion:no-preference){.g.gx .nw{animation:gxNw 2.4s ease-in-out infinite}@keyframes gxNw{50%{transform:rotate(-5deg) scale(1.07)}}}
 /* ألوان كل لعبة */
 .g.sabbaq{--fs:38px;--c:#6c2bd9;--ts:#1d0b45}
-.g.laffiq{--fs:58px;--c:#b5164f;--ts:#3d0319}
+.g.laffiq{--fs:48px;--c:#b5164f;--ts:#3d0319}
 .g.darb{--fs:36px;--c:#3730b5;--ts:#110d45}
-.g.bara{--fs:56px;--c:#a85c00;--ts:#3a1d00}
-.g.top10{--fs:58px;--c:#0b7f6c;--ts:#03302a}
-.g.mafia{--fs:56px;--c:#2a1d3a;--ts:#0d0716}
+.g.bara{--fs:48px;--c:#a85c00;--ts:#3a1d00}
+.g.top10{--fs:48px;--c:#0b7f6c;--ts:#03302a}
+.g.mafia{--fs:48px;--c:#2a1d3a;--ts:#0d0716}
 .g.qool{--fs:30px;--c:#0d6a60;--ts:#042825}
-.g.wala{--fs:58px;--c:#a11526;--ts:#35040b}
+.g.wala{--fs:48px;--c:#a11526;--ts:#35040b}
 .g.sitmiya{--fs:36px;--c:#1c5fb8;--ts:#082348}
-.g.jaras{--fs:60px;--c:#2450cf;--ts:#0a1a52}
+.g.jaras{--fs:48px;--c:#2450cf;--ts:#0a1a52}
 .g.mawja{--fs:31px;--c:#c93a0c;--ts:#451002}
 .g.ghadr{--fs:42px;--c:#4a1d5e;--ts:#1b0726}
 .g.talmiha{--fs:44px;--c:#273a63;--ts:#0a1226}
