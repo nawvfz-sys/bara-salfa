@@ -12,7 +12,7 @@
      chat  الشات */
 (function(){
   // رابط التجربة له غرف لحاله، عشان ما يلقى لاعبين من الموقع الأساسي بنسخة ثانية
-  const NS=/\.workers\.dev$/.test(location.hostname)?"duel/test3/":"duel/v2/";
+  const NS=/\.workers\.dev$/.test(location.hostname)?"duel/test4/":"duel/v2/";
   const T_GO=6000,T_WARN=15000,T_GONE=50000,T_RES=9000;
   // طور واحد للكل، عشان اللاعبين قليلين وما يتوزعون على ألعاب. طور جديد = سطر هنا وصفحة بنفس الاسم
   const GAMES=[

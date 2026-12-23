@@ -1,0 +1,73 @@
+/* شكل تحدي 1v1: صفحة التحدي (1v1/) والجولات (quick/). الحركة في shared/arena.js */
+/* أرقام واضحة: Num كل رقم بنفس العرض عشان العداد ما يهتز، وNumP للأرقام وسط الكلام. مأخوذة من خط Baloo 2 (رخصة OFL) */
+@font-face{font-family:Num;src:url(digits.woff2?v=2e8eac7b) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+25,U+2B-2E,U+30-3A,U+76;ascent-override:82%;descent-override:20%;line-gap-override:0%}
+@font-face{font-family:NumP;src:url(digits-p.woff2?v=390b4c5d) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+25,U+2B-2E,U+30-3A,U+76;ascent-override:82%;descent-override:20%;line-gap-override:0%}
+:root{color-scheme:light dark;--bg:light-dark(#fff4dc,#141118);--card:light-dark(#fff,#221d28);--ink:light-dark(#1d1a16,#f7efe2);--mute:light-dark(#6a5d48,#b4a9bd);--line:light-dark(#1d1a16,#050407);--soft:light-dark(#f3e4c4,#322b3a);
+  --acc:#e2462f;--me:#e2462f;--op:#2f6fe2;--me2:#b52d1a;--op2:#1f4fb0;--ok:#1f8f52;--ok2:#14683a;--gold:#ffc93c;--gold2:#d99a10;--head:NumP,Lalezar,Tajawal,sans-serif;--body:Tajawal,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--body);min-height:100vh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto}
+h1,h2{font-family:var(--head);font-weight:400;line-height:1.15;margin:0}h2{font-size:27px}
+p{margin:6px 0}.mute{color:var(--mute)}.c{text-align:center}.b{font-weight:800}
+#app.fx-in>*{animation:none}
+.num{font-family:Num,Lalezar,Tajawal,sans-serif;font-weight:800;line-height:1;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.card{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:16px;margin:14px 0;box-shadow:0 6px 0 var(--line)}
+.dots::after{content:"";animation:d 1.4s steps(4) infinite}@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
+
+/* الأزرار: تنكبس مع الإصبع على طول */
+button{font:800 18px var(--body);color:var(--ink);background:var(--card);border:3px solid var(--line);border-radius:18px;min-height:54px;padding:8px 14px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;--d:5px;box-shadow:0 var(--d) 0 var(--line);transition:transform .07s ease-out,box-shadow .07s ease-out,background-color .15s,color .15s}
+button:active:not(:disabled){transform:translateY(calc(var(--d) - 1px));box-shadow:0 1px 0 var(--line)}
+button:disabled{cursor:default}
+button:focus-visible,input:focus-visible{outline:4px solid #7b5cff;outline-offset:2px}
+.go{width:100%;background:var(--acc);color:#fff;font:400 26px var(--head);min-height:64px;--d:7px;box-shadow:inset 0 -6px 0 var(--me2),0 var(--d) 0 var(--line)}
+.go:active:not(:disabled){box-shadow:inset 0 -3px 0 var(--me2),0 1px 0 var(--line)}.go:disabled{opacity:.6}
+.wide{width:100%;margin-top:14px}
+.link,.link:active:not(:disabled){background:none;border:0;box-shadow:none;text-decoration:underline;color:var(--mute);width:100%;margin-top:12px}.link.sure{color:light-dark(#b3200d,#ff9a8a)}
+input{width:100%;font:700 20px var(--body);text-align:center;color:var(--ink);background:var(--soft);border:3px solid var(--line);border-radius:18px;min-height:58px;padding:8px 12px}
+input::placeholder{color:var(--mute);opacity:1}
+
+/* الساحة: أحمر ضد أزرق */
+.stage{position:relative;margin-inline:calc(50% - 50vw);overflow:hidden;background:var(--op);color:#fff;isolation:isolate;border-block:4px solid #1d1a16}
+.stage .seam,.stage .red{position:absolute;inset:0;z-index:-2}
+.stage .red{background:var(--me);clip-path:polygon(62% 0,100% 0,100% 100%,40% 100%,51% 56%,45% 54%)}
+.stage .seam{background:var(--gold);clip-path:polygon(calc(62% - 7px) 0,calc(62% + 1px) 0,calc(45% + 1px) 54%,calc(51% + 1px) 56%,calc(40% + 1px) 100%,calc(40% - 7px) 100%,calc(51% - 10px) 58%,calc(45% - 9px) 56%)}
+.stage .rays{position:absolute;z-index:-1;left:50%;top:50%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.1) 0 9deg,transparent 9deg 18deg)}
+.stage .f{position:absolute;bottom:-6px;width:min(46%,230px);height:auto;filter:none;pointer-events:none}
+.stage .f.r{right:0}.stage .f.l{left:0}
+.stage .shade{filter:brightness(0);opacity:.55}
+.tagn{position:absolute;bottom:10px;z-index:2;max-width:44%;background:#1d1a16;color:#fff;border-radius:99px;padding:3px 16px 4px;font-weight:800;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tagn.r{right:10px}.tagn.l{left:10px}
+.out{color:#fff;font-family:var(--head);font-weight:800;line-height:.9;text-shadow:0 4px 0 #1d1a16,3px 0 0 #1d1a16,-3px 0 0 #1d1a16,0 -3px 0 #1d1a16,2px 2px 0 #1d1a16,-2px 2px 0 #1d1a16,2px -2px 0 #1d1a16,-2px -2px 0 #1d1a16}
+.out.g{color:var(--gold)}
+.art{display:block;height:auto;margin:0 auto;pointer-events:none}
+
+/* شريط النقاط وقت اللعب */
+#hud{position:relative;height:70px;margin:6px 0 10px;color:#fff}
+#hud .bg{position:absolute;inset:0;border:3px solid var(--line);border-radius:22px;overflow:hidden;background:var(--op);box-shadow:0 5px 0 var(--line)}
+#hud .tug{position:absolute;top:-4px;bottom:-4px;right:auto;background:var(--me);border-left:6px solid var(--gold);transform-origin:100% 50%;transform:translateX(50%) skewX(-12deg);width:130%;left:0}
+#hud .sd{position:absolute;top:0;bottom:0;width:calc(50% - 34px);display:flex;align-items:center;gap:6px;padding:0 8px}
+#hud .sd.r{right:0}#hud .sd.l{left:0;flex-direction:row-reverse}
+#hud .av{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid #1d1a16;background:#fff center 8%/150% no-repeat;position:relative}
+#hud .av i{position:absolute;bottom:-5px;left:-5px;width:22px;height:22px;border-radius:50%;background:var(--ok);border:2px solid #fff;color:#fff;font:900 13px/18px system-ui;text-align:center;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}#hud .av.ok i{transform:none}
+#hud .tx{flex:1;text-align:start;line-height:1.15}#hud .l .tx{text-align:end}
+#hud .tx span{display:block;font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:4px;margin-bottom:-2px}
+#hud .tx b{font-size:29px;transform-origin:100% 50%}#hud .l .tx b{transform-origin:0 50%}
+#hud .fly{position:absolute;top:100%;font-size:34px;z-index:5;pointer-events:none}#hud .fly.r{right:34px}#hud .fly.l{left:34px}
+.ring{position:absolute;left:50%;top:50%;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;background:#1d1a16;display:grid;place-items:center;z-index:3;border:3px solid #1d1a16}
+.ring svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg) scaleY(-1)}.ring circle{fill:none;stroke-width:9}.ring .t{stroke:#4a443c}.ring .p{stroke:var(--gold);stroke-linecap:round;transition:stroke-dashoffset .12s linear}
+.ring b{font-size:32px;color:#fff;position:relative}.ring.hot .p{stroke:#ff6a52}.ring.hot b{color:#ff9a86}.ring.y b{color:#6fe0a0}.ring.n b{color:#ff8a78}.ring.y b,.ring.n b{font:900 34px/1 system-ui,sans-serif}
+.kb #hud{height:46px;margin:2px 0 4px}.kb #hud .av{display:none}.kb #hud .tx span{display:none}.kb .ring{width:54px;height:54px;margin:-27px 0 0 -27px}.kb .ring b{font-size:23px}
+.pips{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 8px;font-weight:800;font-size:15px}.pips i{width:22px;height:8px;border-radius:9px;background:light-dark(#dccda9,#443b4e)}.pips i.on{background:var(--gold2)}.pips i.now{width:34px;background:var(--acc)}
+.x2{display:inline-block;background:var(--acc);color:#fff;border-radius:99px;padding:0 12px}
+
+/* لوحة النتيجة */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:end;margin:0 auto;max-width:330px}
+.cols>div{text-align:center}.cols .art{width:100%;max-width:150px;margin-bottom:-6px}
+.cols .bar{height:var(--h);min-height:56px;background:var(--c);border:3px solid #1d1a16;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:inset 0 8px 0 rgba(255,255,255,.22);transform-origin:50% 100%;color:#fff;padding-top:14px;margin-bottom:-4px}
+.cols .bar b{font-size:42px}.cols .bar span{display:block;font-weight:800;font-size:15px;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+@media(prefers-reduced-motion:no-preference){
+  .stage .rays{animation:rays 90s linear infinite}@keyframes rays{to{transform:rotate(1turn)}}
+  .bob{animation:bob 2.6s ease-in-out infinite}.bob.x{animation-delay:-1.3s}@keyframes bob{50%{transform:translateY(-7px)}}
+  .ring.hot b{animation:hot 1s ease-out infinite}@keyframes hot{0%{transform:scale(1.35)}40%{transform:none}}
+  .shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(7px)}75%{transform:translateX(-7px)}}
+}
