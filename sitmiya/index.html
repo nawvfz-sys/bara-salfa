@@ -1383,6 +1383,8 @@ function ansOk(t,a){
   const g=jn(t),raw=String(t).trim();if(!g&&!raw)return false;if(raw===String(a).trim())return true;
   const main=String(a).replace(/\(.*?\)/g," ");
   const opts=[a,main,...main.split(/[،,\/]|\sأو\s|\sاو\s/)].map(jn).filter(Boolean);
+  // «البسوس» تكفي لجواب «حرب البسوس»
+  const short=main.trim().match(/^(?:حرب|معركة|غزوة)\s+(.{4,})$/);if(short)opts.push(jn(short[1]));
   for(const o of opts){if(g===o)return true;if(/\d/.test(g+o))continue;if(o.length>=4&&g.length>=3&&Math.abs(o.length-g.length)<=2&&jlev(g,o)<=(o.length>=8?2:1))return true;
     if(g.length>=3&&o.includes(g)&&g.length>=o.length*.6)return true;if(o.length>=3&&g.includes(o)&&g.length<=o.length+8)return true}
   // الأرقام: «٣» تكفي لجواب «٣ مرات»
