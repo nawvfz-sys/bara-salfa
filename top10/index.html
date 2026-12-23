@@ -639,9 +639,9 @@ function updPlay(){
   // اللوحة
   $("pBoard").innerHTML=boardHtml();
   // سجل الغلط وأدوات المضيف
-  $("pHost").innerHTML=isHost?hostPlayTools():"";
+  $("pHost").innerHTML=isHost&&!s.mm?hostPlayTools():"";
   const wrong=s.log.map((e,j)=>({...e,j})).filter(e=>!e.ok&&!e.dup&&!e.to).slice(-8).reverse();
-  $("pLog").innerHTML=wrong.length?`<div class="card"><h2 style="font-size:22px">تخمينات غلط</h2><ul class="log">${wrong.map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(st.one?keyName(e.k):nameOf(e.p))}</b><span>«${esc(e.g)}»</span>${isHost?`<button class="x" data-fix="${e.j}">احسبها صح</button>`:""}</li>`).join("")}</ul></div>`:"";
+  $("pLog").innerHTML=wrong.length?`<div class="card"><h2 style="font-size:22px">تخمينات غلط</h2><ul class="log">${wrong.map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(st.one?keyName(e.k):nameOf(e.p))}</b><span>«${esc(e.g)}»</span>${isHost&&!s.mm?`<button class="x" data-fix="${e.j}">احسبها صح</button>`:""}</li>`).join("")}</ul></div>`:"";
   $("pScore").innerHTML=scoreCard()+(s.set.mode==="turns"?`<div class="card"><h2 style="font-size:22px">الأخطاء</h2><ul class="list">${s.order.map(k=>`<li><i class="dot" style="background:${keyColor(k)}"></i><span class="nm">${esc(keyName(k))}</span>${strikesHtml(k)}</li>`).join("")}</ul></div>`:"")+hostEnd();
   tick();
 }
@@ -667,10 +667,10 @@ function winnerHtml(){const s=st,rows=Object.entries(s.scores).filter(r=>r[1]>0)
 function vDone(){const s=st,n=Object.keys(s.found).length,over=gameOver(s);return`${header()}${over?winnerHtml():""}${mmNote()}
 <div class="card qcard pop"><span class="badge">انكشف ${n} من 10</span><div class="q">${esc(lst().q)}</div><p class="src">${esc(lst().s)}</p></div>
 <ul class="board">${boardHtml()}</ul>
-${isHost?hostPlayTools():""}
-${(()=>{const wrong=s.log.map((e,j)=>({...e,j})).filter(e=>!e.ok&&!e.dup&&!e.to);return wrong.length&&isHost?`<details class="card"><summary>تخمينات غلط (${wrong.length})، لو فيه وحدة صح احسبها</summary><ul class="log">${wrong.reverse().map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(st.one?keyName(e.k):nameOf(e.p))}</b><span>«${esc(e.g)}»</span><button class="x" data-fix="${e.j}">احسبها صح</button></li>`).join("")}</ul></details>`:""})()}
+${isHost&&!s.mm?hostPlayTools():""}
+${(()=>{const wrong=s.log.map((e,j)=>({...e,j})).filter(e=>!e.ok&&!e.dup&&!e.to);return wrong.length&&isHost&&!s.mm?`<details class="card"><summary>تخمينات غلط (${wrong.length})، لو فيه وحدة صح احسبها</summary><ul class="log">${wrong.reverse().map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(st.one?keyName(e.k):nameOf(e.p))}</b><span>«${esc(e.g)}»</span><button class="x" data-fix="${e.j}">احسبها صح</button></li>`).join("")}</ul></details>`:""})()}
 ${scoreCard(s.set.teams?"ترتيب الفرق":"الترتيب")}${s.set.teams?playerBoard("ترتيب اللاعبين"):""}
-${isHost?`<button class="go" id="bStart">${over?"لعبة جديدة":s.set.rounds&&s.round===s.set.rounds-1?"الجولة الأخيرة":"التالي"}</button><details class="card" id="dSet" style="margin-top:14px"${L.setOpen?" open":""}><summary>غيّر الإعدادات أو الفرق</summary>${settingsCard().replace(/^\s*<div class="card">/,"<div>")}</details>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${over?"يبدأ لعبة جديدة":"يضغط التالي"}</p>`}
+${s.mm?"":isHost?`<button class="go" id="bStart">${over?"لعبة جديدة":s.set.rounds&&s.round===s.set.rounds-1?"الجولة الأخيرة":"التالي"}</button><details class="card" id="dSet" style="margin-top:14px"${L.setOpen?" open":""}><summary>غيّر الإعدادات أو الفرق</summary>${settingsCard().replace(/^\s*<div class="card">/,"<div>")}</details>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${over?"يبدأ لعبة جديدة":"يضغط التالي"}</p>`}
 ${teamPicker()}${hostEnd()}`}
 function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?(st.set.teams?scoreCard("ترتيب الفرق النهائي")+playerBoard("ليدربورد اللاعبين"):scoreCard("ليدربورد اللاعبين")):""}<button class="go" data-go="home">الرئيسية</button>`}
 
@@ -727,7 +727,8 @@ app.addEventListener("click",e=>{
   if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب توب 10، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
   if(d.team!=null)return send({k:"team",t:+d.team});
   if(!isHost)return(id==="bLeave"?leave():undefined);
-  // أزرار المضيف
+  // أزرار المضيف. مع ناس عشوائيين القائد لاعب مثل غيره: ما يحسب إجابات ولا ينهي جولة ولا يغيّر إعدادات
+  if(H&&H.mm)return;
   if(d.kick){removeP(d.kick);return commit()}
   if(d.set){const k=d.set;let v=d.v;if(k!=="mode"&&k!=="cat"&&k!=="who")v=+v;if(H.set[k]===v)return;
     if(k==="judge"){H.set.judge=v;const x=H.players.find(y=>y.pid===H.host);if(x){if(v)x.team=-1;else{x.team=-1;if(H.set.teams)x.team=smallestTeam();else x.team=0}}fixTeams();return commit()}

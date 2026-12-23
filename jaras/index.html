@@ -3233,6 +3233,8 @@ function ansOk(t,a){
   const g=jn(t),raw=String(t).trim();if(!g&&!raw)return false;if(raw===String(a).trim())return true;
   const main=String(a).replace(/\(.*?\)/g," ");
   const opts=[a,main,...main.split(/[،,\/]|\sأو\s|\sاو\s/)].map(jn).filter(Boolean);
+  // «البسوس» تكفي لجواب «حرب البسوس»
+  const short=main.trim().match(/^(?:حرب|معركة|غزوة)\s+(.{4,})$/);if(short)opts.push(jn(short[1]));
   for(const o of opts){if(g===o)return true;if(/\d/.test(g+o))continue;if(o.length>=4&&g.length>=3&&Math.abs(o.length-g.length)<=2&&jlev(g,o)<=(o.length>=8?2:1))return true;
     if(g.length>=3&&o.includes(g)&&g.length>=o.length*.6)return true;if(o.length>=3&&g.includes(o)&&g.length<=o.length+8)return true}
   // الأرقام: «٣» تكفي لجواب «٣ مرات»
@@ -3242,7 +3244,7 @@ function ansOk(t,a){
 // المضيف يمشّي الغرفة العشوائية لحاله
 setInterval(()=>{
   if(!isHost||!H||!H.mm||H.phase==="ended")return;const now=Date.now(),n=H.players.filter(x=>x.team>=0).length;
-  if(H.phase==="buzz"&&H.deadline&&now>=H.deadline){const c=H.cur;if(c&&c.buzz)(c.tries=c.tries||[]).push({p:c.buzz.p,t:"⏰ خلص وقته",ok:0});return wrong()}
+  if(H.phase==="buzz"&&H.deadline&&now>=H.deadline){const c=H.cur;if(c&&c.buzz)(c.tries=c.tries||[]).push({p:c.buzz.p,t:"⏰ خلص وقته",ok:0});if(c&&c.buzz)c.late=c.buzz.t;return wrong()}
   if(H.phase==="lobby")return mmLobby();
   if(H.nv)return Match.nextTick({H,ids:H.players.map(x=>x.pid),cur:"jaras",commit,again:()=>{if(H.players.length>=2)startGame();else{H.phase="lobby";commit()}},go:mmMove});
   if(H.phase==="over"){Match.nextOpen(H);return commit()}
@@ -3368,14 +3370,14 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
   if(s.tv)mid=`<div class="msg info">اللي يعرف يرفع يده أو يصارخ باسم فريقه 🔔</div>`;
   else if(mt==null)mid=`<div class="msg info">أنت الحكم. انتظر أحد يضغط الجرس</div>`;
   else if(can)mid=`<button class="bell" id="bBuzz" ${sent?"disabled":""}>${sent?"ضغطت!<small>ننتظر…</small>":"🔔<small>اضغط الجرس</small>"}</button>`;
-  else if(c.lock.includes(mt))mid=`<div class="msg no">${duel()?"جوابك غلط، والفرصة الحين لخصمك":"فريقك جاوب غلط، الجرس مقفول عليكم"}</div>`;
+  else if(c.lock.includes(mt))mid=`<div class="msg no">${duel()?(c.late===mt?"خلص وقتك":"جوابك غلط")+"، والفرصة الحين لخصمك":"فريقك جاوب غلط، الجرس مقفول عليكم"}</div>`;
  }else{
   const b=c.buzz,meB=b.p===me.pid,who=b.p?duel()?esc(nameOf(b.p)):esc(nameOf(b.p))+" ("+esc(TEAMS[b.t].n)+")":esc(tName(b.t));
   const sentA=L.ans&&L.ans.ti===tid(s);
   mid=s.mm?(meB?(sentA?`<div class="msg buzz">أرسلت جوابك… ننتظر التصحيح</div>`:`<div class="msg buzz pop">🔔 أنت ضغطت أول! اكتب جوابك</div><form id="fAns" class="card" style="display:flex;gap:8px;padding:10px"><input id="inAns" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="جوابك" value="${esc(L.ad||"")}" style="flex:1;margin:0"><button class="go" type="submit" style="width:auto;margin:0;padding:0 18px">أرسل</button></form>`):`<div class="msg buzz pop">🔔 ${who} يكتب جوابه…</div>`)
   :`<div class="msg buzz pop">🔔 ${meB?"أنت ضغطت أول! جاوب بصوت عالي":who+" يجاوب"}</div>`;
  }
- const locks=c.lock.length&&!(duel()&&c.lock.includes(mt))?`<div class="msg no" style="font-size:16px">✗ ${c.lock.map(t=>esc(tName(t))+(c.minus&&c.minus[t]?" (−1)":"")).join("، ")} جاوب غلط</div>`:"";
+ const locks=c.lock.length&&!(duel()&&c.lock.includes(mt))?`<div class="msg no" style="font-size:16px">✗ ${c.lock.map(t=>esc(tName(t))+(c.minus&&c.minus[t]?" (−1)":"")).join("، ")} ${c.late!=null&&c.lock.length===1?"خلص وقته":"جاوب غلط"}</div>`:"";
  let host="";
  if(isHost&&!s.mm){
   if(s.phase==="buzz")host=`<div class="card"><h2 style="font-size:22px">جوابه صح؟</h2><div class="judge"><button id="bOk" style="background:#1f9d55">✓ صح</button><button id="bNo" style="background:var(--acc)">✗ غلط</button></div></div>`;

@@ -49,6 +49,7 @@ ol{margin:6px 0 0;padding-inline-start:22px}li{margin:4px 0}
 .t .tag{position:absolute;top:10px;inset-inline-end:10px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:65%}
 .t .tag em{font:800 12.5px Tajawal,sans-serif;color:#fff;border:2px solid #fff;border-radius:999px;padding:0 8px;background:#1d1a16;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t .tag em.me{background:var(--me)}.t .tag em.op{background:var(--op)}
+.msgq{display:inline-block;margin:4px 0 8px;padding:6px 14px;border-radius:14px;background:#ffc93c;color:#1d1a16;font-weight:800}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.two button{min-height:58px;padding:6px 8px;line-height:1.25}.two .ok{background:#1f9d55;color:#fff}.two button:disabled{opacity:.5}
 .sug{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}.sug div{border:2px solid var(--c);border-radius:14px;padding:6px 8px;font-weight:800;overflow-wrap:anywhere}.sug small{display:block;color:var(--mute);font-weight:700}
 .dr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.dr div{border:3px solid var(--line);border-radius:20px;padding:12px 6px;background:var(--c);color:var(--t);font:400 23px/1.2 Lalezar,sans-serif;opacity:.4}.dr span{display:block;font-size:44px}.dr small{font:700 13px Tajawal,sans-serif}.dr .hot{opacity:1;outline:5px solid #ffc93c}
@@ -73,7 +74,7 @@ ol{margin:6px 0 0;padding-inline-start:22px}li{margin:4px 0}
 <script>
 {
 const app=document.getElementById("app"),$=id=>document.getElementById(id),D=window.Duel,esc=D.esc;
-let err="",lastKey="",t0=0,toastT,redo=0;
+let quitMsg="",err="",lastKey="",t0=0,toastT,redo=0;
 const TITLE=document.title;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";el.setAttribute("role","status");document.body.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3500)}
 const nm=p=>{const x=D.state.players.find(y=>y.pid===p);return x?x.name:"خصمك"};
@@ -81,7 +82,7 @@ const lead=()=>D.isHost;
 
 /* ---------- البحث: ندخل غرفة تنتظر، ولو ما فيه نفتح وحدة ---------- */
 function find(){
-  err="";
+  err="";quitMsg="";
   Match.find({ns:D.NS,game:"تحدي 1v1",brokers:D.BROKERS,name:D.me.name,auto:true,onJoin:join,onHost:host,
     t:{find:"ندوّر لك خصم…",got:"لقينا لك خصم! ⚔️",none:"فتحنا لك غرفة 🎉",noneP:"اختار أول لعبة وانت تنتظر خصمك."}});
 }
@@ -108,7 +109,7 @@ function rounds(){const s=D.state,o=D.opp();
   return`<ol class="rounds">${Array.from({length:s.phase==="final"?s.log.length:Math.max(3,s.log.length+1)},(_,i)=>{const r=s.log[i];if(!r)return`<li class="off"><span aria-hidden="true">${i+1}</span><span class="g">${i===s.log.length&&s.game&&!(s.phase==="go"&&s.draw)&&(s.phase==="go"||s.phase==="game")?D.byId(s.game).n:"اللعبة "+(i+1)}</span><b>${i<s.log.length+(s.phase==="go"||s.phase==="game"?1:0)?"…":i===0?"اختيار "+esc(nm(s.host)):i===1?"اختيار "+esc(nm(s.players.find(x=>x.pid!==s.host).pid)):"تتفقون عليها"}</b></li>`;
     const g=D.byId(r.g),p=r.p[D.me.pid];return`<li><span aria-hidden="true">${g.i}</span><span class="g">${g.n}<br><span class="mute" style="font-size:14px">أنت <bdi dir="ltr">${r.s[D.me.pid]}</bdi> · ${esc(o.name)} <bdi dir="ltr">${r.s[o.pid]}</bdi></span></span><b>${p?"فزت ✓":r.p[o.pid]?"فاز "+esc(o.name):"تعادل"}</b></li>`}).join("")}</ol>`}
 
-function vHome(){return`<div class="hero"><div class="em" aria-hidden="true">⚔️</div><h1>تحدي 1v1</h1><p class="mute">خصم واحد، وأول من يفوز بلعبتين ياخذ التحدي.</p></div>
+function vHome(){return`<div class="hero"><div class="em" aria-hidden="true">⚔️</div><h1>تحدي 1v1</h1>${quitMsg?`<p class="msgq" role="status">انسحبت من التحدي، وانحسب الفوز لـ${esc(quitMsg)}</p>`:""}<p class="mute">خصم واحد، وأول من يفوز بلعبتين ياخذ التحدي.</p></div>
 <form class="card" id="fName"><label for="inName">اسمك باللعبة</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(D.me.name)}" placeholder="لا تكتب اسمك الحقيقي" required>
 ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go" type="submit">العب 1v1</button></form>
 <div class="card"><h2>كيف تمشي؟</h2><ol><li>ندوّر لك خصم. لو ما فيه أحد تفتح غرفة وتصير القائد.</li><li>القائد يختار أول لعبة، وخصمه يختار الثانية.</li><li>الثالثة تتفقون عليها: كل واحد يقترح لعبة ويشوف اقتراح الثاني، وبعدها يأكد. لو ما اتفقتوا، قرعة بين اللعبتين.</li><li>Best of 3: أول من يفوز بلعبتين ياخذ التحدي. اللعبة اللي تنتهي بتعادل ما تنحسب.</li></ol></div>`}
@@ -156,6 +157,7 @@ ${off?(s.off&&!l?`<p class="mute c">${esc(o.name)} طلع</p>`:""):`<button clas
 
 function render(){
   if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل الصفحة. حدّثها.</p></div>`;return}
+  try{const q=sessionStorage.getItem("du_quit");if(q&&!D.code){quitMsg=JSON.parse(q);sessionStorage.removeItem("du_quit")}}catch(e){}
   const s=D.state,ph=!D.code?"home":!s||!D.inIt()?"join":s.phase;
   if(ph!=="home"&&ph!=="join")redo=0;
   const ae=document.activeElement;if(ph==="home"&&lastKey==="home"&&ae&&ae.id==="inName"&&!err)return;
