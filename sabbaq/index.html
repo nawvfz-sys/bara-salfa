@@ -179,6 +179,61 @@ const BANK=`
 أي حيوان من هذي من ذوات الدم البارد؟|السحلية|الدولفين|البطريق|الجمل
 كم رجل للعقرب؟|8|6|10|4
 `.trim().split("\n").map(l=>{const [q,...c]=l.split("|");return{q,c}});
+// صح أو خطأ: العبارة|الجواب|التوضيح. تنخلط مع أسئلة الموقع، أو تلعبونها لحالها
+const N4=BANK.length;
+`
+الحوت من الثدييات|صح|يتنفس الهواء ويرضع صغاره
+الذهب أثقل من الفضة إذا تساوى حجمهما|صح|كثافته أعلى بكثير
+الصوت أسرع من الضوء|خطأ|الضوء أسرع، عشان كذا نشوف البرق قبل الرعد
+يذوب الملح في الزيت أسرع من الماء|خطأ|الملح يذوب في الماء وما يذوب في الزيت
+يحتوي الفلفل الحار على فيتامين سي|صح|الفلفل من أغنى الخضار فيه
+تضع السلاحف البحرية بيضها على الشاطئ|صح|تدفنه في الرمل وترجع للبحر
+الفطر من النباتات|خطأ|من مملكة الفطريات
+كل زاوية في المثلث المتساوي الأضلاع 60 درجة|صح|180 على 3
+الطماطم فاكهة من الناحية العلمية|صح|لأنها ثمرة فيها بذور
+الرقم 2 هو العدد الأولي الزوجي الوحيد|صح|أي عدد زوجي غيره يقبل القسمة على 2
+الماس مصنوع من الكربون|صح|نفس مادة الفحم والغرافيت
+الدولفين نوع من الأسماك|خطأ|من الثدييات
+يعيش الدب القطبي في القطب الجنوبي|خطأ|يعيش في الشمال، والبطاريق في الجنوب
+تنام أغلب الأسماك وعيونها مفتوحة|صح|ما لها جفون
+يقع نهر الأمازون في أفريقيا|خطأ|في أمريكا الجنوبية
+يحدث كسوف الشمس في الليل|خطأ|يصير بالنهار لما يمر القمر قدام الشمس
+الضفدع من الزواحف|خطأ|من البرمائيات
+كوكب الزهرة أشد حرارة من عطارد|صح|غلافه الجوي السميك يحبس الحرارة
+يمكن رؤية سور الصين العظيم من القمر بالعين المجردة|خطأ|ما ينشاف من هالمسافة
+يغلي الماء فوق الجبال العالية قبل ما يوصل 100 درجة|صح|لأن الضغط الجوي أقل
+يزيد ارتفاع برج إيفل قليلا في الصيف|صح|الحديد يتمدد بالحرارة
+الموز مشع بشكل طبيعي وبكمية آمنة|صح|بسبب البوتاسيوم اللي فيه
+تدفن النعامة رأسها في الرمل عند الخوف|خطأ|خرافة مشهورة
+يصنع الزجاج من الرمل|صح|رمل السيليكا يذوب بحرارة عالية
+لا يضرب البرق المكان نفسه مرتين|خطأ|الأبراج العالية تنضرب مرات كثيرة
+لون الدم داخل الأوردة أزرق|خطأ|أحمر غامق
+يخزن الجمل الماء في سنامه|خطأ|السنام دهون
+تقع روسيا في قارتين|صح|أوروبا وآسيا
+جزيرة غرينلاند تابعة لكندا|خطأ|تابعة للدنمارك ولها حكم ذاتي
+يستخدم الإنسان 10% فقط من دماغه|خطأ|يستخدمه كله
+ينتقل الصوت في الماء أسرع من الهواء|صح|أسرع بأكثر من 4 مرات
+ذاكرة السمكة الذهبية 3 ثوان فقط|خطأ|تتذكر لأشهر
+يهيج الثور في المصارعة من اللون الأحمر|خطأ|يهيج من حركة القماش، وما يميّز الأحمر
+يولد الطفل بعدد عظام أقل من البالغ|خطأ|يولد بعظام أكثر، وبعضها يلتحم مع النمو
+كليوباترا أقرب زمنيا إلى نزول الإنسان على القمر من بناء الهرم الأكبر|صح|الهرم قبلها بنحو 2500 سنة، والقمر بعدها بنحو 2000
+ينمو الأناناس على الأشجار|خطأ|ينبت من نبتة قريبة من الأرض
+الموز في علم النبات من فصيلة الثمار العنبية مثل العنب|صح|والفراولة ليست منها
+كان نابليون أقصر بكثير من رجال زمانه|خطأ|طوله كان قريب من المتوسط
+أقرب دولة أفريقية إلى أوروبا هي تونس|خطأ|المغرب، وبينها وبين إسبانيا نحو 14 كم
+جامعة أكسفورد أقدم من إمبراطورية الأزتك|صح|التدريس فيها من نحو عام 1096، وعاصمة الأزتك تأسست عام 1325
+الصحراء الكبرى هي أكبر صحراء في العالم|خطأ|القطبية الجنوبية أكبر، لأن الصحراء تنحسب بقلة المطر
+توجد في تركيا مدينة اسمها باتمان|صح|في جنوب شرق تركيا
+الزجاج سائل يتحرك ببطء شديد|خطأ|مادة صلبة غير بلورية
+استمرت أقصر حرب في التاريخ أقل من ساعة|صح|بين بريطانيا وزنجبار عام 1896
+اخترعت الولاعة بعد أعواد الثقاب الحديثة|خطأ|الولاعة عام 1823، وثقاب الاحتكاك عام 1826
+مساحة السعودية أكبر من مساحة المكسيك|صح|نحو 2.15 مليون كيلومتر مربع، والمكسيك نحو 1.96
+بعض أنواع الخيزران تنمو أكثر من نصف متر في اليوم الواحد|صح|أسرعها ينمو نحو 91 سم في اليوم
+ذكر فرس البحر هو الذي يحمل الصغار حتى يولدوا|صح|يحملهم في جيب ببطنه
+اشترت أمريكا ولاية ألاسكا من كندا|خطأ|من روسيا عام 1867
+رسب أينشتاين في الرياضيات في المدرسة|خطأ|كان متفوق فيها
+تمثال الأوسكار مصنوع من الذهب الخالص|خطأ|برونز مطلي بالذهب
+`.trim().split("\n").forEach(l=>{const [q,a,why]=l.split("|");BANK.push({q,tf:a==="صح"?0:1,why})});
 const SH=['<path d="M12 2l10 19H2z"/>','<path d="M12 1l11 11-11 11L1 12z"/>','<circle cx="12" cy="12" r="10.5"/>','<rect x="2" y="2" width="20" height="20" rx="2"/>'].map(p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`);
 const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#1a2407" stroke-width="6" stroke-linejoin="round"><rect x="20" y="14" width="84" height="56" rx="14" fill="#dc2626"/><rect x="116" y="14" width="84" height="56" rx="14" fill="#2563eb"/><rect x="20" y="82" width="84" height="56" rx="14" fill="#f59e0b"/><rect x="116" y="82" width="84" height="56" rx="14" fill="#7c3aed"/></g><path d="M118 34L84 84h22l-8 38 38-52h-24z" fill="#fff" stroke="#1a2407" stroke-width="6" stroke-linejoin="round"/></svg>`;
 const READ=3500; // نقرأ السؤال قبل تطلع الخيارات
@@ -191,16 +246,19 @@ const dbl=s=>s.round===s.total&&s.total>1;
 let shown="",t0=0;
 function ask(H,R){
   let q;if(mineOn(H)){const m=R.S.mine||[],f=m.map((_,i)=>i).filter(i=>!R.S.used.includes(i));if(!f.length)return false;const i=f[0];R.S.used.push(i);q=m[i]}
-  else q=BANK[R.pick("q",BANK.map((_,i)=>i))];
-  const o=R.shuffle([0,1,2,3]);R.S.ok=o.indexOf(0);H.ok=-1;H.votes=null;H.delta={};H.qq={q:q.q,c:o.map(i=>q.c[i])};R.show("ready");H.go=READ;H.goAt=Date.now()+READ}
+  else{const a=BANK.map((_,i)=>i);q=BANK[R.pick("q",H.set.src==="tf"?a.slice(N4):a)]}
+  H.ok=-1;H.votes=null;H.delta={};H.why="";R.S.why=q.why||"";
+  if(q.tf!==undefined){R.S.ok=q.tf;H.qq={q:q.q,c:["صح","خطأ"],tf:1}}
+  else{const o=R.shuffle([0,1,2,3]);R.S.ok=o.indexOf(0);H.qq={q:q.q,c:o.map(i=>q.c[i])}}
+  R.show("ready");H.go=READ;H.goAt=Date.now()+READ}
 Room.start({
-  id:"sabbaq",key:"sq",name:"السبّاق",min:2,max:40,logo,tag:"سؤال وأربع خيارات على كل جوال. الجواب الصح ياخذ نقاط، والأسرع ياخذ أكثر.",
-  rules:`<ol><li>يطلع السؤال للكل بنفس اللحظة، وبعده 4 خيارات.</li><li>الصح ياخذ لين <b>1000</b> نقطة، وكل ما تأخرت تنقص لين 500.</li><li>الغلط ما ياخذ شي، وآخر سؤال نقاطه دبل.</li><li>تقدرون تلعبون بأسئلتنا، أو <b>تكتبون أسئلتكم</b> عن الشلة والعايلة وتنحفظ بجوالك.</li></ol>`,
+  id:"sabbaq",key:"sq",name:"السبّاق",min:2,max:40,logo,tag:"سؤال وخيارات على كل جوال. الجواب الصح ياخذ نقاط، والأسرع ياخذ أكثر.",
+  rules:`<ol><li>يطلع السؤال للكل بنفس اللحظة، وبعده 4 خيارات، أو صح وخطأ.</li><li>الصح ياخذ لين <b>1000</b> نقطة، وكل ما تأخرت تنقص لين 500.</li><li>الغلط ما ياخذ شي، وآخر سؤال نقاطه دبل.</li><li>تقدرون تلعبون بأسئلتنا، أو <b>تكتبون أسئلتكم</b> عن الشلة والعايلة وتنحفظ بجوالك.</li></ol>`,
   head:s=>`السؤال ${s.round} من ${s.total}`,
   took(H){H.my=my.length},
   init(H){H.set={n:10,dur:20,src:"bank",hp:1};H.my=my.length},
   cfg(H,k,v){if(k==="src"){H.set.src=v;H.set.hp=v==="mine"?0:1;H.my=my.length;return true}},
-  settings:(s,R)=>`<label>الأسئلة</label>${R.seg("src",[["bank","أسئلة الموقع"],["mine","أسئلتي أنا"]])}
+  settings:(s,R)=>`<label>الأسئلة</label>${R.seg("src",[["bank","أسئلة الموقع"],["tf","صح أو خطأ"],["mine","أسئلتي أنا"]])}
 ${s.set.src==="mine"?`<div data-ed>${editor(R)}</div>`:`<label>عدد الأسئلة</label>${R.seg("n",[[7,"7"],[10,"10"],[15,"15"],[20,"20"]])}`}
 <label>وقت الجواب</label>${R.seg("dur",[[10,"10 ث"],[20,"20 ث"],[30,"30 ث"]])}
 <label>المضيف</label>${R.seg("hp",[[1,"يلعب معهم"],[0,"يقدّم بس"]])}`,
@@ -211,26 +269,26 @@ ${s.set.src==="mine"?`<div data-ed>${editor(R)}</div>`:`<label>عدد الأسئ
     if(ask(H,R)===false){R.toast("ما بقى أسئلة ثانية من أسئلتك");return false}
     if(mineOn(H))H.total=Math.min(H.total,H.round+R.S.mine.length-R.S.used.length);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
   every(H,R){if(H.phase==="ready"&&Date.now()>=H.goAt){R.open("play",H.set.dur,players(H));return true}},
-  sub(H,p,v,R){if(H.phase!=="play"||!v||!(v.i>=0&&v.i<4)||H.done[p])return R.S.a[p];
+  sub(H,p,v,R){if(H.phase!=="play"||!v||!(v.i>=0&&v.i<H.qq.c.length)||H.done[p])return R.S.a[p];
     // الوقت من جوال اللاعب نفسه عشان بطء النت ما يظلمه، وما يصير أقل من المعقول
     const el=Date.now()-(H.end-H.dur*1000);return{i:+v.i,ms:Math.round(Math.max(Math.min(+v.ms||0,el,H.dur*1000),el-3000,150))}},
   close(H,R){
-    if(H.phase!=="play")return;const a=R.S.a,d={},T=H.dur*1000,k=dbl(H)?2:1;H.ok=R.S.ok;H.votes={};
+    if(H.phase!=="play")return;const a=R.S.a,d={},T=H.dur*1000,k=dbl(H)?2:1;H.ok=R.S.ok;H.why=R.S.why||"";H.votes={};
     for(const p of H.inr){d[p]=0;const v=a[p];if(!v)continue;H.votes[p]=v.i;
       if(v.i===H.ok){d[p]=Math.round((1-v.ms/T/2)*1000)*k;H.stat.ok[p]=(H.stat.ok[p]||0)+1;H.stat.ms[p]=(H.stat.ms[p]||0)+v.ms}}
     const r=Object.keys(d).filter(p=>d[p]).sort((x,y)=>a[x].ms-a[y].ms);H.fast=r[0]?{p:r[0],ms:a[r[0]].ms}:null;R.add(d);R.show("reveal")},
   next(H,R){if(H.phase!=="reveal")return;if(H.round>=H.total)return R.show("done");H.round++;if(ask(H,R)===false)R.show("done")},
   view(s,R){
-    const me=R.me.pid,q=`<div class="card q pop">${dbl(s)?'<span class="x2">آخر سؤال، النقاط دبل ×2</span>':""}<div class="big">${R.esc(s.qq.q)}</div></div>`,host=s.pr===me;
+    const me=R.me.pid,q=`<div class="card q pop">${dbl(s)?'<span class="x2">آخر سؤال، النقاط دبل ×2</span>':""}${s.qq.tf?`<p class="mute" style="margin:0">صح أو خطأ؟</p>`:""}<div class="big">${R.esc(s.qq.q)}</div>${s.phase==="reveal"&&s.why?`<p style="margin:8px 0 0">${R.esc(s.why)}</p>`:""}</div>`,host=s.pr===me;
     if(s.phase==="ready")return`${q}<div class="ring pop">👀</div><p class="mid"><b>جهّز إصبعك…</b></p>${R.hostTools()}`;
     if(s.phase==="play"){
       if(shown!==s.key){shown=s.key;t0=performance.now()}
       const v=R.sent,did=v!==undefined||s.done[me],can=R.inRound&&!did;
-      return`${q}${R.timer()}<div class="cs">${s.qq.c.map((c,i)=>`<button class="c c${i} ${v&&v.i===i?"sel":did?"dim":""}" data-c="a" data-i="${i}" ${can?"":"disabled"}>${SH[i]}${R.esc(c)}</button>`).join("")}</div><p class="mid"><b>${did?"وصل جوابك ✓ ":host?"أنت تقدّم ":!R.inRound?"بتدخل معهم السؤال الجاي ":""}</b><span class="mute">جاوب ${s.inr.filter(p=>s.done[p]).length} من ${s.inr.length}</span></p>${R.hostTools({force:"اكشف الجواب الحين"})}`}
+      return`${q}${R.timer()}<div class="cs">${s.qq.c.map((c,i)=>`<button class="c c${s.qq.tf?1-i:i} ${v&&v.i===i?"sel":did?"dim":""}" data-c="a" data-i="${i}" ${can?"":"disabled"}>${s.qq.tf?"":SH[i]}${R.esc(c)}</button>`).join("")}</div><p class="mid"><b>${did?"وصل جوابك ✓ ":host?"أنت تقدّم ":!R.inRound?"بتدخل معهم السؤال الجاي ":""}</b><span class="mute">جاوب ${s.inr.filter(p=>s.done[p]).length} من ${s.inr.length}</span></p>${R.hostTools({force:"اكشف الجواب الحين"})}`}
     if(s.phase==="reveal"){
       const cnt=i=>Object.values(s.votes).filter(v=>v===i).length,v=s.votes[me],d=s.delta[me],ps=s.inr.includes(me)||d!==undefined,last=s.round>=s.total,rank=Object.values(s.scores).filter(x=>x>(s.scores[me]||0)).length+1;
       return`${q}${ps?`<div class="card res pop ${d?"y":"n"}"><div class="big">${d?`<bdi dir="ltr">+${d}</bdi>`:v===undefined?"راح الوقت ⏰":"غلط"}</div><p style="margin:0">ترتيبك ${rank}</p></div>`:""}
-<div class="cs">${s.qq.c.map((c,i)=>`<button class="c c${i} ${i===s.ok?"good":"dim"} ${v===i?"sel":""}" disabled>${SH[i]}${R.esc(c)}<span class="cnt">${cnt(i)}</span></button>`).join("")}</div>
+<div class="cs">${s.qq.c.map((c,i)=>`<button class="c c${s.qq.tf?1-i:i} ${i===s.ok?"good":"dim"} ${v===i?"sel":""}" disabled>${s.qq.tf?"":SH[i]}${R.esc(c)}<span class="cnt">${cnt(i)}</span></button>`).join("")}</div>
 ${s.fast?`<p class="mid">⚡ الأسرع: <b>${R.esc(R.nameOf(s.fast.p))}</b> في <bdi dir="ltr">${(s.fast.ms/1000).toFixed(1)}</bdi> ث</p>`:`<p class="mid"><b>محد عرفها!</b></p>`}${R.next(last?"النتيجة النهائية":"السؤال الجاي")}${R.scores()}`}
     const ok=Object.entries(s.stat.ok).sort((a,b)=>b[1]-a[1]),av=ok.map(([p,n])=>[p,s.stat.ms[p]/n]).sort((a,b)=>a[1]-b[1])[0];
     return`${R.winCard()}${R.awards([ok[0]&&{i:"🎯",t:"الأكثر دقة",n:R.nameOf(ok[0][0]),d:`${ok[0][1]} صح من ${s.total}`},av&&{i:"⚡",t:"أسرع إصبع",n:R.nameOf(av[0]),d:`بمعدل ${(av[1]/1000).toFixed(1)} ثانية`}])}${R.again()}${R.scores("النتيجة النهائية")}`},
