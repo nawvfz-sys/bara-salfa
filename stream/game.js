@@ -41,12 +41,14 @@ function pool(g){const off=set.off[g]||[],ok=c=>!off.includes(String(c));
   if(g==="mazad")return MAZAD.filter(c=>ok(c.n)).map(c=>c.n);
   if(g==="saar")return D.saar.qs.filter(q=>ok(q[3])).map(q=>q[0]);
   if(g==="top10")return D.top10.lists.map(l=>l.q);
-  return D.jaras.cats.filter(c=>ok(c.id)).flatMap(c=>[...c.q[2],...c.q[3]]);
+  return D.jaras.cats.filter(c=>ok(c.id)).flatMap(c=>[...c.q[1],...c.q[2]]);
 }
 // ما يتكرر سؤال لين تخلص كلها، ومحفوظ في جهاز الستريمر
 function pick(g){
   const all=pool(g),u=new Set(used[g]||[]);let p=all.filter(x=>!u.has(x));
   if(!p.length){used[g]=(used[g]||[]).filter(x=>!all.includes(x));p=all.filter(x=>!S||x!==S.q);if(!p.length)p=all;toast("خلصت الأسئلة كلها، بدينا من جديد")}
+  // الجرس: 30% سهل و70% متوسط، مثل اللعبة نفسها
+  if(g==="jaras"){const lv=Math.random()<.3?1:2,z=p.filter(x=>D.jaras.qb[x].lv===lv);if(z.length)p=z}
   const q=p[rnd(p.length)];(used[g]=used[g]||[]).push(q);return q;
 }
 const qSaar=()=>D.saar.qs.find(q=>q[0]===S.q),qTop=()=>D.top10.lists.findIndex(l=>l.q===S.q),qMz=()=>MAZAD.find(c=>c.n===S.q);
