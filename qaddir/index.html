@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c2570c">
+<title>قدّرها</title>
+<meta name="description" content="لعبة تقدير للجلسات: سؤال جوابه رقم، وكل ما قربت أكثر أخذت نقاط أكثر. فردي أو فريقين.">
+<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
+<link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
+<link rel="stylesheet" href="../shared/rounds.css?v=4ebf435d">
+<style>
+:root{--acc:#d9600f;--acc2:#a34405;--st:#e8741a}
+.nin{font:800 34px var(--body)!important;direction:ltr}
+.pv{text-align:center;font-weight:800;min-height:1.6em;margin:6px 0 0;color:var(--mute)}
+</style>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/arena.js?v=2858b3c4"></script>
+<script src="../shared/fx.js?v=47b15b3b"></script>
+</head>
+<body>
+<main id="app"><h1 class="c">قدّرها</h1><p class="mute c">جاري التحميل…</p></main>
+<script src="../party/mqtt.min.js?v=eb38fa97"></script>
+<script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
+<script src="../rooms/client.js?v=2cd85277"></script>
+<script src="../shared/party.js?v=2253cdfc"></script>
+<script src="../shared/live.js?v=dccd171f"></script>
+<script src="../shared/chat.js?v=14ce5149"></script>
+<script src="../shared/room.js?v=58d171d8"></script>
+<script src="../shared/rounds.js?v=0d1a45c6"></script>
+<script src="data.js?v=9bafce79"></script>
+<script>
+{
+const fmt=Rounds.fmt,D=window.QD_DATA;
+// السنوات بالفرق بالسنين، والحساب الذهني أدق، والباقي بنسبة الخطأ
+const YT=[[0,5],[2,4],[5,3],[10,2],[25,1]],PT=[[0,5],[5,4],[15,3],[30,2],[50,1]],MT=[[0,5],[1,4],[3,3],[7,2],[15,1]];
+const kind=q=>q[0]==="qmath"?"m":Number.isInteger(+q[3])&&+q[3]>0&&+q[3]<=2100&&(/^(سنة|عام|هجرية|هـ)/.test(q[4]||"")||/^في أي (عام|سنة)/.test(q[2]))?"y":"p";
+const tier=(d,a,k)=>{if(!d)return 5;const r=k==="y"?d:d/Math.max(Math.abs(a),1)*100;for(const[m,p]of k==="y"?YT:k==="m"?MT:PT)if(m&&r<=m)return p;return 0};
+const GUIDE={y:"بالضبط 5 · فرق سنتين 4 · 5 سنين 3 · 10 سنين 2 · 25 سنة 1",m:"بالضبط 5 · فرق 1% له 4 · 3% له 3 · 7% له 2 · 15% له 1",p:"بالضبط 5 · فرق 5% له 4 · 15% له 3 · 30% له 2 · 50% له 1"};
+function parse(t){const x=Room.words?String(t||"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[,،٬\s]/g,"").replace("٫","."):"";const m=x.match(/^-?\d{1,15}(?:\.\d{1,4})?/);if(!m)return null;
+  return +m[0]*(/مليار/.test(x)?1e9:/مليون/.test(x)?1e6:/(الف|ألف|k)/i.test(x)?1e3:1)}
+const RR=Rounds.start({
+  id:"qaddir",key:"qd",name:"قدّرها",art:"camel",tag:"سؤال جوابه رقم، وكل ما قربت أكثر أخذت نقاط أكثر",data:D,noAll:["qmath"],cap:1,
+  n:[10,[5,8,10,15,20]],dur:[30,[15,30,45,60]],
+  rules:`<ol><li>يطلع سؤال جوابه رقم: سنة، طول، مسافة، عدد.</li><li>كل واحد يكتب تقديره. وفي الفرق تتشاورون، والقائد يرسل، ويتبدل كل سؤال.</li><li>بالضبط له <b>5</b> نقاط، وكل ما بعدت تنقص لين صفر.</li><li>الأقرب من الكل ياخذ <b>+1</b> زيادة 👑</li></ol>`,
+  prep(H,R){const q=D.q[R.pick("q",Rounds.pool(H))];H.qq={q:q[2],u:q[4]||"",c:q[0],k:kind(q)};R.S.x=+q[3]},
+  valid:(H,p,v)=>typeof v==="number"&&isFinite(v)&&Math.abs(v)<1e15?v:undefined,
+  score(H,R,a){
+    const x=R.S.x,l=H.inr.filter(p=>a[p]!==undefined).map(p=>({p,v:a[p],d:Math.abs(a[p]-x)})).sort((m,n)=>m.d-n.d),p={};
+    l.forEach(r=>{r.s=tier(r.d,x,H.qq.k)});if(l.length>1&&l[0].s&&l[0].d<l[1].d){l[0].s++;l[0].b=1}
+    l.forEach(r=>{p[r.p]=r.s;if(r.d===0)H.stat[r.p]=(H.stat[r.p]||0)+1});H.inr.forEach(q=>{if(!(q in p))p[q]=0});
+    H.miss={};H.inr.forEach(q=>{if(a[q]===undefined)H.miss[q]=1});H.rv={x,l};return{p}},
+  q:(s,R)=>`<div class="qq ${Rounds.isGold(s)?"g2":""}">${Rounds.isGold(s)?`<span class="x2">سؤال الذهب ×2</span>`:""}<span>${R.esc(s.qq.q)}</span>${s.qq.u&&s.qq.k!=="y"?`<small>الوحدة: ${R.esc(s.qq.u)}</small>`:""}</div>`,
+  in:(s,R,o)=>o.can?`<form class="card" data-auto="1"><label for="inA" style="margin:0">كم تتوقع؟</label><input id="inA" class="nin" data-keep="n${s.key}" inputmode="decimal" maxlength="16" autocomplete="off" enterkeyhint="send" placeholder="0"><p class="pv" id="pv"></p><button class="go" type="submit">ثبّت</button></form>`:R.sent!==undefined?Rounds.bst("dk",`<div class="big out" dir="ltr">${fmt(R.sent)}</div><p>هذا تقديرك</p>`):"",
+  submit(f,R){const v=parse(R.$("inA").value);if(v===null)return R.toast("اكتب رقم");R.submit(v)},
+  result:(s,R,v)=>{const r=s.rv.l.find(x=>x.p===R.me.pid);return`<div class="big out">${v>0?Rounds.plus(v):r||Rounds.teams(s)?"بعيد 😅":"ما جاوبت ⏰"}</div>${r&&r.d===0?"<p>بالضبط! 🎯</p>":r&&r.b?"<p>أنت الأقرب 👑</p>":""}`},
+  rev(s,R){const r=s.rv,df=x=>!x.d?"بالضبط 🎯":s.qq.k==="y"?"فرق "+Rounds.cnt(x.d,["سنة","سنتين","سنين","سنة"]):`الفرق ${fmt(x.d)}`;
+    return`<div class="anb"><small>الجواب</small><b dir="ltr" class="num" style="font-family:Num">${s.qq.k==="y"?r.x:fmt(r.x)}</b><small>${s.qq.k==="y"?"":R.esc(s.qq.u)}</small></div><div class="rows">${r.l.slice(0,12).map(x=>`<div class="rw ${x.s?"y":"n"}"><span>${R.esc(R.nameOf(x.p))}${x.b?" 👑":""}<small>${df(x)}</small></span><b dir="ltr">${s.qq.k==="y"?x.v:fmt(x.v)}</b><em class="${x.s?"":"z"}">+${x.s}</em></div>`).join("")||`<p class="mute mid">محد كتب رقم</p>`}</div><p class="mute mid">${GUIDE[s.qq.k]}، و👑 للأقرب +1</p>`},
+  awards(s,R){const t=Object.entries(s.stat).sort((a,b)=>b[1]-a[1])[0];return[t&&{i:"🎯",t:"جابها بالضبط",n:R.nameOf(t[0]),d:Rounds.cnt(t[1],["مرة وحدة","مرتين","مرات","مرة"])}]},
+  tick(){const i=document.getElementById("inA"),p=document.getElementById("pv");if(i&&p){const v=parse(i.value),t=v!==null&&Math.abs(v)>=1e4?fmt(v):"";if(p.textContent!==t)p.textContent=t}}
+});
+}
+</script>
+</body>
+</html>

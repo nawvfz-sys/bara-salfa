@@ -18,7 +18,7 @@
      الألعاب الفردية: الأول +5، الثاني +3، الثالث +2، وكل من سجّل شي +1 (المتعادلين ياخذون نفس النقاط)
      ألعاب الفرق: الفريق الفايز +3 والتعادل +1 للكل، وأحسن لاعب بالفريق (لو اللعبة تحسب للأفراد) +1 للوحة الأفراد */
 (function(){
-  const NS="party/v1/";
+  const NS=/\.workers\.dev$/.test(location.hostname)?"party/v9/":"party/v1/"; // رابط التجربة له غرفه
   const Q=new URLSearchParams(location.search);
   const BROKERS=Q.get("pbroker")?Q.get("pbroker").split(","):Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
   const GAMES=[
@@ -34,20 +34,29 @@
     {id:"talmiha",i:"💡",n:"كود نيمز",d:"لمّح لفريقك بكلمة",min:4,k:"sh",c:"#f2c14e",t:"#2a1d05"},
     {id:"saar",i:"🏷️",n:"خمّن السعر",d:"الأقرب للسعر يكسب",min:2,k:"pr",c:"#0f4d38",t:"#fff"},
     {id:"laffiq",i:"🤥",n:"لفّقها",d:"لفّق جواب واخدعهم",min:3,k:"lf",c:"#d6225f",t:"#fff"},
-    {id:"sabbaq",i:"⚡",n:"السبّاق",d:"الأسرع ياخذ أكثر",min:2,k:"sq",c:"#a3e635",t:"#1a2407"},
+    {id:"sabbaq",i:"⚡",n:"أسرع إجابة",d:"الأسرع ياخذ أكثر",min:2,k:"sq",c:"#a3e635",t:"#1a2407"},
     {id:"kilma",i:"📝",n:"كلمة وحدة",d:"لمّح بكلمة محد كتبها",min:3,k:"kw",c:"#f4a261",t:"#2b1a06"},
+    {id:"mazad",i:"🔨",n:"مزاد الكلمات",d:"زاود عن خويك",min:2,k:"mz",c:"#173a8a",t:"#fff"},
+    {id:"talmih",i:"🔦",n:"التلميحات",d:"اعرفه من أول تلميح",min:2,k:"tl",c:"#2f8fe2",t:"#071a2c"},
+    {id:"jawib",i:"🔮",n:"جاوب عنه",d:"تعرف خويك زين؟",min:3,k:"jw",c:"#e0348b",t:"#fff"},
+    {id:"qaddir",i:"📏",n:"قدّرها",d:"الأقرب ياخذ أكثر",min:2,k:"qd",c:"#f7b04a",t:"#2b1503"},
+    {id:"daqqiq",i:"🔎",n:"دقّق",d:"احفظ الصورة وجاوب",min:2,k:"dq",c:"#5b2fb8",t:"#fff"},
     {id:"darb",i:"🐝",n:"خلية الحروف",d:"وصّلوا دربكم حرف حرف",min:2,k:"db",c:"#4338ca",t:"#fff"},
   ];
   const byId=id=>GAMES.find(g=>g.id===id);
-  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb"];
+  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad"];
+  // ألعاب فيها الطورين: كل واحد لحاله أو فريقين (shared/rounds.js)
+  const BOTH=["sabbaq","kilma","jawib","qaddir","talmih","daqqiq"],vsNow=(id,G)=>BOTH.includes(id)&&!!G.set&&G.set.mode==="teams";
   const SOLO_PTS=[5,3,2];
 
   /* نتيجة اللعبة من حالة مضيفها: {kind:"solo",s:{pid:نقاط}} أو {kind:"team",t:[أ,ب],star:{pid:نقاط}} */
   function resultOf(id,G){
     if(!G||!G.players)return null;
     const obj=o=>{const r={};for(const k in o||{})if(typeof o[k]==="number")r[k]=o[k];return r};
+    if(id==="mazad"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(G.ps)};
+    if(BOTH.includes(id))return{kind:"solo",s:obj(G.scores)};
     switch(id){
-      case"bara":case"tabiqhum":case"saar":case"laffiq":case"sabbaq":case"kilma":return{kind:"solo",s:obj(G.scores)};
+      case"bara":case"tabiqhum":case"saar":case"laffiq":return{kind:"solo",s:obj(G.scores)};
             case"qool":case"wala":return{kind:"team",t:[+(G.scores||[])[0]||0,+(G.scores||[])[1]||0]};
       case"talmiha":return{kind:"team",t:[+(G.wins||[])[0]||0,+(G.wins||[])[1]||0]};
       case"sitmiya":return{kind:"team",t:[+(G.scores||{})[0]||0,+(G.scores||{})[1]||0]};
@@ -76,7 +85,7 @@
     const ph=G.phase;
     switch(id){
       case"bara":return ph==="lobby"||ph==="reveal";
-      case"tabiqhum":case"saar":case"laffiq":case"sabbaq":case"kilma":case"darb":return ph==="lobby"||ph==="done";
+      case"tabiqhum":case"saar":case"laffiq":case"darb":case"mazad":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
       case"talmiha":return ph!=="play";
       case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
       case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}
@@ -308,7 +317,7 @@
     fix(G,id){
       try{
         if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();const L=H.league;if(!L||!L.on||!L.locked)return;
-        const teamGame=TEAM_GAMES.includes(id)||id==="top10"&&G.set&&G.set.teams;
+        const teamGame=TEAM_GAMES.includes(id)||vsNow(id,G)||id==="top10"&&G.set&&G.set.teams;
         if(teamGame&&G.players){
           if(G.set&&G.set.teams>2)G.set.teams=2;
           G.players.forEach(x=>{if(x.team===-1&&(id==="top10"||id==="jaras"||id==="sitmiya"))return;const t=L.teams[x.pid];if(t===0||t===1)x.team=t});
