@@ -56,20 +56,21 @@ form button{flex:none;background:var(--acc);color:#fff}
 @media(prefers-reduced-motion:no-preference){.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(7px)}75%{transform:translateX(-7px)}}.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.94);opacity:.3}}}
 @media(prefers-reduced-motion:reduce){.pic img{transition:none}}
 </style>
-<link rel="stylesheet" href="../shared/fx.css">
-<script src="../shared/fx.js"></script>
+<!-- ?v= بصمة الملف: غيّرها مع أي تعديل في الملف، عشان الجوال ما يخلط ملف قديم محفوظ مع صفحة جديدة -->
+<link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<script src="../shared/fx.js?v=5140c44b"></script>
 </head>
 <body>
 <main id="app"><div id="body"><p class="c mute dots">جاري التحميل</p></div>
 <form id="gf" hidden autocomplete="off"><div class="row"><input id="gi" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="وش الصورة؟" placeholder="وش الصورة؟"><button type="submit">جاوب</button></div><p class="msg" id="gm" role="status"></p></form>
 <form id="pf" hidden autocomplete="off"><div class="row"><input id="pi" inputmode="decimal" maxlength="12" autocomplete="off" enterkeyhint="send" aria-label="كم السعر بالريال؟" placeholder="كم ريال؟"><button type="submit">ثبّت</button></div><p class="msg" id="pm" role="status"></p></form></main>
-<script src="../1v1/mqtt.min.js"></script>
+<script src="../1v1/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js"></script>
-<script src="../shared/match.js"></script>
-<script src="../shared/duel.js"></script>
-<script src="../shared/chat.js"></script>
-<script src="data.js"></script>
+<script src="../rooms/client.js?v=2f6364dc"></script>
+<script src="../shared/match.js?v=26b05ee1"></script>
+<script src="../shared/duel.js?v=82904c82"></script>
+<script src="../shared/chat.js?v=14ce5149"></script>
+<script src="data.js?v=95f248b4"></script>
 <script>
 /* جولات 1v1 السريعة. ما تنفتح إلا من صفحة التحدي (1v1/)، عن طريق shared/duel.js.
    الجولات: 0 أسئلة بخيارات | 1 صورة مقرّبة | 2 خمّن السعر
