@@ -1,4 +1,5 @@
 /* طابق أو اختلف: «ثلاثة بصف». مكينة حظ: كل لاعب بكرة، والتطابق يوقف بصف وتطيح العملات */
+:root{--ol:#1d1a16}
 :root{--hc:#7a1160;color-scheme:light;--bg:#ff6b1a;--card:#fff;--ink:#3b0d3f;--mute:#6e4674;--red:#e0115f;--line:#3b0d3f;--soft:#ffe9c2;--gold:#ffd21f;--mach:#3b0d3f}
 body{background:var(--bg);color:#3b0d3f}
 body::before{opacity:1;-webkit-mask-image:none;mask-image:none;background:repeating-conic-gradient(from 0deg at 50% 18%,#ff7d26 0 9deg,#ff6412 9deg 18deg)}

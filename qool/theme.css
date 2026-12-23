@@ -1,4 +1,5 @@
 /* قول بس لا تقول: «على الهواء». شاشة مذيع بيضا، شريط رقابة على الممنوع، ولوحة حمرا بالوقت */
+:root{--ol:#1d1a16}
 :root{--hc:#0f7a72;--go:var(--gold);--got:#062425;--gof:var(--ui);--gow:800;color-scheme:light;--bg:#0b3b3c;--card:#f4fbf3;--ink:#0b2627;--mute:#3f6163;--acc:#e31b23;--ok:#138a4b;--line:#062425;--soft:#d5ebe2;--gold:#ffc93c;--t0:#d8342b;--t1:#2563c9;--ui:Alexandria,Tajawal,sans-serif}
 body{background:var(--bg);color:#fff;font-family:var(--ui);font-size:16px;line-height:1.7}
 body::before{opacity:1;-webkit-mask-image:none;mask-image:none;background:radial-gradient(70% 45% at 50% 0,#1c6d68,transparent),repeating-linear-gradient(90deg,#0000 0 46px,#0002 46px 50px)}

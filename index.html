@@ -85,6 +85,7 @@ h1 span{display:inline-block}
 .jam .kod,.jam .st{position:relative;height:clamp(42px,12vw,52px)}
 .jam .kod{display:grid;align-content:center;padding:0 clamp(12px,3.6vw,18px);border-radius:13px;background:linear-gradient(180deg,#fff,#ffd1ea);color:#7a0f3d;box-shadow:0 5px 0 #b0467f;font:400 clamp(17px,4.8vw,20px)/1 Lalezar,sans-serif;transform:rotate(-3deg)}
 .jam .kod small{display:block;font:800 11.5px/1.2 Tajawal,sans-serif}
+.jam .bara{--c:#ffc93c}.jam .top10{--c:#24c2a8}.jam .mafia{--c:#1d1724}.jam .jaras{--c:#4b7bff}
 .jam .st{display:grid;place-items:center;border-radius:14px;background:var(--c);border:2.5px solid #f7efe2;overflow:hidden}
 .jam .st svg{width:82%;height:auto}
 .jam .do{display:grid;grid-template-columns:1fr 1.12fr;gap:10px;max-width:470px;margin:0 auto}
@@ -154,7 +155,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 .pay .kofi{--c:#29abe0;--t:#fff}
 .pay .pp{--c:#ffc439;--t:#142c8e}
 </style>
-<link rel="stylesheet" href="shared/cards.css?v=55926ac5">
+<link rel="stylesheet" href="shared/cards.css?v=4008fd60">
 <script src="shared/fx.js?v=47b15b3b"></script>
 </head>
 <body>
@@ -174,7 +175,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 <section class="jam" id="jam" aria-labelledby="jamT">
   <h2 id="jamT"><b>الجَمعة</b> سهرتكم كلها بكود واحد</h2>
   <p>تدخلون مرة وحدة، والمضيف ينقلكم كلكم من لعبة للعبة بدون أكواد جديدة.</p>
-  <div class="way" aria-hidden="true"><span class="kod"><small>كود</small>واحد</span><span class="st bara"></span><span class="st top10"></span><span class="st mafia"></span><span class="st jaras"></span></div>
+  <div class="way" aria-hidden="true"><span class="kod"><small>كود</small>واحد</span><span class="st bara"><svg viewBox="0 0 220 150" aria-hidden="true" style="color:#1d1a16"><g stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M20 20h120a14 14 0 0 1 14 14v50a14 14 0 0 1-14 14H70l-26 22 4-22H20A14 14 0 0 1 6 84V34a14 14 0 0 1 14-14z" fill="#fff"/><path d="M150 58h50a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-8l3 18-22-18h-23a12 12 0 0 1-12-12V70a12 12 0 0 1 12-12z" fill="#e2462f"/></g><g fill="#1d1a16"><circle cx="50" cy="59" r="8"/><circle cx="80" cy="59" r="8"/><circle cx="110" cy="59" r="8"/></g><text x="176" y="106" font-family="Lalezar,sans-serif" font-size="46" text-anchor="middle" fill="#fff">؟</text></svg></span><span class="st top10"><svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#14201e" stroke-width="6" stroke-linejoin="round"><rect x="20" y="78" width="50" height="62" rx="8" fill="#fff"/><rect x="85" y="30" width="50" height="110" rx="8" fill="#ff5a36"/><rect x="150" y="56" width="50" height="84" rx="8" fill="#ffc93c"/></g><g font-family="Lalezar,sans-serif" font-size="38" text-anchor="middle" fill="#14201e"><text x="45" y="124">3</text><text x="110" y="100" fill="#fff">1</text><text x="175" y="114">2</text></g><path d="M96 20l14-14 14 14" fill="none" stroke="#14201e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="st mafia"><svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="112" rx="92" ry="20" fill="#e0313f"/><path d="M42 110c6-34 14-62 26-72 10-8 22 2 32 2s22-10 32-2c12 10 20 38 26 72z" fill="#0b090e" stroke="#f6efe4" stroke-width="4"/><path d="M48 96c34 8 70 8 104 0l4 12c-38 9-74 9-112 0z" fill="#e0313f"/><circle cx="160" cy="34" r="16" fill="#f2c14e"/><circle cx="168" cy="28" r="14" fill="#1d1724"/></svg></span><span class="st jaras"><svg viewBox="0 0 220 170" aria-hidden="true"><g stroke="#121a33" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 70c-12-6-18-18-14-30M192 70c12-6 18-18 14-30" fill="none" stroke="#fff"/><rect x="34" y="132" width="152" height="26" rx="10" fill="#ffc93c"/><path d="M52 132c0-52 22-86 58-86s58 34 58 86z" fill="#ff4d3d"/><rect x="98" y="28" width="24" height="20" rx="6" fill="#fff"/><path d="M78 100c2-18 10-30 22-36" fill="none" stroke="#fff" stroke-width="7"/></g></svg></span></div>
   <div class="do"><a class="mk" id="jamGo" href="party/#new">سوّ جَمعة</a>
   <form id="jamF"><input id="jamC" inputmode="numeric" maxlength="5" autocomplete="off" dir="ltr" aria-label="كود الجَمعة" placeholder="عندك كود؟" required><button type="submit">ادخل</button></form></div>
 </section>
@@ -203,9 +204,9 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
     <div><h2>دقّق</h2><p>احفظ الصورة بكل تفاصيلها قبل تختفي، وجاوب 3 أسئلة عنها.</p><div class="meta"><b>فردي أو فريقين</b><b>جديد</b></div></div>
     <img class="art" src="shared/game-art/octopus.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async">
   </a>
-  <a class="g laffiq" href="laffiq/" data-k="lf">
-    <div><h2>لفّقها</h2><p>معلومة غريبة ناقصة كلمة. لفّق جواب يصدقونه، واكشف كذباتهم.</p><div class="meta"><b>3 لاعبين وأكثر</b><b>جديد</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#3a0a20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 38h150a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16H92l-30 26 4-26H28a16 16 0 0 1-16-16V54a16 16 0 0 1 16-16z" fill="#fff"/><path d="M42 92h52" stroke="#d6225f" stroke-dasharray="1 14" stroke-width="8"/><path d="M194 74c16 0 22 7 22 13s-8 11-22 11" fill="#ffb3c9"/></g><g transform="rotate(-10 128 66)"><rect x="78" y="46" width="94" height="38" rx="8" fill="none" stroke="#d6225f" stroke-width="6"/><text x="125" y="75" font-family="Lalezar,sans-serif" font-size="29" text-anchor="middle" fill="#d6225f">صدق!</text></g></svg>
+  <a class="g gx laffiq" href="laffiq/" data-k="lf">
+    <img class="sc" src="shared/card-art/laffiq.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"><span class="nw">جديد</span>
+    <div class="tx"><h2>لفّقها</h2><p>لفّق جواب يصدقونه، واكشف كذبهم</p><span class="md">3 لاعبين وأكثر</span></div>
   </a>
   <a class="g gx sabbaq" href="sabbaq/" data-k="sq">
     <img class="sc" src="sabbaq/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"><span class="nw">جديد</span>
@@ -215,57 +216,57 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
     <div><h2>كلمة وحدة</h2><p>لمّحوا له بكلمة وحدة، واللي يتشابهون تنحذف كلمتهم.</p><div class="meta"><b>كلكم فريق أو فريقين</b><b>جديد</b></div></div>
     <img class="art" src="shared/game-art/hedgehog.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async">
   </a>
-  <a class="g darb" href="darb/" data-k="db">
-    <div><h2>خلية الحروف</h2><p>كل حرف سؤال جوابه يبدأ فيه. وصّلوا دربكم قبل الفريق الثاني.</p><div class="meta"><b>فريقين</b><b>جديد</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#141a4a" stroke-width="6" stroke-linejoin="round"><path d="M48 13l31 17.5v35l-31 17.5-31-17.5v-35z" fill="#e2462f"/><text x="48" y="61" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="#fff">د</text><path d="M110 13l31 17.5v35l-31 17.5-31-17.5v-35z" fill="#fff8dc"/><text x="110" y="61" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="#141a4a">ر</text><path d="M172 13l31 17.5v35l-31 17.5-31-17.5v-35z" fill="#e2462f"/><text x="172" y="61" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="#fff">ب</text><path d="M79 67l31 17.5v35l-31 17.5-31-17.5v-35z" fill="#0891b2"/><text x="79" y="115" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="#fff">ح</text><path d="M141 67l31 17.5v35l-31 17.5-31-17.5v-35z" fill="#facc15"/><text x="141" y="115" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="#141a4a">؟</text></g></svg>
+  <a class="g gx darb" href="darb/" data-k="db">
+    <img class="sc" src="shared/card-art/darb.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"><span class="nw">جديد</span>
+    <div class="tx"><h2>خلية الحروف</h2><p>كل حرف سؤال، وصّلوا دربكم قبلهم</p><span class="md">فريقين</span></div>
   </a>
-  <a class="g bara" href="bara/" data-k="bs">
-    <div><h2>الدخيل</h2><p>الكل يعرف السالفة إلا واحد. اكشفوه قبل يعرفها.</p><div class="meta"><b>3 لاعبين وأكثر</b><b>جوال واحد يكفي</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true" style="color:#1d1a16"><g stroke="currentColor" stroke-width="6" stroke-linejoin="round"><path d="M20 20h120a14 14 0 0 1 14 14v50a14 14 0 0 1-14 14H70l-26 22 4-22H20A14 14 0 0 1 6 84V34a14 14 0 0 1 14-14z" fill="#fff"/><path d="M150 58h50a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-8l3 18-22-18h-23a12 12 0 0 1-12-12V70a12 12 0 0 1 12-12z" fill="#e2462f"/></g><g fill="#1d1a16"><circle cx="50" cy="59" r="8"/><circle cx="80" cy="59" r="8"/><circle cx="110" cy="59" r="8"/></g><text x="176" y="106" font-family="Lalezar,sans-serif" font-size="46" text-anchor="middle" fill="#fff">؟</text></svg>
+  <a class="g gx bara" href="bara/" data-k="bs">
+    <img class="sc" src="shared/card-art/bara.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+    <div class="tx"><h2>الدخيل</h2><p>كلكم تعرفون السالفة إلا واحد. اكشفوه</p><span class="md">3 لاعبين وأكثر</span></div>
   </a>
-  <a class="g top10" href="top10/" data-k="t10">
-    <div><h2>توب 10</h2><p>خمّنوا القائمة. كل ما كانت الإجابة أصعب، نقاطها أكثر.</p><div class="meta"><b>فرق أو فردي</b><b>جوالات أو شاشة وحدة</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#14201e" stroke-width="6" stroke-linejoin="round"><rect x="20" y="78" width="50" height="62" rx="8" fill="#fff"/><rect x="85" y="30" width="50" height="110" rx="8" fill="#ff5a36"/><rect x="150" y="56" width="50" height="84" rx="8" fill="#ffc93c"/></g><g font-family="Lalezar,sans-serif" font-size="38" text-anchor="middle" fill="#14201e"><text x="45" y="124">3</text><text x="110" y="100" fill="#fff">1</text><text x="175" y="114">2</text></g><path d="M96 20l14-14 14 14" fill="none" stroke="#14201e" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <a class="g gx top10" href="top10/" data-k="t10">
+    <img class="sc" src="shared/card-art/top10.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+    <div class="tx"><h2>توب 10</h2><p>خمّنوا القائمة، والأصعب نقاطه أكثر</p><span class="md">فرق أو فردي</span></div>
   </a>
-  <a class="g mafia" href="mafia/" data-k="mf">
-    <div><h2>المافيا</h2><p>الليل يمر بالجوالات، والنقاش بصوت عالي. مين القاتل؟</p><div class="meta"><b>5 لاعبين وأكثر</b><b>جوال واحد يكفي</b></div></div>
-    <svg class="art" viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="112" rx="92" ry="20" fill="#e0313f"/><path d="M42 110c6-34 14-62 26-72 10-8 22 2 32 2s22-10 32-2c12 10 20 38 26 72z" fill="#0b090e" stroke="#f6efe4" stroke-width="4"/><path d="M48 96c34 8 70 8 104 0l4 12c-38 9-74 9-112 0z" fill="#e0313f"/><circle cx="160" cy="34" r="16" fill="#f2c14e"/><circle cx="168" cy="28" r="14" fill="#1d1724"/></svg>
+  <a class="g gx mafia" href="mafia/" data-k="mf">
+    <img class="sc" src="shared/card-art/mafia.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+    <div class="tx"><h2>المافيا</h2><p>الليل يمر بالجوالات. مين القاتل؟</p><span class="md">5 لاعبين وأكثر</span></div>
   </a>
-  <a class="g qool" href="qool/" data-k="qb">
-    <div><h2>قول بس لا تقول</h2><p>وصّف الكلمة لفريقك بدون الكلمات الممنوعة، والوقت يجري.</p><div class="meta"><b>4 لاعبين وأكثر</b><b>جوال واحد يكفي</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#1a1433" stroke-width="6" stroke-linejoin="round"><path d="M18 22h120a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H70l-28 24v-24H18A14 14 0 0 1 4 88V36a14 14 0 0 1 14-14z" fill="#fff"/><circle cx="160" cy="92" r="48" fill="#ff4d6d"/></g><path d="M126 92h68" stroke="#fff" stroke-width="12" stroke-linecap="round"/><g fill="#1a1433"><circle cx="46" cy="62" r="8"/><circle cx="78" cy="62" r="8"/><circle cx="110" cy="62" r="8"/></g></svg>
+  <a class="g gx qool" href="qool/" data-k="qb">
+    <img class="sc" src="shared/card-art/qool.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+    <div class="tx"><h2>قول بس لا تقول</h2><p>وصّف الكلمة بدون الممنوع</p><span class="md">4 لاعبين وأكثر</span></div>
   </a>
-  <a class="g wala" href="wala/" data-k="wk">
-    <div><h2>مثّلها</h2><p>مثّل اللي على جوالك وفريقك يخمّن، بس ولا كلمة!</p><div class="meta"><b>4 لاعبين وأكثر</b><b>جوال واحد يكفي</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="92" cy="78" r="58" fill="#fff"/><path d="M62 66q8-8 16 0M106 66q8-8 16 0" fill="none"/><path d="M70 104h44" fill="none"/><rect x="83" y="76" width="18" height="52" rx="9" fill="#ffc93c"/><rect x="150" y="18" width="62" height="46" rx="12" fill="#d7263d"/><path d="M164 32l34 18M198 32l-34 18" stroke="#fff"/></g></svg>
+  <a class="g gx wala" href="wala/" data-k="wk">
+    <img class="sc" src="shared/card-art/wala.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+    <div class="tx"><h2>مثّلها</h2><p>مثّل وفريقك يخمّن، بس ولا كلمة!</p><span class="md">4 لاعبين وأكثر</span></div>
   </a>
-  <a class="g sitmiya" href="sitmiya/" data-k="b6">
-    <div><h2>سؤال وجواب</h2><p>لوحة فئات، وكل سؤال بـ200 أو 400 أو 600. اختاروا وجاوبوا بالدور.</p><div class="meta"><b>فريقين وأكثر</b><b>شاشة وحدة</b></div></div>
-    <svg class="art" viewBox="0 0 220 170" aria-hidden="true"><g stroke="#0d2433" stroke-width="6" stroke-linejoin="round"><rect x="62" y="10" width="126" height="46" rx="12" fill="#fff" transform="rotate(-4 125 33)"/><rect x="28" y="62" width="142" height="46" rx="12" fill="#ffc93c"/><rect x="50" y="114" width="150" height="46" rx="12" fill="#ff8a3d" transform="rotate(3 125 137)"/></g><g font-family="Lalezar,sans-serif" font-size="37" text-anchor="middle" fill="#0d2433"><text x="125" y="46" transform="rotate(-4 125 33)">200</text><text x="99" y="98">400</text><text x="125" y="150" transform="rotate(3 125 137)">600</text></g></svg>
+  <a class="g gx sitmiya" href="sitmiya/" data-k="b6">
+    <img class="sc" src="shared/card-art/sitmiya.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+    <div class="tx"><h2>سؤال وجواب</h2><p>اختاروا الفئة والنقاط، وجاوبوا بالدور</p><span class="md">فريقين وأكثر</span></div>
   </a>
-  <a class="g jaras" href="jaras/" data-k="jr">
-    <div><h2>الجرس</h2><p>أسئلة ورا بعض من الفئات اللي تختارونها. أسرع واحد يضرب الجرس يجاوب.</p><div class="meta"><b>فريقين وأكثر</b><b>جوالات أو شاشة وحدة</b></div></div>
-    <svg class="art" viewBox="0 0 220 170" aria-hidden="true"><g stroke="#121a33" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 70c-12-6-18-18-14-30M192 70c12-6 18-18 14-30" fill="none" stroke="#fff"/><rect x="34" y="132" width="152" height="26" rx="10" fill="#ffc93c"/><path d="M52 132c0-52 22-86 58-86s58 34 58 86z" fill="#ff4d3d"/><rect x="98" y="28" width="24" height="20" rx="6" fill="#fff"/><path d="M78 100c2-18 10-30 22-36" fill="none" stroke="#fff" stroke-width="7"/></g></svg>
+  <a class="g gx jaras" href="jaras/" data-k="jr">
+    <img class="sc" src="shared/card-art/jaras.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+    <div class="tx"><h2>الجرس</h2><p>أسرع واحد يضرب الجرس يجاوب</p><span class="md">فريقين وأكثر</span></div>
   </a>
-  <a class="g mawja" href="tabiqhum/" data-k="mw">
-    <div><h2>طابق أو اختلف</h2><p>سؤال واحد، وكل واحد يكتب جوابه بالسر. مرة تطابقهم ومرة تختلف عنهم، فردي أو فرق.</p><div class="meta"><b>3 لاعبين وأكثر</b><b>فردي أو فرق</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#10231a" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M10 112c20-26 40-26 60 0s40 26 60 0 40-26 60 0" fill="none" stroke="#fff" stroke-width="9"/><rect x="22" y="20" width="62" height="46" rx="12" fill="#fff"/><rect x="136" y="20" width="62" height="46" rx="12" fill="#ff4d6d"/><path d="M42 66l-6 14 18-14M178 66l6 14-18-14"/></g><g font-family="Lalezar,sans-serif" font-size="30" text-anchor="middle"><text x="53" y="54" fill="#10231a">تمر</text><text x="167" y="54" fill="#fff">تمر</text></g><text x="110" y="56" font-family="Lalezar,sans-serif" font-size="40" text-anchor="middle" fill="#10231a">=</text></svg>
+  <a class="g gx mawja" href="tabiqhum/" data-k="mw">
+    <img class="sc" src="shared/card-art/tabiqhum.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+    <div class="tx"><h2>طابق أو اختلف</h2><p>مرة جاوب مثلهم، ومرة عكسهم</p><span class="md">فردي أو فرق</span></div>
   </a>
-  <a class="g ghadr" href="ghadr/" data-k="lg">
-    <div><h2>ليلة الغدر</h2><p>بينكم خونة يجنّدون بالسر. دوّروا الدليل واكشفوهم قبل يكثرون.</p><div class="meta"><b>5 لاعبين وأكثر</b><b>جوال واحد يكفي</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2a0a16" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="168" cy="36" r="20" fill="#fff3e6"/><circle cx="178" cy="29" r="17" fill="#7a1f3d" stroke="none"/><path d="M30 128c0-34 18-58 44-58s44 24 44 58z" fill="#fff3e6"/><circle cx="74" cy="52" r="22" fill="#fff3e6"/><path d="M128 128c0-30 14-50 34-50s34 20 34 50z" fill="#2a0a16"/><circle cx="162" cy="62" r="17" fill="#2a0a16"/><path d="M150 60h24" stroke="#ffc93c" stroke-width="5"/></g><path d="M100 96l16-30 6 4-14 30z" fill="#ffc93c" stroke="#2a0a16" stroke-width="4" stroke-linejoin="round"/></svg>
+  <a class="g gx ghadr" href="ghadr/" data-k="lg">
+    <img class="sc" src="shared/card-art/ghadr.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+    <div class="tx"><h2>ليلة الغدر</h2><p>بينكم خونة. اكشفوهم قبل يكثرون</p><span class="md">5 لاعبين وأكثر</span></div>
   </a>
-  <a class="g talmiha" href="talmiha/" data-k="sh">
-    <div><h2>كود نيمز</h2><p>فريقين، وقائد كل فريق يلمّح بكلمة وحدة عشان فريقه يلقى كلماته.</p><div class="meta"><b>4 لاعبين وأكثر</b><b>كل واحد بجواله</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2a1d05" stroke-width="6" stroke-linejoin="round"><rect x="14" y="62" width="58" height="38" rx="9" fill="#fff"/><rect x="80" y="62" width="58" height="38" rx="9" fill="#2a1d05"/><rect x="146" y="62" width="58" height="38" rx="9" fill="#fff"/><rect x="14" y="108" width="58" height="34" rx="9" fill="#ff8a3d"/><rect x="80" y="108" width="58" height="34" rx="9" fill="#fff"/><rect x="146" y="108" width="58" height="34" rx="9" fill="#24c2a8"/><path d="M92 8h36a10 10 0 0 1 10 10v18a10 10 0 0 1-10 10h-12l-8 10-4-10h-12a10 10 0 0 1-10-10V18A10 10 0 0 1 92 8z" fill="#fff"/></g><path d="M101 27h18" stroke="#2a1d05" stroke-width="6" stroke-linecap="round"/></svg>
+  <a class="g gx talmiha" href="talmiha/" data-k="sh">
+    <img class="sc" src="shared/card-art/talmiha.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+    <div class="tx"><h2>كود نيمز</h2><p>لمّح لفريقك بكلمة وحدة</p><span class="md">4 لاعبين وأكثر</span></div>
   </a>
-  <a class="g saar" href="saar/" data-k="pr">
-    <div><h2>خمّن السعر</h2><p>منتجات من السوق السعودي، وكل واحد يكتب كم يتوقع سعرها. الأقرب يكسب.</p><div class="meta"><b>لاعبين وأكثر</b><b>أسعار</b></div></div>
-    <svg class="art" viewBox="0 0 240 170" aria-hidden="true"><g stroke="#04140e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M150 56c18-30 48-38 70-24" fill="none" stroke="#fff"/><g transform="rotate(-8 120 92)"><path d="M44 40h104l58 52-58 52H44a14 14 0 0 1-14-14V54a14 14 0 0 1 14-14z" fill="#ffcf3c"/><circle cx="166" cy="92" r="11" fill="#0f4d38"/></g><circle cx="186" cy="130" r="24" fill="#e2462f"/></g><text x="92" y="116" transform="rotate(-8 120 92)" font-family="Lalezar,sans-serif" font-size="58" text-anchor="middle" fill="#04140e">؟؟</text><text x="186" y="140" font-family="Lalezar,sans-serif" font-size="26" text-anchor="middle" fill="#fff">﷼</text></svg>
+  <a class="g gx saar" href="saar/" data-k="pr">
+    <img class="sc" src="shared/card-art/saar.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
+    <div class="tx"><h2>خمّن السعر</h2><p>منتجات من سوقنا، والأقرب يكسب</p><span class="md">لاعبين وأكثر</span></div>
   </a>
-  <a class="g stream" href="stream/">
-    <div><h2>مع الشات</h2><p>للستريمر: افتحها في بثك، والمشاهدين يلعبون من الشات. المزاد وتوب 10 وخمّن السعر والجرس.</p><div class="meta"><b>Twitch وKick</b><b>جديد</b></div></div>
-    <svg class="art" viewBox="0 0 220 170" aria-hidden="true"><g stroke="#04191b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="18" width="132" height="92" rx="14" fill="#fff6e3"/><path d="M70 44l34 20-34 20z" fill="#ff5a4d"/><path d="M60 132h44M82 110v22" fill="none"/><path d="M118 74h76a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-30l-18 18v-18h-28a12 12 0 0 1-12-12V86a12 12 0 0 1 12-12z" fill="#ffc93c"/><path d="M128 97h56M128 116h34" fill="none"/></g></svg>
+  <a class="g gx stream" href="stream/">
+    <img class="sc" src="shared/card-art/stream.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"><span class="nw">جديد</span>
+    <div class="tx"><h2>مع الشات</h2><p>للستريمر: المشاهدين يلعبون من الشات</p><span class="md">Twitch وKick</span></div>
   </a>
 </nav>
 
@@ -309,9 +310,8 @@ d.addEventListener("click",e=>{if(e.target===d)d.close()});
 d.querySelectorAll(".pay a").forEach(a=>a.addEventListener("click",()=>FX.track("support-"+a.dataset.t)))})();
 // روابط الدخيل القديمة (الكود بعد #) تروح للعبة
 if(/^#\d{5}$/.test(location.hash))location.replace("bara/"+location.hash);
-// شريط الجَمعة: رسمات الألعاب من بطاقاتها، والكود يدخّلك على طول، ولو عندك جَمعة شغالة ترجع لها
+// شريط الجَمعة: الكود يدخّلك على طول، ولو عندك جَمعة شغالة ترجع لها
 (()=>{const $=i=>document.getElementById(i),go=$("jamGo"),c=$("jamC");
-document.querySelectorAll("#jam .st").forEach(e=>{const a=document.querySelector("#grid ."+e.classList[1]+" svg.art");a&&e.append(a.cloneNode(true))});
 go.addEventListener("click",()=>FX.track("الرئيسية · سوّ جَمعة"));
 c.oninput=()=>{c.value=c.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");c.setCustomValidity("")};
 $("jamF").onsubmit=e=>{e.preventDefault();if(!/^\d{5}$/.test(c.value)){c.setCustomValidity("الكود 5 أرقام");c.reportValidity();return}FX.track("الرئيسية · دخول جَمعة");location.href="party/#"+c.value};

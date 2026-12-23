@@ -92,11 +92,11 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=96fc5d08">
-<link rel="stylesheet" href="theme.css?v=4e3dd9c0">
+<link rel="stylesheet" href="../shared/look.css?v=76017580">
+<link rel="stylesheet" href="theme.css?v=ac0c53c2">
 <script src="../shared/fx.js?v=47b15b3b"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/look.js?v=f00fc47d" data-g="mafia"></script>
+<script src="../shared/look.js?v=80d86d7f" data-g="mafia"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>المافيا</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -567,7 +567,7 @@ ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<but
 function vOver(){const s=st,w=s.winner,R=s.reveal||{},myT=inGameMe()?team(R[me.pid]):null;
 const title={m:"المافيا فازوا",t:"المواطنين فازوا",j:"المهرج فاز! ضحك عليكم"}[w]||(s.stopped?"الهوست أنهى اللعبة":"انتهت");
 return`${header()}
-${Look.win({t:title,s:myT&&w?myT===w?"مبروك، فزت!":"خسرت هالمرة":"",art:{m:"mafia_win",t:"mdet",j:"mjes"}[w]||"mafia",c:{m:"#a51d28",t:"#24705a",j:"#a86a00"}[w]})}
+${Look.win({t:title,s:myT&&w?myT===w?"مبروك، فزت!":"خسرت هالمرة":"",art:{m:"mafia_win",t:"mjail",j:"mjes"}[w]||"mafia",c:{m:"#a51d28",t:"#24705a",j:"#a86a00"}[w]})}
 ${s.news&&s.phase==="over"&&!s.verdict?`<div class="card news">${newsLines(s.news).map(l=>`<p>${l}</p>`).join("")}</div>`:""}
 <h2>مين كان مين</h2>${playersCard(null,{only:s.inGame,nokick:true,role:p=>R[p]})}
 ${winsCard()}

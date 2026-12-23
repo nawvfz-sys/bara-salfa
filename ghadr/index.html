@@ -93,11 +93,11 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=96fc5d08">
-<link rel="stylesheet" href="theme.css?v=47ec0cac">
+<link rel="stylesheet" href="../shared/look.css?v=76017580">
+<link rel="stylesheet" href="theme.css?v=1e8de262">
 <script src="../shared/fx.js?v=47b15b3b"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/look.js?v=f00fc47d" data-g="ghadr"></script>
+<script src="../shared/look.js?v=80d86d7f" data-g="ghadr"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>ليلة الغدر</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -117,7 +117,7 @@ const ROLES={
   avenger:{n:"المنتقم",t:"t",max:1,d:"إذا مت، بالليل أو بالتصويت، تختار واحد تاخذه معك. فكّر زين قبل لا تختار."},
   folk:{n:"من أهل الديرة",t:"t",max:99,d:"ما عندك قدرة خاصة. ركّز بالأدلة وناقش، وطلّع الخونة بالتصويت."}
 };
-const RART={traitor:"ghadr",chief:"gchief",guard:"gguard",seer:"gseer",avenger:"gavenge",folk:"gfolk"};
+const RART={traitor:"gtraitor",chief:"gchief",guard:"gguard",seer:"gseer",avenger:"gavenge",folk:"gfolk"};
 const ORDER=["traitor","chief","guard","seer","avenger"];
 const TEAM={m:"الخونة",t:"أهل الديرة"};
 const team=r=>ROLES[r]?.t;

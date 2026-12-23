@@ -116,12 +116,13 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 .win{font-family:Lalezar,sans-serif;font-size:clamp(40px,12vw,58px);text-align:center;line-height:1.1;margin:4px 0}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}
  .bell:not(:disabled){animation:ring 1.8s ease-in-out infinite}@keyframes ring{0%,100%{transform:none}8%{transform:rotate(-4deg)}16%{transform:rotate(4deg)}24%{transform:none}}}
+.bell .lk-art{width:58%;margin:0 auto -4px}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=96fc5d08">
+<link rel="stylesheet" href="../shared/look.css?v=76017580">
 <script src="../shared/fx.js?v=47b15b3b"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/look.js?v=f00fc47d" data-g="jaras"></script>
+<script src="../shared/look.js?v=80d86d7f" data-g="jaras"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>الجرس</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -3949,7 +3950,7 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
   if(s.tv)mid=`<div class="msg info">اللي يعرف يرفع يده أو يصارخ باسم فريقه 🔔</div>`;
   else if(mt==null)mid=`<div class="msg info">أنت الحكم. انتظر أحد يضغط الجرس</div>`;
   else if(can&&isHost&&c.pk&&!s.mm)mid=`<div class="msg info">شفت الجواب، فما تقدر تضغط الجرس بهالسؤال</div>`;
-  else if(can)mid=`<button class="bell" id="bBuzz" ${sent?"disabled":""}>${sent?"ضغطت!<small>ننتظر…</small>":"🔔<small>اضغط الجرس</small>"}</button>`;
+  else if(can)mid=`<button class="bell" id="bBuzz" ${sent?"disabled":""}>${sent?"ضغطت!<small>ننتظر…</small>":Look.art("jaras")+"<small>اضغط الجرس</small>"}</button>`;
   else if(c.lock.includes(mt))mid=`<div class="msg no">${duel()?(c.late===mt?"خلص وقتك":"جوابك غلط")+"، والفرصة الحين لخصمك":"فريقك جاوب غلط، الجرس مقفول عليكم"}</div>`;
  }else{
   const b=c.buzz,meB=b.p===me.pid,who=b.p?duel()?esc(nameOf(b.p)):esc(nameOf(b.p))+" ("+esc(TEAMS[b.t].n)+")":esc(tName(b.t));

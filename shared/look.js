@@ -3,8 +3,8 @@
    الحركة كلها زينة: لو ما تحمّلت GSAP أو الجوال على «تقليل الحركة» تطلع الشاشة على شكلها الأخير، والأزرار تنضغط من أول لحظة */
 (function(){
   const me=document.currentScript,GAME=me.dataset.g||"";
-  document.documentElement.classList.add("lk");
-  const BASE=new URL("look-art/",me.src).href,V="2";
+  document.documentElement.classList.add("lk",document.querySelector('link[href*="theme.css"]')?"th":"nt"); // th: لعبة لها ثيم خاص
+  const BASE=new URL("look-art/",me.src).href,V="3";
   const G=window.gsap,calm=matchMedia("(prefers-reduced-motion: reduce)").matches,on=!!G&&!calm;
   const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
   const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -14,9 +14,10 @@
   const src=n=>`${BASE}${n}.webp?v=${V}`;
   const art=(n,c="")=>`<img class="lk-art ${c}" src="${src(n)}" width="560" height="560" alt="" draggable="false">`;
   const say=(n=GAME,c="")=>art(n,"lk-say lk-bob "+c);
-  // ساحة الصفحة الرئيسية. الاسم الطويل يصغر عشان ما ينكسر
+  // ساحة الصفحة الرئيسية: مشهد اللعبة كامل (card-art/<اللعبة>.webp، نفس صورة البطاقة) والاسم فوقه. الاسم الطويل يصغر عشان ما ينكسر
   const hero=(t,o={})=>{const w=Math.max(...t.split(" ").map(x=>x.replace(/[\u064b-\u0652]/g,"").length)),k=w>6?"l":w>5||t.length>11?"m":"";
-    return`<div class="lk-stage lk-hero ${o.cls||""}" ${o.c?`style="--c:${o.c}"`:""}><div class="in"><h1 class="out-t ${k}">${t}</h1>${art(o.art||GAME,"lk-bob")}</div></div>${o.lead?`<p class="lk-lead">${o.lead}</p>`:""}`};
+    const bare=/bare/.test(o.cls||""),pic=bare?art(o.art||GAME,"lk-bob"):`<img class="lk-sc" src="${new URL("card-art/"+(o.art||GAME)+".webp",me.src).href}?v=${V}" width="1200" height="800" alt="" draggable="false">`;
+    return`<div class="lk-stage lk-hero ${bare?"":"sc "}${o.cls||""}" ${o.c?`style="--c:${o.c}"`:""}>${bare?"":pic}<div class="in"><h1 class="out-t ${k}">${t}</h1>${bare?pic:""}</div></div>${o.lead?`<p class="lk-lead">${o.lead}</p>`:""}`};
   // شاشة الفوز: t العنوان، s سطر تحته، c لون، pod الأعمدة
   const win=o=>`<div class="lk-stage lk-win" ${o.c?`style="--c:${o.c}"`:""}>${o.x||""}<div class="in"><h2 class="t out-t">${o.t}</h2>${o.s?`<p class="s">${o.s}</p>`:""}${art(o.art||GAME+"_win","lk-bob")}${o.pod?podium(o.pod):""}</div></div>`;
 

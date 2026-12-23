@@ -1,4 +1,5 @@
 /* مثّلها: «خشبة المسرح». الكلمة تحت البقعة بين ستارتين حمر، والجمهور يصفّق على كل صح */
+:root{--ol:#1d1a16}
 :root{--hc:#a3122a;--go:var(--trim);--got:#3a0a10;--gof:var(--show);color-scheme:dark;--bg:#4a0610;--card:#fff3d9;--ink:#3a0a10;--mute:#7a4a3c;--acc:#c4172c;--line:#3a0a10;--soft:#ffe3ad;--gold:#ffd06a;--ok:#1b7f4b;--t0:#d8342b;--t1:#2563c9;
   --trim:#ffd06a;--red:#c4172c;--red-d:#8a0c1d;--red-dd:#5c0713;--wood:#a2592a;--show:Rakkas,Lalezar,serif;
   --folds:repeating-linear-gradient(90deg,var(--red-d) 0,var(--red) 11px,#dc2f40 18px,var(--red) 25px,var(--red-d) 36px)}
