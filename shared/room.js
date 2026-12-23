@@ -14,6 +14,7 @@
      every(H,R)         (اختياري) كل ربع ثانية عند المضيف. true لو تغيّر شي
      settings(st,R)     أزرار الإعدادات: <button data-cfg="k" data-v="v">
      cfg(H,k,v,R)       (اختياري) بعد تغيير إعداد
+     took(H,R)          (اختياري) هالجوال صار المضيف
      view(st,R)         الشاشة لكل مرحلة غير اللوبي
      click(d,b,R)       ضغطة على زر داخل اللعبة. submit(form,R) إرسال نموذج
    })
@@ -33,12 +34,15 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[
 const uid=()=>Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]).join("");
 const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 // توحيد الكتابة: الهمزات والتاء المربوطة و«ال» والحروف المكررة ما تفرق
-const words=t=>String(t||"").toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+const words=t=>String(t||"").toLowerCase().replace(/ء/g,"").replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
   .replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean);
 const norm=t=>words(t).map(w=>w.length>3&&w.startsWith("ال")?w.slice(2):w).join("").replace(/(.)\1+/g,"$1");
 const lev=(a,b)=>{const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]};
 // نفس الجواب حتى مع غلطة إملائية بسيطة. الأرقام لازم تتطابق
-const same=(a,b)=>{const x=norm(a),y=norm(b);if(!x||!y)return x===y&&String(a).trim()===String(b).trim();if(x===y)return true;if(/\d/.test(x+y)||Math.min(x.length,y.length)<4)return false;return lev(x,y)<=(Math.min(x.length,y.length)>=8?2:1)};
+const near=(a,b)=>{const x=norm(a),y=norm(b);if(!x||!y)return x===y&&String(a).trim()===String(b).trim();if(x===y)return true;if(/\d/.test(x+y)||Math.min(x.length,y.length)<4)return false;return lev(x,y)<=(Math.min(x.length,y.length)>=8?2:1)};
+// نفس الكلمة بين كلمتين كتبهم لاعبين: أشد، لأن «كتاب» و«كباب» أو «نهار» و«بهار» كلمتين مو غلطة. القصيرة نسامح فيها بس بالحروف اللي تتلخبط (ض ظ، ذ ز، ث س)
+const mix=t=>t.replace(/ظ/g,"ض").replace(/ذ/g,"ز").replace(/ث/g,"س");
+const same=(a,b)=>{if(!near(a,b))return false;const x=mix(norm(a)),y=mix(norm(b));return x===y||x[0]===y[0]&&Math.min(x.length,y.length)>=6};
 const seal=(o,k)=>{const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach((c,i)=>s+=String.fromCharCode(c^k.charCodeAt(i%k.length)));return btoa(s)};
 const unseal=(t,k)=>{try{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)^k.charCodeAt(i%k.length);return JSON.parse(new TextDecoder().decode(b))}catch(e){return null}};
 // كم ننتظر المضيف قبل ما ينتقل دوره. باللوبي أطول لأنه غالباً راح يرسل الرابط
@@ -191,7 +195,7 @@ function start(G){
     const i=c.indexOf(me.pid);if(i<0||gone<lim+i*T.step)return;adopt(false)},1000);
   function adopt(handed){const old=st.host,o=L.off;H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;H.hand="";H.seq+=1000;
     R.S=unseal(H.sx||"",H.sid)||{a:{}};R.S.a=R.S.a||{};if(H.end)H.end-=o;if(H.nextAt)H.nextAt-=o;L.off=0;L.hb=Date.now();L.bye=0;hold=0;H.off=(H.off||[]).filter(p=>p!==me.pid&&p!==old);if(!handed&&old!==me.pid)H.off.push(old); // يبقى بمكانه لين يرجع، وما ننتظره
-    H.note={id:uid(),t:`👑 ${nameOf(me.pid)} صار المضيف`};L.note=H.note.id;toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound("good");track("انتقل المضيف");commit()}
+    H.note={id:uid(),t:`👑 ${nameOf(me.pid)} صار المضيف`};L.note=H.note.id;G.took&&G.took(H,R);toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound("good");track("انتقل المضيف");commit()}
   function demote(){isHost=false;H=null;st=null;R.S={a:{}};hold=0;ls.del(K("host"));ls.set(K("last"),{code,host:false,t:Date.now()});L.hb=Date.now();toast("فيه مضيف جديد مسك الغرفة وأنت غايب")}
   // يسلّم الغرفة للاعب محدد. leave: ويطلع هو
   function handTo(p,leave){if(!isHost||!H||!H.players.some(x=>x.pid===p))return false;
@@ -230,6 +234,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
     const a=document.activeElement,k0=a&&app.contains(a)&&a.id?{id:a.id,keep:a.dataset.keep,s:a.selectionStart,e:a.selectionEnd,v:a.value}:null,y=scrollY;
     const k=view+"|"+(st?st.phase+(st.key||"")+st.round:"");app.innerHTML=V[view]();
     app.querySelectorAll("[data-keep]").forEach(i=>{const v=L.drafts[i.dataset.keep];if(v!=null)i.value=v});
+    if(L.arm){const el=[...app.querySelectorAll("button")].find(b=>[b.dataset.h||"",b.dataset.give||"",b.dataset.kick||""].join("|")===L.arm.k);if(el&&Date.now()<L.arm.t)el.textContent=L.arm.w}
     if(k0){const el=$(k0.id);if(el&&el.dataset.keep===k0.keep){if(!k0.keep&&el.value!==k0.v&&k===lastKey)el.value=k0.v;el.focus({preventScroll:true});try{el.setSelectionRange(k0.s,k0.e)}catch(e){}}}
     if(k!==lastKey){window.FX&&FX.change(view,st,lastKey,isHost);lastKey=k;scrollTo(0,0)}else scrollTo(0,y);
     G.after&&view==="room"&&st&&G.after(st,R)}
@@ -251,7 +256,8 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
       if(!n)return;me.name=n;ls.set(K("me"),me);if(k==="create"){newHost(n);enterHost()}else enterPlayer(c);return}
     if(st&&G.submit){G.submit(f,R);const a=document.activeElement;if(a&&a.blur&&!f.isConnected)a.blur()}});
   app.addEventListener("click",e=>{const b=e.target.closest("button,[data-c]");if(!b||b.disabled)return;const d=b.dataset,h=d.h;
-    const sure=t=>{if(d.sure)return true;d.sure=1;b.textContent=t||"متأكد؟ اضغط مرة ثانية";return false};
+    // التأكيد يبقى 5 ثواني حتى لو الشاشة انرسمت من جديد بين الضغطتين
+    const sure=t=>{const k=[h||"",d.give||"",d.kick||""].join("|"),n=Date.now();if(L.arm&&L.arm.k===k&&n<L.arm.t){L.arm=null;return true}L.arm={k,t:n+5000,w:t||"متأكد؟ اضغط مرة ثانية"};b.textContent=L.arm.w;setTimeout(()=>{if(L.arm&&Date.now()>=L.arm.t){L.arm=null;render()}},5050);return false};
     if(h==="home"){disconnect();clearTimeout(L.joinT);st=null;H=null;isHost=false;code=null;return go("home")}
     if(h==="create")return go("create");
     if(h==="join"){code=null;return go("join")}
@@ -293,5 +299,5 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
   window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active});
   return R;
 }
-window.Room={start,norm,same,words,shuffle,rnd};
+window.Room={start,norm,same,near,words,shuffle,rnd};
 })();

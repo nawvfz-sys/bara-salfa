@@ -118,7 +118,7 @@ const BANK=`
 القطط ما تقدر تحس بطعم ____|الحلو|السكر;الحلاوة;حلو;الحلا|الملح;السمك;الماء
 العلماء اكتشفوا إن الأبقار تعطي حليب أكثر إذا سمعت ____|موسيقى هادئة|موسيقى;أغاني;اغاني هادية;موسيقى كلاسيكية|أخبار;صوت المطر;أسماء عيالها
 `.trim().split("\n").map(l=>{const [q,a,alt,f]=l.split("|");return{q,a,alt:alt?alt.split(";"):[],f:f?f.split(";"):[]}});
-const same=Room.same,truthy=(b,t)=>[b.a,...b.alt].some(x=>same(x,t));
+const same=Room.same,truthy=(b,t)=>[b.a,...b.alt].some(x=>Room.near(x,t));
 const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#3a0a20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 38h150a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16H92l-30 26 4-26H28a16 16 0 0 1-16-16V54a16 16 0 0 1 16-16z" fill="#fff"/><path d="M42 92h52" stroke="#d6225f" stroke-dasharray="1 14" stroke-width="8"/><path d="M194 74c16 0 22 7 22 13s-8 11-22 11" fill="#ffb3c9"/></g><g transform="rotate(-10 128 66)"><rect x="78" y="46" width="94" height="38" rx="8" fill="none" stroke="#d6225f" stroke-width="6"/><text x="125" y="75" font-family="Lalezar,sans-serif" font-size="29" text-anchor="middle" fill="#d6225f">صدق!</text></g></svg>`;
 const mult=s=>s.round===s.set.total?2:1;
 let knew="",edit="",mine={k:"",t:""};try{mine=JSON.parse(localStorage.getItem("lf_mine"))||mine}catch(e){}

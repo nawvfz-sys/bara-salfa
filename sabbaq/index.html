@@ -185,17 +185,19 @@ const READ=3500; // نقرأ السؤال قبل تطلع الخيارات
 let my=[];try{my=JSON.parse(localStorage.getItem("sq_mine"))||[]}catch(e){}
 const save=()=>{try{localStorage.setItem("sq_mine",JSON.stringify(my))}catch(e){}};
 const mineOn=H=>H.set.src==="mine";
-const players=H=>H.players.map(x=>x.pid).filter(p=>H.set.hp||p!==H.host);
+// اللي يقدّم (H.pr) يبقى نفسه طول اللعبة. لو انتقلت الغرفة، المضيف الجديد يكمل لعب عادي
+const players=H=>H.players.map(x=>x.pid).filter(p=>p!==H.pr);
 const dbl=s=>s.round===s.total&&s.total>1;
 let shown="",t0=0;
 function ask(H,R){
-  let q;if(mineOn(H)){const f=my.map((_,i)=>i).filter(i=>!R.S.used.includes(i));if(!f.length)return false;const i=f[0];R.S.used.push(i);q=my[i]}
+  let q;if(mineOn(H)){const m=R.S.mine||[],f=m.map((_,i)=>i).filter(i=>!R.S.used.includes(i));if(!f.length)return false;const i=f[0];R.S.used.push(i);q=m[i]}
   else q=BANK[R.pick("q",BANK.map((_,i)=>i))];
   const o=R.shuffle([0,1,2,3]);R.S.ok=o.indexOf(0);H.ok=-1;H.votes=null;H.delta={};H.qq={q:q.q,c:o.map(i=>q.c[i])};R.show("ready");H.go=READ;H.goAt=Date.now()+READ}
 Room.start({
   id:"sabbaq",key:"sq",name:"السبّاق",min:2,max:40,logo,tag:"سؤال وأربع خيارات على كل جوال. الجواب الصح ياخذ نقاط، والأسرع ياخذ أكثر.",
   rules:`<ol><li>يطلع السؤال للكل بنفس اللحظة، وبعده 4 خيارات.</li><li>الصح ياخذ لين <b>1000</b> نقطة، وكل ما تأخرت تنقص لين 500.</li><li>الغلط ما ياخذ شي، وآخر سؤال نقاطه دبل.</li><li>تقدرون تلعبون بأسئلتنا، أو <b>تكتبون أسئلتكم</b> عن الشلة والعايلة وتنحفظ بجوالك.</li></ol>`,
   head:s=>`السؤال ${s.round} من ${s.total}`,
+  took(H){H.my=my.length},
   init(H){H.set={n:10,dur:20,src:"bank",hp:1};H.my=my.length},
   cfg(H,k,v){if(k==="src"){H.set.src=v;H.set.hp=v==="mine"?0:1;H.my=my.length;return true}},
   settings:(s,R)=>`<label>الأسئلة</label>${R.seg("src",[["bank","أسئلة الموقع"],["mine","أسئلتي أنا"]])}
@@ -203,10 +205,11 @@ ${s.set.src==="mine"?`<div data-ed>${editor(R)}</div>`:`<label>عدد الأسئ
 <label>وقت الجواب</label>${R.seg("dur",[[10,"10 ث"],[20,"20 ث"],[30,"30 ث"]])}
 <label>المضيف</label>${R.seg("hp",[[1,"يلعب معهم"],[0,"يقدّم بس"]])}`,
   block:s=>mineLeft(s)||(s.players.length-(s.set.hp?0:1)<2?"المضيف يقدّم بس، فتحتاجون لاعبين اثنين غيره":""),
-  begin(H,R){H.total=mineOn(H)?my.length:H.set.n;H.round=1;H.stat={ok:{},ms:{}};R.S.used=[];ask(H,R)},
+  begin(H,R){H.total=mineOn(H)?my.length:H.set.n;H.round=1;H.stat={ok:{},ms:{}};H.pr=H.set.hp?null:H.host;R.S.used=[];R.S.mine=mineOn(H)?my.slice():null; // مع السر، عشان ما تضيع لو انتقلت الغرفة
+    ask(H,R)},
   swap(H,R){if(!["ready","play"].includes(H.phase))return false;
     if(ask(H,R)===false){R.toast("ما بقى أسئلة ثانية من أسئلتك");return false}
-    if(mineOn(H))H.total=Math.min(H.total,H.round+my.length-R.S.used.length);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
+    if(mineOn(H))H.total=Math.min(H.total,H.round+R.S.mine.length-R.S.used.length);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
   every(H,R){if(H.phase==="ready"&&Date.now()>=H.goAt){R.open("play",H.set.dur,players(H));return true}},
   sub(H,p,v,R){if(H.phase!=="play"||!v||!(v.i>=0&&v.i<4)||H.done[p])return R.S.a[p];
     // الوقت من جوال اللاعب نفسه عشان بطء النت ما يظلمه، وما يصير أقل من المعقول
@@ -218,7 +221,7 @@ ${s.set.src==="mine"?`<div data-ed>${editor(R)}</div>`:`<label>عدد الأسئ
     const r=Object.keys(d).filter(p=>d[p]).sort((x,y)=>a[x].ms-a[y].ms);H.fast=r[0]?{p:r[0],ms:a[r[0]].ms}:null;R.add(d);R.show("reveal")},
   next(H,R){if(H.phase!=="reveal")return;if(H.round>=H.total)return R.show("done");H.round++;if(ask(H,R)===false)R.show("done")},
   view(s,R){
-    const me=R.me.pid,q=`<div class="card q pop">${dbl(s)?'<span class="x2">آخر سؤال، النقاط دبل ×2</span>':""}<div class="big">${R.esc(s.qq.q)}</div></div>`,host=!s.set.hp&&s.host===me;
+    const me=R.me.pid,q=`<div class="card q pop">${dbl(s)?'<span class="x2">آخر سؤال، النقاط دبل ×2</span>':""}<div class="big">${R.esc(s.qq.q)}</div></div>`,host=s.pr===me;
     if(s.phase==="ready")return`${q}<div class="ring pop">👀</div><p class="mid"><b>جهّز إصبعك…</b></p>${R.hostTools()}`;
     if(s.phase==="play"){
       if(shown!==s.key){shown=s.key;t0=performance.now()}

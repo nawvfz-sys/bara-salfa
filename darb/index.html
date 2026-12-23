@@ -203,7 +203,7 @@ const BANK={};{let l="";`
 أول النهار|صباح
 مادة نغسل بها أيدينا|صابون
 نحط فيه الأغراض ونقفل غطاه|صندوق
-نحط فيه الأكل على السفرة|صحن
+نحط فيه الأكل على السفرة|صحن|صحون|صينية
 حشرة تطلع في الليل وتخوف الناس في الحمام|صرصور
 من نكلمه ونثق فيه ونطلع معه|صديق
 #ض
@@ -377,7 +377,7 @@ function round(H,R){H.board=R.shuffle(LET).slice(0,N*N).map(l=>({l,o:null}));H.c
 function ask(H,R,i){const l=H.board[i].l;H.cur={i,l,q:R.pick("q"+l,BANK[l].map((_,k)=>k)),out:[],by:null,bt:null,tries:[]};H.n=(H.n||0)+1;ph(H,R,"ask",H.set.tq)}
 function wrong(H,R,p,t){const c=H.cur;c.tries.push({p,t,b:c.bt});c.out.push(c.bt);
   if(c.out.length>1)return res(H,R,null,null);c.bt=1-c.bt;c.by=null;ph(H,R,"steal",15)}
-function res(H,R,t,p){const c=H.cur;c.w=t;H.last=t;if(t!=null){H.board[c.i].o=t;H.turn=t;c.wp=p;if(p)H.ps[p]=(H.ps[p]||0)+1;H.path=path(H.board,t)}else H.turn=1-H.turn;ph(H,R,"res",0);H.resAt=Date.now()+(t==null?6500:4500)}
+function res(H,R,t,p){const c=H.cur;c.w=t;H.last=t;if(t!=null){H.board[c.i].o=t;H.turn=t;c.wp=p;if(p)H.ps[p]=(H.ps[p]||0)+1;H.path=path(H.board,t)}else H.turn=1-H.turn;ph(H,R,"res",0);H.resAt=Date.now()+(t!=null?4500:c.tries.some(x=>x.t&&!x.ok)?9000:6500)}
 function after(H,R){if(H.path){H.wins[H.last]++;H.cur=null;return ph(H,R,H.wins[H.last]>=H.set.win?"done":"rend")}H.cur=null;ph(H,R,"pick",25)}
 const has=b=>b.o==null;
 Room.start({
@@ -397,7 +397,7 @@ Room.start({
     if(a.k==="pick"&&H.phase==="pick"&&t===H.turn&&H.board[a.i]&&has(H.board[a.i])&&a.n===H.n){ask(H,R,a.i);return true}
     if(a.k==="buzz"&&H.phase==="ask"&&a.n===H.n){c.by=p;c.bt=t;ph(H,R,"buzz",20);return true}
     if(a.k==="ans"&&a.n===H.n&&(H.phase==="buzz"&&p===c.by||H.phase==="steal"&&t===c.bt)){const v=String(a.t||"").trim().slice(0,30),b=qOf(c);if(!v)return;
-      if([b.a,...b.alt].some(x=>Room.same(x,v))){c.tries.push({p,t:v,b:t,ok:1});res(H,R,t,p)}else wrong(H,R,p,v);return true}},
+      if([b.a,...b.alt].some(x=>Room.near(x,v))){c.tries.push({p,t:v,b:t,ok:1});res(H,R,t,p)}else wrong(H,R,p,v);return true}},
   every(H,R){const now=Date.now();
     if(H.phase==="res"&&now>=H.resAt){after(H,R);return true}
     if(!H.end||now<H.end+300)return;
@@ -415,8 +415,8 @@ Room.start({
     if(s.phase==="ask")return`${teams}${qc()}${R.timer()}${t==null?"":`<button class="bz" data-c="buzz">اضغط!</button>`}${R.hostTools()}`;
     if(s.phase==="buzz"||s.phase==="steal"){const m=s.phase==="buzz"?c.by===me:t===c.bt;
       return`${teams}<div class="ban" style="background:${COL[c.bt]}">${s.phase==="buzz"?(m?"جاوب بسرعة!":`🔔 ${nm(c.by)} ضرب الجرس`):m?"الفرصة لفريقك! أول واحد يرسل يحسب":`الفرصة الحين للفريق ${TN[c.bt]}`}</div>${qc()}${R.timer()}${tr}${m?`<form class="card"><input id="inA" data-keep="a${s.n}${s.phase}" maxlength="30" autocomplete="off" enterkeyhint="send" placeholder="يبدأ بحرف ${c.l}" aria-label="جوابك"><button class="go" type="submit">أرسل</button></form>`:`<p class="mute dots mid">ننتظر الجواب</p>`}`}
-    if(s.phase==="res"){const bad=[...c.tries].reverse().find(x=>x.t&&!x.ok);
-      return`${teams}<div class="ban pop" style="background:${c.w==null?"#475569":COL[c.w]}">${c.w==null?"محد عرفها، الخانة باقية":`الخانة للفريق ${TN[c.w]}${c.wp?`، كفو ${nm(c.wp)}`:""}`}</div>${qc(true)}${tr}${bd(false)}${host?`${bad&&c.w==null?`<button class="wide" data-c="right">جواب ${nm(bad.p)} صح، احسبوه</button>`:""}<button class="wide" data-h="next">كمّل</button>`:""}`}
+    if(s.phase==="res"){const bad=c.tries.map((x,i)=>({...x,i})).filter(x=>x.t&&!x.ok);
+      return`${teams}<div class="ban pop" style="background:${c.w==null?"#475569":COL[c.w]}">${c.w==null?"محد عرفها، الخانة باقية":`الخانة للفريق ${TN[c.w]}${c.wp?`، كفو ${nm(c.wp)}`:""}`}</div>${qc(true)}${tr}${host&&c.w==null?bad.map(x=>`<button class="wide" data-c="right" data-i="${x.i}">جواب ${nm(x.p)} «${e(x.t)}» صح، احسبوه</button>`).join(""):""}${bd(false)}${host?`<button class="wide" data-h="next">كمّل</button>`:""}`}
     if(s.phase==="rend")return`${teams}<div class="ban pop" style="background:${COL[s.last]};font-size:26px">الفريق ${TN[s.last]} كمّل دربه! 🎉</div>${bd(false)}${R.next("الجولة الجاية","يبدأ الجولة الجاية")}`;
     const best=Object.entries(s.ps).sort((a,b)=>b[1]-a[1])[0];
     return`<div class="card winner pop" style="background:${COL[s.last]};color:#fff"><p style="margin:0">الفايز</p><div class="big">الفريق ${TN[s.last]}</div><p style="margin:6px 0 0"><bdi dir="ltr">${s.wins[s.last]} - ${s.wins[1-s.last]}</bdi> 🏆</p></div>${bd(false)}${R.awards([best&&{i:"⭐",t:"نجم اللعبة",n:R.nameOf(best[0]),d:`جاب ${best[1]} ${best[1]>2&&best[1]<11?"خانات":"خانة"}`}])}${R.again()}`},
@@ -427,7 +427,7 @@ Room.start({
     if(d.c==="mv"){const x=s.players.find(y=>y.pid===d.team);if(x)R.send({k:"team",p:d.team,t:1-x.team})}
     if(!R.isHost)return;const H=R.H;
     if(d.c==="shuf"){R.shuffle(H.players).forEach((x,i)=>{x.team=i%2});R.commit()}
-    if(d.c==="right"&&H.phase==="res"&&H.cur.w==null){const x=[...H.cur.tries].reverse().find(y=>y.t&&!y.ok);if(x){x.ok=1;H.turn=1-H.turn;res(H,R,x.b,x.p);R.commit()}}},
+    if(d.c==="right"&&H.phase==="res"&&H.cur.w==null){const x=H.cur.tries[+d.i];if(x&&x.t&&!x.ok){x.ok=1;H.turn=1-H.turn;res(H,R,x.b,x.p);R.commit()}}},
   mute:s=>["ask","buzz","steal"].includes(s.phase)?"الشات يفتح بعد الجواب":""
 });
 function board(s,can,R){
