@@ -260,6 +260,7 @@ function checkWin(){
   if(m===0)return"t";if(m>=a.length-m)return"m";return null;
 }
 function endGame(w){
+  window.FX&&FX.track&&FX.track("ليلة الغدر · خلصت",H.code);
   H.winner=w;H.reveal={...H._s.roles};H.revealJ={};for(const p in H._s.joined)H.revealJ[p]=H._s.orig[p];
   H.recWin=w==="m"&&!H.verdict&&H.news&&!H.news.dead.length&&H.inGame.find(p=>H._s.joined[p]===H.night)||null;
   H.inGame.forEach(p=>{const t=team(H._s.roles[p]);if(t===w)H.wins[p]=(H.wins[p]||0)+1});

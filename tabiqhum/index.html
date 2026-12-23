@@ -283,7 +283,7 @@ function pickQ(){
 }
 function startGame(){window.FX&&FX.track&&FX.track("طابق أو اختلف · بدأ اللعب",H.code);H.scores={};H.tscores={};H.round=0;H.gid=uid();L.ansSent={};L.edit={};L.draft={};nextQ()}
 function nextQ(){
-  if(H.round>=H.total){H.phase="done";return commit()}
+  if(H.round>=H.total){window.FX&&FX.track&&FX.track("طابق أو اختلف · خلصت",H.code);H.phase="done";return commit()}
   H.round++;H.q=pickQ();H.rt=H.rmode==="mix"?(rnd(2)?"match":"diff"):H.rmode;resetRound();commit();
 }
 function resetRound(){

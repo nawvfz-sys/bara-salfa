@@ -258,6 +258,7 @@ function checkWin(){
   if(m===0)return"t";if(m>=a.length-m)return"m";return null;
 }
 function endGame(w){
+  window.FX&&FX.track&&FX.track("المافيا · خلصت",H.code);
   H.winner=w;H.reveal={...H._s.roles};
   H.inGame.forEach(p=>{const t=team(H._s.roles[p]);if(t===w)H.wins[p]=(H.wins[p]||0)+1});
 }

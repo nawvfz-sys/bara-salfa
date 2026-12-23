@@ -1295,7 +1295,7 @@ function pickQ(){
 }
 function startGame(){window.FX&&FX.track&&FX.track("خمّن السعر · بدأ اللعب",H.code);H.scores={};H.round=0;nextQ()}
 function nextQ(){
-  if(H.round>=H.total){H.phase="done";return commit()}
+  if(H.round>=H.total){window.FX&&FX.track&&FX.track("خمّن السعر · خلصت",H.code);H.phase="done";return commit()}
   H.round++;H.q=pickQ();resetRound();commit();
 }
 // تغيير السؤال لأنه مكرر: منتج جديد بنفس رقم السؤال. قبل كشف السعر بس، عشان ما أحد يغيّره بعد ما يخسر.
