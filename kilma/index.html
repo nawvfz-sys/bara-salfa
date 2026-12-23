@@ -14,12 +14,12 @@
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=aea66847">
+<link rel="stylesheet" href="../shared/stage.css?v=42b1b558">
 <style>
 :root{--vio:#23834a;--viod:#12562d;--ol:#06290f;--sb:#0c3a1e;--vt:#d3f7df;--rgb:35,131,74}
 /* السبورة: التلميحات أوراق ملصقة، والمكرر تاكله الفرّامة */
 .stg .wd{font:400 clamp(46px,15vw,72px)/1.15 var(--head);overflow-wrap:anywhere}
-.stg.mid{padding:16px 14px 20px}.stg .bulb{width:min(26vw,104px);margin:0 auto}
+.stg.mid{padding:20px 14px 24px}.stg.mid .bgi{object-position:50% 30%}.stg .bulb{width:min(26vw,104px);margin:0 auto}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px 14px;margin:24px 0 16px}
 .n{position:relative;background:#ffe873;color:#1d1a16;border:3px solid #1d1a16;border-radius:5px 5px 24px 5px;padding:20px 10px 12px;text-align:center;box-shadow:0 7px 0 rgba(0,0,0,.35);transform:rotate(-1.8deg);min-height:100px}
 .n::before{content:"";position:absolute;top:-12px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9d92 0 18%,#e0321f 22% 70%,#8f1408);border:2px solid #1d1a16}
@@ -44,13 +44,13 @@
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script src="../shared/room.js?v=e978d958"></script>
 <script src="../shared/rounds.js?v=2bef03fc"></script>
-<script src="../shared/stage.js?v=5139ef0e"></script>
+<script src="../shared/stage.js?v=655ce2b8"></script>
 <script src="words.js?v=ce8d517f"></script>
 <script>
 {
 const WORDS="بحر,قهوة,مطر,مدرسة,قمر,سيارة,مفتاح,نار,ثلج,مرآة,ساعة,طيارة,كتاب,ليل,شمس,باب,كرة,خيمة,جمل,صحراء,نخلة,تمر,عرس,سفر,مطار,جواز,فندق,شاطئ,سمكة,قرش,قارب,جزيرة,كنز,خريطة,قرصان,سيف,درع,قلعة,ملك,تاج,ملعقة,سكين,ثلاجة,فرن,طباخ,مطعم,برجر,بيتزا,رز,كبسة,شاي,سكر,ملح,ليمون,بطيخ,موز,تفاح,عنب,برتقال,جزر,بصل,ثوم,بيض,دجاجة,ديك,بقرة,حليب,جبن,خروف,عيد,هدية,بالون,كيكة,شمعة,عمر,جد,طفل,حضانة,لعبة,دمية,كرتون,سينما,فشار,ممثل,مسرح,أغنية,عود,طبل,مايك,إذاعة,أخبار,جريدة,صورة,كاميرا,سيلفي,جوال,شاحن,رسالة,بريد,طابع,إنترنت,كمبيوتر,فأرة,لوحة,قلم,ممحاة,مسطرة,معلم,اختبار,نجاح,جامعة,تخرج,وظيفة,راتب,بنك,فلوس,محفظة,سوق,سوبرماركت,عربة,تخفيض,ثوب,شماغ,عقال,عباية,نظارة,خاتم,ذهب,ألماس,حذاء,شراب,قبعة,مظلة,برق,رعد,سحاب,قوس قزح,ربيع,وردة,شوك,نحلة,عسل,فراشة,عنكبوت,نملة,ذبابة,بعوضة,ثعبان,عقرب,أسد,نمر,فيل,زرافة,قرد,حصان,ذئب,ثعلب,أرنب,سلحفاة,ضفدع,تمساح,بطريق,دب,باندا,قطة,كلب,فأر,صقر,حمامة,بومة,ببغاء,ديناصور,تنين,وحش,شبح,ساحر,نوم,حلم,كابوس,سرير,وسادة,بطانية,منبه,صباح,فطور,قهوجي,نادي,عضلات,ركض,ماراثون,سباحة,هدف,حارس,حكم,صافرة,ملعب,جمهور,كأس,ميدالية,بطل,شطرنج,بلوت,حظ,نرد,سر,كذبة,ضحكة,دموع,حب,قلب,عقل,ذاكرة,نسيان,خوف,شجاعة,غضب,صبر,صداقة,أخ,جار,بيت,مجلس,كنب,سجادة,نافذة,درج,مصعد,سطح,حديقة,مسبح,شجرة,غابة,جبل,بركان,زلزال,نهر,شلال,جسر,نفق,طريق,إشارة,زحمة,شرطي,مخالفة,لص,سجن,قاضي,محامي,طبيب,إبرة,مستشفى,أسنان,دواء,ممرضة,إسعاف,إطفاء,رائد فضاء,صاروخ,كوكب,نجمة,مريخ,فضائي,روبوت,مصنع,نفط,كهرباء,بطارية,مصباح,ظل,ألوان,رسام,متحف,تمثال,أهرامات,فرعون,مومياء,تاريخ,حرب,سلام,علم,نشيد,وطن,سوشي,نودلز,شوكولاتة,آيسكريم,حلاق,شعر,شنب,عطر,بخور,مسبحة,مسجد,أذان,رمضان,سمبوسة,صيام,حج".split(",").concat(window.KW_MORE);
 const same=Room.same,norm=Room.norm,U=Rounds;
-const Z=Stage({name:"كلمة وحدة",tagl:"لمّح له بكلمة وحدة. واللي يكتبون نفس الكلمة تاكلها الفرّامة!",players:"اللعيبة",ready:n=>`قلمك جاهز يا ${n}`,cd:"m_yellow",bar:"m_yellow",q:"كلمة",solo:"كلنا فريق",cup:"/cup",win:"الأبطال",wins:"أبطال الكلمة"});
+const Z=Stage({name:"كلمة وحدة",tagl:"لمّح له بكلمة وحدة. واللي يكتبون نفس الكلمة تاكلها الفرّامة!",players:"اللعيبة",ready:n=>`قلمك جاهز يا ${n}`,cd:"m_yellow",bar:"m_yellow",q:"كلمة",fem:1,solo:"كلنا فريق",cup:"/cup",win:"الأبطال",wins:"أبطال الكلمة"});
 const tms=H=>U.teams(H),tm=(H,p)=>U.tOf(H,p);
 // فريق اللي يخمّن يلمّحون له، والفريق الثاني (لو فريقين) يحاول يصيد تلميحاتهم
 const mates=H=>H.players.map(x=>x.pid).filter(p=>p!==H.g&&(!tms(H)||tm(H,p)===H.tt));
@@ -123,7 +123,7 @@ Z.bind(Room.start({
       return`${top}${Z.stg(`${Z.img(s.res?"bulb":"shred","bulb")}<p>الكلمة كانت</p><div class="wd gt">${R.esc(s.w)}</div><p><span class="pill">${s.res?"عرفها! 🎉":s.guess?"غلط":"عدّاها"}</span></p>${s.guess?`<p>${nm} قال: ${R.esc(s.guess)}</p>`:""}${T&&s.res?`<p>${U.plus(1)} ${U.TN[s.tt]}</p>`:""}`,"mid")}${clues}
 ${R.isHost&&s.guess&&!s.res?`<button class="wide" data-c="right">جوابه كان صح، احسبوه</button>`:""}${R.next(last?"النتيجة النهائية":"الكلمة الجاية")}${T?U.board(s,R):R.scores()}`}
     const r=good/Math.max(1,s.log.length),best=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0],top1=best(s.stat.dup),gt=best(s.stat.g),fs=best(s.stat.f),times=n=>U.cnt(n,["مرة وحدة","مرتين","مرات","مرة"]);
-    return`${T?Z.ui.finale(s,R):Z.stg(`<p class="t1">عرفتوا</p><div class="big gt gd">${good} من ${s.log.length}</div><p>${r>=.9?"تقرأون أفكار بعض! 🧠":r>=.7?"فريق قوي 💪":r>=.45?"مو بطالين، جولة ثانية؟":"تحتاجون تجلسون مع بعض أكثر 😂"}</p>${Z.img("/cup","cup")}<div class="tw">${s.players.slice(0,4).map(x=>`<div>${Z.mk(s,x.pid)}<p>${R.esc(x.name)}</p></div>`).join("")}</div>`,"fin")+top}${R.awards([gt&&{i:"🎯",t:"أحسن مخمّن",n:R.nameOf(gt[0]),d:"عرف "+plur(gt[1])},fs&&{i:"🎣",t:"أحسن صياد",n:R.nameOf(fs[0]),d:times(fs[1])},top1&&{i:"🗑️",t:"أكثر واحد انحذف تلميحه",n:R.nameOf(top1[0]),d:times(top1[1])}])}${R.again()}${T?U.board(s,R):R.scores("نقاط اللاعبين")}`},
+    return`${T?Z.ui.finale(s,R):Z.stg(`<p class="t1">عرفتوا</p><div class="big gt gd">${good} من ${s.log.length}</div><p>${r>=.9?"تقرأون أفكار بعض! 🧠":r>=.7?"فريق قوي 💪":r>=.45?"مو بطالين، جولة ثانية؟":"تحتاجون تجلسون مع بعض أكثر 😂"}</p>${Z.img(r>=.45?"/cup":"shred","cup")}<div class="tw">${s.players.slice(0,4).map(x=>`<div>${Z.mk(s,x.pid)}<p>${R.esc(x.name)}</p></div>`).join("")}</div>`,"fin")+top}${R.awards([gt&&{i:"🎯",t:"أحسن مخمّن",n:R.nameOf(gt[0]),d:"عرف "+plur(gt[1])},fs&&{i:"🎣",t:"أحسن صياد",n:R.nameOf(fs[0]),d:times(fs[1])},top1&&{i:"🗑️",t:"أكثر واحد انحذف تلميحه",n:R.nameOf(top1[0]),d:times(top1[1])}])}${R.again()}${T?U.board(s,R):R.scores("نقاط اللاعبين")}`},
   after(s,R){const A=Arena,app=R.$("app"),k=s.phase+s.round+(s.key||"");if(app._k===k)return;const old=app._k;app._k=k;if(!old)return;
     Z.ui.move(s,app);if(s.phase==="clue"){A.pop(A.all(app,".wd"),{scale:.7,duration:.4});A.rise(A.all(app,".rise"))}
     if(["check","guess"].includes(s.phase))A.pop(A.all(app,".n b"),{duration:.4});

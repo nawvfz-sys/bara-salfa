@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=aea66847">
+<link rel="stylesheet" href="../shared/stage.css?v=42b1b558">
 <style>
 :root{--vio:#1f5fd6;--viod:#123a8c;--ol:#0a1f4d;--sb:#0d2250;--vt:#d6e4ff;--rgb:31,95,214}
 /* لوحة المحقق: كل تلميح ظرف مختوم يفتح في وقته */
@@ -40,7 +40,7 @@
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script src="../shared/room.js?v=e978d958"></script>
 <script src="../shared/rounds.js?v=2bef03fc"></script>
-<script src="../shared/stage.js?v=5139ef0e"></script>
+<script src="../shared/stage.js?v=655ce2b8"></script>
 <script src="data.js?v=55404579"></script>
 <script>
 {
@@ -48,7 +48,7 @@ const D=window.TL_DATA,CAT=Object.fromEntries(D.cats.map(c=>[c[0],c]));
 const shown=(H,ms)=>Math.max(1,Math.min(5,1+Math.floor(ms/(H.set.dur*1000))));
 const el=(s,R)=>s.dur*1000-R.left();
 const ok=(t,acc)=>acc.some(a=>Room.same(t,a)||Room.norm(t)===Room.norm(a));
-const Z=Stage({name:"التلميحات",tagl:"5 ظروف مختومة، وكل ظرف فيه تلميح. افهمها قبل الكل",players:"المحققين",ready:n=>`القضية تنتظرك يا ${n}`,cd:"env",bar:"glass",q:"قضية",cup:"/cup",win:"أذكى محقق",wins:"أذكى المحققين",nName:"عدد القضايا",durName:"وقت كل تلميح",cats:1,
+const Z=Stage({name:"التلميحات",tagl:"5 ظروف مختومة، وكل ظرف فيه تلميح. افهمها قبل الكل",players:"المحققين",ready:n=>`القضية تنتظرك يا ${n}`,cd:"env",bar:"glass",q:"قضية",fem:1,cup:"/cup",win:"أذكى محقق",wins:"أذكى المحققين",nName:"عدد القضايا",durName:"وقت كل تلميح",cats:1,
   cdNote:(s,R)=>Rounds.teams(s)&&s.cap?`<p>القائد يرسل عن فريقه: ${s.cap.filter(Boolean).map(p=>R.esc(R.nameOf(p))).join(" و")}</p>`:""});
 Z.bind(Rounds.start({ui:Z.ui,
   id:"talmih",key:"tl",name:"التلميحات",tag:"تلميح ورا تلميح. جاوب بدري وخذ نقاط أكثر، بس لك محاولة وحدة!",data:D,noDiff:1,cap:1,

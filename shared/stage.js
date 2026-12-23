@@ -5,7 +5,7 @@
    const Z=Stage({ name,tagl,        الاسم والسطر اللي تحته
      players, ready                  عنوان قائمة اللاعبين، وكلام الانتظار (الاسم) => نص
      cd                              صورة العد (ثلاث منها تشتغل وحدة ورا وحدة)، وbar الصورة اللي على شريط الوقت
-     q                               اسم الدور: «سؤال»
+     q, fem                          اسم الدور: «سؤال»، وfem:1 لو مؤنث مثل «صورة»
      cup, win, wins                  صورة الفوز، و«بطل كذا» و«أبطال كذا»
      mid                             (اختياري) إعدادات خاصة (s,R) بين طريقة اللعب والعدد
    })
@@ -42,12 +42,12 @@ const ui={
   settings(s,R,p){const st=s.set;
     return modes("mode",st.mode,SOLO)+(o.mid?o.mid(s,R):"")+row(o.nName||"عدد الأسئلة",stp("n",st.n,p.nDef[1]))+row(o.durName||"وقت الجواب",stp("dur",st.dur,p.dDef[1],"ث"))
       +(o.diff?col("الصعوبة",R.seg("diff",[[0,"منوّع"],[1,"سهل"],[2,"وسط"],[3,"صعب"]])):"")
-      +row(`${o.q} الذهب`,sw("gold",st.gold,o.q+" الذهب"),`${o.q} مفاجئ نقاطه دبل`)
+      +row(`${o.q} الذهب`,sw("gold",st.gold,o.q+" الذهب"),`${o.q} ${o.fem?"مفاجئة نقاطها":"مفاجئ نقاطه"} دبل`)
       +(o.cats?`<details class="more"><summary>الفئات: ${p.catN} ▾</summary>${p.chips()}</details>`:"")},
   cd(s,R,ms){const g=U.isGold(s),n=Math.min(3,Math.max(1,Math.ceil(ms/1000)));
     return stg(lit(n,o.cd)+`<p class="pl"><span class="pill ${g?"n":""}">${s.tb?o.q+" الحسم ⚔️":g?`${o.q} الذهب! النقاط دبل`:`${o.q} ${s.round} من ${s.total}`}</span></p><div class="cdn gt ${g?"gd":""}" data-cd>${n}</div>${s.tb&&s.who&&!U.teams(s)?`<p>${s.who.map(p=>R.esc(R.nameOf(p))).join(" ضد ")}</p>`:o.cdNote?o.cdNote(s,R)||"":""}${s.pr===R.me.pid?img("m_pink","bz me press"):mk(s,R.me.pid,"me press")}`,"cd","min(76vh,570px)")},
   timer:(s,R)=>tb(s,R),
-  tie:(s,R)=>stg(`<p class="t1">${U.teams(s)?"الفريقين متساوين":s.who.map(p=>R.esc(R.nameOf(p))).join(" و")}</p><div class="big gt gd">تعادل!</div>${img(o.cup,"cup")}<p>${o.q} واحد يحسمها</p>`,"fin tie"),
+  tie:(s,R)=>stg(`<p class="t1">${U.teams(s)?"الفريقين متساوين":s.who.map(p=>R.esc(R.nameOf(p))).join(" و")}</p><div class="big gt gd">تعادل!</div>${img(o.cup,"cup")}<p>${o.q} ${o.fem?"وحدة تحسمها":"واحد يحسمها"}</p>`,"fin tie"),
   finale(s,R){const e=R.esc;
     if(o.teams||U.teams(s)){const[a,b]=s.ts,w=a===b?null:a>b?0:1,l=w==null?s.players.map(x=>x.pid):U.mem(s,w);
       return stg(hd(w==null?"وصلتوا مع بعض":o.wins,w==null?"تعادل!":`فاز ${U.TN[w]}!`)+img(o.cup,"cup")+`<div class="tw">${l.slice(0,4).map(p=>`<div>${mk(s,p)}<p>${e(R.nameOf(p))}</p></div>`).join("")}</div>`,"fin")+U.tug(s,R)}
