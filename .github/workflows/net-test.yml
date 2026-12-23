@@ -3,6 +3,8 @@ on:
   pull_request:
     paths: ["rooms/**", "shared/ably-device.min.js", ".github/net-test.js", ".github/workflows/net-test.yml"]
   workflow_dispatch:
+    inputs:
+      base: { description: "رابط الموقع لتجربته بدل ملفات الفرع", default: "" }
 jobs:
   rooms:
     runs-on: ubuntu-latest
@@ -13,4 +15,4 @@ jobs:
         with: { node-version: 22 }
       - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
       - run: node .github/net-test.js
-        env: { ONLY: "ably,supabase,mqtt" }
+        env: { ONLY: "ably,supabase,mqtt,cf", BASE: "${{ inputs.base }}" }
