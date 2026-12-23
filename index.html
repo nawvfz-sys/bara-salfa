@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#12082a">
+<meta name="theme-color" content="#141118">
 <title>ألعاب الاستراحة</title>
 <meta name="description" content="ألعاب جماعية للجلسات: الدخيل، سؤال وجواب، المافيا، السبّاق، لفّقها، خلية الحروف وغيرها. غرفة بكود واحد وكل واحد من جواله.">
 <link rel="icon" href="shared/icon.svg" type="image/svg+xml">
@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff4dc,#141118);--card:light-dark(#fff,#221d28);--ink:light-dark(#1d1a16,#f7efe2);--mute:light-dark(#6a5d48,#b4a9bd);--line:light-dark(#1d1a16,#f7efe2)}
+:root{color-scheme:dark;--bg:light-dark(#fff4dc,#141118);--card:light-dark(#fff,#221d28);--ink:light-dark(#1d1a16,#f7efe2);--mute:light-dark(#6a5d48,#b4a9bd);--line:light-dark(#1d1a16,#f7efe2)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Tajawal,system-ui,sans-serif;min-height:100vh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:620px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 16px max(48px,env(safe-area-inset-bottom))}
@@ -73,9 +73,14 @@ h1 span{display:inline-block}
 .duel .ft{display:flex;align-items:center;gap:10px;padding:11px 14px 12px;border-top:3px solid #1d1a16}.duel .ft>span:first-child{flex:1;font-weight:800;font-size:18px;line-height:1.3}.duel small{display:block;font-weight:500;font-size:14px;opacity:.85}
 .duel .cta{flex:none;background:#ffc93c;color:#1d1a16;border-radius:99px;padding:7px 18px 5px;font:400 21px/1.3 Lalezar,sans-serif;box-shadow:inset 0 -4px 0 #d99a10}.duel .play{display:none}
 @media(prefers-reduced-motion:no-preference){.duel .rays{animation:dRays 90s linear infinite}.duel img{animation:dBob 2.6s ease-in-out infinite}.duel .w{animation-delay:-1.3s}@keyframes dRays{to{transform:rotate(1turn)}}@keyframes dBob{50%{transform:translateY(-5px)}}}
-.party{--c:#ff8fa3;--t:#1d1a16}
+/* مربع الجَمعة بنفس ثيم صفحتها (party/index.html) */
+.party{--c:#ff4fa3;--t:#fff;border-color:transparent;background:linear-gradient(180deg,#3a1f78,#1d1140) padding-box,linear-gradient(135deg,#ff4fa3,#9b5cff 50%,#38e1ff) border-box;box-shadow:0 16px 40px rgba(5,0,20,.55),0 0 34px rgba(255,79,163,.22)}
+.party:active{box-shadow:0 8px 20px rgba(5,0,20,.55)}
+.party h2{justify-self:start;width:max-content;max-width:100%;padding-top:4px;background:linear-gradient(180deg,#fff 0%,#ffd1ea 38%,#ff4fa3 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 3px 0 #7a0f3d)}
+.party .meta b{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#b4a6d8}
+.party .art{filter:drop-shadow(0 10px 20px rgba(255,79,163,.3))}
+.party .play{background:linear-gradient(180deg,#ff8cc6,#ff4fa3 45%,#e0206f);color:#fff;box-shadow:0 3px 0 #7a0f3d}
 .stream{--c:#0f5a61;--t:#fff}.stream .meta b{background:transparent}
-.party .art{font-size:72px;line-height:1;text-align:center;width:112px}
 /* بانر المعلن 1280×209. الكلام كله في النص، فعلى الجوال نقص الأطراف الفاضية عشان يكبر وينقرا */
 .kx-slot{display:block;margin:22px 0 0;border:3px solid var(--line);border-radius:22px;overflow:hidden;background:#f4f4f6}
 .kx-slot img{display:block;width:100%;height:auto;aspect-ratio:700/209;object-fit:cover;object-position:51.7% 50%}
@@ -131,21 +136,13 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 .pay .pp{--c:#ffc439;--t:#142c8e}
 </style>
 <link rel="stylesheet" href="sabbaq/card.css?v=44d105c0">
-<link rel="stylesheet" href="home.css?v=64e27912">
 <script src="shared/fx.js?v=47b15b3b"></script>
 </head>
 <body>
 <main>
 <div class="hero">
   <span class="beta">إطلاق تجريبي</span>
-  <svg class="conf" viewBox="0 0 300 104" aria-hidden="true">
-<defs><linearGradient id="hp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb3d9"/><stop offset=".5" stop-color="#ff4fa3"/><stop offset="1" stop-color="#e0206f"/></linearGradient><linearGradient id="hg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9a0"/><stop offset=".5" stop-color="#ffcf4a"/><stop offset="1" stop-color="#f59e0b"/></linearGradient></defs>
-<g stroke-linecap="round" stroke-width="7" fill="none"><path d="M88 46q-20-28-46-16" stroke="#38e1ff"/><path d="M78 74q-28-8-46 12" stroke="#ffcf4a"/><path d="M214 42q18-28 46-18" stroke="#ff4fa3"/><path d="M222 72q28-8 48 10" stroke="#9b5cff"/></g>
-<g transform="rotate(-12 124 56)"><rect x="98" y="34" width="52" height="52" rx="14" fill="#7a0f3d"/><rect x="98" y="28" width="52" height="52" rx="14" fill="url(#hp)"/><g fill="#fff"><circle cx="112" cy="42" r="5"/><circle cx="136" cy="42" r="5"/><circle cx="124" cy="54" r="5"/><circle cx="112" cy="66" r="5"/><circle cx="136" cy="66" r="5"/></g></g>
-<g transform="rotate(14 182 58)"><rect x="158" y="40" width="48" height="48" rx="13" fill="#8a5200"/><rect x="158" y="34" width="48" height="48" rx="13" fill="url(#hg)"/><g fill="#3a2000"><circle cx="170" cy="46" r="5"/><circle cx="182" cy="58" r="5"/><circle cx="194" cy="70" r="5"/></g></g>
-<rect x="150" y="6" width="13" height="13" rx="3" fill="#9b5cff" transform="rotate(20 156 12)"/><circle cx="98" cy="14" r="6" fill="#4ade80"/><circle cx="206" cy="14" r="5" fill="#38e1ff"/><circle cx="22" cy="58" r="5" fill="#ff4fa3"/><rect x="264" y="48" width="11" height="11" rx="3" fill="#4ade80" transform="rotate(-25 269 53)"/>
-<path class="spk" d="M66 6l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffcf4a"/><path class="spk" d="M284 14l3 8 8 3-8 3-3 8-3-8-8-3 8-3z" fill="#ffd1ea"/><path class="spk" d="M10 14l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#38e1ff"/>
-</svg>
+  <div class="dice" aria-hidden="true"><i style="background:#ffc93c"></i><i style="background:#24c2a8"></i><i style="background:#e0313f"></i><i style="background:#7b5cff"></i><i style="background:#ff8a3d"></i><i style="background:#4b7bff"></i></div>
   <h1><span>ألعاب</span> <span>الاستراحة</span></h1>
   <p class="sub">اختاروا لعبة. واحد يسوي غرفة، والباقي يدخلون بالكود من جوالاتهم.</p>
 </div>
