@@ -1677,7 +1677,7 @@ app.addEventListener("click",e=>{
   if(!isHost)return(id==="bLeave"&&sure(b)?leave():undefined);
   if(H&&H.mm)return;
   // أزرار المضيف
-  if(d.kick){H.players=H.players.filter(x=>x.pid!==d.kick);H.out.push(d.kick);return commit()}
+  if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}H.players=H.players.filter(x=>x.pid!==d.kick);H.out.push(d.kick);return commit()}
   if(d.move){const x=H.players.find(y=>y.pid===d.move);if(!x||x.team<0)return;x.team=(x.team+1)%H.set.teams;return commit()}
   if(d.set){const k=d.set,v=+d.v;if(H.set[k]===v)return;H.set[k]=v;
     H.set.pick=H.set.pick.slice(0,H.set.cats);
