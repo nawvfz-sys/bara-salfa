@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff4dc">
 <title>تحدي 1v1</title>
-<meta name="description" content="العب أونلاين ضد خصم واحد: أنشئ غرفة واختار لعبتها، أو ادخل غرفة تنتظر خصم.">
+<meta name="description" content="العب أونلاين ضد خصم واحد: 3 جولات سريعة. أنشئ غرفة، أو ادخل غرفة تنتظر خصم.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -37,11 +37,6 @@ ol{margin:6px 0 0;padding-inline-start:22px}li{margin:4px 0}
 .pl .n{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl .p{font:400 54px/1 Lalezar,sans-serif}.pl small{display:block;font-weight:700;font-size:13px;min-height:1.5em}
 .vs i{align-self:center;font:400 26px Lalezar,sans-serif;color:var(--mute)}
-/* الألعاب */
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
-.t{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:start;gap:0;background:var(--c);color:var(--t);border-radius:20px;padding:12px;min-height:124px;box-shadow:4px 4px 0 var(--line)}
-.t .e{font-size:30px;line-height:1.2}.t strong{font:400 25px/1.1 Lalezar,sans-serif}.t span.d{font-size:14px;font-weight:600}
-.t:not(:disabled):active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
 .msgq{display:inline-block;margin:4px 0 8px;padding:6px 14px;border-radius:14px;background:#ffc93c;color:#1d1a16;font-weight:800}
 .room{width:100%;display:flex;align-items:center;gap:12px;text-align:start;margin-top:10px;padding:10px 12px;background:var(--c);color:var(--t);border-radius:18px;box-shadow:4px 4px 0 var(--line)}.room:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
 .room .e{font-size:32px}.room .x{flex:1;min-width:0}.room strong{display:block;font:400 23px/1.2 Lalezar,sans-serif}.room small{display:block;font-size:14.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.room b{background:#fff;color:#1d1a16;border:2px solid var(--line);border-radius:999px;padding:4px 16px}
@@ -82,14 +77,14 @@ function lobby(on){
 }
 function roomsHtml(){const l=B?B.list():[];
   if(!l.length)return`<p class="mute c ${B&&B.ready()?"":"dots"}" style="margin:6px 0">${B&&B.ready()?D.isHost?"ما فيه غرف ثانية الحين.":"ما فيه غرف الحين. أنشئ غرفة، واللي بعدك يدخل عليك.":"ندوّر على غرف"}</p>`;
-  return l.map(r=>{const g=D.byId(r.g);return`<button type="button" class="room" data-room="${r.code}" style="--c:${g.c};--t:${g.t}"><span class="e" aria-hidden="true">${g.i}</span><span class="x"><strong>${g.n}</strong><small>${esc(r.nm)} ينتظر خصم</small></span><b>ادخل</b></button>`}).join("")}
+  return l.map(r=>{const g=D.byId(r.g);return`<button type="button" class="room" data-room="${r.code}" style="--c:${g.c};--t:${g.t}"><span class="e" aria-hidden="true">${g.i}</span><span class="x"><strong>${esc(r.nm)}</strong><small>ينتظر خصم</small></span><b>ادخل</b></button>`}).join("")}
 function drawRooms(){const e=$("rooms");if(!e)return;const f=document.activeElement,c=f&&f.dataset.room;e.innerHTML=roomsHtml();const n=c&&e.querySelector(`[data-room="${c}"]`);if(n)n.focus({preventScroll:true})}
 // الاسم لازم قبل ما ينشئ أو يدخل
 function named(){const i=$("inName");if(!i)return!!D.me.name;const n=i.value.trim().slice(0,18);
   err=!n?"اكتب اسمك أول":Match.bad(n,"name")?"اختار اسم ثاني، هذا الاسم ما ينفع":"";
   if(err){render(true);const x=$("inName");x&&x.focus();return false}
   D.setName(n);return true}
-function create(g){D.search();view="home";t0=Date.now();quitMsg=err="";D.host(g);B&&B.tick()}
+function create(){D.search();view="home";t0=Date.now();quitMsg=err="";D.host(D.GAMES[0].id);B&&B.tick()}
 function enter(c){if(!named())return;const go=()=>{D.search(again);again=false;quitMsg=err="";D.join(c)};
   if(D.isHost){D.leave(go);B&&B.tick()}else go();
   B&&B.drop(c)}
@@ -102,19 +97,16 @@ D.on({
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.title=TITLE});
 
 /* ---------- الشاشات ---------- */
-const tiles=()=>`<div class="tiles">${D.GAMES.map(g=>`<button class="t" style="--c:${g.c};--t:${g.t}" data-g="${g.id}"><span class="e" aria-hidden="true">${g.i}</span><strong>${g.n}</strong><span class="d">${g.d}</span></button>`).join("")}</div>`;
 const quit=t=>`<button class="link" id="bQuit" data-hard="${t?1:""}">${t||"إلغاء"}</button>`;
 const cd=()=>Match.cd(D.left());
 // النقاط تطلع بعد ما تخلص اللعبة بس
 function board(){const s=D.state,o=D.opp(),r=s.log[0],p=(x,c,sm)=>`<div class="pl" style="--c:var(--${c})"><div class="n">${esc(x.name)}</div>${r?`<div class="p"><bdi dir="ltr">${r.s[x.pid]}</bdi></div>`:""}<small>${sm}</small></div>`;
   return`<div class="vs">${p({pid:D.me.pid,name:nm(D.me.pid)},"me","أنت")}<i>ضد</i>${p(o,"op","خصمك")}</div>`}
 
-function vHome(){return`<div class="hero"><div class="em" aria-hidden="true">⚔️</div><h1>تحدي 1v1</h1>${quitMsg?`<p class="msgq" role="status">انسحبت من التحدي، وانحسب الفوز لـ${esc(quitMsg)}</p>`:""}<p class="mute">خصم واحد ولعبة وحدة، واللي يفوز ياخذ التحدي.</p></div>
+function vHome(){return`<div class="hero"><div class="em" aria-hidden="true">⚔️</div><h1>تحدي 1v1</h1>${quitMsg?`<p class="msgq" role="status">انسحبت من التحدي، وانحسب الفوز لـ${esc(quitMsg)}</p>`:""}<p class="mute">خصم واحد و3 جولات سريعة: أسئلة، صورة مقرّبة، وخمّن السعر.</p></div>
 <form class="card" id="fName"><label for="inName">اسمك باللعبة</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(D.me.name)}" placeholder="لا تكتب اسمك الحقيقي">
-${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go" type="submit">➕ أنشئ غرفة</button><p class="mute c" style="margin:10px 0 0;font-size:15px">تختار اللعبة وتنتظر أحد يدخل</p></form>
+${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go" type="submit">➕ أنشئ غرفة</button><p class="mute c" style="margin:10px 0 0;font-size:15px">تطلع غرفتك للكل، وتبدون أول ما يدخل أحد</p></form>
 <div class="card"><h2>غرف تنتظرك</h2><div id="rooms">${roomsHtml()}</div></div>`}
-
-function vCreate(){return`<div class="hero"><h2>وش تبي تلعب؟</h2><p class="mute">اختار اللعبة وتنفتح غرفتك.</p></div>${tiles()}<button class="link" id="bBackHome">رجوع</button>`}
 
 function vWait(){const g=D.byId(D.state.g);return`<div class="hero"><div class="em radar" aria-hidden="true">🔎</div><h2>ننتظر خصمك</h2><p class="mute">لك <span id="el">0:00</span> تنتظر. خلّ الصفحة مفتوحة، ونعطيك صوت أول ما يدخل.</p></div>
 <div class="card c"><div class="bigg" style="--c:${g.c}" aria-hidden="true">${g.i}</div><h2>${g.n}</h2><p class="mute">غرفتك تطلع للكل في القائمة، وتبدأ اللعبة أول ما يدخل أحد.</p></div>
@@ -124,29 +116,29 @@ ${quit("ألغِ الغرفة").replace('data-hard="1"','data-hard=""')}
 function vGo(){const s=D.state,g=D.byId(s.game);
   return`${board()}<div class="card c"><div class="bigg" style="--c:${g.c}" aria-hidden="true">${g.i}</div><h2>${g.n}</h2><p>${g.d}</p><div class="time">${cd()}</div></div>${quit("اطلع")}`}
 
-function vGame(){const s=D.state,g=D.byId(s.game),f=D.finished(s.gcode);return`${board()}<div class="card c"><div class="bigg" style="--c:${g.c}" aria-hidden="true">${g.i}</div><h2>${g.n}</h2><p class="mute dots">${f?"ننتظر "+esc(D.opp().name)+" يرجع من اللعبة":"ندخلكم اللعبة"}</p>${f?"":`<button class="go" id="bBack">ادخل اللعبة</button>`}</div>${quit("انسحب من التحدي")}`}
+function vGame(){const s=D.state,g=D.byId(s.game),f=D.finished(s.gcode);return`${board()}<div class="card c"><div class="bigg" style="--c:${g.c}" aria-hidden="true">${g.i}</div><h2>${g.n}</h2><p class="mute dots">${f?"ننتظر "+esc(D.opp().name)+" يخلّص":"ندخلكم اللعبة"}</p>${f?"":`<button class="go" id="bBack">ادخل اللعبة</button>`}</div>${quit("انسحب من التحدي")}`}
 
 function vFinal(){const s=D.state,o=D.opp(),a=s.pts[D.me.pid]||0,b=s.pts[o.pid]||0,l=s.left;
   const early=l&&!s.on,w=l?(l===D.me.pid?-1:1):a===b?0:a>b?1:-1;
   const sub=l?(l===D.me.pid?s.on?"انقطعت عن التحدي، فانحسب الفوز لخصمك":"انقطعت قبل تبدأ اللعبة":s.on?`${esc(o.name)} طلع من التحدي، فالفوز لك`:"ما بدأت اللعبة، فما انحسب فوز لأحد"):w>0?"كفو! أنت بطل التحدي":w<0?"قريبة! خذ ثأرك بتحدي جديد":"نفس النقاط. تبون تعيدونها؟";
   const mine=s.again&&s.again[D.me.pid],his=s.again&&s.again[o.pid],off=l||s.off;
-  return`<div class="hero"><div class="em" aria-hidden="true">${early?"👋":w>0?"🏆":w<0?"😅":"🤝"}</div><h1 style="font-size:clamp(40px,12vw,58px)">${early?(l===D.me.pid?"انقطع التحدي":"خصمك طلع"):w>0?"فزت بالتحدي!":w<0?`فاز ${esc(o.name)}`:"تعادل!"}</h1><p class="mute">${sub}</p></div>${early?"":board()}${s.log[0]?`<p class="c mute">${D.byId(s.log[0].g).i} ${D.byId(s.log[0].g).n}</p>`:""}
-${off?(s.off&&!l?`<p class="mute c">${esc(o.name)} طلع</p>`:""):`<button class="go" id="bAgain" ${mine?"disabled":""}>${mine?`ننتظر موافقة ${esc(o.name)}…`:his?`${esc(o.name)} يبي يعيد اللعبة، موافق؟`:"نعيد نفس اللعبة"}</button>`}
-<button class="${off?"go":"wide"}" id="bNew">الغرف وألعاب ثانية</button>`}
+  return`<div class="hero"><div class="em" aria-hidden="true">${early?"👋":w>0?"🏆":w<0?"😅":"🤝"}</div><h1 style="font-size:clamp(40px,12vw,58px)">${early?(l===D.me.pid?"انقطع التحدي":"خصمك طلع"):w>0?"فزت بالتحدي!":w<0?`فاز ${esc(o.name)}`:"تعادل!"}</h1><p class="mute">${sub}</p></div>${early?"":board()}
+${off?(s.off&&!l?`<p class="mute c">${esc(o.name)} طلع</p>`:""):`<button class="go" id="bAgain" ${mine?"disabled":""}>${mine?`ننتظر موافقة ${esc(o.name)}…`:his?`${esc(o.name)} يبي يعيد التحدي، موافق؟`:"نعيد التحدي"}</button>`}
+<button class="${off?"go":"wide"}" id="bNew">ارجع للغرف</button>`}
 
 function render(force){
   if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل الصفحة. حدّثها.</p></div>`;return}
   try{const q=sessionStorage.getItem("du_quit");if(q&&!D.code){quitMsg=JSON.parse(q);sessionStorage.removeItem("du_quit")}}catch(e){}
   const s=D.state,ph=!D.code?view:!s||!D.inIt()?"join":s.phase;
-  lobby(["home","create","wait","join"].includes(ph));
+  lobby(["home","wait","join"].includes(ph));
   if(B&&!D.code)B.tick(); // ألغى غرفته: تنشال من القائمة على طول
   const ae=document.activeElement;if(ph==="home"&&lastKey==="home"&&ae&&ae.id==="inName"&&!force)return;
-  const fid=ae&&app.contains(ae)?(ae.id?"#"+ae.id:ae.dataset.g?`[data-g="${ae.dataset.g}"]`:""):"";
-  app.innerHTML=ph==="home"?vHome():ph==="create"?vCreate():ph==="join"?`<div class="hero"><div class="em radar" aria-hidden="true">⚔️</div><h2 class="dots">ندخلك على خصمك</h2></div>${quit()}`:({wait:vWait,go:vGo,game:vGame,final:vFinal}[ph]||vWait)();
+  const fid=ae&&app.contains(ae)?(ae.id?"#"+ae.id:""):"";
+  app.innerHTML=ph==="home"?vHome():ph==="join"?`<div class="hero"><div class="em radar" aria-hidden="true">⚔️</div><h2 class="dots">ندخلك على خصمك</h2></div>${quit()}`:({wait:vWait,go:vGo,game:vGame,final:vFinal}[ph]||vWait)();
   const f=fid&&app.querySelector(fid);if(f)f.focus({preventScroll:true});
   const k=ph;
   if(k!==lastKey){if(window.FX&&lastKey&&lastKey!=="home"){FX.sound("whoosh");if(ph==="go")FX.buzz(50)}
-    FX.view=ph==="home"||ph==="create"?"home":"room";
+    FX.view=ph==="home"?"home":"room";
     if(ph==="final"&&s.left!==D.me.pid&&(!s.left||s.on)&&(s.left||(s.pts[D.me.pid]||0)>(s.pts[D.opp().pid]||0))){FX.sound("win");setTimeout(()=>FX.confetti(),250)}
     lastKey=k;scrollTo(0,0)}
   tick();
@@ -154,11 +146,9 @@ function render(force){
 function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}}
 setInterval(tick,1000);
 
-app.addEventListener("submit",e=>{e.preventDefault();if(!named())return;view="create";err="";render()});
+app.addEventListener("submit",e=>{e.preventDefault();if(named())create()});
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const s=D.state;
-  if(b.dataset.g){if(!D.code&&view==="create")create(b.dataset.g);return}
   if(b.dataset.room)return enter(b.dataset.room);
-  if(b.id==="bBackHome"){view="home";return render()}
   if(b.id==="bBack")return D.openGame();
   if(b.id==="bAgain"){b.disabled=true;return D.send({k:"again"})}
   if(b.id==="bNew"){b.disabled=true;view="home";err="";return D.leave()}
