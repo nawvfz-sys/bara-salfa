@@ -68,7 +68,7 @@ form button{flex:none;background:var(--acc);color:#fff}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2f6364dc"></script>
 <script src="../shared/match.js?v=26b05ee1"></script>
-<script src="../shared/duel.js?v=82904c82"></script>
+<script src="../shared/duel.js?v=5381c605"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script src="data.js?v=95f248b4"></script>
 <script>
@@ -240,7 +240,7 @@ let lastKey="";
 function render(){
   if(!st||ended)return;
   if(!st.players.some(x=>x.pid===me.pid)||st.phase==="lobby"){forms();body.innerHTML=`<div class="card c"><h2>⚔️ تحدي 1v1</h2><p class="mute dots">نجهّز اللعبة وننتظر خصمك يدخل</p></div>`;return}
-  const s=step(st),a=myAns(),k=st.phase+st.k+(a?"a":"");
+  const s=step(st),a=myAns(),k=st.phase+st.k+(a?"a":"");if(s)Duel.round(s.r);
   preload();
   if(k===lastKey){const o=$("ol");if(o)o.innerHTML=oppLine();return}
   const phase0=lastKey.replace(/a$/,"")!==st.phase+st.k;lastKey=k;FX.view="room";
