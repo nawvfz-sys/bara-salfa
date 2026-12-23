@@ -91,19 +91,19 @@ label{font-weight:700;display:block;margin-top:8px}
 .winner{text-align:center;background:var(--red);color:#fff}
 .winner .big{font-size:clamp(44px,13vw,64px)}
 </style>
-<link rel="stylesheet" href="../shared/fx.css">
-<link rel="stylesheet" href="theme.css">
-<script src="../shared/fx.js"></script>
+<link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<link rel="stylesheet" href="theme.css?v=cb05620a">
+<script src="../shared/fx.js?v=312f9929"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>طابق أو اختلف</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="mqtt.min.js"></script>
+<script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js"></script>
-<script src="../shared/party.js"></script>
-<script src="../shared/live.js"></script>
-<script src="../shared/match.js"></script>
-<script src="../shared/chat.js"></script>
+<script src="../rooms/client.js?v=f676c152"></script>
+<script src="../shared/party.js?v=35f05af0"></script>
+<script src="../shared/live.js?v=dccd171f"></script>
+<script src="../shared/match.js?v=26b05ee1"></script>
+<script src="../shared/chat.js?v=14ce5149"></script>
 <script>
 {
 // الأسئلة: كل واحد يكتب أول جواب يجي في باله، والهدف إن جوابك يطابق جواب الأغلبية
@@ -284,7 +284,7 @@ function pickQ(){
 }
 function startGame(){window.FX&&FX.track&&FX.track("طابق أو اختلف · بدأ اللعب",H.code);H.scores={};H.tscores={};H.round=0;H.gid=uid();L.ansSent={};L.edit={};L.draft={};nextQ()}
 function nextQ(){
-  if(H.round>=H.total){H.phase="done";return commit()}
+  if(H.round>=H.total){window.FX&&FX.track&&FX.track("طابق أو اختلف · خلصت",H.code);H.phase="done";return commit()}
   H.round++;H.q=pickQ();H.rt=H.rmode==="mix"?(rnd(2)?"match":"diff"):H.rmode;resetRound();commit();
 }
 function resetRound(){
@@ -379,15 +379,15 @@ setInterval(()=>{
   const i=cands.indexOf(me.pid);if(i<0||gone<8000+i*5000)return;
   mmTake();
 },1000);
-function mmTake(){
+function mmTake(keep,sec){
   const old=st.host;
   H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;
   // أوقات القائد القديم بساعته، نحوّلها لساعتنا
   if(H.end)H.end-=L.off;if(H.nextAt)H.nextAt=Date.now()+(H.nxl||0);
   // الإجابات كانت عند القائد القديم بس: الكل يعيد إرسال جوابه
-  A={};H.done={};const r=H.round;if(H.phase==="answer"&&L.ansSent[r]!=null){A[me.pid]=L.ansSent[r];H.done[me.pid]=1}
-  removeP(old);if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;L.off=0;
-  toast("القائد طلع، وصرت أنت القائد 👑");window.FX&&FX.sound&&FX.sound("good");commit();
+  const r=H.round,ok=sec&&sec.r===r;A=ok?sec.a||{}:{};if(!ok)H.done={};if(H.phase==="answer"&&L.ansSent[r]!=null){A[me.pid]=L.ansSent[r];H.done[me.pid]=1}
+  if(!keep)removeP(old);H.hand="";H.seq+=1000;if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;L.off=0;
+  toast(H.mm?"القائد طلع، وصرت أنت القائد 👑":"👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 // لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
 function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("mw_host");ls.set("mw_last",{code,host:false,t:Date.now()});mmHb=Date.now()}
@@ -634,7 +634,7 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 // روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
 if(Q.get("rand")==="1")location.replace("../1v1/");
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"tabiqhum",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP,secret:()=>({r:H.round,a:A})}});
 }
 </script>
 </body>

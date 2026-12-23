@@ -1,0 +1,10 @@
+{
+  "name": "estraha-chat",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // KICK_ID وKICK_SECRET ينحطون من لوحة Cloudflare (Settings > Variables and Secrets) كـ Secret، ولا ينكتبون هنا أبد
+  "vars": { "ORIGINS": "https://playestraha.com" },
+  "durable_objects": { "bindings": [{ "name": "CHANNELS", "class_name": "Channel" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Channel"] }]
+}

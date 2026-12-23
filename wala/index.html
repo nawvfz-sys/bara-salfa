@@ -98,17 +98,17 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 .role{text-align:center;font-weight:800;font-size:16px;border-radius:999px;padding:4px 12px;margin:0 auto 8px;width:max-content;max-width:100%;color:#fff}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}.shake{animation:sh .45s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}}
 </style>
-<link rel="stylesheet" href="../shared/fx.css">
-<link rel="stylesheet" href="theme.css">
-<script src="../shared/fx.js"></script>
+<link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<link rel="stylesheet" href="theme.css?v=c8f23f74">
+<script src="../shared/fx.js?v=312f9929"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>مثّلها</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="mqtt.min.js"></script>
+<script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js"></script>
-<script src="../shared/party.js"></script>
-<script src="../shared/live.js"></script>
+<script src="../rooms/client.js?v=f676c152"></script>
+<script src="../shared/party.js?v=35f05af0"></script>
+<script src="../shared/live.js?v=dccd171f"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -755,6 +755,15 @@ function removeP(p){
 }
 setInterval(()=>{if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline)endTurn(true)},300);
 
+// ===== نقل الغرفة: لو طلع المضيف، لاعب ثاني يكمل من نفس النقطة (shared/live.js) =====
+function handTake(){
+  H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;H.hand="";H.seq+=1000;
+  if(H.deadline)H.deadline=Date.now()+Math.max(0,st.left-(performance.now()-recvAt));
+  toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
+}
+function handDemote(){isHost=false;H=null;st=null;ls.del("wk_host");ls.set("wk_last",{code,host:false})}
+function handLeave(){ls.del("wk_host");ls.del("wk_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;go("home")}
+
 // ===== الواجهة =====
 let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
@@ -959,7 +968,7 @@ else{const last=ls.get("wk_last",null),hs=ls.get("wk_host",null);
   else if(last&&!last.host&&me.name)enterAsPlayer(last.code);
   else render()}
 window.__wk={CARDS,CATS};
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one,hand:{net:netUp,pub,take:handTake,demote:handDemote,leave:handLeave,remove:removeP}});
 }
 </script>
 </body>

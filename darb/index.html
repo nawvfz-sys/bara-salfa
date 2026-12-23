@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4338ca">
+<title>خلية الحروف</title>
+<meta name="description" content="لعبة حروف بالفرق: كل خانة حرف وسؤال جوابه يبدأ فيه، والفريق اللي يوصّل دربه من جهة لجهة يفوز.">
+<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e3e6ff,#0e1130);--card:light-dark(#fff,#1c2152);--ink:light-dark(#141a4a,#eceeff);--mute:light-dark(#4b5390,#b0b6ea);--line:light-dark(#141a4a,#c3c8ff);--acc:#4338ca;--ok:#15803d;--a:#e2462f;--b:#0891b2}
+.bd{width:100%;height:auto;display:block;margin:10px 0;touch-action:manipulation}
+.bd .hx{stroke:light-dark(#141a4a,#0a0d28);stroke-width:4;fill:light-dark(#fff8dc,#fff3c4)}
+.bd text{font-family:Lalezar,sans-serif;font-size:34px;fill:#141a4a;text-anchor:middle;pointer-events:none}
+.bd .o0{fill:#e2462f}.bd .o1{fill:#0891b2}.bd .o0+text,.bd .o1+text{fill:#fff}
+.bd g.can{cursor:pointer}.bd g.can:focus-visible .hx{stroke:#4338ca;stroke-width:8}
+.bd g.now .hx{fill:#facc15;stroke-width:7}
+.bd g.path .hx{stroke:#facc15;stroke-width:8}
+@media(prefers-reduced-motion:no-preference){.bd g.now .hx{animation:bl 1s ease-in-out infinite}@keyframes bl{50%{fill:#fff}}}
+.tb2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.t{color:#fff;border-radius:16px;padding:8px 12px;text-align:center;border:3px solid transparent}
+.t0{background:#c8361f}.t1{background:#0e7490}
+.t.on{border-color:var(--ink);box-shadow:0 0 0 3px #facc15}
+.t b{font:22px/1.2 Lalezar,sans-serif;display:block}.t small{font-weight:700;font-size:13px}
+.t .win{font-size:15px;letter-spacing:3px;direction:ltr}
+.q{text-align:center;padding:18px 16px}.q .big{font-size:clamp(24px,6.8vw,34px);line-height:1.4}
+.let{display:inline-grid;place-items:center;width:64px;height:60px;background:#facc15;color:#141a4a;font:40px/1 Lalezar,sans-serif;padding-top:8px;margin-bottom:8px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.bz{display:block;width:min(72vw,270px);aspect-ratio:1;margin:18px auto;border-radius:50%;font:54px/1 Lalezar,sans-serif;color:#fff;border:0;background:radial-gradient(circle at 50% 30%,#ff8b70,#d92d20 60%);box-shadow:0 14px 0 #7f1d1d,0 20px 30px rgba(0,0,0,.35)}
+.bz:active{transform:translateY(10px);box-shadow:0 4px 0 #7f1d1d}
+.ban{border-radius:16px;padding:10px 14px;text-align:center;font-weight:800;color:#fff;font-size:19px;margin:10px 0}
+.lt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lt>div{border-radius:16px;padding:10px;color:#fff}.lt button{width:100%;margin-top:6px;min-height:44px;padding:4px 8px;font-size:16px;box-shadow:none;border:0;background:rgba(255,255,255,.93);color:#141a4a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lt button:disabled{opacity:.9}
+</style>
+<link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<script src="../shared/fx.js?v=312f9929"></script>
+</head>
+<body>
+<main id="app"><div class="hero"><h1>خلية الحروف</h1><p class="mute">جاري التحميل…</p></div></main>
+<script src="../party/mqtt.min.js?v=eb38fa97"></script>
+<script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
+<script src="../rooms/client.js?v=f676c152"></script>
+<script src="../shared/party.js?v=35f05af0"></script>
+<script src="../shared/live.js?v=dccd171f"></script>
+<script src="../shared/chat.js?v=14ce5149"></script>
+<script src="../shared/room.js?v=256c07d2"></script>
+<script>
+{
+// #الحرف، وبعده: السؤال | الجواب | كتابات ثانية تنقبل
+const BANK={};{let l="";`
+#ا
+بنت أمك وأبوك|أخت|أختك
+قطعة معدن رفيعة نخيط فيها|إبرة
+حيوان أذانه طويلة ويحب الجزر|أرنب
+10 ضرب 100|ألف|1000
+عضو نسمع به|أذن
+اليوم الذي يأتي بعد السبت|الأحد
+مدينة سعودية على رأس جبل في عسير|أبها
+نغسل فيها الصحون وتمتص الموية|إسفنجة|إسفنج
+أبو البشر عليه السلام|آدم
+عندك منه عشرة بيديك|إصبع|أصابع
+#ب
+ننفخها ونعلقها في أعياد الميلاد|بالونة|بالون
+نوقف له بالمحطة ويركب فيه ناس كثير|باص
+محل صغير بالحارة نشتري منه الأغراض|بقالة
+جبل يخرج منه حمم|بركان
+حيوان يعطينا الحليب ويقول «مووو»|بقرة
+قشرتها تنكسر وداخلها صفار|بيضة|بيض
+إذا خلصت في جوالك لازم تشحنها|بطارية
+سائل أسود نستخرجه من الأرض وينسوى منه البنزين|بترول
+حشرة تمص الدم وتطن في الليل|بعوضة|بعوض
+عكس الحر|برد
+#ت
+ثمرة نفطر عليها في رمضان|تمر
+حيوان مفترس بفك طويل يعيش في الأنهار|تمساح
+وسيلة نشاهد عليها البرامج في البيت|تلفزيون|تلفاز
+فاكهة يقولون إن حبة منها كل يوم تغنيك عن الطبيب|تفاح|تفاحة
+مدينة سعودية في الشمال الغربي تشتهر بالورد والثلج|تبوك
+وحش خيالي ينفخ نار|تنين
+كتابة تطلع تحت الفيلم الأجنبي|ترجمة
+شي يلبسه الملك فوق رأسه|تاج
+ورقة تدخل فيها السينما أو الطيارة|تذكرة
+رياضة تنلعب بمضرب وكورة صفراء|تنس
+#ث
+عكس الخفيف|ثقيل
+زاحف طويل بدون أرجل|ثعبان
+العدد اللي بعد سبعة|ثمانية|8
+ماء متجمد ينزل من السماء|ثلج
+لباس الرجل السعودي اليومي|ثوب
+نبات ريحته قوية ويطرد مصاصي الدماء في القصص|ثوم
+ذكر البقرة|ثور
+وحدة وقت أقل من الدقيقة|ثانية
+جزء واحد من 3 أجزاء متساوية|ثلث
+مصباح كبير فخم يتعلق في السقف|ثريا
+#ج
+يرن في المدرسة بين الحصص|جرس
+أرض مرتفعة يتسلقها الناس|جبل
+خضار برتقالي مفيد للنظر|جزر
+جهاز نكلم به ونصور به|جوال
+أرض يحيطها الماء من كل جهة|جزيرة
+شي نقطع عليه النهر أو الشارع|جسر
+أبو الأب|جد
+مكان ندرس فيه بعد الثانوي|جامعة
+منطقة سعودية في الجنوب تشتهر بالمانجو|جازان|جيزان
+منتج من الحليب تحبه الفئران في الكرتون|جبن|جبنة
+#ح
+نشيل فيها الكتب للمدرسة|حقيبة
+نربط فيه الأشياء ونشدّه|حبل
+حيوان يركبه الفارس|حصان
+سائل أبيض نشربه|حليب
+مدينة حاتم الطائي|حائل
+يوقف في المرمى|حارس
+شي تشوفه وأنت نايم|حلم
+عكس الحرام|حلال
+الشخص اللي يقص الشعر|حلاق
+نلبسه في الرجل|حذاء
+#خ
+حيوان نضحي به في العيد|خروف
+مادة من الشجر نسوي منها الأبواب|خشب
+نأكله مع كل وجبة وينسوى في الفرن|خبز
+بيت البدو من القماش|خيمة
+خضار أخضر طويل ينحط في السلطة|خيار
+شي يلبسه العريس في إصبعه|خاتم
+فصل تتساقط فيه أوراق الشجر|خريف
+شعور لما تشوف شي مرعب|خوف
+ورقة ترسم الدول والمدن|خريطة
+فاكهة صيفية عليها زغب خفيف|خوخ
+#د
+طائر نأكل بيضه|دجاجة|دجاج
+حيوان بحري ذكي يحب اللعب مع الناس|دولفين
+نركبها ولها كفرين وبدّالات|دراجة
+يطلع من النار ويخنق|دخان
+نكتب فيه الواجبات|دفتر
+حيوان ينام في الشتاء ويحب العسل|دب
+ناخذه إذا مرضنا|دواء
+شي نصعد عليه بين الأدوار|درج
+مدينة ساحلية في شرق السعودية|الدمام
+تنزل من العين وقت البكاء|دموع|دمع|دمعة
+#ذ
+معدن أصفر ثمين|ذهب
+حيوان يعوي في الليل|ذئب
+حشرة مزعجة تحوم حول الأكل|ذبابة|ذباب
+يصير للوردة إذا ما سقيناها|ذبول
+الجزء الخلفي الطويل عند القط|ذيل
+فعل غلط نستغفر منه|ذنب|ذنوب
+عضو بين الكتف والكف|ذراع
+تحفظ المعلومات في الدماغ أو الجوال|ذاكرة
+أسفل الوجه تحت الفم|ذقن
+ضد الغباء|ذكاء
+#ر
+فلوس ياخذها الموظف كل شهر|راتب
+نكتبها ونرسلها لشخص بعيد|رسالة
+الشخص اللي يسافر للفضاء|رائد فضاء
+تربط بين الراس والجسم|رقبة
+حبوب بيضاء هي أساس الكبسة|رز|أرز
+فاكهة حمراء حباتها كثيرة داخل قشرتها|رمان
+صوت قوي يأتي بعد البرق|رعد
+آلة ذكية تتحرك وتشتغل بدل الإنسان|روبوت
+فصل تتفتح فيه الزهور|ربيع
+يملأ الصحراء والشواطئ|رمل
+#ز
+شخص يشتغل معك في نفس المكان|زميل
+زيت مشهور وثمرة خضراء أو سوداء|زيتون
+مناسبة فيها عريس وعروس|زواج
+نقفل فيه القميص|زر|زرار
+اهتزاز قوي في الأرض|زلزال
+ندهنها على التوست مع المربى|زبدة
+عكس النقص|زيادة
+مادة شفافة تنسوى منها النوافذ|زجاج
+نبتة جميلة نقطفها ونهديها، مثل التوليب|زهرة
+سائل نقلي فيه البطاطس|زيت
+#س
+فوقنا ولونها أزرق بالنهار|سماء
+مركبة بأربع كفرات|سيارة
+حيوان يعيش في الماء ويتنفس بالخياشيم|سمك|سمكة
+نحطه في الشاي عشان يصير حلو|سكر
+سلاح يقاتل به الفارس|سيف
+مكان ندخله نشوف الأفلام|سينما
+نطلع عليه عشان نوصل لشي عالي|سلم
+مقلية مثلثة ما تغيب عن سفرة رمضان|سمبوسة
+ننام عليه|سرير
+نعرف منها الوقت|ساعة
+#ش
+نجم يعطينا الضوء والحرارة|الشمس
+مشروب ساخن ينشرب مع النعناع|شاي
+قماش القارب اللي يدفعه الهواء|شراع
+نقصّه إذا طال ونغسله بالشامبو|شعر
+مكان على البحر فيه رمل|شاطئ
+نبات كبير له جذع وأغصان|شجرة
+نطفيها بالنفخ على كيكة الميلاد|شمعة|شموع|شمع
+يمسك المجرمين وينظم المرور|شرطي
+فصل البرد|شتاء
+أداة نأكل فيها المكرونة|شوكة
+#ص
+تطلع لك إذا ضغطت زر الكاميرا|صورة
+مكان واسع كله رمل|صحراء
+نبات شوكي يتحمل العطش|صبار
+العدد اللي قبل الواحد|صفر|0
+أول النهار|صباح
+مادة نغسل بها أيدينا|صابون
+نحط فيه الأغراض ونقفل غطاه|صندوق
+نحط فيه الأكل على السفرة|صحن|صحون|صينية
+حشرة تطلع في الليل وتخوف الناس في الحمام|صرصور
+من نكلمه ونثق فيه ونطلع معه|صديق
+#ض
+حيوان أخضر ينط ويقول «كواك»|ضفدع|ضفدعة
+حيوان يضحك في الليل|ضبع
+زاحف صحراوي يأكله بعض الناس|ضب
+سن في آخر الفم|ضرس
+سحاب قريب من الأرض يحجب الرؤية|ضباب
+ما نشوف بدونه|ضوء
+الشخص اللي يزورنا في البيت|ضيف
+عظم في القفص الصدري|ضلع
+تطلع منا إذا سمعنا نكتة|ضحكة|ضحك
+عكس النفع|ضرر
+#ط
+مركبة نسافر فيها في الجو|طائرة|طيارة
+تمشي عليه السيارات|طريق
+صندوق يوصلك من البريد أو شركة الشحن|طرد
+يعالج المرضى|طبيب
+نستخدمها في السلطة ولونها أحمر|طماطم
+آلة موسيقية نضرب عليها|طبل|طبلة
+يطبخ الأكل في المطعم|طباخ
+نأكل عليها وعندها كراسي|طاولة
+يدرس في المدرسة أو الجامعة|طالب
+الدوران حول الكعبة|طواف
+#ظ
+حيوان من فصيلة الغزلان|ظبي
+نحط فيه الرسالة|ظرف
+آخر الإصبع نقصه إذا طال|ظفر
+يمشي معنا تحت الشمس|ظل
+الصلاة الثانية في اليوم|الظهر
+جزء الجسم اللي فيه العمود الفقري|ظهر
+عكس النور|ظلام
+العطش الشديد|ظمأ
+تخمين بدون دليل، وبعضه إثم|ظن
+عكس العدل|ظلم
+#ع
+برتقال معصور في كوب|عصير
+سائل حلو يصنعه النحل|عسل
+فاكهة صغيرة على شكل عناقيد|عنب
+سام وفي ذيله إبرة|عقرب
+نشوف به|عين
+يجي بعد رمضان|عيد|عيد الفطر
+يتسند عليه اللي رجله مكسورة|عكاز
+نرشه عشان تصير ريحتنا حلوة|عطر
+نشتري فيها، مثل الريال والدولار|عملة
+نمضغها وما نبلعها|علكة|علك
+#غ
+حيوان رشيق يضرب المثل بجمال عيونه|غزال
+طائر أسود|غراب
+مكان مليان أشجار|غابة
+يطير بالجو ويوسخ السيارات|غبار
+عكس الرخيص|غالي
+يحمل المطر في السماء|غيم|غيمة
+وجبة وقت الظهر|غداء
+قرد ضخم وقوي|غوريلا
+وقت نزول الشمس|غروب
+يغطينا وإحنا نايمين|غطاء
+#ف
+ننظف فيها أسناننا مع المعجون|فرشاة|فرشة
+إضاءة نعلقها زينة في رمضان|فانوس
+تلبسه العروس ليلة زواجها|فستان
+عاصمتها باريس|فرنسا
+نأكله في السينما|فشار
+الوجبة اللي نبدأ فيها يومنا|فطور
+حيوان صغير يخاف من القط|فأر
+مكان ننام فيه وقت السفر|فندق
+أكلة من الحمص مقلية تنحط في السندويتش|فلافل
+يقاتل وهو راكب الحصان|فارس
+#ق
+حيوان أليف يقول «مياو»|قطة|قط
+يضيء في الليل|قمر
+نسكّر فيه الباب ويفتحه المفتاح|قفل
+حيوان يحب الموز|قرد
+حيوان بحري مفترس أسنانه كثيرة|قرش
+نلبسها على الراس وتحمينا من الشمس|قبعة
+له أزرار وياقة ونلبسه مع البنطلون|قميص
+نكتب به|قلم
+نطبخ فيه الرز على النار|قدر
+كتاب الله المنزل على محمد ﷺ|القرآن
+#ك
+حيوان وفي ينبح|كلب
+مكان في مكة نتجه له بالصلاة|الكعبة
+حلم مخيف|كابوس
+نشرب فيه الشاي أو الموية|كوب|كاس|كأس
+نقرأ فيه|كتاب
+نشوتها في الملعب|كرة|كورة
+نجلس عليه|كرسي
+إذا انقطعت تطفي اللمبات والمكيف|كهرباء
+تأخذ لنا الصور|كاميرا
+حلى نأكله في أعياد الميلاد|كيك|كيكة
+#ل
+فاكهة حامضة صفراء|ليمون
+يشتريها الأب لطفله عشان ينبسط|لعبة
+عاصمتها بيروت|لبنان
+وقت النوم والظلام|ليل
+عضو نتذوق به|لسان
+يسرق البيوت|لص
+حجر كريم يطلع من المحار|لؤلؤ
+دولة عربية عاصمتها طرابلس|ليبيا
+نوع من المكسرات أبيض من داخل وينسوى منه حليب نباتي|لوز
+من الحيوان وينسوى منه الستيك|لحم
+#م
+حوض كبير نسبح فيه|مسبح
+نفتح به الباب|مفتاح
+فاكهة صفراء يحبها القرد|موز
+الغرفة اللي فيها الفرن والمغسلة|مطبخ
+مكان ندرس فيه|مدرسة
+دولة فيها الأهرامات|مصر
+نقص فيه الورق|مقص
+نشوف فيها وجوهنا|مرآة|مراية
+أبيض ونحطه على الأكل|ملح
+مكان نصلي فيه|مسجد
+#ن
+طائر جارح ضخم|نسر
+حشرة تعطينا العسل|نحلة|نحل
+نفتحها في الجدار عشان يدخل الهواء|نافذة
+حشرة صغيرة تشيل أكبر من وزنها|نملة|نمل
+حيوان مفترس مخطط|نمر
+تلمع في السماء ليلا|نجمة|نجوم
+حارة وتحرق|نار
+يلبسها ضعيف النظر|نظارة
+ورق أخضر ينحط في الشاي|نعناع
+نسويه بالليل عشان نرتاح|نوم
+#ه
+بناء الفراعنة المشهور|هرم|هرم خوفو
+عكس البناء|هدم
+عكس الإزعاج|هدوء
+نقدمها في المناسبات والأعياد|هدية
+كلام بصوت واطي مرة|همس
+نتنفسه|هواء
+يسويه البطن بالأكل|هضم
+عظام الجسم كلها مع بعض|هيكل عظمي|هيكل
+عكس الفوز|هزيمة
+جهاز نتصل به|هاتف
+#و
+نبات جميل له شوك وريحة حلوة|وردة|ورد
+حيوان ضخم له قرن على أنفه|وحيد القرن
+الشي اللي نكتب عليه|ورقة|ورق
+نحط رأسنا عليها وقت النوم|وسادة
+اسم آخر للأب|والد
+عكس بنت|ولد
+غسل اليدين والوجه قبل الصلاة|وضوء
+مجرى ماء بين الجبال|وادي
+البلد اللي ننتمي له ونحبه|وطن
+فيه العينين والأنف والفم|وجه
+#ي
+دولة تشتهر بالسوشي والأنمي|اليابان
+عضو فيه 5 أصابع|يد
+دولة عربية عاصمتها صنعاء|اليمن
+عكس يسار|يمين
+ثمرة برتقالية كبيرة يحفرون فيها وجه|يقطين
+24 ساعة|يوم
+ورد أبيض صغير ريحته حلوة|ياسمين
+قارب فخم وغالي|يخت
+طفل مات أبوه وهو صغير|يتيم
+جزء القميص اللي حول الرقبة|ياقة
+`.trim().split("\n").forEach(x=>{if(x[0]==="#"){l=x[1];BANK[l]=[];return}const [q,a,...alt]=x.split("|");BANK[l].push({q,a,alt})})}
+const LET=Object.keys(BANK),N=5,TN=["الأحمر","الأزرق"],DIR=["يمين ↔ يسار","فوق ↕ تحت"],COL=["#c8361f","#0e7490"];
+const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#141a4a" stroke-width="6" stroke-linejoin="round">${[[48,48,"#e2462f","د"],[110,48,"#fff8dc","ر"],[172,48,"#e2462f","ب"],[79,102,"#0891b2","ح"],[141,102,"#facc15","؟"]].map(([x,y,c,t])=>`<path d="M${x} ${y-35}l31 17.5v35l-31 17.5-31-17.5v-35z" fill="${c}"/><text x="${x}" y="${y+13}" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="${c==="#fff8dc"||c==="#facc15"?"#141a4a":"#fff"}">${t}</text>`).join("")}</g></svg>`;
+const tm=(s,p)=>{const x=s.players.find(y=>y.pid===p);return x?x.team:null};
+const small=H=>{const n=[0,1].map(t=>H.players.filter(x=>x.team===t).length);return n[0]<=n[1]?0:1};
+const near=i=>{const r=i/N|0,c=i%N,o=r%2;return[[r,c-1],[r,c+1],[r-1,c-1+o],[r-1,c+o],[r+1,c-1+o],[r+1,c+o]].filter(([a,b])=>a>=0&&b>=0&&a<N&&b<N).map(([a,b])=>a*N+b)};
+// هل الفريق وصّل بين جهتيه؟ يرجع الدرب نفسه
+function path(b,t){
+  const st=[...Array(N).keys()].map(k=>t?k:k*N).filter(i=>b[i].o===t),from=new Map(st.map(i=>[i,-1])),q=[...st];
+  while(q.length){const i=q.shift();if(t?i>=N*(N-1):i%N===N-1){const p=[];for(let x=i;x!==-1;x=from.get(x))p.push(x);return p}
+    for(const j of near(i))if(b[j].o===t&&!from.has(j)){from.set(j,i);q.push(j)}}return null}
+const ph=(H,R,name,dur)=>{R.show(name);H.dur=dur||0;H.end=dur?Date.now()+dur*1000:0};
+const qOf=c=>BANK[c.l][c.q];
+function round(H,R){H.board=R.shuffle(LET).slice(0,N*N).map(l=>({l,o:null}));H.cur=null;H.path=null;H.last=null;ph(H,R,"pick",25)}
+function ask(H,R,i){const l=H.board[i].l;H.cur={i,l,q:R.pick("q"+l,BANK[l].map((_,k)=>k)),out:[],by:null,bt:null,tries:[]};H.n=(H.n||0)+1;ph(H,R,"ask",H.set.tq)}
+function wrong(H,R,p,t){const c=H.cur;c.tries.push({p,t,b:c.bt});c.out.push(c.bt);
+  if(c.out.length>1)return res(H,R,null,null);c.bt=1-c.bt;c.by=null;ph(H,R,"steal",15)}
+function res(H,R,t,p){const c=H.cur;c.w=t;H.last=t;if(t!=null){H.board[c.i].o=t;H.turn=t;c.wp=p;if(p)H.ps[p]=(H.ps[p]||0)+1;H.path=path(H.board,t)}else H.turn=1-H.turn;ph(H,R,"res",0);H.resAt=Date.now()+(t!=null?4500:c.tries.some(x=>x.t&&!x.ok)?9000:6500)}
+function after(H,R){if(H.path){H.wins[H.last]++;H.cur=null;return ph(H,R,H.wins[H.last]>=H.set.win?"done":"rend")}H.cur=null;ph(H,R,"pick",25)}
+const has=b=>b.o==null;
+Room.start({
+  id:"darb",key:"db",name:"خلية الحروف",min:2,max:20,logo,tag:"كل خانة حرف، وكل حرف سؤال جوابه يبدأ فيه. وصّلوا دربكم من جهة لجهة قبل الفريق الثاني.",
+  rules:`<ol><li>فريقين: <b>الأحمر</b> يوصّل بين اليمين واليسار، و<b>الأزرق</b> بين فوق وتحت.</li><li>الفريق اللي عليه الدور يختار حرف، ويطلع سؤال جوابه يبدأ بهالحرف.</li><li>أسرع واحد يضرب الجرس يكتب الجواب، والموقع يصححه.</li><li>لو غلط، الفرصة تروح للفريق الثاني. واللي يجاوب صح ياخذ الخانة ويختار اللي بعدها.</li><li>أول فريق يكمّل دربه ياخذ الجولة.</li></ol>`,
+  head:s=>`الجولة ${s.round}`,
+  init(H){H.set={win:2,tq:30};H.players[0].team=0},
+  join(H,p){H.players.find(x=>x.pid===p).team=small(H)},
+  settings:(s,R)=>`<label>كم جولة للفوز؟</label>${R.seg("win",[[1,"جولة وحدة"],[2,"أول من ياخذ 2"],[3,"أول من ياخذ 3"]])}<label>وقت السؤال</label>${R.seg("tq",[[20,"20 ث"],[30,"30 ث"],[45,"45 ث"]])}`,
+  lobby:(s,R)=>`<div class="card"><div class="top"><h2>الفرق</h2>${R.isHost?`<button class="x" id="bShuf" data-c="shuf">🔀 وزّع</button>`:""}</div><div class="lt">${[0,1].map(t=>`<div style="background:${COL[t]}"><b>${TN[t]}</b><br><small>${DIR[t]}</small>${s.players.filter(x=>x.team===t).map(x=>`<button data-c="mv" data-team="${R.esc(x.pid)}" ${R.isHost||x.pid===R.me.pid?"":"disabled"} aria-label="انقل ${R.esc(x.name)} للفريق الثاني">${R.esc(x.name)}${R.isHost||x.pid===R.me.pid?" ⇄":""}</button>`).join("")}</div>`).join("")}</div></div>`,
+  block:s=>[0,1].every(t=>s.players.some(x=>x.team===t))?"":"لازم كل فريق فيه لاعب على الأقل",
+  begin(H,R){H.wins=[0,0];H.ps={};H.round=1;H.n=0;H.turn=R.rnd(2);round(H,R)},
+  sub(){},close(){},
+  swap(H,R){if(H.phase!=="ask")return false;const c=H.cur;ask(H,R,c.i);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
+  act(H,a,R){const p=a.pid,t=tm(H,p),c=H.cur;
+    if(a.k==="team"&&H.phase==="lobby"){const x=H.players.find(y=>y.pid===(p===H.host?a.p:p));if(!x)return;x.team=a.t?1:0;return true}
+    if(a.k==="pick"&&H.phase==="pick"&&t===H.turn&&H.board[a.i]&&has(H.board[a.i])&&a.n===H.n){ask(H,R,a.i);return true}
+    if(a.k==="buzz"&&H.phase==="ask"&&a.n===H.n){c.by=p;c.bt=t;ph(H,R,"buzz",20);return true}
+    if(a.k==="ans"&&a.n===H.n&&(H.phase==="buzz"&&p===c.by||H.phase==="steal"&&t===c.bt)){const v=String(a.t||"").trim().slice(0,30),b=qOf(c);if(!v)return;
+      if([b.a,...b.alt].some(x=>Room.near(x,v))){c.tries.push({p,t:v,b:t,ok:1});res(H,R,t,p)}else wrong(H,R,p,v);return true}},
+  every(H,R){const now=Date.now();
+    if(H.phase==="res"&&now>=H.resAt){after(H,R);return true}
+    if(!H.end||now<H.end+300)return;
+    if(H.phase==="pick"){const o=H.board.map((b,i)=>has(b)?i:-1).filter(i=>i>=0);ask(H,R,o[R.rnd(o.length)]);return true}
+    if(H.phase==="ask"){res(H,R,null,null);return true}
+    if(H.phase==="buzz"||H.phase==="steal"){wrong(H,R,H.cur.by,null);return true}},
+  left(H,p,R){if(H.phase==="buzz"&&H.cur.by===p)wrong(H,R,p,null)},
+  next(H,R){if(H.phase==="res")after(H,R);else if(H.phase==="rend"){H.round++;H.turn=1-H.last;round(H,R)}},
+  view(s,R){
+    const me=R.me.pid,t=tm(s,me),c=s.cur,b=c&&qOf(c),e=R.esc,nm=p=>e(R.nameOf(p)),host=R.isHost;
+    const teams=`<div class="tb2">${[0,1].map(k=>`<div class="t t${k} ${(["pick"].includes(s.phase)?s.turn===k:["buzz","steal"].includes(s.phase)&&c.bt===k)?"on":""}"><b>${TN[k]}${t===k?" (فريقك)":""}</b><small>${DIR[k]}</small><div class="win">${"★".repeat(s.wins[k])}${"☆".repeat(Math.max(0,s.set.win-s.wins[k]))}</div></div>`).join("")}</div>`;
+    const bd=can=>board(s,can,R),qc=ans=>`<div class="card q pop"><span class="let">${c.l}</span><div class="big">${e(b.q)}</div>${ans?`<div class="big" style="color:var(--ok);margin-top:8px">${e(b.a)}</div>`:`<p class="mute" style="margin:6px 0 0">الجواب يبدأ بحرف <b>${c.l}</b> (بدون ال التعريف)</p>`}</div>`;
+    const tr=c&&c.tries.length?`<p class="mid">${c.tries.map(x=>`<span style="color:${COL[x.b]};font-weight:800">${x.p?nm(x.p):TN[x.b]}</span>: ${x.t?`«${e(x.t)}» ${x.ok?"✅":"❌"}`:"راح وقته ⏰"}`).join("<br>")}</p>`:"";
+    if(s.phase==="pick"){const m=t===s.turn;return`${teams}<div class="ban" style="background:${COL[s.turn]}">${m?"دور فريقك، اختاروا حرف 👇":`${TN[s.turn]} يختار حرف`}</div>${bd(m)}${R.timer()}`}
+    if(s.phase==="ask")return`${teams}${qc()}${R.timer()}${t==null?"":`<button class="bz" data-c="buzz">اضغط!</button>`}${R.hostTools()}`;
+    if(s.phase==="buzz"||s.phase==="steal"){const m=s.phase==="buzz"?c.by===me:t===c.bt;
+      return`${teams}<div class="ban" style="background:${COL[c.bt]}">${s.phase==="buzz"?(m?"جاوب بسرعة!":`🔔 ${nm(c.by)} ضرب الجرس`):m?"الفرصة لفريقك! أول واحد يرسل يحسب":`الفرصة الحين للفريق ${TN[c.bt]}`}</div>${qc()}${R.timer()}${tr}${m?`<form class="card"><input id="inA" data-keep="a${s.n}${s.phase}" maxlength="30" autocomplete="off" enterkeyhint="send" placeholder="يبدأ بحرف ${c.l}" aria-label="جوابك"><button class="go" type="submit">أرسل</button></form>`:`<p class="mute dots mid">ننتظر الجواب</p>`}`}
+    if(s.phase==="res"){const bad=c.tries.map((x,i)=>({...x,i})).filter(x=>x.t&&!x.ok);
+      return`${teams}<div class="ban pop" style="background:${c.w==null?"#475569":COL[c.w]}">${c.w==null?"محد عرفها، الخانة باقية":`الخانة للفريق ${TN[c.w]}${c.wp?`، كفو ${nm(c.wp)}`:""}`}</div>${qc(true)}${tr}${host&&c.w==null?bad.map(x=>`<button class="wide" data-c="right" data-i="${x.i}">جواب ${nm(x.p)} «${e(x.t)}» صح، احسبوه</button>`).join(""):""}${bd(false)}${host?`<button class="wide" data-h="next">كمّل</button>`:""}`}
+    if(s.phase==="rend")return`${teams}<div class="ban pop" style="background:${COL[s.last]};font-size:26px">الفريق ${TN[s.last]} كمّل دربه! 🎉</div>${bd(false)}${R.next("الجولة الجاية","يبدأ الجولة الجاية")}`;
+    const best=Object.entries(s.ps).sort((a,b)=>b[1]-a[1])[0];
+    return`<div class="card winner pop" style="background:${COL[s.last]};color:#fff"><p style="margin:0">الفايز</p><div class="big">الفريق ${TN[s.last]}</div><p style="margin:6px 0 0"><bdi dir="ltr">${s.wins[s.last]} - ${s.wins[1-s.last]}</bdi> 🏆</p></div>${bd(false)}${R.awards([best&&{i:"⭐",t:"نجم اللعبة",n:R.nameOf(best[0]),d:`جاب ${best[1]} ${best[1]>2&&best[1]<11?"خانات":"خانة"}`}])}${R.again()}`},
+  submit(f,R){const i=R.$("inA"),t=i&&i.value.trim();if(!t)return;R.L.drafts={};i.value="";R.send({k:"ans",n:R.st.n,t})},
+  click(d,b,R){const s=R.st;
+    if(d.c==="pick")R.send({k:"pick",i:+d.i,n:s.n});
+    if(d.c==="buzz"){R.send({k:"buzz",n:s.n});window.FX&&(FX.sound("alert"),FX.buzz(60))}
+    if(d.c==="mv"){const x=s.players.find(y=>y.pid===d.team);if(x)R.send({k:"team",p:d.team,t:1-x.team})}
+    if(!R.isHost)return;const H=R.H;
+    if(d.c==="shuf"){R.shuffle(H.players).forEach((x,i)=>{x.team=i%2});R.commit()}
+    if(d.c==="right"&&H.phase==="res"&&H.cur.w==null){const x=H.cur.tries[+d.i];if(x&&x.t&&!x.ok){x.ok=1;H.turn=1-H.turn;res(H,R,x.b,x.p);R.commit()}}},
+  mute:s=>["ask","buzz","steal"].includes(s.phase)?"الشات يفتح بعد الجواب":""
+});
+function board(s,can,R){
+  const rr=40,w=rr*Math.sqrt(3),pad=26,W=w*(N+.5)+pad*2,HH=rr*(1.5*N+.5)+pad*2,now=s.cur&&s.cur.w===undefined?s.cur.i:-1,pt=s.path||[];
+  const cells=s.board.map((b,i)=>{const r=i/N|0,c=i%N,x=pad+w/2+c*w+(r%2?w/2:0),y=pad+rr+r*rr*1.5,ok=can&&b.o==null;
+    const p=[0,1,2,3,4,5].map(k=>{const a=Math.PI/180*(60*k-90);return(x+rr*Math.cos(a)).toFixed(1)+","+(y+rr*Math.sin(a)).toFixed(1)}).join(" ");
+    return`<g class="${ok?"can":""} ${i===now?"now":""} ${pt.includes(i)?"path":""}" ${ok?`data-c="pick" data-i="${i}" role="button" tabindex="0" aria-label="حرف ${b.l}"`:""}><polygon class="hx ${b.o==null?"":"o"+b.o}" points="${p}"/><text x="${x.toFixed(1)}" y="${(y+12).toFixed(1)}">${b.l}</text></g>`}).join("");
+  return`<svg class="bd" viewBox="0 0 ${W.toFixed(0)} ${HH.toFixed(0)}" role="group" aria-label="لوحة الحروف"><g><rect x="22" y="2" width="${(W-44).toFixed(0)}" height="40" rx="12" fill="#0891b2"/><rect x="22" y="${(HH-42).toFixed(0)}" width="${(W-44).toFixed(0)}" height="40" rx="12" fill="#0891b2"/><rect x="2" y="30" width="48" height="${(HH-60).toFixed(0)}" rx="12" fill="#e2462f"/><rect x="${(W-50).toFixed(0)}" y="30" width="48" height="${(HH-60).toFixed(0)}" rx="12" fill="#e2462f"/></g>${cells}</svg>`}
+document.addEventListener("keydown",e=>{const g=(e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("g.can");if(g){e.preventDefault();g.dispatchEvent(new MouseEvent("click",{bubbles:true}))}});
+}
+</script>
+</body>
+</html>

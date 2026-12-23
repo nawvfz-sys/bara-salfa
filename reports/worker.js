@@ -3,7 +3,7 @@
      {"g":"sitmiya","id":"cap-3","q":"نص السؤال","a":"الجواب","c":"cap","p":400,"d":"easy|hard","u":"رقم الجهاز العشوائي","m":"tv|room"}
    d: easy = أسهل من نقاطه، hard = أصعب من نقاطه.
      {"k":"player","g":"saar","u":"جهاز المبلّغ","t":"جهاز اللاعب","n":"اسمه","w":"talk|name|spam|info","m":["آخر رسايله"],"r":"كود الغرفة"}
-     {"k":"duel","u":"رقم الجهاز","v":[{"id":"رقم البحث أو التحدي","e":"search|found|pair|start|done|quit|test","s":"h|g","ago":ملي ثانية,"m":"رقم التحدي","g":"أول لعبة","n":عدد الألعاب}]}
+     {"k":"duel","u":"رقم الجهاز","v":[{"id":"رقم البحث أو التحدي","e":"search|room|close|tap|miss|found|pair|start|r1|r2|r3|done|quit|gone|test","s":"h|g","ago":ملي ثانية,"m":"رقم التحدي","g":"أول لعبة","n":عدد الألعاب}]}
    كل جهاز له بلاغ واحد لكل سؤال، ولو بلّغ مرة ثانية يتحدث. ما فيه قراءة من هنا: القراءة من قاعدة D1 مباشرة. */
 const cors = (o) => ({ "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST", "Vary": "Origin" });
 const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -24,7 +24,7 @@ export default {
     if (!success) return res(429, "slow_down");
     if (r?.k === "duel") {
       const u = str(r.u, 20), ID = (x) => typeof x === "string" && /^[a-z0-9]{6,20}(-\d{1,3})?$/.test(x), now = Date.now();
-      const v = (Array.isArray(r.v) ? r.v : []).slice(0, 20).filter((x) => x && ID(x.id) && ["search", "found", "pair", "start", "done", "quit", "test"].includes(x.e));
+      const v = (Array.isArray(r.v) ? r.v : []).slice(0, 20).filter((x) => x && ID(x.id) && ["search", "room", "close", "tap", "miss", "found", "pair", "start", "r1", "r2", "r3", "done", "quit", "gone", "test"].includes(x.e));
       if (!/^[a-z0-9]{6,20}$/.test(u) || !v.length) return res(400, "bad_report");
       // المفتاح (id, ev, device): نفس البلاغ لو تكرر ينترك
       const q = env.DB.prepare("INSERT OR IGNORE INTO duel_log (id,ev,device,side,mid,game,games,at) VALUES (?,?,?,?,?,?,?,?)");

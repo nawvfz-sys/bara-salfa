@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff4dc">
 <title>ألعاب الاستراحة</title>
-<meta name="description" content="ست ألعاب جماعية للجلسات: الدخيل، توب 10، المافيا، قول بس لا تقول، مثّلها، والجرس. غرفة بكود واحد وكل واحد من جواله.">
+<meta name="description" content="ألعاب جماعية للجلسات: الدخيل، سؤال وجواب، المافيا، السبّاق، لفّقها، خلية الحروف وغيرها. غرفة بكود واحد وكل واحد من جواله.">
 <link rel="icon" href="shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,15 +49,21 @@ h1 span{display:inline-block}
 .ghadr{--c:#7a1f3d;--t:#fff3e6}
 .ghadr .meta b{background:transparent}
 .talmiha{--c:#f2c14e;--t:#2a1d05}
+.laffiq{--c:#d6225f;--t:#fff}.laffiq .meta b{background:transparent}
+.sabbaq{--c:#a3e635;--t:#1a2407}
+.kilma{--c:#f4a261;--t:#2b1a06}
+.darb{--c:#4338ca;--t:#fff}.darb .meta b{background:transparent}
 .saar{--c:#0f4d38;--t:#fff}
 .saar .meta b{background:transparent}
 .sitmiya{--c:#6cc9f2;--t:#0d2433}
 .duel{--c:#e2462f;--t:#fff;margin:4px 0 0}.duel .meta b{background:transparent}.duel .art{font-size:76px;line-height:1;text-align:center}
 .party{--c:#ff8fa3;--t:#1d1a16}
+.stream{--c:#0f5a61;--t:#fff}.stream .meta b{background:transparent}
 .party .art{font-size:72px;line-height:1;text-align:center;width:112px}
-.kx-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:96px;margin:22px 0 0;text-decoration:none;color:var(--ink);background:repeating-linear-gradient(-45deg,var(--card) 0 14px,color-mix(in srgb,var(--card) 88%,var(--ink)) 14px 28px);border:3px dashed var(--line);border-radius:22px;padding:12px 16px;text-align:center}
-.kx-slot b{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:30px;line-height:1.1}
-.kx-slot span{font-size:14px;font-weight:700;color:var(--mute)}
+/* بانر المعلن 1280×209. الكلام كله في النص، فعلى الجوال نقص الأطراف الفاضية عشان يكبر وينقرا */
+.kx-slot{display:block;margin:22px 0 0;border:3px solid var(--line);border-radius:22px;overflow:hidden;background:#f4f4f6}
+.kx-slot img{display:block;width:100%;height:auto;aspect-ratio:700/209;object-fit:cover;object-position:51.7% 50%}
+@media(min-width:560px){.kx-slot img{aspect-ratio:1280/209}}
 .kx-slot:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
 .how{margin-top:26px;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:5px 5px 0 var(--line)}
 .how h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:26px;margin:0 0 4px}
@@ -108,7 +114,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 .pay .kofi{--c:#29abe0;--t:#fff}
 .pay .pp{--c:#ffc439;--t:#142c8e}
 </style>
-<script src="shared/fx.js"></script>
+<script src="shared/fx.js?v=312f9929"></script>
 </head>
 <body>
 <main>
@@ -120,10 +126,10 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 </div>
 
 <a class="g duel" id="duelCard" href="1v1/">
-  <div><h2>العب 1v1</h2><p>أونلاين ضد خصم واحد. أول من يفوز بلعبتين ياخذ التحدي.</p><div class="meta"><b>أونلاين</b><b>لاعبين</b></div></div>
+  <div><h2>العب 1v1</h2><p>أونلاين ضد خصم واحد، 3 جولات سريعة. أنشئ غرفة أو ادخل غرفة تنتظر.</p><div class="meta"><b>أونلاين</b><b>لاعبين</b></div></div>
   <span class="art" aria-hidden="true">⚔️</span>
 </a>
-<a class="kx-slot" id="kxSlot" href="https://x.com/NAWVFZ" target="_blank" rel="noopener"><b>مساحة إعلانية</b><span>تبي تعلن هنا؟ راسلني على إكس <bdi dir="ltr">@NAWVFZ</bdi></span></a>
+<a class="kx-slot" id="kxSlot" href="https://allsb.co" target="_blank" rel="sponsored noopener"><img src="shared/ads/allsb.jpg" width="1280" height="209" alt="إعلان Allsb.co: كل خصومات البنوك السعودية في مكان واحد. شوف عروض بطاقتك"></a>
 <nav class="grid" id="grid" aria-label="الألعاب">
   <a class="g sup" id="supCard" href="https://ko-fi.com/playestraha" data-k="sup">
     <div><h2>ادعمنا</h2><p>بدعمك لأنك كفو تستاهل 🫡 الألعاب مجانية، ودعمك يخليها تكبر.</p><div class="meta"><b>Ko-fi</b><b>PayPal</b></div></div>
@@ -132,6 +138,22 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <a class="g party" href="party/" data-k="pt">
     <div><h2>الجَمعة</h2><p>كود واحد للسهرة كلها. المضيف يختار اللعبة، والكل ينتقل لها مع بعض بدون أكواد جديدة.</p><div class="meta"><b>كل الألعاب</b><b>جديد</b></div></div>
     <div class="art" aria-hidden="true">🎉</div>
+  </a>
+  <a class="g laffiq" href="laffiq/" data-k="lf">
+    <div><h2>لفّقها</h2><p>معلومة غريبة ناقصة كلمة. لفّق جواب يصدقونه، واكشف كذباتهم.</p><div class="meta"><b>3 لاعبين وأكثر</b><b>جديد</b></div></div>
+    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#3a0a20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 38h150a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16H92l-30 26 4-26H28a16 16 0 0 1-16-16V54a16 16 0 0 1 16-16z" fill="#fff"/><path d="M42 92h52" stroke="#d6225f" stroke-dasharray="1 14" stroke-width="8"/><path d="M194 74c16 0 22 7 22 13s-8 11-22 11" fill="#ffb3c9"/></g><g transform="rotate(-10 128 66)"><rect x="78" y="46" width="94" height="38" rx="8" fill="none" stroke="#d6225f" stroke-width="6"/><text x="125" y="75" font-family="Lalezar,sans-serif" font-size="29" text-anchor="middle" fill="#d6225f">صدق!</text></g></svg>
+  </a>
+  <a class="g sabbaq" href="sabbaq/" data-k="sq">
+    <div><h2>السبّاق</h2><p>سؤال و4 خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. وتقدر تكتب أسئلتك.</p><div class="meta"><b>لاعبين وأكثر</b><b>جديد</b></div></div>
+    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#1a2407" stroke-width="6" stroke-linejoin="round"><rect x="20" y="14" width="84" height="56" rx="14" fill="#dc2626"/><rect x="116" y="14" width="84" height="56" rx="14" fill="#2563eb"/><rect x="20" y="82" width="84" height="56" rx="14" fill="#f59e0b"/><rect x="116" y="82" width="84" height="56" rx="14" fill="#7c3aed"/></g><path d="M118 34L84 84h22l-8 38 38-52h-24z" fill="#fff" stroke="#1a2407" stroke-width="6" stroke-linejoin="round"/></svg>
+  </a>
+  <a class="g kilma" href="kilma/" data-k="kw">
+    <div><h2>كلمة وحدة</h2><p>لمّحوا له بكلمة وحدة، واللي يتشابهون تنحذف كلمتهم.</p><div class="meta"><b>3 لاعبين وأكثر</b><b>جديد</b></div></div>
+    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2b1a06" stroke-width="6" stroke-linejoin="round"><rect x="16" y="30" width="78" height="66" rx="6" fill="#fff3a8" transform="rotate(-8 55 63)"/><rect x="126" y="30" width="78" height="66" rx="6" fill="#fff3a8" transform="rotate(8 165 63)"/><rect x="70" y="66" width="80" height="70" rx="6" fill="#bde9ff"/></g><g font-family="Lalezar,sans-serif" font-size="28" text-anchor="middle" fill="#2b1a06"><text x="55" y="74" transform="rotate(-8 55 63)">موج</text><text x="165" y="74" transform="rotate(8 165 63)">موج</text><text x="110" y="112" font-size="34">ملح</text></g><g stroke="#c2410c" stroke-width="9" stroke-linecap="round"><path d="M26 84l58-40M136 44l58 40"/></g></svg>
+  </a>
+  <a class="g darb" href="darb/" data-k="db">
+    <div><h2>خلية الحروف</h2><p>كل حرف سؤال جوابه يبدأ فيه. وصّلوا دربكم قبل الفريق الثاني.</p><div class="meta"><b>فريقين</b><b>جديد</b></div></div>
+    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#141a4a" stroke-width="6" stroke-linejoin="round"><path d="M48 13l31 17.5v35l-31 17.5-31-17.5v-35z" fill="#e2462f"/><text x="48" y="61" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="#fff">د</text><path d="M110 13l31 17.5v35l-31 17.5-31-17.5v-35z" fill="#fff8dc"/><text x="110" y="61" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="#141a4a">ر</text><path d="M172 13l31 17.5v35l-31 17.5-31-17.5v-35z" fill="#e2462f"/><text x="172" y="61" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="#fff">ب</text><path d="M79 67l31 17.5v35l-31 17.5-31-17.5v-35z" fill="#0891b2"/><text x="79" y="115" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="#fff">ح</text><path d="M141 67l31 17.5v35l-31 17.5-31-17.5v-35z" fill="#facc15"/><text x="141" y="115" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="#141a4a">؟</text></g></svg>
   </a>
   <a class="g bara" href="bara/" data-k="bs">
     <div><h2>الدخيل</h2><p>الكل يعرف السالفة إلا واحد. اكشفوه قبل يعرفها.</p><div class="meta"><b>3 لاعبين وأكثر</b><b>جوال واحد يكفي</b></div></div>
@@ -176,6 +198,10 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <a class="g saar" href="saar/" data-k="pr">
     <div><h2>خمّن السعر</h2><p>منتجات من السوق السعودي، وكل واحد يكتب كم يتوقع سعرها. الأقرب يكسب.</p><div class="meta"><b>لاعبين وأكثر</b><b>أسعار</b></div></div>
     <svg class="art" viewBox="0 0 240 170" aria-hidden="true"><g stroke="#04140e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M150 56c18-30 48-38 70-24" fill="none" stroke="#fff"/><g transform="rotate(-8 120 92)"><path d="M44 40h104l58 52-58 52H44a14 14 0 0 1-14-14V54a14 14 0 0 1 14-14z" fill="#ffcf3c"/><circle cx="166" cy="92" r="11" fill="#0f4d38"/></g><circle cx="186" cy="130" r="24" fill="#e2462f"/></g><text x="92" y="116" transform="rotate(-8 120 92)" font-family="Lalezar,sans-serif" font-size="58" text-anchor="middle" fill="#04140e">؟؟</text><text x="186" y="140" font-family="Lalezar,sans-serif" font-size="26" text-anchor="middle" fill="#fff">﷼</text></svg>
+  </a>
+  <a class="g stream" href="stream/">
+    <div><h2>مع الشات</h2><p>للستريمر: افتحها في بثك، والمشاهدين يلعبون من الشات. المزاد وتوب 10 وخمّن السعر والجرس.</p><div class="meta"><b>Twitch وKick</b><b>جديد</b></div></div>
+    <svg class="art" viewBox="0 0 220 170" aria-hidden="true"><g stroke="#04191b" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><rect x="16" y="18" width="132" height="92" rx="14" fill="#fff6e3"/><path d="M70 44l34 20-34 20z" fill="#ff5a4d"/><path d="M60 132h44M82 110v22" fill="none"/><path d="M118 74h76a12 12 0 0 1 12 12v40a12 12 0 0 1-12 12h-30l-18 18v-18h-28a12 12 0 0 1-12-12V86a12 12 0 0 1 12-12z" fill="#ffc93c"/><path d="M128 97h56M128 116h34" fill="none"/></g></svg>
   </a>
 </nav>
 

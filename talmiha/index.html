@@ -156,18 +156,18 @@ ol li{margin:4px 0}
 @media(prefers-reduced-motion:reduce){.w.flash{animation:none}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.96);opacity:.3}to{transform:none;opacity:1}}}
 </style>
-<link rel="stylesheet" href="../shared/fx.css">
-<script src="../shared/fx.js"></script>
+<link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<script src="../shared/fx.js?v=312f9929"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>كود نيمز</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="mqtt.min.js"></script>
+<script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js"></script>
-<script src="../shared/party.js"></script>
-<script src="../shared/live.js"></script>
-<script src="../shared/match.js"></script>
-<script src="../shared/chat.js"></script>
+<script src="../rooms/client.js?v=f676c152"></script>
+<script src="../shared/party.js?v=35f05af0"></script>
+<script src="../shared/live.js?v=dccd171f"></script>
+<script src="../shared/match.js?v=26b05ee1"></script>
+<script src="../shared/chat.js?v=14ce5149"></script>
 <script>
 {
 // ===== الكلمات =====
@@ -363,7 +363,7 @@ function reveal(i,p){
   commit();
 }
 function endTurn(){H.turn=1-H.turn;H.stage="clue";H.clue=null;H.left=0;H.picks={}}
-function finish(t,why){H.phase="done";H.win={t,why,who:why==="left"?H.lname||"":""};H.wins[t]++;H.picks={}}
+function finish(t,why){if(why!=="left"){window.FX&&FX.track&&FX.track("كود نيمز · خلصت",H.code)}H.phase="done";H.win={t,why,who:why==="left"?H.lname||"":""};H.wins[t]++;H.picks={}}
 function removeP(p){
   if(H.phase==="play"){const x=H.players.find(x=>x.pid===p);if(x)H.lname=x.name} // عشان نقول للباقين مين طلع
   H.players=H.players.filter(x=>x.pid!==p);delete H.picks[p];
@@ -413,12 +413,12 @@ setInterval(()=>{
   const i=cands.indexOf(me.pid);if(i<0||gone<8000+i*5000)return;
   mmTake();
 },1000);
-function mmTake(){
+function mmTake(keep,sec){
   const old=st.host;
   H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;
   if(H.nextAt)H.nextAt=Date.now()+(H.nxl||0);
-  removeP(old);if(H.mm&&H.mm.rd)delete H.mm.rd[old];fixCaps();mmHb=Date.now();mmBye=0;
-  toast("القائد طلع، وصرت أنت القائد 👑");window.FX&&FX.sound&&FX.sound("good");commit();
+  if(!keep)removeP(old);H.hand="";H.seq+=1000;if(H.mm&&H.mm.rd)delete H.mm.rd[old];fixCaps();mmHb=Date.now();mmBye=0;
+  toast(H.mm?"القائد طلع، وصرت أنت القائد 👑":"👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 // لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
 function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("sh_host");ls.set("sh_last",{code,host:false,t:Date.now()});mmHb=Date.now()}
@@ -671,7 +671,7 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 if(Q.get("rand")==="1")location.replace("../1v1/");
 // بدون شات «فريقي»: عشان ما أحد يغش مع فريقه بالسر، وكل رسالة يشوفها الكل
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,noSend:()=>sawKey(me.pid)?"أنت تشوف ألوان الكلمات، فما تقدر تكتب لين تخلص اللوحة 🤫":"",nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"talmiha",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
 </body>

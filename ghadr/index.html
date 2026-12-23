@@ -92,17 +92,17 @@ table{width:100%;border-collapse:collapse;font-size:15px}
 td{padding:6px 4px;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
 </style>
-<link rel="stylesheet" href="../shared/fx.css">
-<link rel="stylesheet" href="theme.css">
-<script src="../shared/fx.js"></script>
+<link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<link rel="stylesheet" href="theme.css?v=5c2495e9">
+<script src="../shared/fx.js?v=312f9929"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>ليلة الغدر</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="mqtt.min.js"></script>
+<script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js"></script>
-<script src="../shared/party.js"></script>
-<script src="../shared/live.js"></script>
+<script src="../rooms/client.js?v=f676c152"></script>
+<script src="../shared/party.js?v=35f05af0"></script>
+<script src="../shared/live.js?v=dccd171f"></script>
 <script>
 {
 // ===== الأدوار =====
@@ -136,14 +136,14 @@ const me=ls.get("lg_me",null)||{pid:uid(),name:""};ls.set("lg_me",me);
 let view="home",code=null,isHost=false,H=null,st=null,priv=null;
 const L={seen:{},readySent:{},nightSent:{},voteSent:{},revSent:{},sel:{},err:"",joinT:null,off:0};
 // جوال واحد: الجوال يدور على اللعيبة، وO.cur هو اللي ماسك الجوال الحين
-const REAL=me.pid,O={cur:null};
+let REAL=me.pid,O={cur:null};
 
 // ===== الشبكة =====
 let clients=[];
 const netUp=()=>clients.some(c=>c.connected);
 function connect(){
   disconnect();
-  const subs=(isHost?["/act"]:["/state","/p_"+me.pid]).concat("/lv").map(x=>NS+code+x);
+  const subs=["/act","/state","/p_"+me.pid,"/lv","/hs"].map(x=>NS+code+x);
   for(const url of BROKERS){
     let c;try{c=mqtt.connect(url,{clientId:"lg_"+uid(),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30})}catch(e){continue}
     c.on("connect",()=>{c.subscribe(subs,{qos:1});onNet()});
@@ -260,6 +260,7 @@ function checkWin(){
   if(m===0)return"t";if(m>=a.length-m)return"m";return null;
 }
 function endGame(w){
+  window.FX&&FX.track&&FX.track("ليلة الغدر · خلصت",H.code);
   H.winner=w;H.reveal={...H._s.roles};H.revealJ={};for(const p in H._s.joined)H.revealJ[p]=H._s.orig[p];
   H.recWin=w==="m"&&!H.verdict&&H.news&&!H.news.dead.length&&H.inGame.find(p=>H._s.joined[p]===H.night)||null;
   H.inGame.forEach(p=>{const t=team(H._s.roles[p]);if(t===w)H.wins[p]=(H.wins[p]||0)+1});
@@ -400,6 +401,18 @@ function forceNext(){
   else if(H.phase==="revenge")resolveRevenge("-");
   commit();
 }
+
+// ===== نقل الغرفة: لو طلع المضيف، لاعب ثاني يكمل من نفس النقطة (shared/live.js) =====
+// الأدوار والتصويت السري عند المضيف بس، فتوصلنا في sec
+function handTake(keep,sec){
+  H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;H.hand="";H.seq+=1000;if(H.talkEnd)H.talkEnd-=L.off;delete H.now;L.off=0;
+  const ok=sec&&sec.g===H.game&&sec.s;H._s=ok?sec.s:null;H.votes=ok?sec.v||{}:{};if(ok&&sec.l!==undefined)H.lastTie=sec.l;
+  H.cfg.hostPlays=true;for(const p in privCache)delete privCache[p];priv=null;
+  if(!ok&&H.phase!=="over")H.phase="lobby"; // ما وصلتنا الأدوار: نبدأ لعبة جديدة بدل ما نكمل غلط
+  toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
+}
+function handDemote(){isHost=false;H=null;st=null;priv=null;ls.del("lg_host");ls.set("lg_last",{code,host:false})}
+function handLeave(){ls.del("lg_host");ls.del("lg_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;priv=null;go("home")}
 
 // ===== الواجهة =====
 let toastT;
@@ -729,13 +742,13 @@ app.addEventListener("click",e=>{
 const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("lg"):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
-else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("lg_me",me);if(PT.host){const hs=ls.get("lg_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
+else if(PT){REAL=me.pid=PT.pid;me.name=PT.name;ls.set("lg_me",me);if(PT.host){const hs=ls.get("lg_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
 else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h);else go("join")}
 else{const last=ls.get("lg_last",null),hs=ls.get("lg_host",null);
   if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}
   else if(last&&!last.host&&me.name)enterAsPlayer(last.code);
   else render()}
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one,hand:{net:netUp,pub,take:handTake,demote:handDemote,leave:handLeave,remove:removeP,secret:()=>({g:H.game,s:H._s,v:H.votes,l:H.lastTie})}});
 }
 </script>
 </body>
