@@ -1,8 +1,9 @@
-/* بلاغات صعوبة الأسئلة، وبلاغات اللاعبين العشوائيين (Cloudflare Workers + D1).
+/* بلاغات صعوبة الأسئلة، وبلاغات اللاعبين العشوائيين، وعدّاد 1v1 (Cloudflare Workers + D1).
    POST https://rooms.playestraha.com/report
      {"g":"sitmiya","id":"cap-3","q":"نص السؤال","a":"الجواب","c":"cap","p":400,"d":"easy|hard","u":"رقم الجهاز العشوائي","m":"tv|room"}
    d: easy = أسهل من نقاطه، hard = أصعب من نقاطه.
      {"k":"player","g":"saar","u":"جهاز المبلّغ","t":"جهاز اللاعب","n":"اسمه","w":"talk|name|spam|info","m":["آخر رسايله"],"r":"كود الغرفة"}
+     {"k":"duel","u":"رقم الجهاز","v":[{"id":"رقم البحث أو التحدي","e":"search|found|pair|start|done|quit|test","s":"h|g","ago":ملي ثانية,"m":"رقم التحدي","g":"أول لعبة","n":عدد الألعاب}]}
    كل جهاز له بلاغ واحد لكل سؤال، ولو بلّغ مرة ثانية يتحدث. ما فيه قراءة من هنا: القراءة من قاعدة D1 مباشرة. */
 const cors = (o) => ({ "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST", "Vary": "Origin" });
 const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -15,11 +16,22 @@ export default {
     if (new URL(req.url).pathname !== "/report") return res(404, "not_found");
     if (req.method === "OPTIONS") return res(204, null);
     if (req.method !== "POST") return res(405, "post_only");
-    const { success } = await env.LIMIT.limit({ key: req.headers.get("CF-Connecting-IP") || "x" });
-    if (!success) return res(429, "slow_down");
     const body = await req.text();
     if (body.length > 4000) return res(413, "too_big");
     let r; try { r = JSON.parse(body); } catch { return res(400, "bad_json"); }
+    // العدّاد له حد لحاله عشان ما ياكل من حد البلاغات
+    const { success } = await env.LIMIT.limit({ key: (r?.k === "duel" ? "d:" : "") + (req.headers.get("CF-Connecting-IP") || "x") });
+    if (!success) return res(429, "slow_down");
+    if (r?.k === "duel") {
+      const u = str(r.u, 20), ID = (x) => typeof x === "string" && /^[a-z0-9]{6,20}(-\d{1,3})?$/.test(x), now = Date.now();
+      const v = (Array.isArray(r.v) ? r.v : []).slice(0, 20).filter((x) => x && ID(x.id) && ["search", "found", "pair", "start", "done", "quit", "test"].includes(x.e));
+      if (!/^[a-z0-9]{6,20}$/.test(u) || !v.length) return res(400, "bad_report");
+      // المفتاح (id, ev, device): نفس البلاغ لو تكرر ينترك
+      const q = env.DB.prepare("INSERT OR IGNORE INTO duel_log (id,ev,device,side,mid,game,games,at) VALUES (?,?,?,?,?,?,?,?)");
+      await env.DB.batch(v.map((x) => q.bind(x.id, x.e, u, x.s === "h" ? "h" : "g", ID(x.m) ? x.m : null, str(x.g, 20) || null,
+        Number.isInteger(x.n) && x.n >= 0 && x.n < 20 ? x.n : null, new Date(now - Math.min(Math.max(Number(x.ago) || 0, 0), 7 * 864e5)).toISOString())));
+      return res(200, "ok");
+    }
     if (r?.k === "player") {
       const g = str(r.g, 20), u = str(r.u, 20), t = str(r.t, 20), room = str(r.r, 10), ok = (x) => /^[a-z0-9]{6,20}$/.test(x);
       if (!/^[a-z0-9]+$/.test(g) || !ok(u) || !ok(t) || u === t || !["talk", "name", "spam", "info"].includes(r.w)) return res(400, "bad_report");

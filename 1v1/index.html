@@ -81,8 +81,8 @@ const nm=p=>{const x=D.state.players.find(y=>y.pid===p);return x?x.name:"خصم�
 const lead=()=>D.isHost;
 
 /* ---------- البحث: ندخل غرفة تنتظر، ولو ما فيه نفتح وحدة ---------- */
-function find(){
-  err="";quitMsg="";
+function find(again){
+  err="";quitMsg="";D.search(again===true);
   Match.find({ns:D.NS,game:"تحدي 1v1",brokers:D.BROKERS,name:D.me.name,auto:true,onJoin:join,onHost:host,
     t:{find:"ندوّر لك خصم…",got:"لقينا لك خصم! ⚔️",none:"فتحنا لك غرفة 🎉",noneP:"اختار أول لعبة وانت تنتظر خصمك."}});
 }
@@ -94,8 +94,8 @@ function adv(){Match.advertise({ns:D.NS,brokers:D.BROKERS,get:()=>{const s=D.sta
 D.on({
   change(){render()},
   found(){Match.unadvertise();window.FX&&(FX.sound("win"),FX.buzz([80,40,80]));if(document.hidden)document.title="⚔️ لقينا خصمك!"},
-  lost(){t0=Date.now();adv();toast("خصمك طلع قبل تبدأون. ندوّر لك غيره")},
-  full(){if(redo++<4){D.drop();render();find()}else{D.drop();err="ما قدرنا ندخلك على خصم. جرّب مرة ثانية";render()}},
+  lost(){t0=Date.now();D.search();adv();toast("خصمك طلع قبل تبدأون. ندوّر لك غيره")},
+  full(){if(redo++<4){D.drop();render();find(true)}else{D.drop();err="ما قدرنا ندخلك على خصم. جرّب مرة ثانية";render()}},
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.title=TITLE});
 
