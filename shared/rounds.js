@@ -16,7 +16,7 @@
      score(H,R,a)  يرجع {p:{pid:نقاط}, t:[أ,ب] اختياري}، ويحط اللي ينعرض في H.rv
      q(s,R)        بطاقة السؤال، in(s,R) مكان الجواب، rev(s,R) شاشة الكشف، phase(s,R) شاشة مرحلة before
      click,submit,mute,awards(s,R),result(s,R)
-     ui            (اختياري) شكل خاص للعبة: hero(R), settings(s,R,قطع), lobby(s,R), cd(s,R,ms), timer(s,R), finale(s,R), move(s,app)
+     ui            (اختياري) شكل خاص للعبة: hero(R), settings(s,R,قطع), lobby(s,R), cd(s,R,ms), timer(s,R), tie(s,R), finale(s,R), move(s,app)
    })
    غيّر السؤال: زر المضيف يطلع لحاله. الغرف هذي كلها غرف أصحاب بكود. */
 (function(){
@@ -147,7 +147,7 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
         const last=s.tb||s.round>=s.total,d=s.delta[me],v=tm&&t!=null?s.td[t]:d,played=s.inr.includes(me)||d!==undefined||tm&&t!=null&&!s.pr;
         const rb=!played?"":bst("rb "+(v>0?"ok":"no"),G.result&&G.result(s,R,v)||`<div class="big out">${v>0?plus(v):tm?"0":s.miss&&s.miss[me]?"ما جاوبت ⏰":"غلط"}</div>${tm?`<p>${v>0?"لفريقك":"فريقك ما أخذ نقاط"}</p>`:""}`);
         return hud()+G.q(s,R)+rb+G.rev(s,R)+R.next(last?"النتيجة":"السؤال الجاي")+(tm?`<details class="more"><summary>نقاط اللاعبين ▾</summary>${UI.board(s,R)}</details>`:R.scores())}
-      if(s.phase==="tie")return bst("dk",`<div class="cdw">${art(G.art,150,"sm")}<div class="big out g">تعادل! ⚔️</div><p>${tm?"الفريقين متساوين، وسؤال واحد يحسمها":s.who.map(p=>e(R.nameOf(p))).join(" و")+" متساوين، وسؤال يحسمها"}</p></div>`)+R.next("ابدأ جولة الحسم","يبدأ جولة الحسم");
+      if(s.phase==="tie")return X.tie?X.tie(s,R)+R.next("ابدأ جولة الحسم","يبدأ جولة الحسم"):bst("dk",`<div class="cdw">${art(G.art,150,"sm")}<div class="big out g">تعادل! ⚔️</div><p>${tm?"الفريقين متساوين، وسؤال واحد يحسمها":s.who.map(p=>e(R.nameOf(p))).join(" و")+" متساوين، وسؤال يحسمها"}</p></div>`)+R.next("ابدأ جولة الحسم","يبدأ جولة الحسم");
       return(X.finale||UI.finale)(s,R,G)+(G.awards?R.awards(G.awards(s,R)):"")+R.again()+(tm?UI.board(s,R):R.scores("النتيجة النهائية"))},
     after(s,R){
       document.body.classList.toggle("hush",!!mute(s)); // الشات مقفل وقت الجواب، فزره ما يغطي الخيارات

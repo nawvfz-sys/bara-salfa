@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#be185d">
+<meta name="theme-color" content="#141118">
 <title>جاوب عنه</title>
 <meta name="description" content="كم تعرف ربعك؟ واحد يختار جوابه بالسر، والباقين يتوقعون وش اختار. فردي أو فريقين، من 3 لاعبين.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
@@ -14,8 +14,14 @@
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
+<link rel="stylesheet" href="../shared/stage.css?v=aea66847">
 <style>
-:root{--acc:#d61f69;--acc2:#97124a;--st:#e0398a}
+:root{--vio:#c2216e;--viod:#861048;--ol:#3d0620;--sb:#4a0a2c;--vt:#ffd9ea;--rgb:194,33,110}
+/* خيمة العرّاف: الكرة السحرية تعرف وش بيختار */
+.ops .o{min-height:100px}.o .whos{display:flex;flex-wrap:wrap;justify-content:center;gap:2px 8px}.o .whos span{display:inline-flex;align-items:center;gap:3px}.o .whos .bz{width:28px;height:28px}
+.stg.pick .orb{position:relative;width:min(56vw,220px);margin:2px auto 0}.stg.pick .orb .z{width:100%;filter:drop-shadow(0 0 30px rgba(255,90,170,.7))}.stg.pick .orb .hnd{position:absolute;width:62%;top:-4%}.stg.pick .orb .l{left:-36%}.stg.pick .orb .r{right:-36%;scale:-1 1}
+.who{display:flex;align-items:center;justify-content:center;gap:10px;font:400 27px/1.2 var(--head);margin:12px 0 0;text-align:center}.who .bz{width:52px;height:52px}
+@media(prefers-reduced-motion:no-preference){.orb .hnd{animation:hv 2.2s ease-in-out infinite}.orb .hnd.r{animation-delay:-1.1s}@keyframes hv{50%{transform:translateY(-10px)}}}
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=2858b3c4"></script>
@@ -30,16 +36,20 @@
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script src="../shared/room.js?v=e978d958"></script>
-<script src="../shared/rounds.js?v=0d1a45c6"></script>
+<script src="../shared/rounds.js?v=2bef03fc"></script>
+<script src="../shared/stage.js?v=5139ef0e"></script>
 <script src="data.js?v=adc7511e"></script>
 <script>
 {
 const D=window.JW_DATA,e=(R,p)=>R.esc(R.nameOf(p));
 const opts=(s,R,o)=>`<div class="ops">${s.qq.c.map((c,i)=>`<button class="o o${i} ${o.sel===i?"sel":o.did?"dim":""} ${o.good===i?"good":o.good!==undefined?"dim":""}" data-c="${o.c||"a"}" data-i="${i}" ${o.can?"":"disabled"}><span>${R.esc(c)}</span>${o.more?o.more(i):""}</button>`).join("")}</div>`;
-Rounds.start({
-  id:"jawib",key:"jw",name:"جاوب عنه",art:"flamingo",min:3,max:20,tag:"كم تعرف ربعك؟ توقّع وش بيختار صاحب الدور",minTeam:2,tie:0,mid:"pick",
+const Z=Stage({name:"جاوب عنه",tagl:"واحد يختار بالسر، والباقين يقرون أفكاره. كم تعرف ربعك؟",players:"قرّاء الأفكار",ready:n=>`كرتك السحرية جاهزة يا ${n}`,cd:"m_pink",bar:"m_yellow",q:"سؤال",cup:"/cup",win:"أحسن قارئ أفكار",wins:"أحسن قرّاء أفكار"});
+Z.bind(Rounds.start({ui:Z.ui,
+  id:"jawib",key:"jw",name:"جاوب عنه",min:3,max:20,tag:"كم تعرف ربعك؟ توقّع وش بيختار صاحب الدور",minTeam:2,tie:0,mid:"pick",
   n:[10,[5,8,10,15,20]],dur:[30,[15,20,30,45]],
-  rules:`<ol><li>كل سؤال له صاحب دور، يختار جوابه بالسر وبصدق.</li><li>الباقين يتوقعون وش اختار.</li><li>كل توقع صح بـ<b>نقطة</b>، وصاحب الدور ياخذ نقطة عن كل واحد عرفه.</li><li>في الفرق يتوقعون الكل، وكل توقع صح نقطة لفريقه، وصاحب الدور يتبدل بين الفريقين.</li></ol>`,
+  rules:Z.how([["tarot","يختار بالسر","كل سؤال له صاحب دور، يختار جوابه بصدق وبدون ما يعلّم أحد."],
+    ["ball","اقرأ أفكاره","الباقين يتوقعون وش اختار. التوقع الصح بنقطة، وصاحب الدور ياخذ نقطة عن كل واحد عرفه."],
+    ["/team","لحالك أو فريقين","في الفرق الكل يتوقع، وكل توقع صح نقطة لفريقه، وصاحب الدور يتبدل بين الفريقين."]]),
   begin(H){H.used={}},
   prep(H,R){
     const on=H.players.map(x=>x.pid).filter(p=>!(H.off||[]).includes(p)),all=on.length>1?on:H.players.map(x=>x.pid);let c=all;
@@ -55,17 +65,17 @@ Rounds.start({
   valid:(H,p,v)=>v&&v.i>=0&&v.i<4&&!(H.done[p])?{i:+v.i}:undefined,
   score(H,R,a){const x=R.S.x,p={},by=[[],[],[],[]];let n=0;for(const q of H.inr){const v=a[q];p[q]=0;if(!v)continue;by[v.i].push(q);if(v.i===x){p[q]=1;n++;H.stat[q]=(H.stat[q]||0)+1}}
     if(!Rounds.teams(H)){p[H.qq.p]=n;H.known=H.known||{}}H.rv={x,by,n};return{p}},
-  q:(s,R)=>`<div class="qq ${Rounds.isGold(s)?"g2":""}">${Rounds.isGold(s)?`<span class="x2">سؤال الذهب ×2</span>`:""}<span class="cat">صاحب الدور: ${e(R,s.qq.p)}</span><span>${R.esc(s.qq.q)}</span></div>`,
+  q:(s,R)=>`<div class="qq ${Rounds.isGold(s)?"g2":""}">${Rounds.isGold(s)?`<span class="x2">سؤال الذهب ×2</span>`:""}<span class="cat">السؤال عن ${e(R,s.qq.p)}</span><span>${R.esc(s.qq.q)}</span></div>`,
   phase(s,R){const m=s.qq.p===R.me.pid;
-    return this.q(s,R)+Rounds.timer(s,R)+(m?`<p class="mid b">اختر جوابك بصدق، والباقين بيتوقعونه 🤫</p>${opts(s,R,{can:R.sent===undefined,sel:R.sent&&R.sent.i})}`:Rounds.bst("",`${Rounds.art("flamingo",130,"sm")}<div class="big out">${e(R,s.qq.p)} يختار</div><p class="dots">استعد تتوقع وش بيقول</p>`))},
-  in:(s,R,o)=>s.qq.p===R.me.pid?`<p class="mid b">جوابك وصل. لا تعطيهم تلميح 😏</p>`:`<p class="mid b" style="margin-bottom:0">وش بيختار ${e(R,s.qq.p)}؟</p>${opts(s,R,{can:o.can,did:o.did||!R.inRound,sel:R.sent&&R.sent.i})}`,
+    return this.q(s,R)+Z.tb(s,R)+(m?`<p class="mid b">اختر جوابك بصدق، والباقين بيتوقعونه 🤫</p>${opts(s,R,{can:R.sent===undefined,sel:R.sent&&R.sent.i})}`:Z.stg(`<p class="t1">ركّز في أفكاره</p><div class="big gt gd">${e(R,s.qq.p)} يختار</div><div class="orb">${Z.img("ball")}${Z.img("hand","hnd l")}${Z.img("hand","hnd r")}</div><p class="dots">استعد تتوقع وش بيقول</p>`,"mid pick"))},
+  in:(s,R,o)=>s.qq.p===R.me.pid?`<p class="mid b">جوابك وصل. لا تعطيهم تلميح 😏</p>`:`<div class="who">${Z.mk(s,s.qq.p)}<span>وش اختار ${e(R,s.qq.p)}؟</span></div>${opts(s,R,{can:o.can,did:o.did||!R.inRound,sel:R.sent&&R.sent.i})}`,
   sit:(s,R)=>s.qq.p===R.me.pid?"يتوقعون عنك الحين":"",
   result:(s,R,v)=>s.qq.p===R.me.pid&&!Rounds.teams(s)?`<div class="big out">${v>0?Rounds.plus(v):"محد يعرفك! 😅"}</div>${v>0?`<p>${s.rv.n} يعرفونك</p>`:""}`:v>0&&!Rounds.teams(s)?`<div class="big out">${Rounds.plus(v)}</div><p>تعرفه زين!</p>`:"",
-  rev:(s,R)=>opts(s,R,{good:s.rv.x,sel:undefined,more:i=>s.rv.by[i].length?`<span class="whos">${s.rv.by[i].map(p=>e(R,p)).join("، ")}</span>`:""})+`<p class="mid b">${s.rv.n?`${s.rv.n} من ${s.inr.length} عرفوا ${e(R,s.qq.p)}`:`محد عرف ${e(R,s.qq.p)}! 😂`}</p>`,
+  rev:(s,R)=>`<div class="who">${Z.mk(s,s.qq.p)}<span>اختار «${R.esc(s.qq.c[s.rv.x])}»</span></div>`+opts(s,R,{good:s.rv.x,sel:undefined,more:i=>s.rv.by[i].length?`<span class="whos">${s.rv.by[i].map(p=>`<span>${Z.mk(s,p)}${e(R,p)}</span>`).join("")}</span>`:""})+`<p class="mid b">${s.rv.n?`${s.rv.n} من ${s.inr.length} عرفوا ${e(R,s.qq.p)}`:`محد عرف ${e(R,s.qq.p)}! 😂`}</p>`,
   awards(s,R){const t=Object.entries(s.stat).sort((a,b)=>b[1]-a[1])[0];return[t&&{i:"🔮",t:"أكثر واحد يعرفكم",n:R.nameOf(t[0]),d:Rounds.cnt(t[1],["توقع واحد صح","توقعين صح","توقعات صح","توقع صح"])}]},
   click(d,b,R){if(d.c==="a")R.submit({i:+d.i})},
   mute:s=>["pick","play"].includes(s.phase)?"الشات يفتح بعد كشف الجواب":""
-});
+}));
 }
 </script>
 </body>

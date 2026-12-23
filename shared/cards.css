@@ -16,3 +16,9 @@
 @media(prefers-reduced-motion:no-preference){.g.gx .nw{animation:gxNw 2.4s ease-in-out infinite}@keyframes gxNw{50%{transform:rotate(-5deg) scale(1.07)}}}
 /* ألوان كل لعبة */
 .g.sabbaq{--fs:38px;--c:#6c2bd9;--ts:#1d0b45}
+.g.talmih{--fs:39px;--c:#1f5fd6;--ts:#0a1f4d}
+.g.jawib{--fs:42px;--c:#c2216e;--ts:#3d0620}
+.g.qaddir{--c:#d9600f;--ts:#3d1600}
+.g.daqqiq{--fs:46px;--c:#0d8f86;--ts:#02302d}
+.g.mazad{--fs:33px;--c:#a8243a;--ts:#360510}
+.g.kilma{--fs:38px;--c:#23834a;--ts:#06290f}

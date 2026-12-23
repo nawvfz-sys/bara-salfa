@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#c2410c">
+<meta name="theme-color" content="#141118">
 <title>كلمة وحدة</title>
 <meta name="description" content="لعبة تلميحات للجلسات: واحد يخمّن والباقين يلمّحون له بكلمة وحدة، والكلمات المكررة تنحذف. كلكم فريق، أو فريقين ضد بعض. من 3 لاعبين.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
@@ -14,14 +14,19 @@
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
+<link rel="stylesheet" href="../shared/stage.css?v=aea66847">
 <style>
-:root{--acc:#c2410c;--acc2:#8c2d06;--st:#d9601a}
-.wd{font:400 clamp(44px,14vw,68px)/1.15 var(--head);overflow-wrap:anywhere}
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
-.n{background:#fff3a8;color:#1d1a16;border:3px solid var(--line);border-radius:6px 6px 22px 6px;padding:14px 10px 12px;text-align:center;box-shadow:0 5px 0 var(--line);transform:rotate(-1.5deg);min-height:88px}
-.n:nth-child(2n){background:#bde9ff;transform:rotate(1.2deg)}.n:nth-child(3n){background:#ffc9d8;transform:rotate(-.6deg)}.n:nth-child(4n){background:#c9f2c0}
-.n b{display:block;font:400 30px/1.2 var(--head);word-break:break-word}.n small{font-weight:700;font-size:14px}.n .x{background:#fff;color:#1d1a16;border-color:#1d1a16;margin-top:6px}
-.n.dup{background:#d9d2c5;color:#5e5344}.n.dup b{text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:#c2410c}
+:root{--vio:#23834a;--viod:#12562d;--ol:#06290f;--sb:#0c3a1e;--vt:#d3f7df;--rgb:35,131,74}
+/* السبورة: التلميحات أوراق ملصقة، والمكرر تاكله الفرّامة */
+.stg .wd{font:400 clamp(46px,15vw,72px)/1.15 var(--head);overflow-wrap:anywhere}
+.stg.mid{padding:16px 14px 20px}.stg .bulb{width:min(26vw,104px);margin:0 auto}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:20px 14px;margin:24px 0 16px}
+.n{position:relative;background:#ffe873;color:#1d1a16;border:3px solid #1d1a16;border-radius:5px 5px 24px 5px;padding:20px 10px 12px;text-align:center;box-shadow:0 7px 0 rgba(0,0,0,.35);transform:rotate(-1.8deg);min-height:100px}
+.n::before{content:"";position:absolute;top:-12px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff9d92 0 18%,#e0321f 22% 70%,#8f1408);border:2px solid #1d1a16}
+.n:nth-child(2n){background:#9fdcff;transform:rotate(1.4deg)}.n:nth-child(3n){background:#ffb3cb;transform:rotate(-.7deg)}.n:nth-child(4n){background:#b6f0a6}
+.n b{display:block;font:400 32px/1.2 var(--head);word-break:break-word}.n small{font-weight:700;font-size:14px}.n .x{background:#fff;color:#1d1a16;border-color:#1d1a16;margin-top:6px}
+.n.dup{background:#b9b3a6;color:#4d4438;-webkit-mask:linear-gradient(#000 0 0) top/100% calc(100% - 14px) no-repeat,repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 12px);mask:linear-gradient(#000 0 0) top/100% calc(100% - 14px) no-repeat,repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 12px);padding-bottom:24px}.n.dup b{text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:#d43a22}
+.shr{display:flex;align-items:center;gap:12px;margin:14px 0 0}.shr .z{width:92px;flex:none}.shr h2{margin:0}.shr p{margin:2px 0 0}
 .dotz{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:12px 0}
 .dotz i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line)}.dotz i.y{background:var(--ok)}.dotz i.n0{background:#c2410c}
 </style>
@@ -38,12 +43,14 @@
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script src="../shared/room.js?v=e978d958"></script>
-<script src="../shared/rounds.js?v=0d1a45c6"></script>
+<script src="../shared/rounds.js?v=2bef03fc"></script>
+<script src="../shared/stage.js?v=5139ef0e"></script>
 <script src="words.js?v=ce8d517f"></script>
 <script>
 {
 const WORDS="بحر,قهوة,مطر,مدرسة,قمر,سيارة,مفتاح,نار,ثلج,مرآة,ساعة,طيارة,كتاب,ليل,شمس,باب,كرة,خيمة,جمل,صحراء,نخلة,تمر,عرس,سفر,مطار,جواز,فندق,شاطئ,سمكة,قرش,قارب,جزيرة,كنز,خريطة,قرصان,سيف,درع,قلعة,ملك,تاج,ملعقة,سكين,ثلاجة,فرن,طباخ,مطعم,برجر,بيتزا,رز,كبسة,شاي,سكر,ملح,ليمون,بطيخ,موز,تفاح,عنب,برتقال,جزر,بصل,ثوم,بيض,دجاجة,ديك,بقرة,حليب,جبن,خروف,عيد,هدية,بالون,كيكة,شمعة,عمر,جد,طفل,حضانة,لعبة,دمية,كرتون,سينما,فشار,ممثل,مسرح,أغنية,عود,طبل,مايك,إذاعة,أخبار,جريدة,صورة,كاميرا,سيلفي,جوال,شاحن,رسالة,بريد,طابع,إنترنت,كمبيوتر,فأرة,لوحة,قلم,ممحاة,مسطرة,معلم,اختبار,نجاح,جامعة,تخرج,وظيفة,راتب,بنك,فلوس,محفظة,سوق,سوبرماركت,عربة,تخفيض,ثوب,شماغ,عقال,عباية,نظارة,خاتم,ذهب,ألماس,حذاء,شراب,قبعة,مظلة,برق,رعد,سحاب,قوس قزح,ربيع,وردة,شوك,نحلة,عسل,فراشة,عنكبوت,نملة,ذبابة,بعوضة,ثعبان,عقرب,أسد,نمر,فيل,زرافة,قرد,حصان,ذئب,ثعلب,أرنب,سلحفاة,ضفدع,تمساح,بطريق,دب,باندا,قطة,كلب,فأر,صقر,حمامة,بومة,ببغاء,ديناصور,تنين,وحش,شبح,ساحر,نوم,حلم,كابوس,سرير,وسادة,بطانية,منبه,صباح,فطور,قهوجي,نادي,عضلات,ركض,ماراثون,سباحة,هدف,حارس,حكم,صافرة,ملعب,جمهور,كأس,ميدالية,بطل,شطرنج,بلوت,حظ,نرد,سر,كذبة,ضحكة,دموع,حب,قلب,عقل,ذاكرة,نسيان,خوف,شجاعة,غضب,صبر,صداقة,أخ,جار,بيت,مجلس,كنب,سجادة,نافذة,درج,مصعد,سطح,حديقة,مسبح,شجرة,غابة,جبل,بركان,زلزال,نهر,شلال,جسر,نفق,طريق,إشارة,زحمة,شرطي,مخالفة,لص,سجن,قاضي,محامي,طبيب,إبرة,مستشفى,أسنان,دواء,ممرضة,إسعاف,إطفاء,رائد فضاء,صاروخ,كوكب,نجمة,مريخ,فضائي,روبوت,مصنع,نفط,كهرباء,بطارية,مصباح,ظل,ألوان,رسام,متحف,تمثال,أهرامات,فرعون,مومياء,تاريخ,حرب,سلام,علم,نشيد,وطن,سوشي,نودلز,شوكولاتة,آيسكريم,حلاق,شعر,شنب,عطر,بخور,مسبحة,مسجد,أذان,رمضان,سمبوسة,صيام,حج".split(",").concat(window.KW_MORE);
-const same=Room.same,norm=Room.norm,U=Rounds,ART="hedgehog";
+const same=Room.same,norm=Room.norm,U=Rounds;
+const Z=Stage({name:"كلمة وحدة",tagl:"لمّح له بكلمة وحدة. واللي يكتبون نفس الكلمة تاكلها الفرّامة!",players:"اللعيبة",ready:n=>`قلمك جاهز يا ${n}`,cd:"m_yellow",bar:"m_yellow",q:"كلمة",solo:"كلنا فريق",cup:"/cup",win:"الأبطال",wins:"أبطال الكلمة"});
 const tms=H=>U.teams(H),tm=(H,p)=>U.tOf(H,p);
 // فريق اللي يخمّن يلمّحون له، والفريق الثاني (لو فريقين) يحاول يصيد تلميحاتهم
 const mates=H=>H.players.map(x=>x.pid).filter(p=>p!==H.g&&(!tms(H)||tm(H,p)===H.tt));
@@ -59,14 +66,17 @@ function bad(t,w){const a=Room.words(t);if(!a.length)return"اكتب كلمة";i
   if(x===y||x.length>2&&y.length>2&&(x.includes(y)||y.includes(x)&&x.length>=y.length-1))return"ما يصير تكتب الكلمة نفسها أو جزء منها";return""}
 const plur=n=>U.cnt(n,["كلمة وحدة","كلمتين","كلمات","كلمة"]);
 const rounds=s=>tms(s)?2*Math.max(U.mem(s,0).length,U.mem(s,1).length)*s.set.loops:s.players.length*s.set.loops;
-Room.start({
+Z.bind(Room.start({
   id:"kilma",key:"kw",name:"كلمة وحدة",min:3,max:16,morph:1,tag:"واحد يخمّن، والباقين يلمّحون له بكلمة وحدة",
-  hero:U.hero({art:ART,name:"كلمة وحدة",tag:"واحد يخمّن، والباقين يلمّحون له بكلمة وحدة. اللي يكتبون نفس الكلمة تنحذف كلمتهم!"}),
-  rules:`<ol><li>كل دور واحد يخمّن، والباقين تطلع لهم كلمة سرية.</li><li>كل واحد يكتب بالسر <b>كلمة وحدة</b> تلمّح لها.</li><li>لو اثنين كتبوا نفس الكلمة <b>تنحذف الثنتين</b>، فاكتب شي مفيد وتتوقع اللي جنبك ما بيكتبه.</li><li>اللي يخمّن يشوف التلميحات اللي بقت بس، وله محاولة وحدة.</li></ol><h2>طريقتين للعب</h2><p><b>كلنا فريق:</b> شوفوا كم كلمة تعرفون مع بعض. التخمين الصح +2، وكل واحد بقى تلميحه +1.</p><p><b>فريقين:</b> فريق يلمّح لواحد منه، والخصم يكتب التلميح اللي يتوقعه عشان <b>يصيده 🎣</b> وينحذف. كل كلمة تنعرف بنقطة للفريق.</p><p class="mute">لو اللي يلمّحون اثنين أو أقل، كل واحد يكتب تلميحين.</p>`,
+  hero:Z.ui.hero,top:Z.ui.top,grid:Z.ui.grid,waiting:Z.ui.waiting,
+  rules:Z.how([["m_yellow","لمّح بكلمة وحدة","كل دور واحد يخمّن، والباقين تطلع لهم كلمة سرية، وكل واحد يكتب تلميحه بالسر."],
+    ["shred","المكرر ينفرم","لو اثنين كتبوا نفس الكلمة تنحذف الثنتين. فاكتب شي مفيد وتتوقع اللي جنبك ما بيكتبه."],
+    ["bulb","محاولة وحدة","اللي يخمّن يشوف التلميحات اللي بقت بس. التخمين الصح +2، وكل واحد بقى تلميحه +1."],
+    ["hook","فريقين","فريق يلمّح لواحد منه، والخصم يكتب التلميح اللي يتوقعه عشان يصيده وينحذف. كل كلمة تنعرف بنقطة للفريق."]])+`<p class="mute">لو اللي يلمّحون اثنين أو أقل، كل واحد يكتب تلميحين.</p>`,
   head:s=>s.phase==="done"?"النتيجة":`الكلمة ${s.round} من ${s.total}`,
   init(H){H.set={mode:"solo",loops:2,tc:60,tg:60};H.ts=[0,0];H.players.forEach(x=>{x.team=0})},
   join(H,p){H.players.find(x=>x.pid===p).team=U.small(H)},
-  settings:(s,R)=>`<label>طريقة اللعب</label>${R.seg("mode",[["solo","كلنا فريق"],["teams","فريقين"]])}<label>كم مرة يخمّن كل واحد؟</label>${R.seg("loops",[[1,"مرة"],[2,"مرتين"],[3,"3 مرات"]])}<p class="mute" style="margin:0">يعني ${plur(rounds(s))} في اللعبة</p><label>وقت التلميح</label>${R.seg("tc",[[30,"30 ث"],[60,"دقيقة"],[90,"90 ث"],[0,"بدون"]])}`,
+  settings:(s,R)=>Z.modes("mode",s.set.mode,Z.SOLO)+Z.row("كم مرة يخمّن كل واحد؟",Z.stp("loops",s.set.loops,[1,2,3]),`يعني ${plur(rounds(s))} في اللعبة`)+Z.col("وقت التلميح",R.seg("tc",[[30,"30 ث"],[60,"60 ث"],[90,"90 ث"],[0,"بدون"]])),
   cfg(H,k,v,R){if(k==="mode"&&v==="teams"&&[0,1].some(t=>U.mem(H,t).length<2))U.deal(H,R)},
   block:s=>tms(s)&&[0,1].some(t=>U.mem(s,t).length<2)?"كل فريق يحتاج لاعبين على الأقل":"",
   lobby:(s,R)=>tms(s)?U.split(s,R):"",
@@ -95,29 +105,29 @@ Room.start({
   view(s,R){
     const my=R.me.pid,gs=s.g===my,sec=R.peek(),w=s.phase==="reveal"?s.w:gs?null:WORDS[sec.w],nm=R.esc(R.nameOf(s.g)),did=R.sent!==undefined||s.done[my],good=(s.log||[]).filter(Boolean).length,T=tms(s),foe=T&&tm(s,my)!==s.tt;
     const top=T?U.tug(s,R):`<div class="dotz">${Array.from({length:s.total},(_,i)=>`<i class="${s.log[i]===1?"y":s.log[i]===0?"n0":""}"></i>`).join("")}</div>`;
-    const card=U.bst("rb "+(T?"t"+s.tt:""),w!=null?`<p>${gs?"الكلمة كانت":`الكلمة السرية، لا يشوفها ${nm}`}</p><div class="wd out">${R.esc(w)}</div>`:`<p>دورك تخمّن!</p><div class="wd out">؟؟؟</div>`);
+    const card=Z.stg(w!=null?`<p>${gs?"الكلمة كانت":`الكلمة السرية، لا يشوفها ${nm}`}</p><div class="wd gt">${R.esc(w)}</div>`:`${Z.img("bulb","bulb")}<p>دورك تخمّن!</p><div class="wd gt">؟؟؟</div>`,"mid");
     const note=(c,o)=>`<div class="n ${c.x?"dup":""}"><b>${R.esc(c.t)}</b>${o||""}</div>`,wait=t=>`<p class="sent dots">${t}</p>`;
     const prog=()=>`<div class="done8">${s.inr.map(p=>`<span class="${s.done[p]?"y":""}">${s.done[p]?"✓ ":""}${R.esc(R.nameOf(p))}</span>`).join("")}</div>`;
     if(s.phase==="clue"){
-      if(gs)return`${top}${card}${U.timer(s,R)}${wait("يكتبون لك تلميحات. لا تطالع جوالاتهم 👀")}${prog()}${tools(s,R)}`;
+      if(gs)return`${top}${card}${Z.tb(s,R)}${wait("يكتبون لك تلميحات. لا تطالع جوالاتهم 👀")}${prog()}${tools(s,R)}`;
       if(!R.inRound)return`${top}${wait("بتدخل معهم الكلمة الجاية")}${prog()}`;
       const two=s.per>1&&!foe;
-      return`${top}${card}${U.timer(s,R)}${did?`<div class="qq" style="min-height:0"><small>${foe?"طعمك 🎣":R.sent&&R.sent.length>1?"تلميحاتك":"تلميحك"}</small><span>${R.esc((R.sent||["وصل ✓"]).join("، "))}</span></div>${wait(foe?"إن شاء الله تصيدهم":"إن شاء الله محد كتب مثلك")}`
+      return`${top}${card}${Z.tb(s,R)}${did?`<div class="qq" style="min-height:0"><small>${foe?"طعمك 🎣":R.sent&&R.sent.length>1?"تلميحاتك":"تلميحك"}</small><span>${R.esc((R.sent||["وصل ✓"]).join("، "))}</span></div>${wait(foe?"إن شاء الله تصيدهم":"إن شاء الله محد كتب مثلك")}`
         :`<form data-auto="1" class="card rise"><label for="inC" style="margin:0">${foe?`🎣 صد تلميح ${U.TN[s.tt]}: وش بيكتبون؟`:two?"تلميحين، كل واحد كلمة وحدة":`لمّح لـ${nm} بكلمة وحدة`}</label><input id="inC" data-keep="c${s.key}" maxlength="18" autocomplete="off" enterkeyhint="${two?"next":"send"}" placeholder="كلمة وحدة">${two?`<input id="inC2" data-keep="d${s.key}" maxlength="18" autocomplete="off" enterkeyhint="send" placeholder="تلميح ثاني" aria-label="تلميح ثاني">`:""}<p class="mute" style="margin:6px 0 0">${foe?"لو كتبت نفس تلميحهم ينحذف عليهم، ولك نقطة":T?"لو الخصم توقعها أو خويك كتبها تنحذف":"لو أحد كتب نفس كلمتك تنحذف الثنتين"}</p><button class="go" type="submit">أرسل</button></form>`}${prog()}${tools(s,R)}`}
     if(s.phase==="check"){
       if(gs)return`${top}${card}${wait("يراجعون التلميحات ويحذفون المكرر")}${prog()}`;
-      return`${top}${card}${U.timer(s,R)}<h2 class="mid">المكرر انحذف</h2><p class="mute mid">فيه كلمتين نفس المعنى أو تلميح مو قانوني؟ احذفوه قبل يشوفها ${nm}</p><div class="notes">${(sec.c||[]).map((c,i)=>note(c,`<small>${R.esc(R.nameOf(c.p))}${c.f?`<br>🎣 صادها ${R.esc(R.nameOf(c.f))}`:""}</small><br><button class="x" data-c="cut" data-i="${i}" data-x="${c.x?0:1}">${c.x?"رجّعه":"احذفه"}</button>`)).join("")||`<p class="mute">محد كتب تلميح</p>`}</div>${did?wait("ننتظر الباقين"):R.inRound?`<button class="go" data-c="ok">تمام، ورّوه</button>`:""}${prog()}${tools(s,R)}`}
+      return`${top}${card}${Z.tb(s,R)}<div class="shr">${Z.img("shred")}<div><h2>المكرر انفرم</h2><p class="mute">فيه كلمتين نفس المعنى أو تلميح مو قانوني؟ احذفوه قبل يشوفها ${nm}</p></div></div><div class="notes">${(sec.c||[]).map((c,i)=>note(c,`<small>${R.esc(R.nameOf(c.p))}${c.f?`<br>🎣 صادها ${R.esc(R.nameOf(c.f))}`:""}</small><br><button class="x" data-c="cut" data-i="${i}" data-x="${c.x?0:1}">${c.x?"رجّعه":"احذفه"}</button>`)).join("")||`<p class="mute">محد كتب تلميح</p>`}</div>${did?wait("ننتظر الباقين"):R.inRound?`<button class="go" data-c="ok">تمام، ورّوه</button>`:""}${prog()}${tools(s,R)}`}
     const clues=s.clues?`<div class="notes">${s.clues.map(c=>note(c,`<small>${R.esc(R.nameOf(c.p))}</small>`)).join("")}</div>${s.cut?`<p class="mute mid">🗑️ انحذف ${U.cnt(s.cut,["تلميح واحد","تلميحين","تلميحات","تلميح"])}</p>`:""}${!s.clues.length?`<div class="qq" style="min-height:0"><span>ما بقى ولا تلميح! 😅</span></div>`:""}`:"";
-    if(s.phase==="guess")return`${top}${card}${U.timer(s,R)}${clues}${gs?did?wait("نشوف جوابك"):`<form class="card"><label for="inG" style="margin:0">وش الكلمة؟ لك محاولة وحدة</label><input id="inG" data-keep="g${s.key}" maxlength="24" autocomplete="off" enterkeyhint="send" placeholder="اكتب تخمينك"><button class="go" type="submit">هذا جوابي</button><button class="wide" type="button" data-c="pass">ما أعرف، عدّها</button></form>`:wait(`${nm} يفكر، ولا كلمة!`)}${R.isHost&&!gs?`<button class="wide" data-h="force">خلص، اكشف الكلمة</button>`:""}`;
+    if(s.phase==="guess")return`${top}${card}${Z.tb(s,R)}${clues}${gs?did?wait("نشوف جوابك"):`<form class="card"><label for="inG" style="margin:0">وش الكلمة؟ لك محاولة وحدة</label><input id="inG" data-keep="g${s.key}" maxlength="24" autocomplete="off" enterkeyhint="send" placeholder="اكتب تخمينك"><button class="go" type="submit">هذا جوابي</button><button class="wide" type="button" data-c="pass">ما أعرف، عدّها</button></form>`:wait(`${nm} يفكر، ولا كلمة!`)}${R.isHost&&!gs?`<button class="wide" data-h="force">خلص، اكشف الكلمة</button>`:""}`;
     if(s.phase==="reveal"){const last=s.round>=s.total;
-      return`${top}${U.bst(s.res?"ok":"no",`${U.art(ART,120,"sm")}<p>الكلمة كانت</p><div class="wd out">${R.esc(s.w)}</div><p><span class="pill">${s.res?"عرفها! 🎉":s.guess?"غلط":"عدّاها"}</span></p>${s.guess?`<p>${nm} قال: ${R.esc(s.guess)}</p>`:""}${T&&s.res?`<p>${U.plus(1)} ${U.TN[s.tt]}</p>`:""}`)}${clues}
+      return`${top}${Z.stg(`${Z.img(s.res?"bulb":"shred","bulb")}<p>الكلمة كانت</p><div class="wd gt">${R.esc(s.w)}</div><p><span class="pill">${s.res?"عرفها! 🎉":s.guess?"غلط":"عدّاها"}</span></p>${s.guess?`<p>${nm} قال: ${R.esc(s.guess)}</p>`:""}${T&&s.res?`<p>${U.plus(1)} ${U.TN[s.tt]}</p>`:""}`,"mid")}${clues}
 ${R.isHost&&s.guess&&!s.res?`<button class="wide" data-c="right">جوابه كان صح، احسبوه</button>`:""}${R.next(last?"النتيجة النهائية":"الكلمة الجاية")}${T?U.board(s,R):R.scores()}`}
     const r=good/Math.max(1,s.log.length),best=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0],top1=best(s.stat.dup),gt=best(s.stat.g),fs=best(s.stat.f),times=n=>U.cnt(n,["مرة وحدة","مرتين","مرات","مرة"]);
-    return`${T?U.finale(s,R,{art:ART}):U.bst("",`${U.art(ART,190,"cut")}<p>عرفتوا</p><div class="big out">${good} من ${s.log.length}</div><p>${r>=.9?"تقرأون أفكار بعض! 🧠":r>=.7?"فريق قوي 💪":r>=.45?"مو بطالين، جولة ثانية؟":"تحتاجون تجلسون مع بعض أكثر 😂"}</p>`)+top}${R.awards([gt&&{i:"🎯",t:"أحسن مخمّن",n:R.nameOf(gt[0]),d:"عرف "+plur(gt[1])},fs&&{i:"🎣",t:"أحسن صياد",n:R.nameOf(fs[0]),d:times(fs[1])},top1&&{i:"🗑️",t:"أكثر واحد انحذف تلميحه",n:R.nameOf(top1[0]),d:times(top1[1])}])}${R.again()}${T?U.board(s,R):R.scores("نقاط اللاعبين")}`},
+    return`${T?Z.ui.finale(s,R):Z.stg(`<p class="t1">عرفتوا</p><div class="big gt gd">${good} من ${s.log.length}</div><p>${r>=.9?"تقرأون أفكار بعض! 🧠":r>=.7?"فريق قوي 💪":r>=.45?"مو بطالين، جولة ثانية؟":"تحتاجون تجلسون مع بعض أكثر 😂"}</p>${Z.img("/cup","cup")}<div class="tw">${s.players.slice(0,4).map(x=>`<div>${Z.mk(s,x.pid)}<p>${R.esc(x.name)}</p></div>`).join("")}</div>`,"fin")+top}${R.awards([gt&&{i:"🎯",t:"أحسن مخمّن",n:R.nameOf(gt[0]),d:"عرف "+plur(gt[1])},fs&&{i:"🎣",t:"أحسن صياد",n:R.nameOf(fs[0]),d:times(fs[1])},top1&&{i:"🗑️",t:"أكثر واحد انحذف تلميحه",n:R.nameOf(top1[0]),d:times(top1[1])}])}${R.again()}${T?U.board(s,R):R.scores("نقاط اللاعبين")}`},
   after(s,R){const A=Arena,app=R.$("app"),k=s.phase+s.round+(s.key||"");if(app._k===k)return;const old=app._k;app._k=k;if(!old)return;
-    if(s.phase==="clue"){A.pop(A.all(app,".wd"),{scale:.7,duration:.4});A.rise(A.all(app,".rise"))}
+    Z.ui.move(s,app);if(s.phase==="clue"){A.pop(A.all(app,".wd"),{scale:.7,duration:.4});A.rise(A.all(app,".rise"))}
     if(["check","guess"].includes(s.phase))A.pop(A.all(app,".n b"),{duration:.4});
-    if(["reveal","done"].includes(s.phase))A.pop(A.all(app,".bst .wd,.bst .big"),{duration:.5});
+    if(["reveal","done"].includes(s.phase))A.pop(A.all(app,".stg .wd,.stg .big,.stg .bulb"),{duration:.5});
     if(s.phase==="reveal")window.FX&&FX.sound((tms(s)&&tm(s,R.me.pid)!==s.tt?!s.res:s.res)?"good":"bad")},
   submit(f,R){const s=R.st;
     if(s.phase==="clue"){const w=WORDS[R.peek().w],v=[R.$("inC"),R.$("inC2")].filter(Boolean).map(i=>i.value.trim());
@@ -129,7 +139,7 @@ ${R.isHost&&s.guess&&!s.res?`<button class="wide" data-c="right">جوابه كا
     if(d.c==="cut"){delete R.L.sent[s.key];R.send({k:"cut",key:s.key,i:+d.i,x:+d.x})}
     if(d.c==="right"&&R.isHost&&R.H.phase==="reveal"&&!R.H.res){const H=R.H;fin(H,R,H.guess,true);R.commit()}},
   mute:s=>["clue","check","guess"].includes(s.phase)?"الشات يفتح بعد ما تنكشف الكلمة":""
-});
+}));
 function fin(H,R,g,ok){const d={},first=H.phase!=="reveal",add=(p,n)=>{d[p]=(d[p]||0)+n};
   H.guess=g;H.res=ok?1:0;H.w=WORDS[R.S.w];H.log[H.round-1]=H.res;
   if(ok){add(H.g,2);H.stat.g[H.g]=(H.stat.g[H.g]||0)+1;for(const c of H.clues||[])add(c.p,1);if(tms(H))H.ts[H.tt]++}
