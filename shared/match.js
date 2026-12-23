@@ -7,6 +7,7 @@
    اللعب يبدأ بعد ٣ ثواني لو الكل جاهز، أو بعد ٣٠ ثانية لو أكثر من النص جاهزين.
 
    Match.find({ns, game, brokers, name, auto, onJoin(code,name), onHost(code,name)})
+     t={find,got,none,noneP} (اختياري) نصوص شاشة البحث، يستخدمها تحدي 1v1
    Match.advertise({ns, brokers, get()→{code,n,max,open,t}, onMerge(code)})  ← المضيف
    Match.lobbyAct(H, a)   بداية hostAct: يرجع "commit" أو "ok" أو null
    Match.lobbyTick({H, ids, commit, start, remove})   كل ثانية عند المضيف وهو باللوبي
@@ -145,7 +146,7 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
       ov.querySelector("[data-mmx]").addEventListener("click",close);
     }
     function search(){
-      ov.innerHTML=`<div class="mm-box"><div class="mm-spin"></div><h2>ندوّر على لوبي…</h2><p class="mm-mute">${o.game?esc(o.game)+" · ":""}ثواني بس</p><button class="mm-x" type="button" data-mmx>إلغاء</button></div>`;
+      ov.innerHTML=`<div class="mm-box"><div class="mm-spin"></div><h2>${o.t?o.t.find:"ندوّر على لوبي…"}</h2><p class="mm-mute">${o.game?esc(o.game)+" · ":""}ثواني بس</p><button class="mm-x" type="button" data-mmx>إلغاء</button></div>`;
       ov.querySelector("[data-mmx]").addEventListener("click",close);
       S.net=conn(o,(sub,m)=>{if(sub!=="o"||!okAd(m))return;if(m.open)S.ads[m.code]={...m,seen:Date.now()};else delete S.ads[m.code]});
       // نسأل «فيه لوبي؟» واللوبيات المفتوحة ترد على طول، فما نحتاج إعلانات كثيرة
@@ -156,7 +157,7 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
       if(S.done)return;const now=Date.now();
       const list=Object.values(S.ads).filter(a=>now-a.seen<6000&&a.n<a.max).sort((a,b)=>b.n-a.n||a.t-b.t);
       S.done=true;const name=o.name;
-      ov.innerHTML=`<div class="mm-box"><h2>${list.length?"لقينا لوبي! 🎉":"فتحنا لك لوبي 🎉"}</h2><p>${list.length?"ندخلك…":"أنت القائد. أول ما يدخل أحد تقدرون تسولفون وتبدون."}</p></div>`;
+      ov.innerHTML=`<div class="mm-box"><h2>${list.length?(o.t?o.t.got:"لقينا لوبي! 🎉"):(o.t?o.t.none:"فتحنا لك لوبي 🎉")}</h2><p>${list.length?"ندخلك…":(o.t?o.t.noneP:"أنت القائد. أول ما يدخل أحد تقدرون تسولفون وتبدون.")}</p></div>`;
       setTimeout(()=>{if(cur===S)stop()},900);
       window.FX&&FX.sound&&FX.sound("good");
       if(list.length)o.onJoin(list[0].code,name);

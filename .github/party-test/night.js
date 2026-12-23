@@ -59,7 +59,7 @@ const ok=(c,m)=>{console.log((c?"✓ ":"✗ ")+m);if(!c)fails++};
   // المضيف يضغط رجوع المتصفح من اللعبة
   await host.evaluate(()=>{const r=JSON.parse(localStorage.getItem("pt_res"));r.r={kind:"team",t:[7,3]};localStorage.setItem("pt_res",JSON.stringify(r))});
   await host.goto(base+"party/"+Q+"#"+code);await host.waitForSelector("#bAllLobby",{timeout:T});ok(true,"المضيف فتح الجَمعة واللعبة شغالة: يشوف بطاقة اللعبة الشغالة");
-  await host.click("#bAllLobby");await host.click("#bAllLobby");{const q=await host.$('[data-a="yes"]');if(q)await q.click()}
+  await host.click("#bAllLobby");await host.click("#bAllLobby");{const q=await host.waitForSelector('[data-a="yes"]',{timeout:3000}).catch(()=>null);if(q)await q.click()}{const q=await host.$('[data-a="yes"]');if(q)await q.click()}
   await all(P,/\/party\//,"زر «رجّع الكل» من صفحة الجَمعة رجّع الكل");
   const L=(await ls(host,"pt_host")).league;ok(L.t[0]+L.t[1]===3,"نقاط قول بس انحسبت "+JSON.stringify(L.t));
   // ٣: توب ١٠ والمضيف يغير لعبة مباشرة
