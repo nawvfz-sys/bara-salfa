@@ -36,7 +36,7 @@
     {id:"laffiq",i:"🤥",n:"لفّقها",d:"لفّق جواب واخدعهم",min:3,k:"lf",c:"#d6225f",t:"#fff"},
     {id:"sabbaq",i:"⚡",n:"السبّاق",d:"الأسرع ياخذ أكثر",min:2,k:"sq",c:"#a3e635",t:"#1a2407"},
     {id:"kilma",i:"📝",n:"كلمة وحدة",d:"لمّح بكلمة محد كتبها",min:3,k:"kw",c:"#f4a261",t:"#2b1a06"},
-    {id:"darb",i:"🐝",n:"درب الحروف",d:"وصّلوا دربكم حرف حرف",min:2,k:"db",c:"#4338ca",t:"#fff"},
+    {id:"darb",i:"🐝",n:"خلية الحروف",d:"وصّلوا دربكم حرف حرف",min:2,k:"db",c:"#4338ca",t:"#fff"},
   ];
   const byId=id=>GAMES.find(g=>g.id===id);
   const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb"];

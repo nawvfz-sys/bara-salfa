@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4338ca">
-<title>درب الحروف</title>
+<title>خلية الحروف</title>
 <meta name="description" content="لعبة حروف بالفرق: كل خانة حرف وسؤال جوابه يبدأ فيه، والفريق اللي يوصّل دربه من جهة لجهة يفوز.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
@@ -40,7 +40,7 @@
 <script src="../shared/fx.js"></script>
 </head>
 <body>
-<main id="app"><div class="hero"><h1>درب الحروف</h1><p class="mute">جاري التحميل…</p></div></main>
+<main id="app"><div class="hero"><h1>خلية الحروف</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="../party/mqtt.min.js"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js"></script>
@@ -381,7 +381,7 @@ function res(H,R,t,p){const c=H.cur;c.w=t;H.last=t;if(t!=null){H.board[c.i].o=t;
 function after(H,R){if(H.path){H.wins[H.last]++;H.cur=null;return ph(H,R,H.wins[H.last]>=H.set.win?"done":"rend")}H.cur=null;ph(H,R,"pick",25)}
 const has=b=>b.o==null;
 Room.start({
-  id:"darb",key:"db",name:"درب الحروف",min:2,max:20,logo,tag:"كل خانة حرف، وكل حرف سؤال جوابه يبدأ فيه. وصّلوا دربكم من جهة لجهة قبل الفريق الثاني.",
+  id:"darb",key:"db",name:"خلية الحروف",min:2,max:20,logo,tag:"كل خانة حرف، وكل حرف سؤال جوابه يبدأ فيه. وصّلوا دربكم من جهة لجهة قبل الفريق الثاني.",
   rules:`<ol><li>فريقين: <b>الأحمر</b> يوصّل بين اليمين واليسار، و<b>الأزرق</b> بين فوق وتحت.</li><li>الفريق اللي عليه الدور يختار حرف، ويطلع سؤال جوابه يبدأ بهالحرف.</li><li>أسرع واحد يضرب الجرس يكتب الجواب، والموقع يصححه.</li><li>لو غلط، الفرصة تروح للفريق الثاني. واللي يجاوب صح ياخذ الخانة ويختار اللي بعدها.</li><li>أول فريق يكمّل دربه ياخذ الجولة.</li></ol>`,
   head:s=>`الجولة ${s.round}`,
   init(H){H.set={win:2,tq:30};H.players[0].team=0},
