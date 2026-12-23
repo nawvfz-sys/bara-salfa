@@ -3038,7 +3038,7 @@ function onNet(){
   netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
-function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name})}
+function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name,j:L.back?1:0})}
 function onMsg(sub,m){
   window.Live&&Live.recv(sub,m);if(sub==="lv")return;
   if(sub==="state"){
@@ -3049,6 +3049,11 @@ function onMsg(sub,m){
     if(st&&m.sid===st.sid&&m.seq===st.seq&&!isHost){const k=st.left?"left":"nxl";if(k&&m[k]&&!st.paused&&m[k]<st[k]-(performance.now()-recvAt)){st.left=m.left;st.nxl=m.nxl;recvAt=performance.now()}return}
     if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
     st=m;recvAt=performance.now();clearTimeout(L.joinT);
+    // المضيف طلّعني: أطلع للرئيسية وما أرجع لحالي، إلا لو كتبت الكود من جديد
+    if((m.ko||[]).includes(me.pid)&&!m.players.some(x=>x.pid===me.pid)){
+      if(view==="join"&&(ls.get("jr_last",null)||{}).code!==code)L.back=1;
+      if(!L.back){ls.del("jr_last");disconnect();st=null;go("home");return toast("المضيف طلّعك من الغرفة")}
+    }else L.back=0;
     if(view==="join"){view="room";ls.set("jr_last",{code,host:false,t:Date.now()})}
     afterState();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
@@ -3106,6 +3111,7 @@ function hostAct(a){
   if(!H)return;const p=a.pid;
   {const r=window.Match&&H.mm?(Match.nextAct(H,a)||Match.lobbyAct(H,a)):null;if(r==="commit")return commit();if(r==="ok")return}
   if(a.k==="hello"){
+    if((H.ko||[]).includes(p)){if(!a.j)return;H.ko=H.ko.filter(x=>x!==p)}
     const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name)return pubState();ex.name=name}
@@ -3119,7 +3125,7 @@ function hostAct(a){
     if(!x||isJudge(p)||!(t>=0&&t<H.set.teams)||x.team===t)return;x.team=t;return commit();
   }
   if(a.k==="buzz"){
-    if(H.phase!=="play"||!H.cur||+a.ti!==tid(H))return;const t=teamOf(H,p);if(t==null||!eligibleOf(H).includes(t))return;
+    if(H.phase!=="play"||!H.cur||+a.ti!==tid(H))return;const t=teamOf(H,p);if(t==null||!eligibleOf(H).includes(t)||p===H.host&&H.cur.pk)return;
     H.cur.buzz={p,t};H.phase="buzz";H.paused=0;H.deadline=H.set.ta?Date.now()+H.set.ta*1000:0;return commit();
   }
   if(a.k==="ans"){
@@ -3364,7 +3370,7 @@ ${(s.phase==="play"||s.phase==="buzz")&&(s.left||s.paused)?`<div class="turn" st
 function hostAnswer(){const s=st,qq=QB[s.cur.q];if(!isHost||s.mm)return"";
  if(s.tv)return s.phase==="buzz"?(L.peek===tid(s)?`<div class="ans">${esc(qq.a)}</div>`:`<button class="wide" id="bPeekTV">👀 اكشف الجواب عشان تحكم</button>`):"";
  if(s.set.judge)return`<div class="card" style="padding:12px"><div class="mute">الجواب (عندك بس)</div><div class="big" style="font-size:28px;color:#1f9d55">${esc(qq.a)}</div></div>`;
- return`<details class="card peek" style="padding:10px 16px"${L.peek===tid(s)?" open":""}><summary>👀 الجواب (عندك بس، لا تشوفه لو بتجاوب)</summary><div class="big" style="font-size:28px;color:#1f9d55">${esc(qq.a)}</div></details>`}
+ return`<details class="card peek" style="padding:10px 16px"${L.peek===tid(s)?" open":""}><summary>${s.cur.buzz&&s.cur.buzz.p===me.pid?"👀 جاوبت بصوت عالي؟ شوف الجواب عشان تحكم":s.cur.pk?"👀 الجواب (عندك بس)":"👀 الجواب (لو شفته ما تقدر تضغط الجرس بهالسؤال)"}</summary><div class="big" style="font-size:28px;color:#1f9d55">${esc(qq.a)}</div></details>`}
 
 function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
  let mid="";
@@ -3372,6 +3378,7 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
   const can=mt!=null&&el.includes(mt),sent=L.buzz&&L.buzz.ti===tid(s);
   if(s.tv)mid=`<div class="msg info">اللي يعرف يرفع يده أو يصارخ باسم فريقه 🔔</div>`;
   else if(mt==null)mid=`<div class="msg info">أنت الحكم. انتظر أحد يضغط الجرس</div>`;
+  else if(can&&isHost&&c.pk&&!s.mm)mid=`<div class="msg info">شفت الجواب، فما تقدر تضغط الجرس بهالسؤال</div>`;
   else if(can)mid=`<button class="bell" id="bBuzz" ${sent?"disabled":""}>${sent?"ضغطت!<small>ننتظر…</small>":"🔔<small>اضغط الجرس</small>"}</button>`;
   else if(c.lock.includes(mt))mid=`<div class="msg no">${duel()?(c.late===mt?"خلص وقتك":"جوابك غلط")+"، والفرصة الحين لخصمك":"فريقك جاوب غلط، الجرس مقفول عليكم"}</div>`;
  }else{
@@ -3390,8 +3397,9 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
  const swap=isHost&&!s.mm?`<button class="wide" id="bSwapQ">🔄 غيّر السؤال لأنه مكرر</button>`:"";
  const pause=isHost&&!s.mm&&(s.deadline||s.paused)?`<button class="wide" id="bPause">${s.paused?"▶ كمّل المؤقت":"⏸ وقّف المؤقت"}</button>`:"";
  const smsg=c.swapped&&!c.lock.length&&s.phase==="play"?`<div class="msg info pop">🔄 المضيف غيّر السؤال لأنه مكرر، هذا ما ينحسب عليكم</div>`:"";
+ const kmsg=c.pk&&!isHost&&!s.mm?`<p class="mute" style="text-align:center;color:#fff">👀 ${esc(nameOf(s.host))} شاف الجواب عشان يحكم، فما يقدر يضغط الجرس بهالسؤال</p>`:"";
  const pmsg=s.paused?`<div class="msg info">⏸ المؤقت واقف، خذوا راحتكم بالنقاش</div>`:"";
- return`${header()}${scoreBar()}${qCard(false)}${smsg}${pmsg}${triesHtml()}${mid}${locks}${pause}${hostAnswer()}${host}${swap}${hostEnd()}`}
+ return`${header()}${scoreBar()}${qCard(false)}${smsg}${pmsg}${triesHtml()}${mid}${locks}${kmsg}${pause}${hostAnswer()}${host}${swap}${hostEnd()}`}
 
 function vReveal(){const s=st,c=s.cur,r=c.res||{},last=s.qi>=s.list.length-1;
  const msg=r.t!=null?`<div class="msg ok pop">${r.p?esc(nameOf(r.p))+" جاب الجواب! ":""}+1 لـ${esc(tName(r.t))}</div>`:`<div class="msg no pop">${r.to?"خلص الوقت ⏰ ":""}محد جاوب صح</div>`;
@@ -3454,7 +3462,9 @@ app.addEventListener("pointerdown",e=>{const b=e.target.closest("#bBuzz");if(!b|
 function doBuzz(){const c=st&&st.cur;if(!c||st.phase!=="play"||(L.buzz&&L.buzz.ti===tid(st)))return;
   L.buzz={ti:tid(st),t:Date.now(),tries:1};FX.buzz&&FX.buzz(25);send({k:"buzz",ti:tid(st)});if(!isHost)render()}
 app.addEventListener("input",e=>{if(e.target.id==="inAns")L.ad=e.target.value});
-app.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("peek"))L.peek=e.target.open?tid(st):null},true);
+app.addEventListener("toggle",e=>{if(e.target.classList&&e.target.classList.contains("peek")){L.peek=e.target.open?tid(st):null;
+  // المضيف اللي يلعب معهم وشاف الجواب: يقدر يحكم، بس ما يضغط الجرس بهالسؤال
+  if(e.target.open&&isHost&&H&&H.cur&&!H.cur.pk&&!H.set.judge&&!H.tv){H.cur.pk=1;commit()}}},true);
 app.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const id=b.id,d=b.dataset;
   if(d.go){if(d.go==="home"){disconnect();if(!isHost)st=null}return go(d.go)}
@@ -3470,7 +3480,7 @@ app.addEventListener("click",e=>{
   if(d.team!=null)return send({k:"team",t:+d.team});
   if(!isHost)return(id==="bLeave"?leave():undefined);
   // أزرار المضيف
-  if(d.kick){H.players=H.players.filter(x=>x.pid!==d.kick);return commit()}
+  if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}H.players=H.players.filter(x=>x.pid!==d.kick);H.ko=[...(H.ko||[]).filter(x=>x!==d.kick),d.kick].slice(-20);return commit()}
   if(d.set){const k=d.set,v=+d.v;if(H.set[k]===v)return;H.set[k]=v;
     if(k==="q"&&H.set.cats.length>nCats(H))H.set.cats=H.set.cats.slice(0,nCats(H));
     if(k==="judge"){const x=H.players.find(y=>y.pid===H.host);if(x)x.team=v?-1:-2}

@@ -255,7 +255,7 @@
     leagueOn(on){if(!isHost||!H)return;const L=H.league;if(L&&L.locked)return;
       if(!on){H.league=null;return commit()}
       H.league={on:1,locked:0,tn:["الأحمر","الأزرق"],teams:{},p:{},t:[0,0],names:{},log:[],counted:[]};balance();commit()},
-    setTeam(pid,t){const L=H&&H.league;if(!isHost||!L||L.locked||!(t===0||t===1))return;L.teams[pid]=t;commit()},
+    setTeam(pid,t){const L=H&&H.league;if(!isHost||!L||!(t===0||t===1))return;L.teams[pid]=t;commit()},
     shuffleTeams(){const L=H&&H.league;if(!isHost||!L||L.locked)return;L.teams={};const ps=H.players.map(x=>x.pid);
       for(let i=ps.length-1;i>0;i--){const j=rnd(i+1);[ps[i],ps[j]]=[ps[j],ps[i]]}ps.forEach((p,i)=>L.teams[p]=i%2);commit()},
     teamName(t,n){const L=H&&H.league;if(!isHost||!L||L.locked)return;n=String(n||"").trim().slice(0,14);if(!n)return;L.tn[t]=n;commit()},
