@@ -163,7 +163,7 @@ function onNet(){
   netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
-function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name})}
+function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name,j:L.back?1:0})}
 function onMsg(sub,m){
   window.Live&&Live.recv(sub,m);if(sub==="lv")return;
   if(isHost){if(sub==="act"&&m&&typeof m.pid==="string")hostAct(m);return}
@@ -171,6 +171,11 @@ function onMsg(sub,m){
     if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
     if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
     st=m;clearTimeout(L.joinT);
+    // المضيف طلّعني: أطلع للرئيسية وما أرجع لحالي، إلا لو كتبت الكود من جديد
+    if((m.ko||[]).includes(me.pid)&&!m.players.some(x=>x.pid===me.pid)){
+      if(view==="join"&&(ls.get("mf_last",null)||{}).code!==code)L.back=1;
+      if(!L.back){ls.del("mf_last");disconnect();st=null;go("home");return toast("المضيف طلّعك من الغرفة")}
+    }else L.back=0;
     if(view==="join"){view="room";ls.set("mf_last",{code,host:false})}
     resync();render();
   }else if(sub==="p_"+me.pid){priv=m;render()}
@@ -313,6 +318,7 @@ function validNight(p,a){
 function hostAct(a){
   if(!H)return;const p=a.pid;
   if(a.k==="hello"){
+    if((H.ko||[]).includes(p)){if(!a.j)return;H.ko=H.ko.filter(x=>x!==p)}
     const name=(window.uniqName||((a,b,n)=>n))(H.players,p,String(a.name||"").trim().slice(0,18)||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name){pubAll(true);return}ex.name=name}
@@ -446,7 +452,7 @@ function hiddenRole(g,again){return`<div class="card reveal door" id="tapShow"><
 
 function godCard(){if(!narrator()||!H._s)return"";const s=H._s;return`<div class="card"><h2>شاشة الراوي</h2><table>${st.inGame.map(p=>{const pk=s.picks[p]||{},t=pk.kill||pk.save||pk.check||pk.shoot||pk.silence;const act=pk.kill?"يقتل":pk.save?"يحمي":pk.check?"يفحص":pk.shoot?"يقنص":"";return`<tr><td style="${st.alive[p]?"":"text-decoration:line-through;opacity:.6"}"><b>${esc(nameOf(p))}</b></td><td><span class="tag ${team(s.roles[p])==="m"?"r":""}">${RN(s.roles[p])}</span></td><td class="mute">${st.phase==="night"?(st.done[p]?(act?`${act} ${esc(nameOf(t))}`:"✓"):s.tent[p]?`يفكر بـ${esc(nameOf(s.tent[p]))}`:""):""}${pk.silence?` · يسكّت ${esc(nameOf(pk.silence))}`:""}</td></tr>`}).join("")}</table></div>`}
 
-function spectator(msg){return`${header()}<div class="card wait"><div class="big" style="font-size:30px">اللعبة بادية</div><p class="mute">${msg||"بتدخل معهم من اللعبة الجاية"}</p></div>`}
+function spectator(msg,noHead){return`${noHead?"":header()}<div class="card wait"><div class="big" style="font-size:30px">اللعبة بادية</div><p class="mute">${msg||"بتدخل معهم من اللعبة الجاية"}</p></div>`}
 
 function vRoles(){const s=st,g=s.game,P=myP(),n=s.inGame.filter(p=>s.done[p]).length;
 if(narrator())return`${header()}<div class="card wait"><div class="big" style="font-size:32px">توزعت الأدوار</div><p class="mute dots">كل واحد يشوف دوره (${n} من ${s.inGame.length} جاهزين)</p></div>${godCard()}${playersCard(p=>s.done[p],{only:s.inGame})}<button class="wide link" id="bForce">ابدأ الليل بدون اللي ما جهزوا</button>`;
@@ -488,7 +494,7 @@ function detLog(P){if(P.role!=="detective"||!P.det||!P.det.length)return"";retur
 function vNight(){const s=st,P=myP(),alive=s.inGame.filter(p=>s.alive[p]),n=alive.filter(p=>s.done[p]).length;
 const top=`${header()}<div class="nite pop"><h2 class="big">الليلة ${s.night}</h2><p class="mute">كل واحد يخبي جواله ويسوي حركته بهدوء</p></div>`;
 if(narrator())return`${top}${godCard()}<div class="card wait"><p class="mute dots">خلّص ${n} من ${alive.length}</p></div><button class="wide link" id="bForce">طلّع الصبح بدون اللي ما خلصوا</button>`;
-if(!inGameMe())return top+spectator("تتفرج، انتظر الصبح");
+if(!inGameMe())return top+spectator("تتفرج، انتظر الصبح",1);
 if(!aliveMe())return`${top}<div class="card wait"><div class="big" style="font-size:28px">أنت ميت ❌</div><p class="mute">تابع بصمت ولا تساعد أحد</p></div>${P?.role?`<p class="mute" style="text-align:center">كان دورك ${RN(P.role)}</p>`:""}`;
 if(!P)return top+`<div class="card wait"><p class="mute dots">نجيب دورك</p></div>`;
 const done=!!s.done[me.pid]||!!L.nightSent[s.game+"_"+s.night];
@@ -516,7 +522,7 @@ function vMorning(){const s=st,nw=s.news,lines=newsLines(nw),P=myP(),died=nw?nw.
 ${isHost?`<button class="wide" id="bSpeak">🔊 اقرا الإعلان بصوت</button>`:""}</div>
 ${s.news&&s.news.silenced===me.pid&&aliveMe()?`<div class="card" style="text-align:center;border-color:var(--red)"><div class="big" style="font-size:30px">أنت مسكّت اليوم 🤐</div><p class="mute">لا تتكلم لين الليل، بس تقدر تصوت</p></div>`:""}
 ${inGameMe()&&!aliveMe()?`<div class="card wait"><div class="big" style="font-size:28px">أنت ميت ❌</div><p class="mute">تابع بصمت</p></div>`:""}
-${s.winner?"":`<div class="card wait"><b>وقت النقاش</b><p class="mute">تناقشوا بصوت عالي مين المافيا، وبعدين ${isHost?"اضغط ابدأ التصويت":`${esc(nameOf(s.host))} يبدأ التصويت`}</p></div>`}
+${s.winner?`<div class="card wait"><b>انتهت اللعبة</b><p class="mute">${isHost?"اضغط النتيجة":`${esc(nameOf(s.host))} يفتح النتيجة`}</p></div>`:`<div class="card wait"><b>وقت النقاش</b><p class="mute">تناقشوا بصوت عالي مين المافيا، وبعدين ${isHost?"اضغط ابدأ التصويت":`${esc(nameOf(s.host))} يبدأ التصويت`}</p></div>`}
 ${P?detLog(P):""}${godCard()}
 ${playersCard(null,{only:s.inGame,nokick:true,died:first?died:[]})}
 ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<button class="go" id="bVote">ابدأ التصويت</button>`):""}`}
@@ -630,7 +636,7 @@ app.addEventListener("click",e=>{
     if(id==="bSuggest"){suggest();return commit()}
     if(id==="bStart")return startGame();
   }
-  if(d.kick&&isHost){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}removeP(d.kick);return commit()}
+  if(d.kick&&isHost){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}removeP(d.kick);H.ko=[...(H.ko||[]).filter(x=>x!==d.kick),d.kick].slice(-20);return commit()}
   if(id==="tapShow"){L.seen[g]="show";return render()}
   if(id==="tapHide"){L.seen[g]="hid";return render()}
   if(id==="bReady"){L.readySent[g]=1;send({k:"ready",g});return render()}
