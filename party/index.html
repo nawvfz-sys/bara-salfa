@@ -216,7 +216,7 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
   @keyframes tw{50%{transform:scale(.55) rotate(25deg);opacity:.6}}
 }
 </style>
-<link rel="stylesheet" href="../sabbaq/card.css?v=3bfdf04a">
+<link rel="stylesheet" href="../shared/cards.css?v=55926ac5">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <script src="../shared/fx.js?v=47b15b3b"></script>
 </head>
@@ -225,7 +225,7 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.PARTY_LOBBY=1</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=4d84a088"></script>
+<script src="../shared/party.js?v=2253cdfc"></script>
 <script>
 {
 const app=document.getElementById("app");
@@ -337,7 +337,7 @@ ${host?`<button class="go" id="bFinalBack">كمّلوا اللعب</button><butt
 // مربعات الألعاب نفسها اللي في الصفحة الرئيسية: نجيبها من هناك عشان يكون الشكل واحد
 const CARDS={};const PLAY=`<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>`;
 fetch("../").then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,"text/html");
-  d.querySelectorAll("a.g").forEach(a=>{const id=(a.getAttribute("href")||"").replace(/\/.*$/,"");if(Party.GAMES.some(g=>g.id===id))CARDS[id]={cls:a.className,html:a.innerHTML.replace(/src="(shared|sabbaq)\//g,`src="../$1/`)}});
+  d.querySelectorAll("a.g").forEach(a=>{const id=(a.getAttribute("href")||"").replace(/\/.*$/,"");if(Party.GAMES.some(g=>g.id===id))CARDS[id]={cls:a.className,html:a.innerHTML.replace(/src="(?!https?:|data:|\/|\.\.)([^"]+)"/g,`src="../$1"`)}});
   if(view==="room")render()}).catch(()=>{});
 function tile(g,n,last){const c=CARDS[g.id];
   const inner=c?c.html:`<div><h2>${esc(g.n)}</h2><p>${esc(g.d)}</p><div class="meta"><b>${AR(g.min)} لاعبين وأكثر</b></div></div><div class="art" style="font-size:64px;text-align:center" aria-hidden="true">${g.i||"🎲"}</div>`;
