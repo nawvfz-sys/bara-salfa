@@ -1,0 +1,9 @@
+{
+  "name": "estraha-stats",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "triggers": { "crons": ["*/10 * * * *"] },
+  // GC_KEY (مفتاح GoatCounter) محفوظ في Cloudflare كـ Secret، ولا ينكتب هنا أبد
+  "d1_databases": [{ "binding": "DB", "database_name": "estraha-stats", "database_id": "db37896c-ddbb-4fdf-917b-6387d0f0c3c9" }]
+}
