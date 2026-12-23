@@ -281,14 +281,14 @@ setInterval(()=>{
   const i=cands.indexOf(me.pid);if(i<0||gone<8000+i*5000)return;
   mmTake();
 },1000);
-function mmTake(){
+function mmTake(keep,sec){
   const old=st.host,el=performance.now()-L.rv,left=x=>Math.max(0,(x||0)-el);
   H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;
   if(H.deadline)H.deadline=Date.now()+left(H.left);if(H.nextAt)H.nextAt=Date.now()+left(H.nxl);
   // لو القائد اللي طلع كان هو الدخيل، الجولة ما لها معنى: نكشفه ونبدأ اللي بعدها
-  if(old===H.out&&(H.phase==="roles"||H.phase==="vote")){reveal();finish(-1)}
-  removeP(old);if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;
-  toast("القائد طلع، وصرت أنت القائد 👑");window.FX&&FX.sound&&FX.sound("good");commit();
+  if(!keep&&old===H.out&&(H.phase==="roles"||H.phase==="vote")){reveal();finish(-1)}
+  if(!keep)removeP(old);H.hand="";H.seq+=1000;if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;
+  toast(H.mm?"القائد طلع، وصرت أنت القائد 👑":"👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 // لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
 function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("bs_host");ls.set("bs_last",{code,host:false});mmHb=Date.now()}
@@ -570,7 +570,7 @@ else{const last=ls.get("bs_last",null),hs=ls.get("bs_host",null);
 if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,5),nm=(Q.get("nm")||me.name||"").slice(0,20),h=Q.get("mmh")==="1";history.replaceState(null,"",location.pathname);
   if(c&&nm){if(h)setTimeout(()=>mmHost(c,nm),100);else setTimeout(()=>{mmJoin(c,nm);L.rdy=1;setTimeout(()=>{if(!st&&view==="room")mmFind(true)},15000)},1800)}}
 if(Q.get("rand")==="1")location.replace("../1v1/");
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.local});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.local,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:p=>{if(p===H.out&&(H.phase==="roles"||H.phase==="vote")){reveal();finish(-1)}removeP(p)}}});
 }
 </script>
 </body>

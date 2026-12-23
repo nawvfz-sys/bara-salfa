@@ -186,6 +186,29 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
   }
   function unadvertise(){if(adv){clearInterval(adv.timer);adv.net.end();adv=null}}
 
+  // ===== قائمة الغرف المفتوحة (1v1) =====
+  // o: {ns,brokers,get(),ok(ad),onList(list)}. get() ترجع غرفتي {code,n,max,t,open,...} أو null.
+  // الغرفة تعلن كل ٥ ثواني وترد على اللي يفتح القائمة، وتنشال لما تتقفل، أو لو سكت صاحبها ١٤ ثانية
+  function board(o){
+    let ads={},lastQ=0,open=null,key="";const t0=Date.now(),told=new Set();
+    const list=()=>Object.values(ads).sort((a,b)=>a.t-b.t).slice(0,30);
+    const emit=()=>{const l=list(),k=l.map(a=>a.code+a.g+a.nm).join("|");if(k!==key){key=k;o.onList(l)}};
+    const net=conn(o,(sub,m)=>{
+      if(sub==="q"){if(Date.now()-lastQ>800){lastQ=Date.now();tick()}return}
+      if(sub!=="o"||!okAd(m))return;const me=o.get();if(me&&me.code===m.code)return;
+      if(m.open&&m.n<m.max){if(!ads[m.code]&&Object.keys(ads).length>=60)return;const a=o.ok(m);if(a)ads[m.code]={...a,code:m.code,t:m.t,seen:Date.now()}}else delete ads[m.code];
+      emit()});
+    const shut=()=>{if(open){net.pub("o",{...open,open:false});open=null}};
+    const tick=()=>{const me=o.get();if(!me||!me.open||open&&open.code!==me.code)shut();
+      if(me&&me.open){open=me;net.pub("o",me);if(!told.has(me.code)){told.add(me.code);stat("أونلاين: غرفة جديدة",me.code)}}};
+    const ask=()=>net.pub("q",{q:1}),ts=[600,1700,3300].map(d=>setTimeout(()=>{ask();tick()},d));
+    const iv=setInterval(tick,5000),ex=setInterval(()=>{const now=Date.now();for(const k in ads)if(now-ads[k].seen>14000)delete ads[k];emit()},1000);
+    const vis=()=>{if(document.visibilityState==="visible"){ask();tick()}};
+    document.addEventListener("visibilitychange",vis);addEventListener("pagehide",shut);
+    return{list,tick,drop:c=>{delete ads[c];emit()},ready:()=>Date.now()-t0>4000,
+      end(){shut();ts.forEach(clearTimeout);clearInterval(iv);clearInterval(ex);document.removeEventListener("visibilitychange",vis);removeEventListener("pagehide",shut);net.end()}};
+  }
+
   // ===== اللوبي عند المضيف =====
   const SEEN={};
   function lobbyAct(H,a){
@@ -272,5 +295,5 @@ ${opts.map(btn).join("")}
 <ul class="list" style="text-align:start;margin-top:10px">${ids.map(row).join("")}</ul><p class="mute" style="font-size:14px;margin-bottom:0">💬 تناقشوا من زر الشات · لو اتفقتوا كلكم نمشي على طول</p></div>`;
   }
 
-  window.Match={find,stop,advertise,unadvertise,advertising:()=>!!adv,lobbyAct,lobbyTick,lobbyHtml,clean:filter,bad:isBad,cd,nextOpen,nextAct,nextTick,nextHtml,nextGo};
+  window.Match={board,find,stop,advertise,unadvertise,advertising:()=>!!adv,lobbyAct,lobbyTick,lobbyHtml,clean:filter,bad:isBad,cd,nextOpen,nextAct,nextTick,nextHtml,nextGo};
 })();
