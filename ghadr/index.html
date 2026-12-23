@@ -94,7 +94,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <style>.card{box-shadow:5px 5px 0 #03040b}.go{box-shadow:3px 3px 0 #03040b}.go:active{box-shadow:1px 1px 0 #03040b;transform:translate(2px,2px)}</style>
-<script src="../shared/fx.js?v=18b19036"></script>
+<script src="../shared/fx.js?v=312f9929"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>ليلة الغدر</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -260,6 +260,7 @@ function checkWin(){
   if(m===0)return"t";if(m>=a.length-m)return"m";return null;
 }
 function endGame(w){
+  window.FX&&FX.track&&FX.track("ليلة الغدر · خلصت",H.code);
   H.winner=w;H.reveal={...H._s.roles};H.revealJ={};for(const p in H._s.joined)H.revealJ[p]=H._s.orig[p];
   H.recWin=w==="m"&&!H.verdict&&H.news&&!H.news.dead.length&&H.inGame.find(p=>H._s.joined[p]===H.night)||null;
   H.inGame.forEach(p=>{const t=team(H._s.roles[p]);if(t===w)H.wins[p]=(H.wins[p]||0)+1});

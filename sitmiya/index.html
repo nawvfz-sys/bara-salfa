@@ -131,7 +131,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=18b19036"></script>
+<script src="../shared/fx.js?v=312f9929"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>سؤال وجواب</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -1952,7 +1952,7 @@ function award(t){
   const minus=c.dbl&&t!==own?VAL[c.l]:0;if(minus)H.scores[own]=(H.scores[own]||0)-minus;
   H.board[c.b].s[c.l]=t==null?"x":"t"+t;
   H.last={t,v,q:c.q,l:c.l,minus,own};H.cur=null;H.turn++;H.paused=0;H.deadline=0;
-  H.phase=H.board.every(r=>r.s.every(x=>x))?"over":"board";commit();
+  H.phase=H.board.every(r=>r.s.every(x=>x))?"over":"board";if(H.phase==="over")window.FX&&FX.track(GAME+" · خلصت",H.code+"-"+H.game);commit();
 }
 // المضيف يغيّر السؤال لأنه مكرر: سؤال ثاني من نفس الفئة والقيمة على طول، والوقت يبدأ من جديد وما ينحسب شي
 function dupQ(){const c=H.cur;if(!c)return;const q=spare(H.board[c.b].c,c.l);if(!q||q===c.q)return toast("ما فيه أسئلة ثانية بهالفئة");

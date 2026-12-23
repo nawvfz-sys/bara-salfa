@@ -92,7 +92,7 @@ label{font-weight:700;display:block;margin-top:8px}
 .winner .big{font-size:clamp(44px,13vw,64px)}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=18b19036"></script>
+<script src="../shared/fx.js?v=312f9929"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>طابق أو اختلف</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -283,7 +283,7 @@ function pickQ(){
 }
 function startGame(){window.FX&&FX.track&&FX.track("طابق أو اختلف · بدأ اللعب",H.code);H.scores={};H.tscores={};H.round=0;H.gid=uid();L.ansSent={};L.edit={};L.draft={};nextQ()}
 function nextQ(){
-  if(H.round>=H.total){H.phase="done";return commit()}
+  if(H.round>=H.total){window.FX&&FX.track&&FX.track("طابق أو اختلف · خلصت",H.code);H.phase="done";return commit()}
   H.round++;H.q=pickQ();H.rt=H.rmode==="mix"?(rnd(2)?"match":"diff"):H.rmode;resetRound();commit();
 }
 function resetRound(){

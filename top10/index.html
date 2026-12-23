@@ -133,7 +133,7 @@ ol li{margin:4px 0}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.96);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=18b19036"></script>
+<script src="../shared/fx.js?v=312f9929"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>توب 10</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -411,7 +411,7 @@ function advance(){
   for(let s=1;s<=n;s++){const j=(H.cur+s)%n;if((H.strikes[H.order[j]]||0)<STRIKES){H.cur=j;H.deadline=Date.now()+H.set.tTurn*1000;return}}
   endRound();
 }
-function endRound(){H.phase="done";H.deadline=0;L.fix=null;L.jpick=null}
+function endRound(){H.phase="done";if(!H.set.rounds||gameOver(H))window.FX&&FX.track&&FX.track("توب ١٠ · خلصت",H.code);H.deadline=0;L.fix=null;L.jpick=null}
 function addP(p,pts){H.ps=H.ps||{};H.pd=H.pd||{};H.ps[p]=(H.ps[p]||0)+pts;H.pd[p]=(H.pd[p]||0)+pts}
 // تخطي القائمة: نرجع نقاط هالجولة ونجيب قائمة ثانية بنفس رقم الجولة
 function skipList(){

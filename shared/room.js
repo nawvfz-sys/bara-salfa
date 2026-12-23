@@ -151,7 +151,7 @@ function start(G){
   function newHost(name,c){code=c||String(10000+rnd(90000));isHost=true;R.S={a:{}};L.sent={};track("غرفة جديدة");
     H={sid:uid(),gid:uid(),seq:0,code,host:me.pid,phase:"lobby",key:"",round:0,set:{},players:[{pid:me.pid,name}],names:{[me.pid]:name},inr:[],done:{},scores:{},delta:{},ko:[],end:0,dur:0,played:0};
     G.init(H,R)}
-  function commit(){if(!H)return;window.Party&&Party.fix(H,G.id);H.seq++;H.now=Date.now();H.sx=seal(R.S,H.sid);st=H;pubState();ls.set(K("host"),H);ls.set(K("last"),{code,host:true,t:Date.now()});render()}
+  function commit(){if(!H)return;if(H.phase==="done")track("خلصت");window.Party&&Party.fix(H,G.id);H.seq++;H.now=Date.now();H.sx=seal(R.S,H.sid);st=H;pubState();ls.set(K("host"),H);ls.set(K("last"),{code,host:true,t:Date.now()});render()}
   function hostAct(a){if(!H)return;const p=a.pid;
     if(a.k==="hello"){
       if(H.ko.includes(p)){if(!a.j)return;H.ko=H.ko.filter(x=>x!==p)}

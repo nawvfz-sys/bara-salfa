@@ -144,7 +144,7 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 @keyframes after{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=18b19036"></script>
+<script src="../shared/fx.js?v=312f9929"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>خمّن السعر</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -1295,7 +1295,7 @@ function pickQ(){
 }
 function startGame(){window.FX&&FX.track&&FX.track("خمّن السعر · بدأ اللعب",H.code);H.scores={};H.round=0;nextQ()}
 function nextQ(){
-  if(H.round>=H.total){H.phase="done";return commit()}
+  if(H.round>=H.total){window.FX&&FX.track&&FX.track("خمّن السعر · خلصت",H.code);H.phase="done";return commit()}
   H.round++;H.q=pickQ();resetRound();commit();
 }
 // تغيير السؤال لأنه مكرر: منتج جديد بنفس رقم السؤال. قبل كشف السعر بس، عشان ما أحد يغيّره بعد ما يخسر.
