@@ -56,7 +56,19 @@ h1 span{display:inline-block}
 .saar{--c:#0f4d38;--t:#fff}
 .saar .meta b{background:transparent}
 .sitmiya{--c:#6cc9f2;--t:#0d2433}
-.duel{--c:#e2462f;--t:#fff;margin:4px 0 0}.duel .meta b{background:transparent}.duel .art{font-size:76px;line-height:1;text-align:center}
+/* بانر 1v1: نفس ساحة صفحة التحدي (shared/arena.css)، والرسومات من shared/duel-art */
+@font-face{font-family:Num;src:url(shared/digits.woff2?v=2e8eac7b) format("woff2");font-weight:800;font-display:block;unicode-range:U+31,U+76}
+.duel{display:block;padding:0;margin:4px 0 0;background:#1d1a16;color:#fff}
+.duel .ar{position:relative;display:block;height:clamp(152px,43vw,220px);overflow:hidden;background:#2f6fe2;isolation:isolate}
+.duel .red,.duel .seam{position:absolute;inset:0;z-index:-2;background:#ffc93c;clip-path:polygon(calc(60% - 6px) 0,61% 0,46% 54%,52% 56%,42% 100%,calc(41% - 6px) 100%,calc(51% - 9px) 58%,calc(45% - 8px) 56%)}
+.duel .red{background:#e2462f;clip-path:polygon(60% 0,100% 0,100% 100%,41% 100%,51% 56%,45% 54%)}
+.duel .rays{position:absolute;z-index:-1;left:50%;top:50%;width:760px;height:760px;margin:-380px 0 0 -380px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.1) 0 9deg,transparent 9deg 18deg)}
+.duel img{position:absolute;bottom:-8px;height:82%;width:auto}.duel .f{right:-3%}.duel .w{left:-3%}
+.duel h2{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:9px;color:#fff;font-size:clamp(20px,5.8vw,30px);text-shadow:0 4px 0 #1d1a16,3px 0 0 #1d1a16,-3px 0 0 #1d1a16,0 -3px 0 #1d1a16,2px 2px 0 #1d1a16,-2px 2px 0 #1d1a16,2px -2px 0 #1d1a16,-2px -2px 0 #1d1a16}
+.duel h2 b{font:800 clamp(54px,16vw,88px)/.95 Num,Lalezar,sans-serif}.duel h2 b i{font-style:normal;color:#ffc93c;font-size:.62em;margin:0 .04em}
+.duel .ft{display:flex;align-items:center;gap:10px;padding:11px 14px 12px;border-top:3px solid #1d1a16}.duel .ft>span:first-child{flex:1;font-weight:800;font-size:18px;line-height:1.3}.duel small{display:block;font-weight:500;font-size:14px;opacity:.85}
+.duel .cta{flex:none;background:#ffc93c;color:#1d1a16;border-radius:99px;padding:7px 18px 5px;font:400 21px/1.3 Lalezar,sans-serif;box-shadow:inset 0 -4px 0 #d99a10}.duel .play{display:none}
+@media(prefers-reduced-motion:no-preference){.duel .rays{animation:dRays 90s linear infinite}.duel img{animation:dBob 2.6s ease-in-out infinite}.duel .w{animation-delay:-1.3s}@keyframes dRays{to{transform:rotate(1turn)}}@keyframes dBob{50%{transform:translateY(-5px)}}}
 .party{--c:#ff8fa3;--t:#1d1a16}
 .stream{--c:#0f5a61;--t:#fff}.stream .meta b{background:transparent}
 .party .art{font-size:72px;line-height:1;text-align:center;width:112px}
@@ -126,8 +138,8 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 </div>
 
 <a class="g duel" id="duelCard" href="1v1/">
-  <div><h2>العب 1v1</h2><p>أونلاين ضد خصم واحد، 3 جولات سريعة. أنشئ غرفة أو ادخل غرفة تنتظر.</p><div class="meta"><b>أونلاين</b><b>لاعبين</b></div></div>
-  <span class="art" aria-hidden="true">⚔️</span>
+  <span class="ar"><span class="rays"></span><span class="seam"></span><span class="red"></span><img class="f" src="shared/duel-art/falcon.webp?v=8725c7b1" width="640" height="640" alt=""><img class="w" src="shared/duel-art/wolf.webp?v=8725c7b1" width="640" height="640" alt=""><h2>تحدي <b dir="ltr">1<i>v</i>1</b></h2></span>
+  <span class="ft"><span>3 جولات سريعة<small>أونلاين ضد خصم واحد</small></span><span class="cta">العب الحين</span></span>
 </a>
 <a class="kx-slot" id="kxSlot" href="https://allsb.co" target="_blank" rel="sponsored noopener"><img src="shared/ads/allsb.jpg" width="1280" height="209" alt="إعلان Allsb.co: كل خصومات البنوك السعودية في مكان واحد. شوف عروض بطاقتك"></a>
 <nav class="grid" id="grid" aria-label="الألعاب">
