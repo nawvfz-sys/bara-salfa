@@ -49,9 +49,10 @@ ol{margin:6px 0 0;padding-inline-start:22px}li{margin:4px 0}
 .t .tag{position:absolute;top:10px;inset-inline-end:10px;display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end;max-width:65%}
 .t .tag em{font:800 12.5px Tajawal,sans-serif;color:#fff;border:2px solid #fff;border-radius:999px;padding:0 8px;background:#1d1a16;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t .tag em.me{background:var(--me)}.t .tag em.op{background:var(--op)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.two button{min-height:58px;padding:6px 8px;line-height:1.25}.two .ok{background:#1f9d55;color:#fff}.two button:disabled{opacity:.5}
+.sug{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 0}.sug div{border:2px solid var(--c);border-radius:14px;padding:6px 8px;font-weight:800;overflow-wrap:anywhere}.sug small{display:block;color:var(--mute);font-weight:700}
+.dr{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.dr div{border:3px solid var(--line);border-radius:20px;padding:12px 6px;background:var(--c);color:var(--t);font:400 23px/1.2 Lalezar,sans-serif;opacity:.4}.dr span{display:block;font-size:44px}.dr small{font:700 13px Tajawal,sans-serif}.dr .hot{opacity:1;outline:5px solid #ffc93c}
 .time{font:400 60px/1 Lalezar,sans-serif;margin:6px 0}
-.warnc{background:#ffc93c;color:#1d1a16}.warnc .mute{color:#4a3a10}
-.warnc button{background:#1d1a16;color:#fff;border-color:#1d1a16;width:100%;margin-top:8px}
 .bigg{display:inline-grid;place-items:center;width:110px;height:110px;border-radius:28px;border:3px solid var(--line);background:var(--c);font-size:60px;box-shadow:5px 5px 0 var(--line);margin:4px 0 10px}
 .dots::after{content:"";animation:d 1.4s steps(4) infinite}@keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 .du-warn{position:fixed;top:max(8px,env(safe-area-inset-top));left:12px;right:12px;max-width:520px;margin:0 auto;z-index:9500;background:#2a1206;color:#ffe3c2;border:2px solid #ff9f43;border-radius:16px;padding:8px 14px;font-weight:800;font-size:15px;text-align:center}.du-warn[hidden]{display:none}
@@ -104,27 +105,46 @@ const cd=()=>Match.cd(D.left());
 function board(){const s=D.state,o=D.opp(),a=s.pts[D.me.pid]||0,b=s.pts[o.pid]||0;
   return`<div class="vs"><div class="pl" style="--c:var(--me)"><div class="n">${esc(nm(D.me.pid))}</div><div class="p">${a}</div><small>أنت${lead()?" · القائد 👑":""}</small></div><i>ضد</i><div class="pl" style="--c:var(--op)"><div class="n">${esc(o.name)}</div><div class="p">${b}</div><small>${lead()?"":"القائد 👑"}</small></div></div>`}
 function rounds(){const s=D.state,o=D.opp();
-  return`<ol class="rounds">${Array.from({length:s.phase==="final"?s.log.length:Math.max(3,s.log.length+1)},(_,i)=>{const r=s.log[i];if(!r)return`<li class="off"><span aria-hidden="true">${i+1}</span><span class="g">${i===s.log.length&&s.game&&(s.phase==="go"||s.phase==="game")?D.byId(s.game).n:"اللعبة "+(i+1)}</span><b>…</b></li>`;
+  return`<ol class="rounds">${Array.from({length:s.phase==="final"?s.log.length:Math.max(3,s.log.length+1)},(_,i)=>{const r=s.log[i];if(!r)return`<li class="off"><span aria-hidden="true">${i+1}</span><span class="g">${i===s.log.length&&s.game&&!(s.phase==="go"&&s.draw)&&(s.phase==="go"||s.phase==="game")?D.byId(s.game).n:"اللعبة "+(i+1)}</span><b>${i<s.log.length+(s.phase==="go"||s.phase==="game"?1:0)?"…":i===0?"اختيار "+esc(nm(s.host)):i===1?"اختيار "+esc(nm(s.players.find(x=>x.pid!==s.host).pid)):"تتفقون عليها"}</b></li>`;
     const g=D.byId(r.g),p=r.p[D.me.pid];return`<li><span aria-hidden="true">${g.i}</span><span class="g">${g.n}<br><span class="mute" style="font-size:14px">أنت <bdi dir="ltr">${r.s[D.me.pid]}</bdi> · ${esc(o.name)} <bdi dir="ltr">${r.s[o.pid]}</bdi></span></span><b>${p?"فزت ✓":r.p[o.pid]?"فاز "+esc(o.name):"تعادل"}</b></li>`}).join("")}</ol>`}
 
 function vHome(){return`<div class="hero"><div class="em" aria-hidden="true">⚔️</div><h1>تحدي 1v1</h1><p class="mute">خصم واحد، وأول من يفوز بلعبتين ياخذ التحدي.</p></div>
 <form class="card" id="fName"><label for="inName">اسمك باللعبة</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(D.me.name)}" placeholder="لا تكتب اسمك الحقيقي" required>
 ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go" type="submit">العب 1v1</button></form>
-<div class="card"><h2>كيف تمشي؟</h2><ol><li>ندوّر لك خصم. لو ما فيه أحد تفتح غرفة وتصير القائد.</li><li>القائد يختار أول لعبة.</li><li>بعد كل لعبة تصوّتون على اللي بعدها. لو اختلفتوا لكم 20 ثانية بالشات، وبعدها يمشي اختيار القائد.</li><li>Best of 3: أول من يفوز بلعبتين ياخذ التحدي. اللعبة اللي تنتهي بتعادل ما تنحسب.</li></ol></div>`}
+<div class="card"><h2>كيف تمشي؟</h2><ol><li>ندوّر لك خصم. لو ما فيه أحد تفتح غرفة وتصير القائد.</li><li>القائد يختار أول لعبة، وخصمه يختار الثانية.</li><li>الثالثة تتفقون عليها: كل واحد يقترح لعبة ويشوف اقتراح الثاني، وبعدها يأكد. لو ما اتفقتوا، قرعة بين اللعبتين.</li><li>Best of 3: أول من يفوز بلعبتين ياخذ التحدي. اللعبة اللي تنتهي بتعادل ما تنحسب.</li></ol></div>`}
 
 function vWait(){const s=D.state;return`<div class="hero"><div class="em radar" aria-hidden="true">🔎</div><h2>ننتظر خصمك</h2><p class="mute">لك <span id="el">0:00</span> تنتظر. خلّ الصفحة مفتوحة، ونعطيك صوت أول ما يدخل.</p></div>
-<div class="card"><h2>${s.pick?"أول لعبة: "+D.byId(s.pick).n:"اختار أول لعبة"}</h2><p class="mute">${s.pick?"نبدأ فيها أول ما يدخل خصمك. تقدر تغيّرها.":"أنت القائد، فالاختيار لك."}</p>${tiles({on:s.pick})}</div>${quit()}`}
+<div class="card"><h2>${s.pick?"أول لعبة: "+D.byId(s.pick).n:"اختار أول لعبة"}</h2><p class="mute">${s.pick?"نبدأ فيها أول ما يدخل خصمك. تقدر تغيّرها.":"أول لعبة عليك، والثانية يختارها خصمك."}</p>${tiles({on:s.pick})}</div>${quit()}`}
 
-function vPick(){return`${board()}<div class="card c"><h2>${lead()?"اختار أول لعبة":esc(D.opp().name)+" يختار أول لعبة"}</h2><p class="mute">باقي ${cd()} ثانية${lead()?"، وبعدها نختار عنك":""}</p>${tiles({off:!lead()})}</div>${quit("اطلع")}`}
+function vPick(){const s=D.state,p=D.picker(s),mine=p===D.me.pid,n=s.log.length?"اللعبة الثانية":"أول لعبة",pl=s.log.map(x=>x.g);
+  return`${board()}<div class="card c"><h2>${mine?"اختار "+n:esc(nm(p))+" يختار "+n}</h2><p class="mute">باقي ${cd()} ثانية${mine?"، وبعدها نختار عنك":s.log.length?"":". الثانية عليك"}</p>${tiles({off:!mine,tag:g=>pl.includes(g)?"<em>لعبتوها</em>":""})}</div>${s.log.length?`<div class="card">${rounds()}</div>`:""}${quit(s.log.length?"انسحب من التحدي":"اطلع")}`}
 
-function vGo(){const s=D.state,g=D.byId(s.game);return`${board()}<div class="card c"><p class="mute">اللعبة ${s.log.length+1} · أول من يفوز بلعبتين</p><div class="bigg" style="--c:${g.c}" aria-hidden="true">${g.i}</div><h2>${g.n}</h2><p>${g.d}</p><div class="time">${cd()}</div></div>${s.log.length?`<div class="card">${rounds()}</div>`:""}${quit(s.log.length?"انسحب من التحدي":"اطلع")}`}
+const WHY=s=>{const w=s.why||{},me=w.by===D.me.pid;return w.w==="pick"?(me?"اختيارك":"اختيار "+esc(nm(w.by))):w.w==="agree"?"اتفقتوا عليها 🤝":w.w==="one"?(me?"اقتراحك":"اقتراح "+esc(nm(w.by))):w.w==="auto"?"خلص الوقت، فاخترناها عشوائي 🎲":""};
+const DRAW_END=4500; // القرعة تدور لين يبقى هالوقت على بداية اللعبة
+function vGo(){const s=D.state,g=D.byId(s.game),n=s.log.length+1;
+  const body=s.draw?`<h2 id="drT">ما اتفقتوا، نسوي قرعة 🎲</h2><div class="dr" id="dr">${s.draw.map((id,i)=>{const x=D.byId(id);return`<div data-dr="${id}" style="--c:${x.c};--t:${x.t}"><span aria-hidden="true">${x.i}</span>${x.n}<br><small>${s.players[i].pid===D.me.pid?"اقتراحك":"اقتراح "+esc(s.players[i].name)}</small></div>`}).join("")}</div><p class="mute">تبدأ بعد ${cd()} ثانية</p>`
+    :`<div class="bigg" style="--c:${g.c}" aria-hidden="true">${g.i}</div><h2>${g.n}</h2><p>${g.d}</p><p class="mute">${WHY(s)}</p><div class="time">${cd()}</div>`;
+  return`${board()}<div class="card c"><p class="mute">اللعبة ${n} · أول من يفوز بلعبتين</p>${body}</div>${s.log.length?`<div class="card">${rounds()}</div>`:""}${quit(s.log.length?"انسحب من التحدي":"اطلع")}`}
+// القرعة: يتنقل الضوء بين اللعبتين وبعدها يوقف على اللي طلعت (النتيجة محسومة عند القائد ونفسها بالجوالين)
+let drN=0,drDone="";
+const calm=matchMedia("(prefers-reduced-motion:reduce)");
+function spin(){const s=D.state,el=$("dr");if(!el||!s||!s.draw)return;const end=D.left()<=DRAW_END;if(!end&&calm.matches)return;
+  drN++;el.querySelectorAll("[data-dr]").forEach((x,i)=>x.classList.toggle("hot",end?x.dataset.dr===s.game:i===drN%2));
+  if(end){$("drT").textContent="طلعت "+D.byId(s.game).n+"!";if(drDone!==s.gcode){drDone=s.gcode;window.FX&&(FX.sound("win"),FX.buzz([50,30,50]))}}}
+setInterval(spin,170);
 
 function vGame(){const s=D.state,g=D.byId(s.game),f=D.finished(s.gcode);return`${board()}<div class="card c"><div class="bigg" style="--c:${g.c}" aria-hidden="true">${g.i}</div><h2>${g.n}</h2><p class="mute dots">${f?"ننتظر "+esc(D.opp().name)+" يرجع من اللعبة":"ندخلكم اللعبة"}</p>${f?"":`<button class="go" id="bBack">ادخل اللعبة</button>`}</div>${quit("انسحب من التحدي")}`}
 
-function vVote(){const s=D.state,o=D.opp(),mine=s.v[D.me.pid],his=s.v[o.pid],played=s.log.map(x=>x.g);
-  const st=s.dl?`<div class="card warnc c" role="status"><h2>اختلفتوا! باقي ${cd()} ثانية</h2><p class="mute">اتفقوا بالشات وغيّروا اختياركم. لو ما اتفقتوا نلعب اختيار ${lead()?"القائد، يعني اختيارك":"القائد "+esc(nm(s.host))}.</p><button type="button" id="bChat">💬 افتح الشات</button></div>`:"";
-  return`${board()}${st}<div class="card c"><h2>نكمّل التحدي؟ وش نلعب الحين؟</h2><p class="mute">${s.dl?"تقدر تغيّر اختيارك":mine?(his?"":"ننتظر "+esc(o.name)+" يختار · ")+"باقي "+cd()+" ثانية":"اختار اللعبة الجاية · باقي "+cd()+" ثانية"}</p>
-${tiles({on:mine,tag:g=>(mine===g?'<em class="me">أنت</em>':"")+(his===g?`<em class="op">${esc(o.name)}</em>`:"")+(played.includes(g)&&mine!==g&&his!==g?"<em>لعبتوها</em>":"")})}</div><div class="card">${rounds()}</div>${quit("انسحب من التحدي")}`}
+// اللعبة الثالثة: تختار لعبة، وبعدها زر «أقترحها» (تتغير) أو «أأكدها» (ما تتغير)
+let sel="",selFor="";
+function vVote(){const s=D.state,o=D.opp(),me=D.me.pid,k=s.k||{},mine=s.v[me],his=s.v[o.pid],lk=k[me],hk=k[o.pid],played=s.log.map(x=>x.g),n=g=>D.byId(g).n;
+  const key=s.sid+s.log.length;if(selFor!==key){selFor=key;sel=""}
+  const on=lk?mine:sel||mine||"",same=on&&on===his;
+  const box=(t,g,l)=>`<small>${t}</small>${g?n(g)+(l?" 🔒":""):"…"}`;
+  return`${board()}<div class="card c"><h2>وش تلعبون الحين؟</h2><p class="mute">اتفقوا على لعبة، أو قرعة بين الاقتراحين. باقي ${cd()} ثانية</p>
+<div class="sug" role="status"><div style="--c:var(--me)">${box(lk?"أكّدت":"اقتراحك",mine,lk)}</div><div style="--c:var(--op)">${box(esc(o.name)+(hk?" أكّد":" يقترح"),his,hk)}</div></div>
+${tiles({on,off:lk,tag:g=>(mine===g?'<em class="me">أنت</em>':"")+(his===g?`<em class="op">${esc(o.name)}</em>`:"")+(played.includes(g)&&mine!==g&&his!==g?"<em>لعبتوها</em>":"")})}
+${lk?`<p class="mute dots" style="margin:14px 0 0">ننتظر ${esc(o.name)} يأكد</p>`:`<div class="two"><button type="button" id="bSug" ${!on||on===mine?"disabled":""}>${on&&on===mine?"✓ اقترحتها":"💡 أقترحها"}</button><button type="button" class="ok" id="bLock" ${on?"":"disabled"}>${same?"🤝 موافق عليها":"🔒 أأكدها"}</button></div><p class="mute" style="margin:8px 0 0;font-size:15px">${on?"الاقتراح تقدر تغيّره، والتأكيد ما يتغير.":"اضغط على لعبة أول."}</p>`}</div><div class="card">${rounds()}</div>${quit("انسحب من التحدي")}`}
 
 function vFinal(){const s=D.state,o=D.opp(),a=s.pts[D.me.pid]||0,b=s.pts[o.pid]||0,l=s.left;
   const w=l?(l===D.me.pid?-1:1):a===b?0:a>b?1:-1;
@@ -142,12 +162,12 @@ function render(){
   const fid=ae&&app.contains(ae)?(ae.id?"#"+ae.id:ae.dataset.g?`[data-g="${ae.dataset.g}"]`:""):"";
   app.innerHTML=ph==="home"?vHome():ph==="join"?`<div class="hero"><div class="em radar" aria-hidden="true">⚔️</div><h2 class="dots">ندخلك على خصمك</h2></div>${quit()}`:({wait:vWait,pick:vPick,go:vGo,game:vGame,vote:vVote,final:vFinal}[ph]||vWait)();
   const f=fid&&app.querySelector(fid);if(f)f.focus({preventScroll:true});
-  const k=ph==="home"?"home":ph+(s?s.log.length:"")+(s&&s.dl||"");
-  if(k!==lastKey){if(window.FX&&lastKey&&lastKey!=="home"){FX.sound(ph==="vote"?"alert":"whoosh");if(ph==="go"||ph==="vote")FX.buzz(50)}
+  const k=ph==="home"?"home":ph+(s?s.log.length:"");
+  if(k!==lastKey){if(window.FX&&lastKey&&lastKey!=="home"){FX.sound(ph==="vote"?"alert":"whoosh");if(ph!=="wait")FX.buzz(50)}
     FX.view=ph==="home"?"home":"room";
     if(ph==="final"&&s.left!==D.me.pid&&(s.left||(s.pts[D.me.pid]||0)>(s.pts[D.opp().pid]||0))){FX.sound("win");setTimeout(()=>FX.confetti(),250)}
     lastKey=k;scrollTo(0,0)}
-  tick();
+  tick();spin();
 }
 function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0")}}
 setInterval(tick,1000);
@@ -156,8 +176,8 @@ app.addEventListener("submit",e=>{e.preventDefault();const n=$("inName").value.t
   if(Match.bad(n,"name")){err="اختار اسم ثاني، هذا الاسم ما ينفع";D.setName("");$("inName").blur();return render()}
   D.setName(n);redo=0;find()});
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const s=D.state;
-  if(b.dataset.g&&s){if(s.phase==="vote")D.send({k:"vote",g:b.dataset.g});else D.pick(b.dataset.g);return}
-  if(b.id==="bChat"){const c=document.querySelector(".ch-btn");c&&c.click();return}
+  if(b.dataset.g&&s){if(s.phase==="vote"){sel=b.dataset.g;render()}else D.pick(b.dataset.g);return}
+  if((b.id==="bSug"||b.id==="bLock")&&s&&s.phase==="vote"){const g=sel||s.v[D.me.pid];if(g)D.send({k:b.id==="bLock"?"lock":"vote",g});return}
   if(b.id==="bBack")return D.openGame();
   if(b.id==="bAgain"){b.disabled=true;return D.send({k:"again"})}
   if(b.id==="bNew"){b.disabled=true;Match.unadvertise();D.leave();return find()}

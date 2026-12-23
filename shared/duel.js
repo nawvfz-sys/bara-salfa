@@ -4,9 +4,9 @@
    ينضاف بعد shared/match.js.
 
    الرسائل (duel/v1/<كود>/...):
-     state (محفوظة، من القائد) {sid,seq,code,host,phase,players,pick,game,gcode,log,pts,v,dl,again,left,ms}
-       phase: wait ينتظر خصم | pick القائد يختار أول لعبة | go عد قبل اللعبة | game يلعبون | vote تصويت | final النتيجة
-     act   (من الخصم) hello | leave | vote | again | claim (القائد انقطع والخصم أخذ الفوز)
+     state (محفوظة، من القائد) {sid,seq,code,host,phase,players,pick,game,gcode,log,pts,v,again,left,ms,k,why,draw}
+       phase: wait ينتظر خصم | pick واحد يختار: القائد أول لعبة وخصمه الثانية | go عد قبل اللعبة | game يلعبون | vote اللعبة الثالثة، يتفقون أو قرعة | final النتيجة
+     act   (من الخصم) hello | leave | pick | vote (اقتراح) | lock (تأكيد نهائي) | again | claim (القائد انقطع والخصم أخذ الفوز)
      hb    نبضة كل 4 ثواني من الاثنين، عشان نعرف لو أحد انقطع
      full  الغرفة اكتملت
      chat  الشات
@@ -14,7 +14,7 @@
    وبعد 5 ألعاب نوقف حتى لو محد وصل لفوزين: الأكثر فوز ياخذها، ولو تساووا تعادل */
 (function(){
   const NS="duel/v1/",NEED=2,MAX=5;
-  const T_PICK=20000,T_GO1=8000,T_GO=5000,T_VOTE=30000,T_AGREE=20000,T_WARN=15000,T_GONE=50000,T_RES=9000;
+  const T_PICK=20000,T_GO1=8000,T_GO=5000,T_PICK2=30000,T_VOTE=45000,T_DRAW=8500,T_WARN=15000,T_GONE=50000,T_RES=9000;
   // الألعاب اللي تضبط لشخصين، وإعداداتها أقصر من اللعب العشوائي عشان 3 ألعاب ما تطول
   const GAMES=[
     {id:"sitmiya",i:"❓",n:"سؤال وجواب",d:"12 سؤال بالدور",k:"b6",c:"#6cc9f2",t:"#0d2433",team:1,set:H=>Object.assign(H.set,{cats:2})},
@@ -22,6 +22,8 @@
     {id:"top10",i:"🔟",n:"توب 10",d:"3 قوائم، خمّن أكثر",k:"t10",c:"#24c2a8",t:"#14201e",set:H=>Object.assign(H.set,{rounds:3})},
     {id:"saar",i:"🏷️",n:"خمّن السعر",d:"6 منتجات، الأقرب يكسب",k:"pr",c:"#0f4d38",t:"#fff",set:H=>Object.assign(H,{total:6})},
   ];
+  // مين يختار: أول لعبة القائد، والثانية خصمه
+  const picker=s=>{const o=s.players.find(x=>x.pid!==s.host);return s.log.length&&o?o.pid:s.host};
   const over=(pts,n)=>Object.values(pts).some(v=>v>=NEED)||n>=MAX;
   const byId=id=>GAMES.find(g=>g.id===id);
   const Q=new URLSearchParams(location.search);
@@ -113,17 +115,22 @@
       if(H.players.length>1||H.phase!=="wait")return pub("full",{p});
       const n=window.uniqName(H.players,p,Match.clean(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
       H.players.push({pid:p,name:n});oppAt=Date.now();
-      if(H.pick)choose(H.pick);else phase("pick",T_PICK);
+      if(H.pick)choose(H.pick,"pick",H.host);else phase("pick",T_PICK);
       stat("لقى خصم");commit();statFound();return call("found");
     }
     if(!mine)return;
     if(a.k==="leave"&&p!==H.host)return drop(p);
     if(a.k==="claim"&&live0(H)){H.left=H.host;phase("final");return commit()}
-    if(a.k==="vote"&&H.phase==="vote"&&byId(a.g)&&H.v[p]!==a.g){H.v[p]=a.g;return commit()}
+    if(a.k==="pick"&&H.phase==="pick"&&p===picker(H)&&byId(a.g)){choose(a.g,"pick",p);return commit()}
+    // اللعبة الثالثة: الاقتراح يشوفه الخصم ويتغير، والتأكيد ما يتغير بعده
+    if((a.k==="vote"||a.k==="lock")&&H.phase==="vote"&&byId(a.g)&&!H.k[p]){
+      if(a.k==="vote"&&H.v[p]===a.g)return;
+      H.v[p]=a.g;if(a.k==="lock")H.k[p]=1;
+      if(!settle(false))commit();return}
     if(a.k==="again"&&H.phase==="final"&&!H.left&&other){H.again[p]=1;
       if(H.players.every(x=>H.again[x.pid]))reset();return commit()}
   }
-  function reset(){Object.assign(H,{pick:null,game:null,gcode:null,log:[],pts:{},v:{},dl:0,again:{},left:null});phase("pick",T_PICK)}
+  function reset(){Object.assign(H,{pick:null,game:null,gcode:null,log:[],pts:{},v:{},k:{},why:null,draw:null,again:{},left:null});phase("pick",T_PICK)}
   // الخصم طلع أو انقطع: قبل أول لعبة ندوّر غيره، وبعدها الفوز للي بقى
   function drop(p){
     if(H.phase==="final"){if(!H.left){H.off=1;commit()}return}
@@ -131,30 +138,34 @@
     if(begun(H))stat("انتهى بانسحاب");
     H.left=p;phase("final");commit();
   }
-  function choose(g){H.game=g;H.gcode=code5();H.v={};H.dl=0;phase("go",H.log.length?T_GO:T_GO1)}
+  // why: pick اختيار لاعب (by) | agree اتفقوا | draw قرعة بين الاقتراحين | one واحد بس اقترح | auto خلص الوقت ومحد اختار
+  function choose(g,why,by,draw){H.game=g;H.gcode=code5();H.v={};H.k={};H.why={w:why,by:by||null};H.draw=draw||null;phase("go",draw?T_DRAW:H.log.length?T_GO:T_GO1)}
+  // نحسم اللعبة الثالثة: لما يأكدون الاثنين، أو يخلص الوقت واللي ما أكّد ناخذ اقتراحه
+  function settle(due){
+    const [a,b]=H.players.map(x=>x.pid),x=H.v[a],y=H.v[b];
+    if(!due&&!(H.k[a]&&H.k[b]))return false;
+    if(x&&y)x===y?choose(x,"agree"):choose(rnd(2)?x:y,"draw",null,[x,y]);
+    else if(x||y)choose(x||y,"one",x?a:b);
+    else choose(fresh(),"auto");
+    commit();return true;
+  }
   const fresh=()=>{const l=GAMES.filter(g=>!H.log.some(x=>x.g===g.id));return(l.length?l:GAMES)[rnd((l.length?l:GAMES).length)].id};
   // نتيجة اللعبة اللي خلصت، نقراها من نفس الجوال
   function takeResult(){
     const r=ls.get("du_res");if(!H||H.phase!=="game"||!r||r.gc!==H.gcode)return;
     const a=H.host,b=H.players.find(x=>x.pid!==a).pid,p={[a]:r.a>r.b?1:0,[b]:r.b>r.a?1:0};
     H.log.push({g:H.game,s:{[a]:r.a,[b]:r.b},p});for(const k in p)H.pts[k]=(H.pts[k]||0)+p[k];
-    H.v={};H.dl=0;H.again={};
-    if(over(H.pts,H.log.length)){phase("final");stat("كمّلوا التحدي")}else phase("vote",T_VOTE);
+    H.v={};H.k={};H.again={};
+    if(over(H.pts,H.log.length)){phase("final");stat("كمّلوا التحدي")}else if(H.log.length<2)phase("pick",T_PICK2);else phase("vote",T_VOTE);
     commit();
   }
   function hostTick(){
     const now=Date.now(),due=H.endAt&&now>=H.endAt;
     if(H.phase==="game")return HUB&&takeResult();
     if(!HUB)return;
-    if(H.phase==="pick"&&due){choose(fresh());return commit()}
+    if(H.phase==="pick"&&due){choose(fresh(),"auto");return commit()}
     if(H.phase==="go"&&due){if(!H.log.length)stat("بدأت أول لعبة");phase("game");commit();return setTimeout(follow,500)}
-    if(H.phase==="vote"){
-      const v=H.players.map(x=>H.v[x.pid]),both=v[0]&&v[1];
-      if(both&&v[0]===v[1]){choose(v[0]);return commit()}
-      if(both&&!H.dl){H.dl=1;H.endAt=now+T_AGREE;return commit()}
-      // خلص الوقت: اختيار القائد، ولو ما اختار ناخذ اختيار الخصم
-      if(due){const o=H.players.find(x=>x.pid!==H.host);choose(H.v[H.host]||H.v[o.pid]||fresh());return commit()}
-    }
+    if(H.phase==="vote"&&due)settle(true);
   }
 
   /* ---------- مين انقطع ---------- */
@@ -213,19 +224,19 @@
   }
 
   const D=window.Duel={GAMES,NEED,MAX,me,byId,esc,NS,BROKERS,
-    get state(){return st},get isHost(){return isHost},get code(){return code},opp,inIt,
+    get state(){return st},get isHost(){return isHost},get code(){return code},opp,inIt,picker,
     on(o){Object.assign(cb,o)},send,pub,leave,openGame,finished,
     left:()=>st&&(isHost?H.endAt?Math.max(0,H.endAt-Date.now()):0:Math.max(0,(st.ms||0)-(performance.now()-rv))),
     setName(n){me.name=n;ls.set("du_me",me)},
     host(c){code=c||code5();isHost=true;dead=false;
-      H={sid:uid(),seq:0,code,host:me.pid,phase:"wait",players:[{pid:me.pid,name:me.name}],pick:null,game:null,gcode:null,log:[],pts:{},v:{},dl:0,again:{},left:null,endAt:0,ms:0,t:Date.now()};
+      H={sid:uid(),seq:0,code,host:me.pid,phase:"wait",players:[{pid:me.pid,name:me.name}],pick:null,game:null,gcode:null,log:[],pts:{},v:{},k:{},why:null,draw:null,again:{},left:null,endAt:0,ms:0,t:Date.now()};
       ls.del("du_end");connect();commit()},
     join(c){code=c;isHost=false;H=null;st=null;dead=false;ls.del("du_end");connect();clearTimeout(joinT);joinT=setTimeout(()=>{if(!inIt()){D.drop();call("full")}},9000);call("change")},
     // نسكر الغرفة بدون ما نعلم أحد (دمج أو غرفة مليانة)
     drop(){if(isHost&&H)pub("state",null,true);clearTimeout(joinT);disconnect();forget();code=null;isHost=false;H=null;st=null},
-    pick(g){if(!isHost||!H||!byId(g))return;if(H.phase==="wait"){H.pick=H.pick===g?null:g;commit()}else if(H.phase==="pick"){choose(g);commit()}},
+    pick(g){if(!byId(g)||!st)return;if(st.phase==="pick")return send({k:"pick",g});if(!isHost||!H)return;if(H.phase==="wait"){H.pick=H.pick===g?null:g;commit()}},
     resume(){const l=ls.get("du_last");if(!l||Date.now()-l.t>36e5)return false;
-      if(l.host){const h=ls.get("du_host");if(!h||h.code!==l.code)return false;H=st=h;code=h.code;isHost=true;connect();rv=performance.now();setTimeout(follow,800);return true}
+      if(l.host){const h=ls.get("du_host");if(!h||h.code!==l.code)return false;h.k=h.k||{};H=st=h;code=h.code;isHost=true;connect();rv=performance.now();setTimeout(follow,800);return true}
       code=l.code;const e=ls.get("du_end");if(e&&e.code===code){st=e;dead=true;rv=performance.now();connect();return true}
       connect();clearTimeout(joinT);joinT=setTimeout(()=>{if(!st){D.drop();call("change")}},12000);return true},
     seen(gc){const d=ls.get("du_done")||[];if(!d.includes(gc)){d.push(gc);ls.set("du_done",d.slice(-20))}},
