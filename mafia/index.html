@@ -398,7 +398,7 @@ function header(){const s=st;return`<div class="top"><span class="tag">${s.one?"
 const face=r=>`<img class="face" src="art/r_${r}.webp" alt="" width="240" height="320" loading="lazy" decoding="async">`;
 const flat=p=>Math.max(0,Object.keys(st.names||{}).indexOf(p))%24;
 const glass=(p,r)=>{const i=flat(p);return`<span class="glass${i>11?" flip":""}" aria-hidden="true" style="--x:${i%4};--y:${(i%12)/4|0}">${r?`<img src="art/r_${r}.webp" alt="" decoding="async">`:""}</span>`};
-const ROOF=`<svg class="roof" viewBox="0 0 360 54" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M34 50V24h44v26M44 24v-8h24v8M284 50V28h38v22" fill="#2b2036" stroke="#7d5674" stroke-width="3"/><path d="M34 34h44M284 38h38" stroke="#7d5674" stroke-width="3"/><path d="M212 50V28m-14-10a18 18 0 0 0 30 14ZM214 24l8-10" fill="#b98fa8" stroke="#2b2036" stroke-width="3"/><path d="M128 50V10m-14 6h28m-24 8h20" stroke="#2b2036" stroke-width="3" fill="none"/></svg>`;
+const ROOF=`<svg class="roof" viewBox="0 0 360 54" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><path d="M34 50V24h44v26M44 24v-8h24v8M284 50V28h38v22" fill="#2b2036" stroke="#7d5674" stroke-width="3"/><path d="M34 34h44M284 38h38" stroke="#7d5674" stroke-width="3"/><path d="M212 50V28m-14-10a18 18 0 0 0 30 14ZM214 24l8-10" fill="#b98fa8" stroke="#7d5674" stroke-width="3"/><path d="M128 50V10m-14 6h28m-24 8h20" stroke="#7d5674" stroke-width="3" fill="none"/></svg>`;
 const bld=(tag,inner,n)=>!n?"":`<div class="bld ${n>8?"many":""}">${ROOF}<${tag} class="wins">${inner}</${tag}></div>`;
 
 function playersCard(mark,opts={}){const s=st,g=s.phase!=="lobby"&&s.game;const list=opts.only?opts.only:s.players.map(x=>x.pid),died=opts.died||[];

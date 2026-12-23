@@ -59,3 +59,4 @@ body[data-ph=morning],body[data-ph=vote],body[data-ph=verdict]{--bg:#e98b5b;--in
 @keyframes lgF{from{transform:scale(1,.92) skewX(-3deg)}to{transform:scale(.95,1.06) skewX(3deg)}}
 @keyframes lgG{from{opacity:.5}to{opacity:1}}
 .off .mk{top:30px;inset-inline-end:34px}
+body[data-ph=morning],body[data-ph=vote],body[data-ph=verdict]{background:#e08a55}

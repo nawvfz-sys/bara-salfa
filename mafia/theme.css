@@ -2,8 +2,8 @@
 :root{--bg:#151a33;--card:#221f42;--ink:#fff6e3;--mute:#b9b5d6;--red:#d92b36;--red2:#ff7078;--line:#48426f;--soft:#312c58;--gold:#ffcf5c;--ok:#6fd3a0;
   --wall:#4a3048;--frame:#2b2036;--ledge:#7d5674;--dark:#1d2140;--ui:"El Messiri",Tajawal,sans-serif;--print:Amiri,"El Messiri",serif}
 body{background:var(--bg);font-family:var(--ui);font-weight:500;line-height:1.6}
-body::before{opacity:1;background:linear-gradient(#151a3326,#151a3380 55%,#151a33bf),url(art/bg_night.webp) 50% 100%/cover no-repeat;-webkit-mask-image:none;mask-image:none}
-body[data-ph=vote]::before{background-image:linear-gradient(#151a3340,#151a33a6 50%,#151a33d9),url(art/bg_day.webp)}
+body::before{opacity:1;background:linear-gradient(#151a3399,#151a338c 55%,#151a33bf),url(art/bg_night.webp) 50% 100%/cover no-repeat;-webkit-mask-image:none;mask-image:none}
+body[data-ph=vote]::before{background-image:linear-gradient(#151a33d0,#151a3399 45%,#151a33d9),url(art/bg_day.webp)}
 body[data-ph=morning]::before,body[data-ph=verdict]::before{background:#cfc6b1}
 h1,h2,.big{font-family:var(--ui);font-weight:700;line-height:1.3}
 h1{font-size:clamp(60px,20vw,88px);color:var(--gold);text-shadow:0 4px 0 #2b2036;line-height:1.2}
@@ -43,7 +43,7 @@ body[data-ph=home] #app>.wide:not(.link){background:#221f42f2}
 .glass{display:block;position:relative;aspect-ratio:1.16;margin:6px 6px 0;overflow:hidden;background:var(--dark)}
 .glass::before{content:"";position:absolute;inset:0;background:#ffcf5c url(art/windows.webp) calc(var(--x)*100%/3) calc(var(--y)*50%)/400% 300%}
 .glass.flip::before{transform:scaleX(-1)}
-.glass::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(50% - 2px),var(--frame) 0 calc(50% + 2px),transparent 0)}
+.glass::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #0004,inset 0 7px 10px -4px #0008}
 .glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 .known .glass::after{display:none}
 .sill{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:2px 6px;font-size:16px;line-height:1.3}
@@ -52,7 +52,7 @@ body[data-ph=home] #app>.wide:not(.link){background:#221f42f2}
 .known.m{background:#a51d28;box-shadow:0 6px 0 #6d0f18}.known.j{background:#8a5a00;box-shadow:0 6px 0 #5b3b00}.known.t{background:#24604a;box-shadow:0 6px 0 #153c2e}
 .known .who{color:#fff}
 .off .glass::before{opacity:0}.off .nm{color:#a9a4c8;text-decoration:line-through}
-.dim .glass::before{filter:brightness(.42)}
+.dim .glass::before{filter:brightness(.55)}
 .mk{position:absolute;top:0;inset-inline-start:0;width:32px;height:32px;display:grid;place-items:center;background:var(--ok);color:#10261b;font-weight:700;font-size:18px;line-height:1}
 .x-mk{background:var(--frame);color:var(--red2)}
 .win .x{margin:0 6px 6px;min-height:40px;font-size:14px;background:none;border-color:#7d5674}
@@ -79,7 +79,7 @@ button.win:active{transform:scale(.97)}
 .door .mute{color:#e6e1f7;margin:4px 0}
 
 /* الجريدة */
-body[data-ph=morning],body[data-ph=verdict]{--ink:#1b1714;--mute:#4e4536;--card:#e9e1cf;--line:#1b1714;--soft:#ddd3bc;--red2:#a81722;--ok:#1c6b46;--gold:#7a5200;color-scheme:light}
+body[data-ph=morning],body[data-ph=verdict]{background:#cfc6b1;--ink:#1b1714;--mute:#4e4536;--card:#e9e1cf;--line:#1b1714;--soft:#ddd3bc;--red2:#a81722;--ok:#1c6b46;--gold:#7a5200;color-scheme:light}
 [data-ph=morning] .card,[data-ph=verdict] .card{background:#e9e1cf;border:1.5px solid #1b1714;border-radius:0}
 [data-ph=morning] .tag,[data-ph=verdict] .tag{background:#e9e1cf;border-color:#1b1714;border-radius:0}
 [data-ph=morning] .tag.r,[data-ph=verdict] .tag.r{background:#a81722}
@@ -113,3 +113,4 @@ body[data-ph=morning],body[data-ph=verdict]{--ink:#1b1714;--mute:#4e4536;--card:
 @keyframes mfHum{0%,93%,97%,100%{opacity:1}94%,98%{opacity:.72}}
 @keyframes mfStamp{from{opacity:0;transform:rotate(-4deg) scale(2)}to{opacity:1;transform:rotate(-4deg)}}
 body[data-ph=home]::before,body[data-ph=create]::before,body[data-ph=join]::before{background-image:linear-gradient(#151a3300 30%,#151a3399 62%,#151a33d9),url(art/bg_night.webp)}
+@media(max-width:360px){.row .face{display:none}.step{gap:2px}}
