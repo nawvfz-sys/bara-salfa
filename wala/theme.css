@@ -52,7 +52,7 @@ input{border-width:2px;color:#3a0a10;background:#fffaf0}
 .timer{font-size:52px;color:var(--trim)}.timer.low{color:#ff8a7a}
 .msg{border-radius:8px;margin:14px 0 4px}
 .plaque{background:#fff3d9;color:#3a0a10;padding:16px 20px;border-radius:50px/34px;box-shadow:0 0 0 5px var(--trim);width:max-content;max-width:100%;margin:auto}
-.plaque p,.shut .floor .plaque p{margin:0;font-weight:800;font-size:18px;text-shadow:none}.net{font-size:84px;line-height:1.15!important;color:var(--red)}
+.plaque p,.shut .floor .plaque p{margin:0;font-weight:800;font-size:18px;text-shadow:none}.tot{font-size:84px;line-height:1.15!important;color:var(--red)}
 .win .big{font-size:42px;line-height:1.3}
 .hero h1{font-size:clamp(68px,22vw,104px);color:var(--trim);text-shadow:0 5px 0 #5c0713;line-height:1.2}
 .hero{padding:0}
@@ -79,3 +79,5 @@ input{border-width:2px;color:#3a0a10;background:#fffaf0}
 .sb .mine{z-index:2;top:-12px}
 .pts{direction:ltr;unicode-bidi:isolate}
 .hero .crowd{width:100%;animation:none}
+.card .res button.r.ok{background:var(--ok);color:#fff}.card .res button.r.skip{background:var(--gold);color:#2a1608}.card .res button.r.taboo{background:var(--acc);color:#fff}
+.top .tag{font-size:13.5px;padding-inline:10px}

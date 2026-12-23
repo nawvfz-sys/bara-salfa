@@ -45,7 +45,7 @@ input{color:#062425;background:#fff;border-width:2px}#app>form label{color:#fff}
 .wave i{flex:1;height:var(--h);background:#57d3bf;border-radius:3px}
 .bars{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:linear-gradient(90deg,#e8e8e8 0 14.3%,#e6df1a 0 28.6%,#1adbe0 0 42.9%,#1bc72c 0 57.2%,#d51ad0 0 71.5%,#dd1f1f 0 85.8%,#1f2ddd 0);visibility:hidden}
 .bars b{background:#0b0b0b;color:#fff;font-size:42px;font-weight:800;width:100%;text-align:center;padding:10px 0;line-height:1.5}
-.brk{background:#062425;color:#fff}.brk p{margin:0;font-weight:700;font-size:18px}.net{font-size:80px;line-height:1.25!important;color:var(--gold)}
+.brk{background:#062425;color:#fff}.brk p{margin:0;font-weight:700;font-size:18px}.tot{font-size:80px;line-height:1.25!important;color:var(--gold)}
 .win .big{font-size:36px}
 .msg{border-radius:10px;margin:12px 0 4px}
 .flag,.bTaboo{border-radius:12px}
@@ -63,3 +63,5 @@ input{color:#062425;background:#fff;border-width:2px}#app>form label{color:#fff}
 @keyframes qbUp{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}
 .pts{direction:ltr;unicode-bidi:isolate}
 .hero .mic{width:104px;margin:14px auto 6px}
+.card .res button.r.ok{background:var(--ok);color:#fff}.card .res button.r.skip{background:var(--gold);color:#2a1608}.card .res button.r.taboo{background:var(--acc);color:#fff}
+.top .tag{font-size:13.5px;padding-inline:10px}
