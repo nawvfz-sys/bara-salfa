@@ -1,7 +1,7 @@
 /* طبقة موحدة لكل الألعاب: أصوات خفيفة، اهتزاز، حركة الانتقال، قصاصات الفوز، شريط الرجوع للألعاب */
 (()=>{
 /* تصفير سجل الألعاب: الكلمات والقوائم والبطاقات المستخدمة، والغرف القديمة. الاسم يبقى */
-const PRE=["bs_","t10_","mf_","qb_","wk_","jr_","mw_","lg_","sh_","b6_","lf_u","sq_u","kw_u","db_u"];
+const PRE=["bs_","t10_","mf_","qb_","wk_","jr_","mw_","lg_","sh_","b6_","lf_u","sq_u","kw_u","db_u","mz_u","tl_u","jw_u","qd_u","dq_u"];
 function wipe(){try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));
   ks.forEach(k=>{if(PRE.some(p=>k.startsWith(p))&&!k.endsWith("_me"))localStorage.removeItem(k)})}catch(e){}}
 const EPOCH="2026-12-17-r1";

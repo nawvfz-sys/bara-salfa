@@ -117,6 +117,11 @@ label{font-weight:700;display:block;margin-top:12px;color:var(--mute);font-size:
 .games .laffiq{--c:#d6225f;--t:#fff}.games .laffiq .meta b{background:transparent}
 .games .sabbaq{--c:#a3e635;--t:#1a2407}
 .games .kilma{--c:#f4a261;--t:#2b1a06}
+.games .mazad{--c:#173a8a;--t:#fff}.games .mazad .meta b{background:transparent}
+.games .talmih{--c:#2f8fe2;--t:#071a2c}
+.games .jawib{--c:#e0348b;--t:#fff}.games .jawib .meta b{background:transparent}
+.games .qaddir{--c:#f7b04a;--t:#2b1503}
+.games .daqqiq{--c:#5b2fb8;--t:#fff}.games .daqqiq .meta b{background:transparent}
 .games .darb{--c:#4338ca;--t:#fff}.games .darb .meta b{background:transparent}
 .games .g:active{transform:translate(3px,3px)}
 .games .g .meta b{color:inherit}
@@ -213,14 +218,14 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
 }
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=312f9929"></script>
+<script src="../shared/fx.js?v=47b15b3b"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>الجَمعة</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.PARTY_LOBBY=1</script>
 <script src="../rooms/client.js?v=e3f0faa8"></script>
-<script src="../shared/party.js?v=35f05af0"></script>
+<script src="../shared/party.js?v=133cbfe7"></script>
 <script>
 {
 const app=document.getElementById("app");
@@ -332,7 +337,7 @@ ${host?`<button class="go" id="bFinalBack">كمّلوا اللعب</button><butt
 // مربعات الألعاب نفسها اللي في الصفحة الرئيسية: نجيبها من هناك عشان يكون الشكل واحد
 const CARDS={};const PLAY=`<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>`;
 fetch("../").then(r=>r.text()).then(t=>{const d=new DOMParser().parseFromString(t,"text/html");
-  d.querySelectorAll("a.g").forEach(a=>{const id=(a.getAttribute("href")||"").replace(/\/.*$/,"");if(Party.GAMES.some(g=>g.id===id))CARDS[id]={cls:a.className,html:a.innerHTML}});
+  d.querySelectorAll("a.g").forEach(a=>{const id=(a.getAttribute("href")||"").replace(/\/.*$/,"");if(Party.GAMES.some(g=>g.id===id))CARDS[id]={cls:a.className,html:a.innerHTML.replace(/src="shared\//g,`src="../shared/`)}});
   if(view==="room")render()}).catch(()=>{});
 function tile(g,n,last){const c=CARDS[g.id];
   const inner=c?c.html:`<div><h2>${esc(g.n)}</h2><p>${esc(g.d)}</p><div class="meta"><b>${AR(g.min)} لاعبين وأكثر</b></div></div><div class="art" style="font-size:64px;text-align:center" aria-hidden="true">${g.i||"🎲"}</div>`;

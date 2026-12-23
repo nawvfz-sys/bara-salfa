@@ -52,6 +52,11 @@ h1 span{display:inline-block}
 .laffiq{--c:#d6225f;--t:#fff}.laffiq .meta b{background:transparent}
 .sabbaq{--c:#a3e635;--t:#1a2407}
 .kilma{--c:#f4a261;--t:#2b1a06}
+.mazad{--c:#173a8a;--t:#fff}.mazad .meta b{background:transparent}
+.talmih{--c:#2f8fe2;--t:#071a2c}
+.jawib{--c:#e0348b;--t:#fff}.jawib .meta b{background:transparent}
+.qaddir{--c:#f7b04a;--t:#2b1503}
+.daqqiq{--c:#5b2fb8;--t:#fff}.daqqiq .meta b{background:transparent}
 .darb{--c:#4338ca;--t:#fff}.darb .meta b{background:transparent}
 .saar{--c:#0f4d38;--t:#fff}
 .saar .meta b{background:transparent}
@@ -126,7 +131,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 .pay .kofi{--c:#29abe0;--t:#fff}
 .pay .pp{--c:#ffc439;--t:#142c8e}
 </style>
-<script src="shared/fx.js?v=312f9929"></script>
+<script src="shared/fx.js?v=47b15b3b"></script>
 </head>
 <body>
 <main>
@@ -151,17 +156,37 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
     <div><h2>الجَمعة</h2><p>كود واحد للسهرة كلها. المضيف يختار اللعبة، والكل ينتقل لها مع بعض بدون أكواد جديدة.</p><div class="meta"><b>كل الألعاب</b><b>جديد</b></div></div>
     <div class="art" aria-hidden="true">🎉</div>
   </a>
+  <a class="g mazad" href="mazad/" data-k="mz">
+    <div><h2>مزاد الكلمات</h2><p>كم اسم تقدر تجيب؟ زايد على خصمك، أو زاود عن خويك وخله يتورط!</p><div class="meta"><b>فريقين</b><b>جديد</b></div></div>
+    <img class="art" src="shared/game-art/rhino.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async">
+  </a>
+  <a class="g talmih" href="talmih/" data-k="tl">
+    <div><h2>التلميحات</h2><p>5 تلميحات ورا بعض. جاوب بدري وخذ نقاط أكثر، بس لك محاولة وحدة.</p><div class="meta"><b>فردي أو فريقين</b><b>جديد</b></div></div>
+    <img class="art" src="shared/game-art/squirrel.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async">
+  </a>
+  <a class="g jawib" href="jawib/" data-k="jw">
+    <div><h2>جاوب عنه</h2><p>سؤال عن واحد منكم، وأنتم تتوقعون وش بيختار. مين يعرف خويه؟</p><div class="meta"><b>فردي أو فريقين</b><b>جديد</b></div></div>
+    <img class="art" src="shared/game-art/flamingo.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async">
+  </a>
+  <a class="g qaddir" href="qaddir/" data-k="qd">
+    <div><h2>قدّرها</h2><p>سؤال جوابه رقم. قدّره، وكل ما قربت أكثر أخذت نقاط أكثر.</p><div class="meta"><b>فردي أو فريقين</b><b>جديد</b></div></div>
+    <img class="art" src="shared/game-art/camel.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async">
+  </a>
+  <a class="g daqqiq" href="daqqiq/" data-k="dq">
+    <div><h2>دقّق</h2><p>احفظ الصورة بكل تفاصيلها قبل تختفي، وجاوب 3 أسئلة عنها.</p><div class="meta"><b>فردي أو فريقين</b><b>جديد</b></div></div>
+    <img class="art" src="shared/game-art/octopus.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async">
+  </a>
   <a class="g laffiq" href="laffiq/" data-k="lf">
     <div><h2>لفّقها</h2><p>معلومة غريبة ناقصة كلمة. لفّق جواب يصدقونه، واكشف كذباتهم.</p><div class="meta"><b>3 لاعبين وأكثر</b><b>جديد</b></div></div>
     <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#3a0a20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 38h150a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16H92l-30 26 4-26H28a16 16 0 0 1-16-16V54a16 16 0 0 1 16-16z" fill="#fff"/><path d="M42 92h52" stroke="#d6225f" stroke-dasharray="1 14" stroke-width="8"/><path d="M194 74c16 0 22 7 22 13s-8 11-22 11" fill="#ffb3c9"/></g><g transform="rotate(-10 128 66)"><rect x="78" y="46" width="94" height="38" rx="8" fill="none" stroke="#d6225f" stroke-width="6"/><text x="125" y="75" font-family="Lalezar,sans-serif" font-size="29" text-anchor="middle" fill="#d6225f">صدق!</text></g></svg>
   </a>
   <a class="g sabbaq" href="sabbaq/" data-k="sq">
-    <div><h2>السبّاق</h2><p>سؤال و4 خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. وتقدر تكتب أسئلتك.</p><div class="meta"><b>لاعبين وأكثر</b><b>جديد</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#1a2407" stroke-width="6" stroke-linejoin="round"><rect x="20" y="14" width="84" height="56" rx="14" fill="#dc2626"/><rect x="116" y="14" width="84" height="56" rx="14" fill="#2563eb"/><rect x="20" y="82" width="84" height="56" rx="14" fill="#f59e0b"/><rect x="116" y="82" width="84" height="56" rx="14" fill="#7c3aed"/></g><path d="M118 34L84 84h22l-8 38 38-52h-24z" fill="#fff" stroke="#1a2407" stroke-width="6" stroke-linejoin="round"/></svg>
+    <div><h2>السبّاق</h2><p>سؤال و4 خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. وتقدر تكتب أسئلتك.</p><div class="meta"><b>فردي أو فريقين</b><b>جديد</b></div></div>
+    <img class="art" src="shared/game-art/cheetah.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async">
   </a>
   <a class="g kilma" href="kilma/" data-k="kw">
-    <div><h2>كلمة وحدة</h2><p>لمّحوا له بكلمة وحدة، واللي يتشابهون تنحذف كلمتهم.</p><div class="meta"><b>3 لاعبين وأكثر</b><b>جديد</b></div></div>
-    <svg class="art" viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2b1a06" stroke-width="6" stroke-linejoin="round"><rect x="16" y="30" width="78" height="66" rx="6" fill="#fff3a8" transform="rotate(-8 55 63)"/><rect x="126" y="30" width="78" height="66" rx="6" fill="#fff3a8" transform="rotate(8 165 63)"/><rect x="70" y="66" width="80" height="70" rx="6" fill="#bde9ff"/></g><g font-family="Lalezar,sans-serif" font-size="28" text-anchor="middle" fill="#2b1a06"><text x="55" y="74" transform="rotate(-8 55 63)">موج</text><text x="165" y="74" transform="rotate(8 165 63)">موج</text><text x="110" y="112" font-size="34">ملح</text></g><g stroke="#c2410c" stroke-width="9" stroke-linecap="round"><path d="M26 84l58-40M136 44l58 40"/></g></svg>
+    <div><h2>كلمة وحدة</h2><p>لمّحوا له بكلمة وحدة، واللي يتشابهون تنحذف كلمتهم.</p><div class="meta"><b>كلكم فريق أو فريقين</b><b>جديد</b></div></div>
+    <img class="art" src="shared/game-art/hedgehog.webp" width="640" height="640" alt="" aria-hidden="true" loading="lazy" decoding="async">
   </a>
   <a class="g darb" href="darb/" data-k="db">
     <div><h2>خلية الحروف</h2><p>كل حرف سؤال جوابه يبدأ فيه. وصّلوا دربكم قبل الفريق الثاني.</p><div class="meta"><b>فريقين</b><b>جديد</b></div></div>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d4ed8">
+<title>التلميحات</title>
+<meta name="description" content="لعبة تلميحات للجلسات: 5 تلميحات تطلع ورا بعض، واللي يجاوب بدري ياخذ نقاط أكثر. فردي أو فريقين.">
+<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
+<link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
+<link rel="stylesheet" href="../shared/rounds.css?v=a87d893c">
+<style>
+:root{--acc:#2563eb;--acc2:#173fa3;--st:#2f6fe2}
+.hs{display:grid;gap:10px;margin:14px 0}
+.h{display:flex;align-items:center;gap:12px;min-height:58px;border:3px solid var(--line);border-radius:18px;padding:6px 12px;font-weight:800;font-size:19px;background:var(--card);box-shadow:0 4px 0 var(--line)}
+.h b{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#1d1a16;border:3px solid var(--line);font-size:19px}
+.h.off{background:none;border-style:dashed;box-shadow:none;color:var(--mute);border-color:var(--mute)}.h.off b{background:var(--soft);color:var(--mute);border-color:var(--mute)}
+.worth{display:flex;align-items:center;justify-content:center;gap:12px;font-weight:800}.worth b{font-size:44px;color:var(--acc)}
+@media(max-height:700px){.h{min-height:46px;font-size:17px;padding:3px 10px}.h b{width:32px;height:32px}.hs{gap:7px}}
+</style>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/arena.js?v=2858b3c4"></script>
+<script src="../shared/fx.js?v=47b15b3b"></script>
+</head>
+<body>
+<main id="app"><h1 class="c">التلميحات</h1><p class="mute c">جاري التحميل…</p></main>
+<script src="../party/mqtt.min.js?v=eb38fa97"></script>
+<script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
+<script src="../rooms/client.js?v=e3f0faa8"></script>
+<script src="../shared/party.js?v=133cbfe7"></script>
+<script src="../shared/live.js?v=dccd171f"></script>
+<script src="../shared/chat.js?v=14ce5149"></script>
+<script src="../shared/room.js?v=643f1427"></script>
+<script src="../shared/rounds.js?v=3724534b"></script>
+<script src="data.js?v=55404579"></script>
+<script>
+{
+const D=window.TL_DATA,CAT=Object.fromEntries(D.cats.map(c=>[c[0],c]));
+const shown=(H,ms)=>Math.max(1,Math.min(5,1+Math.floor(ms/(H.set.dur*1000))));
+const el=(s,R)=>s.dur*1000-R.left();
+const ok=(t,acc)=>acc.some(a=>Room.same(t,a)||Room.norm(t)===Room.norm(a));
+Rounds.start({
+  id:"talmih",key:"tl",name:"التلميحات",art:"squirrel",tag:"تلميح ورا تلميح. جاوب بدري وخذ نقاط أكثر، بس لك محاولة وحدة!",data:D,noDiff:1,cap:1,
+  n:[10,[5,8,10,15,20]],dur:[10,[7,10,15,20]],durName:"وقت كل تلميح",time:H=>H.set.dur*6,
+  rules:`<ol><li>الجواب مخفي، ويطلع عليه 5 تلميحات ورا بعض، من الصعب للسهل.</li><li>لك <b>محاولة وحدة</b>، فاختر وقتك.</li><li>بعد أول تلميح الصح بـ<b>5</b> نقاط، وبعد الخامس بنقطة.</li><li>في الفرق تتشاورون، والقائد يرسل، ويتبدل كل سؤال.</li></ol>`,
+  prep(H,R){const q=D.q[R.pick("q",Rounds.pool(H))];H.qq={h:q.slice(3,8),c:CAT[q[0]][1]+" "+CAT[q[0]][2]};R.S.x=q[2].split("/")},
+  valid(H,p,v){if(!v||H.done[p])return;const t=String(v.t||"").replace(/\s+/g," ").trim().slice(0,40);if(!Room.norm(t))return;const e=Date.now()-(H.end-H.dur*1000);return{t,ms:Math.max(Math.min(+v.ms||0,e),e-3000,0)}},
+  score(H,R,a){const p={},l=[];H.miss={};for(const x of H.inr){p[x]=0;const v=a[x];if(!v){H.miss[x]=1;continue}
+      const n=shown(H,v.ms),y=x in H.fix?!!H.fix[x]:ok(v.t,R.S.x);if(y)p[x]=6-n;l.push({p:x,t:v.t,n,y:y?1:0,s:p[x]})}
+    l.sort((m,n)=>n.s-m.s||m.n-n.n);H.rv={x:R.S.x[0],l};return{p}},
+  q(s,R){const all=s.phase==="reveal",n=all?5:shown(s,el(s,R));
+    return`<div class="mid"><span class="tag">${s.qq.c}</span>${Rounds.isGold(s)?` <span class="tag" style="background:var(--gold);color:#1d1a16">الذهب ×2</span>`:""}</div>${all?"":`<div class="worth"><span>الصح الحين بـ</span><b class="num">${(6-n)*(Rounds.isGold(s)?2:1)}</b><span>${6-n===1&&!Rounds.isGold(s)?"نقطة":"نقاط"}</span></div>`}<div class="hs">${s.qq.h.map((h,i)=>`<div class="h ${i<n?"":"off"}"><b class="num">${i+1}</b><span>${i<n?R.esc(h):"؟"}</span></div>`).join("")}</div>`},
+  in:(s,R,o)=>o.can?`<form class="card" data-auto="1"><label for="inA" style="margin:0">وش هو؟ لك محاولة وحدة</label><input id="inA" data-keep="h${s.key}" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="اكتب جوابك"><button class="go" type="submit">هذا جوابي</button></form>`:R.sent?`<div class="qq" style="min-height:0"><small>جوابك</small>${R.esc(R.sent.t)}</div>`:"",
+  submit(f,R){const t=R.$("inA").value.trim();if(!t)return;R.submit({t,ms:Math.round(el(R.st,R))})},
+  rev:(s,R)=>`<div class="anb"><small>الجواب</small><b>${R.esc(s.rv.x)}</b></div><div class="rows">${s.rv.l.map(x=>`<div class="rw ${x.y?"y":"n"}"><span>${R.esc(R.nameOf(x.p))}<small>«${R.esc(x.t)}» بعد ${Rounds.cnt(x.n,["تلميح واحد","تلميحين","تلميحات","تلميح"])}</small></span>${R.isHost?`<button class="x" data-c="flip" data-p="${x.p}" data-v="${x.y?0:1}">${x.y?"احسبها غلط":"احسبها صح"}</button>`:""}<em class="${x.y?"":"z"}">+${x.s}</em></div>`).join("")||`<p class="mute mid">محد جاوب</p>`}</div>`,
+  tick(s,R){if(s.phase!=="play")return;const n=shown(s,el(s,R)),k=s.key+n;if(this.k===k)return;const f=this.k&&this.k.startsWith(s.key);this.k=k;R.render();if(f){window.FX&&FX.sound("whoosh");const h=document.querySelectorAll(".h");window.Arena.pop([h[n-1]],{scale:.8,duration:.4})}}
+});
+}
+</script>
+</body>
+</html>

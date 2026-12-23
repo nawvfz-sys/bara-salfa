@@ -16,6 +16,8 @@
      cfg(H,k,v,R)       (اختياري) بعد تغيير إعداد
      took(H,R)          (اختياري) هالجوال صار المضيف
      view(st,R)         الشاشة لكل مرحلة غير اللوبي
+     hero(R)            (اختياري) بداية الصفحة الرئيسية بدل logo والاسم
+     morph:1            (اختياري) تحديث الشاشة بدون رسمها من جديد. العنصر اللي عليه data-live ما ينلمس داخله
      click(d,b,R)       ضغطة على زر داخل اللعبة. submit(form,R) إرسال نموذج
    })
 
@@ -49,7 +51,7 @@ const unseal=(t,k)=>{try{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;
 const T=Object.assign({beat:8000,game:30000,lobby:75000,bye:12000,step:6000},window.ROOM_T||{});
 
 function start(G){
-  const K=k=>G.key+"_"+k,NS=G.id+"/v1/",app=$("app"),MIN=G.min||2,MAX=G.max||20;
+  const K=k=>G.key+"_"+k,NS=G.id+(/\.workers\.dev$/.test(location.hostname)?"/test1/":"/v1/"),app=$("app"),MIN=G.min||2,MAX=G.max||20;
   const me=ls.get(K("me"),null)||{pid:uid(),name:""};ls.set(K("me"),me);
   let view="home",code=null,isHost=false,H=null,st=null,clients=[],lastKey="",hold=0,resumed=false;
   const L={err:"",sent:{},off:0,joinT:null,back:0,note:null,hb:0,bye:0,drafts:{}};
@@ -213,7 +215,7 @@ function start(G){
   function players(){const s=st;return`<div class="card"><h2>اللعيبة (${s.players.length})</h2><ul class="list">${s.players.map((x,i)=>`<li><span class="av">${x.pid===s.host?"👑":i+1}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}</span>${isHost&&x.pid!==me.pid?`<button class="x" data-give="${esc(x.pid)}" aria-label="سلّم الغرفة لـ${esc(x.name)}">👑 سلّمه</button><button class="x" data-kick="${esc(x.pid)}" aria-label="طلّع ${esc(x.name)}">طلّع</button>`:""}</li>`).join("")}</ul></div>`}
   const canResume=()=>{const l=ls.get(K("last"),null),h=ls.get(K("host"),null);return l&&(l.host?h&&h.phase!=="ended":true)?l:null};
   const V={
-    home(){const l=canResume();return`<div class="hero pop">${G.logo}<h1>${G.name}</h1><p class="mute">${G.tag}</p></div>
+    home(){const l=canResume();return`${G.hero?G.hero(R):`<div class="hero pop">${G.logo}<h1>${G.name}</h1><p class="mute">${G.tag}</p></div>`}
 <button class="go" data-h="create">سوّ غرفة، أنا المضيف</button><button class="wide" data-h="join">ادخل غرفة بالكود</button>
 ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)}</button>`:""}<div class="card"><h2>طريقة اللعب</h2>${G.rules}</div>`},
     create(){return`<div class="top"><button class="link" data-h="home">رجوع</button></div><h2>سوّ غرفة</h2><form data-f="create"><label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(me.name)}" placeholder="مثلا نواف" required><button class="go" type="submit">سوّ الغرفة</button></form>`},
@@ -228,11 +230,21 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
 <div class="card"><h2>الإعدادات</h2>${G.settings(s,R)}${why?`<p class="err">${why}</p>`:""}<button class="go" data-h="start" ${why?"disabled":""}>${s.played?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
       :`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}${G.lobby?G.lobby(s,R):""}${players()}${foot()}`}
   };
+  // نفس الشاشة وتغيّر فيها شي بسيط: نعدّل اللي تغيّر بس، عشان الحركة والأزرار ما تنرسم من جديد (G.morph)
+  function morph(a,b){
+    const x=[...a.childNodes],y=[...b.childNodes];
+    y.forEach((n,i)=>{const o=x[i];if(!o)return a.append(n);
+      if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName||(o.id||"")!==(n.id||""))return o.replaceWith(n);
+      if(n.nodeType!==1){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return}
+      for(const t of [...o.attributes])if(!n.hasAttribute(t.name)&&t.name!=="open")o.removeAttribute(t.name);
+      for(const t of n.attributes)if(o.getAttribute(t.name)!==t.value)o.setAttribute(t.name,t.value);
+      if(!o.hasAttribute("data-live"))morph(o,n)});
+    x.slice(y.length).forEach(n=>n.remove())}
   function render(){
     // نحافظ على اللي ينكتب لو وصلت حالة جديدة وانت تكتب
     app.querySelectorAll("[data-keep]").forEach(i=>{L.drafts[i.dataset.keep]=i.value});
     const a=document.activeElement,k0=a&&app.contains(a)&&a.id?{id:a.id,keep:a.dataset.keep,s:a.selectionStart,e:a.selectionEnd,v:a.value}:null,y=scrollY;
-    const k=view+"|"+(st?st.phase+(st.key||"")+st.round:"");app.innerHTML=V[view]();
+    const k=view+"|"+(st?st.phase+(st.key||"")+st.round:"");if(G.morph&&k===lastKey){const t=document.createElement("div");t.innerHTML=V[view]();morph(app,t)}else app.innerHTML=V[view]();
     app.querySelectorAll("[data-keep]").forEach(i=>{const v=L.drafts[i.dataset.keep];if(v!=null)i.value=v});
     if(L.arm){const el=[...app.querySelectorAll("button")].find(b=>[b.dataset.h||"",b.dataset.give||"",b.dataset.kick||""].join("|")===L.arm.k);if(el&&Date.now()<L.arm.t)el.textContent=L.arm.w}
     if(k0){const el=$(k0.id);if(el&&el.dataset.keep===k0.keep){if(!k0.keep&&el.value!==k0.v&&k===lastKey)el.value=k0.v;el.focus({preventScroll:true});try{el.setSelectionRange(k0.s,k0.e)}catch(e){}}}
