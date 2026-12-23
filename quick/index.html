@@ -273,6 +273,8 @@ function tick(){
   if(st.phase!=="ask")return;
   const b=$("tb");if(b)b.style.width=ms/ROUNDS[s.r].ask*100+"%";
   if(t!==lastSec){lastSec=t;if(t<=3&&t>0&&!myAns())FX.sound("tap")}
+  // كتب السعر وما ثبّته: نرسله عنه قبل يخلص الوقت بلحظة
+  if(s.r===2&&ms>0&&ms<900&&open(2)){const v=num(pi.value);if(v>=0){pi.blur();answer({k:"ans",v},v);return}}
   if(s.r===1){const i=$("im"),z=`scale(${zoomAt()})`;if(i&&i.style.transform!==z)i.style.transform=z}
 }
 function answer(m,v){const s=step(st);m.i=st.k;m.e=Math.round(ROUNDS[s.r].ask-left());mine={key:keyOf(st),v,m};ls.set("qk_mine",mine);FX.sound("tap");FX.buzz(15);render();send(m)}
