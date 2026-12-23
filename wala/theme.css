@@ -1,0 +1,81 @@
+/* مثّلها: «خشبة المسرح». الكلمة تحت البقعة بين ستارتين حمر، والجمهور يصفّق على كل صح */
+:root{color-scheme:dark;--bg:#4a0610;--card:#fff3d9;--ink:#3a0a10;--mute:#7a4a3c;--acc:#c4172c;--line:#3a0a10;--soft:#ffe3ad;--gold:#ffd06a;--ok:#1b7f4b;--t0:#d8342b;--t1:#2563c9;
+  --trim:#ffd06a;--red:#c4172c;--red-d:#8a0c1d;--red-dd:#5c0713;--wood:#a2592a;--show:Rakkas,Lalezar,serif;
+  --folds:repeating-linear-gradient(90deg,var(--red-d) 0,var(--red) 11px,#dc2f40 18px,var(--red) 25px,var(--red-d) 36px)}
+body{background:var(--bg);color:#fff3d9}
+body::before{opacity:1;-webkit-mask-image:none;mask-image:none;background:linear-gradient(#4a0610b0,#4a0610e8 60%),var(--folds)}
+h1,h2,.big,.word,.pts,.timer,.code,.flag{font-family:var(--show)!important;font-weight:400}
+h2{color:inherit;font-size:27px}
+body>.toast{background:#fff3d9;color:#3a0a10}
+.card{color:var(--ink);border:0;border-radius:10px;box-shadow:0 0 0 3px #3a0a10,0 0 0 6px var(--trim)}
+.link{color:#fff3d9}.card .link,.floor .link{color:inherit}
+#app>.mute,#app>form .mute{color:#ffd9b0}
+.top>.link{color:#fff3d9}
+button{border-width:0;border-radius:10px;box-shadow:0 4px 0 #0006;color:var(--ink);background:#fff3d9}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+.card button:not(.go){background:var(--soft)}
+.go,.card .go{background:var(--trim);color:#3a0a10;font-family:var(--show);font-weight:400;font-size:26px;min-height:60px}
+.link,.card .link{background:none!important;box-shadow:none}
+.tag{background:#3a0a10;color:#ffe3ad;border-color:#ffd06a99}.card .tag{background:var(--soft);color:var(--ink)}
+.cats button.on,.seg button.on,.card .cats button.on,.card .seg button.on{background:#3a0a10;color:#fff3d9}
+.teams button,.card .teams button{color:#fff}.teams button[data-team="0"],.teams button[data-addp="0"]{background:var(--t0)!important}.teams button[data-team="1"],.teams button[data-addp="1"]{background:var(--t1)!important}
+.teams button.on{outline-color:#3a0a10}
+input{border-width:2px;color:#3a0a10;background:#fffaf0}
+.err{color:#ffd06a}.card .err{color:var(--acc)}
+.code{color:var(--acc)}
+
+/* الخشبة */
+.stage{position:relative;overflow:hidden;margin:14px 0 0;border-radius:12px 12px 0 0;min-height:330px;isolation:isolate;display:grid;
+  background:radial-gradient(90% 60% at 50% 30%,#7a2a35,#3b0610);box-shadow:0 0 0 4px var(--trim)}
+.stage::after{content:"";position:absolute;inset:auto 0 0;height:74px;z-index:-1;background:repeating-linear-gradient(90deg,#0000 0 58px,#0003 58px 60px),linear-gradient(#c97a3f,var(--wood));clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)}
+.val{position:absolute;inset:0 0 auto;height:44px;z-index:4;background:var(--folds);-webkit-mask:radial-gradient(30px 26px at 50% 18px,#000 97%,#0000) 0 0/60px 100%;mask:radial-gradient(30px 26px at 50% 18px,#000 97%,#0000) 0 0/60px 100%;filter:drop-shadow(0 4px 0 var(--trim))}
+.val::before{content:"";position:absolute;inset:0 0 auto;height:16px;background:var(--red-d)}
+.cur{position:absolute;top:0;bottom:0;width:51%;z-index:3;background:var(--folds);box-shadow:0 0 18px #0009;transition:none}
+.cur.r{right:0;transform:translateX(82%)}.cur.l{left:0;transform:translateX(-82%)}
+.beam{position:absolute;inset:0;z-index:-1;background:linear-gradient(#fff6d033,#fff6d066);clip-path:polygon(44% 0,56% 0,92% 82%,8% 82%)}
+.beam::after{content:"";position:absolute;inset:auto 8% 9%;height:56px;border-radius:50%;background:#fff1c4;opacity:.75}
+.floor{position:relative;align-self:center;text-align:center;padding:58px 36px 34px;color:#fff3d9}
+.stage.shut .cur{transform:none}.stage.shut .floor{z-index:5}
+.placard{background:#fff3d9;color:#3a0a10;border-radius:6px;padding:16px 12px 14px;box-shadow:0 0 0 3px var(--trim),0 10px 0 -2px #0005}
+.placard .word{margin:8px 0 6px;font-size:clamp(40px,13vw,58px);line-height:1.3}.placard .word.long{font-size:clamp(28px,8.6vw,40px)}
+.ctag{background:#3a0a10;color:#ffe3ad;border:0}
+.floor .mute,.floor .hint{color:#ffe3ad}.placard .hint{color:#7a4a3c}
+.role{box-shadow:0 0 0 2px #fff3d9;margin-bottom:12px}
+.star{font-size:44px;line-height:1.25!important;color:var(--trim);margin:4px 0 8px!important}
+.next{font-weight:800;margin:0}
+.shut .floor p{text-shadow:0 1px 6px #5c0713}
+.shut .floor .link{color:#fff3d9}
+.cnt span{border-color:#ffe3ad;color:#ffe3ad}
+.sb div{border:0;border-radius:8px;box-shadow:0 0 0 2px #3a0a10,0 0 0 4px #ffd06a66}.sb div.now{outline:0;box-shadow:0 0 0 2px #3a0a10,0 0 0 6px var(--trim)}
+.clock{background:#3a0a10;color:#fff3d9;--mute:#ffd9b0;--line:#fff3d9;--ink:var(--trim)}
+.clock span[style]{color:#fff!important}
+.timer{font-size:52px;color:var(--trim)}.timer.low{color:#ff8a7a}
+.msg{border-radius:8px;margin:14px 0 4px}
+.plaque{background:#fff3d9;color:#3a0a10;padding:16px 20px;border-radius:50px/34px;box-shadow:0 0 0 5px var(--trim);width:max-content;max-width:100%;margin:auto}
+.plaque p,.shut .floor .plaque p{margin:0;font-weight:800;font-size:18px;text-shadow:none}.net{font-size:84px;line-height:1.15!important;color:var(--red)}
+.win .big{font-size:42px;line-height:1.3}
+.hero h1{font-size:clamp(68px,22vw,104px);color:var(--trim);text-shadow:0 5px 0 #5c0713;line-height:1.2}
+.hero{padding:0}
+.crowd{display:block;width:100%;height:74px;margin-bottom:14px;background:var(--wood);background:linear-gradient(#7d3c17,#4a0610);fill:#26040a;stroke:#26040a}
+.fan .hands{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+  #app.fx-in .stage:not(.shut) .cur.r{animation:wkR 1.1s cubic-bezier(.6,0,.2,1) both}
+  #app.fx-in .stage:not(.shut) .cur.l{animation:wkL 1.1s cubic-bezier(.6,0,.2,1) both}
+  .swish.ok .cur.r{animation:wkRs .7s ease-in-out both}.swish.ok .cur.l{animation:wkLs .7s ease-in-out both}
+  .swish.ok .placard{animation:wkIn .7s step-end both}
+  .swish.skip .placard,.swish.swap .placard{animation:wkSlide .3s ease-out both}
+  .clap+.crowd .fan .hands,.swish.ok~.crowd .hands{opacity:1;animation:wkClap .26s ease-in-out 8 alternate both;animation-delay:calc(var(--d)*60ms)}
+  .clap+.crowd .fan circle{animation:wkBob .32s ease-in-out 8 alternate;animation-delay:calc(var(--d)*80ms)}
+}
+.clap+.crowd .hands{opacity:1}
+@keyframes wkR{from{transform:none}to{transform:translateX(82%)}}@keyframes wkL{from{transform:none}to{transform:translateX(-82%)}}
+@keyframes wkRs{0%,100%{transform:translateX(82%)}38%,55%{transform:none}}@keyframes wkLs{0%,100%{transform:translateX(-82%)}38%,55%{transform:none}}
+@keyframes wkIn{0%{opacity:0}40%,100%{opacity:1}}
+@keyframes wkSlide{from{transform:translateY(-120%)}to{transform:none}}
+@keyframes wkClap{from{stroke-dashoffset:0;transform:translateY(5px)}to{transform:translateY(-6px)}}
+@keyframes wkBob{to{transform:translateY(-4px)}}
+.you{line-height:1.7;display:inline-block}
+.floor>.big:not(.star){margin-top:10px!important;line-height:1.35;color:var(--trim)}.floor>.cnt span{background:#3a0a10}
+.sb .mine{z-index:2;top:-12px}
+.pts{direction:ltr;unicode-bidi:isolate}
+.hero .crowd{width:100%;animation:none}
