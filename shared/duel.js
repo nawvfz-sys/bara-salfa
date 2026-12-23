@@ -82,7 +82,7 @@
   function hello(){if(code&&!isHost&&!dead)send({k:"hello",name:me.name})}
 
   function onMsg(sub,m){
-    if(sub==="hb"){if(m&&m.p===me.pid)echoAt=Date.now();if(m&&opp()&&m.p===opp().pid)oppAt=Date.now();return}
+    if(sub==="hb"){if(m&&m.p===me.pid)echoAt=Date.now();if(m&&opp()&&m.p===opp().pid){oppAt=Date.now();if(isHost&&H&&H.phase==="final")pubState()}return}
     if(sub==="chat")return m&&window.Chat&&HUB&&Chat.recv(m);
     if(sub==="full")return!isHost&&m&&m.p===me.pid&&!inIt()?call("full"):undefined;
     if(sub==="act"){if(isHost&&m&&typeof m.pid==="string")hostAct(m);return}
