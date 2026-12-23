@@ -152,8 +152,8 @@
       const v=H.players.map(x=>H.v[x.pid]),both=v[0]&&v[1];
       if(both&&v[0]===v[1]){choose(v[0]);return commit()}
       if(both&&!H.dl){H.dl=1;H.endAt=now+T_AGREE;return commit()}
-      // خلص الوقت: اختيار القائد، ولو ما اختار ناخذ اختيار الخصم
-      if(due){const o=H.players.find(x=>x.pid!==H.host);choose(H.v[H.host]||H.v[o.pid]||fresh());return commit()}
+      // خلص الوقت: قرعة بين اختيارين اللاعبين، ولو اختار واحد بس ناخذ اختياره
+      if(due){const l=v.filter(Boolean);choose(l.length?l[rnd(l.length)]:fresh());return commit()}
     }
   }
 

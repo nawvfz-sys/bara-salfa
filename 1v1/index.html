@@ -110,7 +110,7 @@ function rounds(){const s=D.state,o=D.opp();
 function vHome(){return`<div class="hero"><div class="em" aria-hidden="true">⚔️</div><h1>تحدي 1v1</h1><p class="mute">خصم واحد، وأول من يفوز بلعبتين ياخذ التحدي.</p></div>
 <form class="card" id="fName"><label for="inName">اسمك باللعبة</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(D.me.name)}" placeholder="لا تكتب اسمك الحقيقي" required>
 ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go" type="submit">العب 1v1</button></form>
-<div class="card"><h2>كيف تمشي؟</h2><ol><li>ندوّر لك خصم. لو ما فيه أحد تفتح غرفة وتصير القائد.</li><li>القائد يختار أول لعبة.</li><li>بعد كل لعبة تصوّتون على اللي بعدها. لو اختلفتوا لكم 20 ثانية بالشات، وبعدها يمشي اختيار القائد.</li><li>Best of 3: أول من يفوز بلعبتين ياخذ التحدي. اللعبة اللي تنتهي بتعادل ما تنحسب.</li></ol></div>`}
+<div class="card"><h2>كيف تمشي؟</h2><ol><li>ندوّر لك خصم. لو ما فيه أحد تفتح غرفة وتصير القائد.</li><li>القائد يختار أول لعبة.</li><li>بعد كل لعبة تصوّتون على اللي بعدها. لو اختلفتوا لكم 20 ثانية بالشات، وبعدها قرعة بين اللعبتين.</li><li>Best of 3: أول من يفوز بلعبتين ياخذ التحدي. اللعبة اللي تنتهي بتعادل ما تنحسب.</li></ol></div>`}
 
 function vWait(){const s=D.state;return`<div class="hero"><div class="em radar" aria-hidden="true">🔎</div><h2>ننتظر خصمك</h2><p class="mute">لك <span id="el">0:00</span> تنتظر. خلّ الصفحة مفتوحة، ونعطيك صوت أول ما يدخل.</p></div>
 <div class="card"><h2>${s.pick?"أول لعبة: "+D.byId(s.pick).n:"اختار أول لعبة"}</h2><p class="mute">${s.pick?"نبدأ فيها أول ما يدخل خصمك. تقدر تغيّرها.":"أنت القائد، فالاختيار لك."}</p>${tiles({on:s.pick})}</div>${quit()}`}
@@ -122,7 +122,7 @@ function vGo(){const s=D.state,g=D.byId(s.game);return`${board()}<div class="car
 function vGame(){const s=D.state,g=D.byId(s.game),f=D.finished(s.gcode);return`${board()}<div class="card c"><div class="bigg" style="--c:${g.c}" aria-hidden="true">${g.i}</div><h2>${g.n}</h2><p class="mute dots">${f?"ننتظر "+esc(D.opp().name)+" يرجع من اللعبة":"ندخلكم اللعبة"}</p>${f?"":`<button class="go" id="bBack">ادخل اللعبة</button>`}</div>${quit("انسحب من التحدي")}`}
 
 function vVote(){const s=D.state,o=D.opp(),mine=s.v[D.me.pid],his=s.v[o.pid],played=s.log.map(x=>x.g);
-  const st=s.dl?`<div class="card warnc c" role="status"><h2>اختلفتوا! باقي ${cd()} ثانية</h2><p class="mute">اتفقوا بالشات وغيّروا اختياركم. لو ما اتفقتوا نلعب اختيار ${lead()?"القائد، يعني اختيارك":"القائد "+esc(nm(s.host))}.</p><button type="button" id="bChat">💬 افتح الشات</button></div>`:"";
+  const st=s.dl?`<div class="card warnc c" role="status"><h2>اختلفتوا! باقي ${cd()} ثانية</h2><p class="mute">اتفقوا بالشات وغيّروا اختياركم. لو ما اتفقتوا نسوي قرعة بين اللعبتين.</p><button type="button" id="bChat">💬 افتح الشات</button></div>`:"";
   return`${board()}${st}<div class="card c"><h2>نكمّل التحدي؟ وش نلعب الحين؟</h2><p class="mute">${s.dl?"تقدر تغيّر اختيارك":mine?(his?"":"ننتظر "+esc(o.name)+" يختار · ")+"باقي "+cd()+" ثانية":"اختار اللعبة الجاية · باقي "+cd()+" ثانية"}</p>
 ${tiles({on:mine,tag:g=>(mine===g?'<em class="me">أنت</em>':"")+(his===g?`<em class="op">${esc(o.name)}</em>`:"")+(played.includes(g)&&mine!==g&&his!==g?"<em>لعبتوها</em>":"")})}</div><div class="card">${rounds()}</div>${quit("انسحب من التحدي")}`}
 
