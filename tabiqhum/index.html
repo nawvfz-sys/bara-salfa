@@ -198,7 +198,7 @@ function onNet(){
   netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
-function hello(){if(view==="room")send({k:"hello",name:me.name})}
+function hello(){if(view==="room")send({k:"hello",name:me.name,j:L.back?1:0})}
 function onMsg(sub,m){
   window.Live&&Live.recv(sub,m);if(sub==="lv")return;
   if(sub==="state"){
@@ -214,6 +214,11 @@ function onMsg(sub,m){
     if(m.note&&m.note.id!==L.note){if(st)toast(m.note.t);L.note=m.note.id}
     if(m.gid!==L.gid){L.gid=m.gid;L.ansSent={};L.edit={};L.draft={}} // لعبة جديدة تبدأ الجولات من 1 من جديد
     st=m;L.recv=performance.now();clearTimeout(L.joinT);
+    // المضيف طلّعني: أطلع للرئيسية وما أرجع لحالي، إلا لو كتبت الكود من جديد
+    if((m.ko||[]).includes(me.pid)&&!m.players.some(x=>x.pid===me.pid)){
+      if(view==="join"&&(ls.get("mw_last",null)||{}).code!==code)L.back=1;
+      if(!L.back){ls.del("mw_last");disconnect();st=null;go("home");return toast("المضيف طلّعك من الغرفة")}
+    }else L.back=0;
     if(view==="join"){view="room";ls.set("mw_last",{code,host:false,t:Date.now()})}
     resync();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
@@ -252,6 +257,7 @@ function hostAct(a){
   if(!H)return;const p=a.pid;
   {const r=window.Match&&H.mm?(Match.nextAct(H,a)||Match.lobbyAct(H,a)):null;if(r==="commit")return commit();if(r==="ok")return}
   if(a.k==="hello"){
+    if((H.ko||[]).includes(p)){if(!a.j)return;H.ko=H.ko.filter(x=>x!==p)}
     const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name){H.now=Date.now();return pub("state",H,true)}ex.name=name}
@@ -316,9 +322,12 @@ function detach(p){
 // فرق طابق: كل لاعب طابق زميل له = نقطة للفريق، والفريق كله نفس الجواب +1
 // فرق اختلف: كل لاعب جوابه ما طابق أحد = نقطة للفريق، وإذا تطابق اثنين من نفس الفريق الفريق ياخذ 0
 function score(){
+  // الفرق مو متساوية: نقاط الفريق الأصغر تنحسب بنسبة عدده، عشان ما يفوز الفريق الأكبر لأنه أكثر بس
+  const cnt=t=>H.inRound.filter(p=>H.teams[p]===t).length,most=H.mode==="teams"?Math.max(...Array.from({length:H.nt},(_,t)=>cnt(t))):0;
   const d={};H.inRound.forEach(p=>d[p]=0);
   const gOf={};H.groups.forEach((g,i)=>g.p.forEach(p=>gOf[p]=i));
   const sz=H.groups.map(g=>g.p.length),mx=Math.max(0,...sz),diff=H.rt==="diff";
+  const even=(n,size)=>size?Math.round(n*most/size):0;
   H.big=-1;H.tdelta={};H.bust={};H.bonus={};
   if(H.mode!=="teams"){
     if(!diff){H.big=mx>=2&&sz.filter(n=>n===mx).length===1?sz.indexOf(mx):-1;
@@ -329,9 +338,10 @@ function score(){
     for(let t=0;t<H.nt;t++){
       const ms=H.inRound.filter(p=>H.teams[p]===t),mate=p=>gOf[p]!=null&&ms.some(q=>q!==p&&gOf[q]===gOf[p]);let pts=0;
       if(!diff){ms.forEach(p=>{if(mate(p)){d[p]=1;pts++}});
+        pts=even(pts,ms.length);
         if(ms.length>=2&&ms.every(p=>gOf[p]!=null)&&new Set(ms.map(p=>gOf[p])).size===1){pts++;H.bonus[t]=1}}
       else if(ms.some(mate))H.bust[t]=1;
-      else ms.forEach(p=>{if(gOf[p]!=null&&sz[gOf[p]]===1){d[p]=1;pts++}});
+      else{ms.forEach(p=>{if(gOf[p]!=null&&sz[gOf[p]]===1){d[p]=1;pts++}});pts=even(pts,ms.length)}
       H.tdelta[t]=pts;H.tscores[t]=(H.tscores[t]||0)+pts;
     }
   }
@@ -368,15 +378,15 @@ setInterval(()=>{
   const i=cands.indexOf(me.pid);if(i<0||gone<8000+i*5000)return;
   mmTake();
 },1000);
-function mmTake(){
+function mmTake(keep,sec){
   const old=st.host;
   H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;
   // أوقات القائد القديم بساعته، نحوّلها لساعتنا
   if(H.end)H.end-=L.off;if(H.nextAt)H.nextAt=Date.now()+(H.nxl||0);
   // الإجابات كانت عند القائد القديم بس: الكل يعيد إرسال جوابه
-  A={};H.done={};const r=H.round;if(H.phase==="answer"&&L.ansSent[r]!=null){A[me.pid]=L.ansSent[r];H.done[me.pid]=1}
-  removeP(old);if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;L.off=0;
-  toast("القائد طلع، وصرت أنت القائد 👑");window.FX&&FX.sound&&FX.sound("good");commit();
+  const r=H.round,ok=sec&&sec.r===r;A=ok?sec.a||{}:{};if(!ok)H.done={};if(H.phase==="answer"&&L.ansSent[r]!=null){A[me.pid]=L.ansSent[r];H.done[me.pid]=1}
+  if(!keep)removeP(old);H.hand="";H.seq+=1000;if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;L.off=0;
+  toast(H.mm?"القائد طلع، وصرت أنت القائد 👑":"👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 // لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
 function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("mw_host");ls.set("mw_last",{code,host:false,t:Date.now()});mmHb=Date.now()}
@@ -404,6 +414,8 @@ function left(){const s=st;if(!s||s.phase!=="answer"||!s.end)return -1;const now
 function tick(){
   const el=$("tmrt");if(!el)return;const ms=left();if(ms<0)return;
   const sec=Math.ceil(ms/1000);if(el.textContent!==ar(sec)){el.textContent=ar(sec);if(sec<=5&&sec>0&&!(L.ansSent[st.round]&&!L.edit[st.round]))window.FX&&FX.sound("tap")}
+  // كتب جواب وما أرسله: نرسله عنه قبل يخلص الوقت بلحظة
+  if(ms<900&&ms>0&&st.phase==="answer"&&L.autoR!==st.round+"."+st.q){const f=$("fAns"),i=$("inAns");if(f&&i&&i.value.trim()){L.autoR=st.round+"."+st.q;f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));return}}
   const b=$("tmrb");if(b)b.style.width=(ms/(st.dur*1000)*100)+"%";
 }
 
@@ -414,7 +426,7 @@ const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#10231a" st
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 
 const pointsHtml=`<p style="margin:4px 0"><b>طابق</b>: تبي جوابك نفس جوابهم.</p><ul style="padding-inline-start:20px;margin:4px 0"><li>فردي: <b>+1</b> عن كل واحد جاوب مثلك، و<b>+1</b> زيادة لأكبر مجموعة إذا ما فيه تعادل.</li><li>فرق: كل لاعب طابق زميل له في الفريق = <b>+1</b> لفريقه، وإذا الفريق كله جاوب نفس الجواب <b>+1</b> زيادة.</li></ul>
-<p style="margin:10px 0 4px"><b>اختلف</b>: تبي جوابك غير عن الكل.</p><ul style="padding-inline-start:20px;margin:4px 0"><li>فردي: إذا محد جاوب مثلك <b>+2</b>، وإذا طابقت أحد <b>0</b>.</li><li>فرق: كل لاعب جوابه ما طابق أحد = <b>+1</b> لفريقه. وإذا تطابق اثنين من نفس الفريق، الفريق كله ياخذ <b>0</b> في هالسؤال.</li></ul>`;
+<p style="margin:10px 0 4px"><b>اختلف</b>: تبي جوابك غير عن الكل.</p><ul style="padding-inline-start:20px;margin:4px 0"><li>فردي: إذا محد جاوب مثلك <b>+2</b>، وإذا طابقت أحد <b>0</b>.</li><li>فرق: كل لاعب جوابه ما طابق أحد = <b>+1</b> لفريقه. وإذا تطابق اثنين من نفس الفريق، الفريق كله ياخذ <b>0</b> في هالسؤال.</li></ul><p style="margin:10px 0 4px">لو فريق أصغر من الثاني، نقاطه تنحسب بنسبة عدده عشان تكون عادلة.</p>`;
 function vHome(){const last=ls.get("mw_last",null),hs=ls.get("mw_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 <div class="hero pop">${logo}<h1>طابق أو اختلف</h1><p class="mute">سؤال واحد، وكل واحد يكتب جوابه بالسر. مرة تبي تطابقهم، ومرة تبي تختلف عنهم!</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
@@ -482,13 +494,13 @@ function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class
 function myTeam(){if(!isTeams())return"";const t=tOf(me.pid);return`<p class="mute" style="text-align:center;margin:0">${dot(me.pid)}${tName(t)}: ${st.players.filter(x=>tOf(x.pid)===t).map(x=>esc(x.name)).join("، ")}</p>`}
 
 function vAnswer(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.done[p]).length;
-if(!inr)return`${header()}${qCard()}<div class="card wait"><p class="mute dots">يجاوبون الحين، بتدخل معهم السؤال الجاي</p></div>${playersCard(p=>s.done[p])}`;
+if(!inr)return`${header()}${qCard()}<div class="card wait"><p class="mute dots">يجاوبون الحين، بتدخل معهم السؤال الجاي</p></div>${playersCard(p=>s.done[p])}${hostEnd()}`;
 const sent=L.ansSent[r],editing=!sent||L.edit[r];return`${header()}${qCard()}${myTeam()}${timer()}
 ${editing?`<form id="fAns" class="card"><label for="inAns">جوابك</label><input id="inAns" maxlength="40" autocomplete="off" autocorrect="off" enterkeyhint="send" value="${esc(L.draft[r]??sent??"")}" placeholder="${s.rt==="diff"?"شي محد بيكتبه":"أول شي يجي في بالك"}"><button class="go" type="submit">${sent?"عدّل جوابي":"أرسل"}</button></form>`
 :`<div class="card mine pop"><p class="mute" style="margin:0">جوابك</p><div class="big">${esc(sent)}</div>${s.done[me.pid]?"":`<p class="mute dots">يوصل</p>`}<button class="link" id="bEdit">غيّر جوابي</button></div>`}
 <div class="card wait" style="padding:14px"><p class="mute" style="margin:0">جاوب ${ar(n)} من ${ar(s.inRound.length)}</p></div>
 ${playersCard(p=>s.done[p])}
-${s.mm?hostEnd():isHost?`<button class="wide" id="bForce">اكشف الإجابات اللي وصلت</button><button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر</button>`:""}`}
+${!s.mm&&isHost?`<button class="wide" id="bForce">اكشف الإجابات اللي وصلت</button><button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر</button>`:""}${hostEnd()}`}
 
 function groupsHtml(mode){const s=st;const big=mode==="reveal"?s.big:-1,diff=s.rt==="diff";
   const none=s.inRound.filter(p=>!s.ans[p]);
@@ -504,13 +516,13 @@ function vJudge(){const s=st;return`${header()}${qCard()}
 ${isHost?`<div class="card" style="padding:14px"><b>رتّب الإجابات</b><p class="mute" style="margin:4px 0 0">إذا فيه إجابتين معناهم واحد (مثل «ماك» و«ماكدونالدز»)، اضغط على وحدة وبعدها على الثانية عشان تندمج. واضغط اسم لاعب عشان تفصله.</p></div>`
 :`<div class="card wait" style="padding:14px"><p class="mute dots" style="margin:0">${esc(nameOf(s.host))} يراجع الإجابات المتشابهة</p></div>`}
 ${groupsHtml("judge")}
-${isHost?`<button class="go" id="bScore">احسب النقاط</button><button class="wide link" id="bUndo">رجّع مثل ما كانت</button>`:""}`}
+${isHost?`<button class="go" id="bScore">احسب النقاط</button><button class="wide link" id="bUndo">رجّع مثل ما كانت</button>`:""}${hostEnd()}`}
 
 function resCard(){const s=st,inr=s.inRound.includes(me.pid),diff=s.rt==="diff";
   if(isTeams()){const t=tOf(me.pid);if(!s.players.some(x=>x.pid===me.pid))return"";const v=s.tdelta?.[t]||0;
     const ms=s.inRound.filter(p=>tOf(p)===t);
-    const msg=diff?(s.bust?.[t]?"تطابق اثنين من فريقكم، الفريق ياخذ 0 💥":v?`${ar(v)} من فريقكم جوابهم ما طابق أحد`:"كل جواباتكم طابقت أحد من الفرق الثانية")
-      :(s.bonus?.[t]?"الفريق كله جاوب نفس الجواب! وعليها +1 زيادة":v?`${ar(v)} من فريقكم طابقوا بعض`:"محد طابق زميله في الفريق");
+    const msg=diff?(s.bust?.[t]?"تطابق اثنين من فريقكم، الفريق ياخذ 0 💥":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم جوابهم ما طابق أحد`:"كل جواباتكم طابقت أحد من الفرق الثانية")
+      :(s.bonus?.[t]?"الفريق كله جاوب نفس الجواب! وعليها +1 زيادة":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم طابقوا بعض`:"محد طابق زميله في الفريق");
     return`<div class="card res pop" style="border-color:${TEAMS[t].c}"><p class="mute" style="margin:0">${tName(t)}</p><div class="big">${plus(v)}</div><p style="margin:0">${msg}</p></div>`}
   if(!inr)return"";const d=s.delta[me.pid]||0,g=s.groups.find(g=>g.p.includes(me.pid)),o=g?g.p.length-1:0;
   const msg=!g?"ما جاوبت":diff?(o?`طابقت ${ar(o)} ${o===1?"لاعب":"لاعبين"}، خسرتها`:"محد جاوب مثلك، أحسنت!"):(o?`وافقك ${ar(o)} ${o===1?"لاعب":"لاعبين"}`:"محد جاوب مثلك");
@@ -520,13 +532,13 @@ function vReveal(){const s=st,last=s.round>=s.total;return`${header()}${qCard()}
 ${resCard()}
 ${groupsHtml("reveal")}
 ${scoreCard()}
-${s.mm?`<p class="mute" style="text-align:center">${last?"النتيجة النهائية":"السؤال الجاي"} بعد ${Match.cd(mmLeft())} ثانية</p>${hostEnd()}`:isHost?`<button class="go" id="bNext">${last?"النتيجة النهائية":"السؤال الجاي"}</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${last?"يكشف النتيجة":"يجيب السؤال الجاي"}</p>`}`}
+${s.mm?`<p class="mute" style="text-align:center">${last?"النتيجة النهائية":"السؤال الجاي"} بعد ${Match.cd(mmLeft())} ثانية</p>`:isHost?`<button class="go" id="bNext">${last?"النتيجة النهائية":"السؤال الجاي"}</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${last?"يكشف النتيجة":"يجيب السؤال الجاي"}</p>`}${hostEnd()}`}
 
 function vDone(){const s=st,tm=isTeams();
   const rows=tm?Array.from({length:s.nt},(_,t)=>[t,s.tscores?.[t]||0]).sort((a,b)=>b[1]-a[1]):Object.entries(s.scores).sort((a,b)=>b[1]-a[1]);
   const top=rows.length?rows[0][1]:0,win=rows.filter(r=>r[1]===top).map(r=>tm?tName(r[0]):nameOf(r[0]));
   const list=win.length>1?win.slice(0,-1).map(esc).join("، ")+" و"+esc(win[win.length-1]):esc(win[0]||"");return`${header()}
-<div class="card winner pop"><p style="margin:0">${win.length>1?(tm?"تعادل! الفرق الفايزة":"تعادل! الفايزين"):(tm?"الفريق الفايز":"الفايز")}</p><div class="big">${list}</div><p style="margin:6px 0 0">${ar(top)} نقطة 🏆</p></div>
+${top<=0?`<div class="card winner pop"><div class="big">محد جاب نقاط 🤷</div><p style="margin:6px 0 0">تفكيركم بعيد عن بعض هالمرة</p></div>`:`<div class="card winner pop"><p style="margin:0">${win.length>1?(tm?"تعادل! الفرق الفايزة":"تعادل! الفايزين"):(tm?"الفريق الفايز":"الفايز")}</p><div class="big">${list}</div><p style="margin:6px 0 0">${ar(top)} نقطة 🏆</p></div>`}
 ${scoreCard("النتيجة النهائية")}
 ${s.mm?"":isHost?`<button class="go" id="bAgain">لعبة جديدة بنفس اللعيبة</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ لعبة جديدة</p>`}${hostEnd()}`}
 
@@ -581,7 +593,7 @@ app.addEventListener("click",e=>{
   if(id==="bLeave"){send({k:"leave"});ls.del("mw_last");setTimeout(disconnect,500);st=null;return go("home")}
   if(!isHost||(H&&H.mm))return;
   // أزرار المضيف
-  if(d.kick){removeP(d.kick);return commit()}
+  if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}removeP(d.kick);H.ko=[...(H.ko||[]).filter(x=>x!==d.kick),d.kick].slice(-20);return commit()}
   if(d.cfg){const k=d.cfg,v=isNaN(+d.v)?d.v:+d.v;if(H[k]===v)return;H[k]=v;if(k==="nt"||k==="mode"&&v==="teams")shuffleTeams();return commit()}
   if(d.team){H.teams[d.team]=((H.teams[d.team]||0)+1)%H.nt;return commit()}
   if(id==="bShuf"){shuffleTeams();window.FX&&FX.sound("good");return commit()}
@@ -615,7 +627,7 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 // روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
 if(Q.get("rand")==="1")location.replace("../1v1/");
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"tabiqhum",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP,secret:()=>({r:H.round,a:A})}});
 }
 </script>
 </body>

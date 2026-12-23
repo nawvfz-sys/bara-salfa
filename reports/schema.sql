@@ -10,3 +10,9 @@ CREATE TABLE IF NOT EXISTS player_reports (
   msgs TEXT, device TEXT NOT NULL, at TEXT NOT NULL,
   UNIQUE (room, target, device)
 );
+-- عدّاد 1v1: سطر لكل بلاغ من كل جهاز، والعد يصير على الرقم (id) مو على عدد السطور
+CREATE TABLE IF NOT EXISTS duel_log (
+  id TEXT NOT NULL, ev TEXT NOT NULL, device TEXT NOT NULL, side TEXT,
+  mid TEXT, game TEXT, games INTEGER, at TEXT NOT NULL,
+  PRIMARY KEY (id, ev, device)
+) WITHOUT ROWID;

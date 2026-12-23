@@ -1210,7 +1210,7 @@ function onNet(){
   netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
-function hello(){if(view==="room")send({k:"hello",name:me.name})}
+function hello(){if(view==="room")send({k:"hello",name:me.name,j:L.back?1:0})}
 function onMsg(sub,m){
   window.Live&&Live.recv(sub,m);if(sub==="lv")return;
   if(sub==="state"){
@@ -1222,6 +1222,11 @@ function onMsg(sub,m){
     if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
     if(m.now)L.off=m.now-Date.now();
     st=m;L.recv=performance.now();clearTimeout(L.joinT);
+    // المضيف طلّعني: أطلع للرئيسية وما أرجع لحالي، إلا لو كتبت الكود من جديد
+    if((m.ko||[]).includes(me.pid)&&!m.players.some(x=>x.pid===me.pid)){
+      if(view==="join"&&(ls.get("pr_last",null)||{}).code!==code)L.back=1;
+      if(!L.back){ls.del("pr_last");disconnect();st=null;go("home");return toast("المضيف طلّعك من الغرفة")}
+    }else L.back=0;
     if(view==="join"){view="room";ls.set("pr_last",{code,host:false,t:Date.now()})}
     // الضيف كمان يتذكر الأسئلة اللي مرت عليه، عشان لو سوى غرفة بعدين ما تتكرر عليه
     if(st.round&&QS[st.q]&&!used.includes(st.q)){used.push(st.q);ls.set("pr_used",used)}
@@ -1263,6 +1268,7 @@ function hostAct(a){
   if(!H)return;const p=a.pid;
   {const r=window.Match&&H.mm?(Match.nextAct(H,a)||Match.lobbyAct(H,a)):null;if(r==="commit")return commit();if(r==="ok")return}
   if(a.k==="hello"){
+    if((H.ko||[]).includes(p)){if(!a.j)return;H.ko=H.ko.filter(x=>x!==p)}
     const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name){H.now=Date.now();return pub("state",H,true)}ex.name=name}
@@ -1292,10 +1298,9 @@ function nextQ(){
   if(H.round>=H.total){H.phase="done";return commit()}
   H.round++;H.q=pickQ();resetRound();commit();
 }
-// تغيير السؤال لأنه مكرر: منتج جديد بنفس رقم السؤال، وأي نقاط انحسبت عليه ترجع.
+// تغيير السؤال لأنه مكرر: منتج جديد بنفس رقم السؤال. قبل كشف السعر بس، عشان ما أحد يغيّره بعد ما يخسر.
 // المنتج القديم ما يرجع (pickQ ما يعيد اللي انلعب)
 function swapQ(){
-  if(H.phase==="reveal")for(const p in H.delta||{})H.scores[p]=(H.scores[p]||0)-H.delta[p];
   H.q=pickQ();resetRound();H.note={t:"🔄 المضيف غيّر السؤال لأنه مكرر",at:Date.now()};return commit();
 }
 function resetRound(){
@@ -1352,15 +1357,15 @@ setInterval(()=>{
   const i=cands.indexOf(me.pid);if(i<0||gone<8000+i*5000)return;
   mmTake();
 },1000);
-function mmTake(){
+function mmTake(keep,sec){
   const old=st.host;
   H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;
   // أوقات القائد القديم بساعته، نحوّلها لساعتنا
   if(H.end)H.end-=L.off;if(H.nextAt)H.nextAt=Date.now()+(H.nxl||0);
   // التخمينات كانت عند القائد القديم بس: الكل يعيد إرسال تخمينه
-  A={};H.done={};const r=H.round;if(H.phase==="answer"&&L.ansSent[r]!=null){A[me.pid]=L.ansSent[r];H.done[me.pid]=1}
-  removeP(old);if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;L.off=0;
-  toast("القائد طلع، وصرت أنت القائد 👑");window.FX&&FX.sound&&FX.sound("good");commit();
+  const r=H.round,ok=sec&&sec.r===r;A=ok?sec.a||{}:{};if(!ok)H.done={};if(H.phase==="answer"&&L.ansSent[r]!=null){A[me.pid]=L.ansSent[r];H.done[me.pid]=1}
+  if(!keep)removeP(old);H.hand="";H.seq+=1000;if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;L.off=0;
+  toast(H.mm?"القائد طلع، وصرت أنت القائد 👑":"👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 // لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
 function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("pr_host");ls.set("pr_last",{code,host:false,t:Date.now()});mmHb=Date.now()}
@@ -1515,10 +1520,10 @@ ${s.rank.length?lineHtml(age):""}
 ${inr?`<div class="card res ${d?"":"zero"}"><p class="mute" style="margin:0">${msg}</p><div class="big">${plus(d||0)}</div></div>`:""}
 ${rankHtml()}
 ${scoreCard()}
-${s.mm?`<p class="mute" style="text-align:center">${last?"النتيجة النهائية":"المنتج الجاي"} بعد ${Match.cd(mmLeft())} ثانية</p>${hostEnd()}`:isHost?`<button class="go" id="bNext">${last?"النتيجة النهائية 🏆":"المنتج الجاي"}</button><button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر<small style="display:block;font-size:14px;font-weight:600">النقاط اللي انحسبت عليه ترجع، ويجي منتج ثاني</small></button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${last?"يكشف النتيجة":"يجيب المنتج الجاي"}</p>`}</div>`}
+${s.mm?`<p class="mute" style="text-align:center">${last?"النتيجة النهائية":"المنتج الجاي"} بعد ${Match.cd(mmLeft())} ثانية</p>${hostEnd()}`:isHost?`<button class="go" id="bNext">${last?"النتيجة النهائية 🏆":"المنتج الجاي"}</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${last?"يكشف النتيجة":"يجيب المنتج الجاي"}</p>`}</div>`}
 
-function vDone(){const s=st,rows=Object.entries(s.scores).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0,win=rows.filter(r=>r[1]===top).map(r=>nameOf(r[0]));return`${header()}
-<div class="card winner pop"><div style="font-size:46px;line-height:1">🏆</div><p style="margin:4px 0 0;font-weight:800">${win.length>1?"تعادل! الفايزين":"الفايز"}</p><div class="big">${win.length>1?win.slice(0,-1).map(esc).join("، ")+" و"+esc(win[win.length-1]):esc(win[0]||"")}</div><p style="margin:6px 0 0;font-weight:700">${ar(top)} نقطة، ${win.length>1?"يعرفون":"يعرف"} أسعار السوق زين 🛒</p></div>
+function vDone(){const s=st,none=!Object.values(s.scores).some(v=>v>0),rows=Object.entries(s.scores).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0,win=rows.filter(r=>r[1]===top).map(r=>nameOf(r[0]));return`${header()}
+${none?`<div class="card winner pop"><div style="font-size:46px;line-height:1">🤷</div><div class="big">محد جاب نقاط</div><p style="margin:6px 0 0;font-weight:700">الأسعار غلبتكم هالمرة</p></div>`:`<div class="card winner pop"><div style="font-size:46px;line-height:1">🏆</div><p style="margin:4px 0 0;font-weight:800">${win.length>1?"تعادل! الفايزين":"الفايز"}</p><div class="big">${win.length>1?win.slice(0,-1).map(esc).join("، ")+" و"+esc(win[win.length-1]):esc(win[0]||"")}</div><p style="margin:6px 0 0;font-weight:700">${ar(top)} نقطة، ${win.length>1?"يعرفون":"يعرف"} أسعار السوق زين 🛒</p></div>`}
 ${scoreCard("النتيجة النهائية")}
 ${s.mm?"":isHost?`<button class="go" id="bAgain">لعبة جديدة بنفس اللعيبة</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ لعبة جديدة</p>`}${hostEnd()}`}
 
@@ -1573,13 +1578,13 @@ app.addEventListener("click",e=>{
   if(id==="bLeave"){send({k:"leave"});ls.del("pr_last");setTimeout(disconnect,500);st=null;return go("home")}
   if(!isHost||(H&&H.mm))return;
   // أزرار المضيف
-  if(d.kick){removeP(d.kick);return commit()}
+  if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}removeP(d.kick);H.ko=[...(H.ko||[]).filter(x=>x!==d.kick),d.kick].slice(-20);return commit()}
   if(d.cfg){H[d.cfg]=+d.v;return commit()}
   if(id==="bStart")return startGame();
   if(d.rule){H.rule=d.rule;return commit()}
   if(d.cat!=null){if(d.cat==="all")H.cats=[];else{const i=+d.cat,c=H.cats;if(c.includes(i))c.splice(c.indexOf(i),1);else c.push(i)}return commit()}
   if(id==="bForce"&&H.phase==="answer"){score();return commit()}
-  if(id==="bSwap"&&(H.phase==="answer"||H.phase==="reveal"))return swapQ();
+  if(id==="bSwap"&&H.phase==="answer")return swapQ();
   if(id==="bNext"&&H.phase==="reveal"){if(revealAge()<SW)return;return nextQ()}
   if(id==="bAgain"&&H.phase==="done"){H.phase="lobby";H.round=0;H.scores={};H.delta={};return commit()}
   if(id==="bEnd"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";commit();setTimeout(()=>{pub("state",null,true);ls.del("pr_host");ls.del("pr_ans");ls.del("pr_last");disconnect()},800);return}
@@ -1602,7 +1607,7 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 // روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
 if(Q.get("rand")==="1")location.replace("../1v1/");
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"saar",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP,secret:()=>({r:H.round,a:A})}});
 }
 </script>
 </body>

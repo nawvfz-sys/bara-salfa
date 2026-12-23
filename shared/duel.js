@@ -45,11 +45,55 @@
   if(!me.name)for(const k of["pr","jr","b6","t10","bs"]){const o=ls.get(k+"_me");if(o&&o.name){me.name=o.name;break}}
   ls.set("du_me",me);
 
-  let code=null,isHost=false,H=null,st=null,rv=0,clients=[],cb={},leaving=false,oppAt=Date.now(),dead=false,joinT=0,folT=0,lastTick=Date.now(),lastBeat=0;
+  let code=null,isHost=false,H=null,st=null,rv=0,clients=[],cb={},leaving=false,oppAt=Date.now(),dead=false,joinT=0,folT=0,lastTick=Date.now(),lastBeat=0,echoAt=0;
   const call=(k,...a)=>{try{cb[k]&&cb[k](...a)}catch(e){console.error(e)}};
   const opp=()=>st&&(st.players.find(x=>x.pid!==me.pid)||null);
   const inIt=()=>!!st&&st.players.some(x=>x.pid===me.pid);
   const live=()=>!!st&&["pick","go","game","vote"].includes(st.phase)&&!!opp();
+
+  /* ---------- الإحصائيات ----------
+     «بحث عن لاعبين» و«لقى خصم بعد البحث» لكل لاعب، والفرق بينهم = اللي دوّر وما لقى أحد.
+     «غرفة لعبة» = الغرف اللي فتحها التحدي، عشان نطرحها من غرف الأصحاب.
+     «لقى خصم» و«بدأت أول لعبة» و«كمّلوا التحدي» و«انتهى بانسحاب» مرة وحدة لكل تحدي (انسحاب أو انقطاع بعد ما بدأت أول لعبة) */
+  const stat=e=>{try{window.FX&&FX.track&&FX.track("تحدي 1v1 · "+e)}catch(x){}};
+  const begun=s=>!!s&&(s.phase==="game"||live0(s)&&s.log.length>0);
+  function statFound(){if(!HUB||!opp()||!inIt())return;
+    try{if(sessionStorage.getItem("mm_searching")!==seg)return;sessionStorage.removeItem("mm_searching")}catch(x){return}
+    stat("لقى خصم بعد البحث")}
+
+  /* ---------- العدّاد الدقيق (سيرفرنا، reports/worker.js) ----------
+     كل بحث له رقم، وكل تحدي له رقم (sid-mn) يعرفه الجوالين. الاثنين يبلّغون، والسيرفر يحسب كل رقم مرة وحدة.
+     البلاغ ينحفظ بالجوال وينعاد لين يستلمه السيرفر، فقطع النت أو تحديث الصفحة ما يضيّعه ولا يكرره.
+     search بدأ يدوّر | found لقى خصم | pair تقابلوا | start بدأت أول لعبة | done كمّلوا | quit انسحاب أو انقطاع بعد البداية
+     متصفحات التجربة (webdriver) ما تنعد، ولو قابلت لاعب حقيقي تعلّم التحدي test عشان ما ينحسب */
+  const LIVE=location.hostname==="playestraha.com",BOT=!!navigator.webdriver;
+  let qBusy=false;
+  function cnt(id,e,x){
+    if(!LIVE||!id||BOT&&e!=="test")return;
+    const k=id+"|"+e,sent=ls.get("du_sent")||[];if(sent.includes(k))return;
+    ls.set("du_sent",[...sent,k].slice(-100));
+    ls.set("du_q",[...(ls.get("du_q")||[]),Object.assign({id,e,s:isHost?"h":"g",t:Date.now()},x)].slice(-80));flushQ();
+  }
+  async function flushQ(){
+    if(qBusy||!LIVE)return;const q=(ls.get("du_q")||[]).slice(0,20);if(!q.length)return;qBusy=true;let ok=false;
+    try{const now=Date.now(),r=await fetch("https://rooms.playestraha.com/report",{method:"POST",keepalive:true,body:JSON.stringify({k:"duel",u:me.pid,v:q.map(x=>Object.assign({},x,{t:undefined,ago:Math.max(0,now-x.t)}))})});
+      ok=r.status!==429&&r.status<500;
+      if(ok){const d=new Set(q.map(x=>x.id+x.e));ls.set("du_q",(ls.get("du_q")||[]).filter(x=>!d.has(x.id+x.e)))}
+    }catch(x){}
+    qBusy=false;if(ok)flushQ();
+  }
+  setInterval(flushQ,8000);flushQ();
+  // بحث جديد له رقم جديد. المحاولة التلقائية (الغرفة طلعت مليانة) تكمّل نفس البحث
+  function search(again){let s=ls.get("du_srch");if(!again||!s){s={id:uid()};ls.set("du_srch",s)}cnt(s.id,"search")}
+  function count(){
+    const s=st;if(!s||!s.mn||!inIt()||!opp())return;const id=s.sid+"-"+s.mn;
+    if(BOT)return cnt(id,"test");
+    cnt(id,"pair");
+    const q=ls.get("du_srch");if(q){cnt(q.id,"found",{m:id});ls.del("du_srch")}
+    if(s.on)cnt(id,"start",{g:s.log.length?s.log[0].g:s.game});
+    if(s.phase==="final"&&!s.left)cnt(id,"done",{n:s.log.length});
+    if(s.phase==="final"&&s.left&&s.on)cnt(id,"quit",{n:s.log.length});
+  }
 
   /* ---------- الشبكة ---------- */
   const netUp=()=>clients.some(c=>c.connected);
@@ -69,7 +113,7 @@
   function hello(){if(code&&!isHost&&!dead)send({k:"hello",name:me.name})}
 
   function onMsg(sub,m){
-    if(sub==="hb"){if(m&&opp()&&m.p===opp().pid)oppAt=Date.now();return}
+    if(sub==="hb"){if(m&&m.p===me.pid)echoAt=Date.now();if(m&&opp()&&m.p===opp().pid){oppAt=Date.now();if(isHost&&H&&H.phase==="final")pubState()}return}
     if(sub==="chat")return m&&window.Chat&&HUB&&Chat.recv(m);
     if(sub==="full")return!isHost&&m&&m.p===me.pid&&!inIt()?call("full"):undefined;
     if(sub==="act"){if(isHost&&m&&typeof m.pid==="string")hostAct(m);return}
@@ -84,7 +128,7 @@
     st=m;rv=performance.now();oppAt=Date.now();ls.set("du_seen",{sid:m.sid,seq:m.seq});
     if(inIt()){clearTimeout(joinT);ls.set("du_last",{code,host:false,t:Date.now()})}
     else hello();
-    keepEnd();call("change");
+    statFound();count();keepEnd();call("change");
     clearTimeout(folT);folT=setTimeout(follow,500);
   }
   // القائد طلع وغرفته تنمسح بعده، فنحفظ النهاية عشان تطلع للي بقى لما يرجع لصفحة التحدي
@@ -93,7 +137,7 @@
 
   /* ---------- القائد ---------- */
   function pubState(){H.ms=H.endAt?Math.max(0,H.endAt-Date.now()):0;pub("state",H,true)}
-  function commit(){H.seq++;st=H;rv=performance.now();pubState();ls.set("du_host",H);ls.set("du_last",{code,host:true,t:Date.now()});call("change");if(!HUB)follow()}
+  function commit(){H.seq++;st=H;count();rv=performance.now();pubState();ls.set("du_host",H);ls.set("du_last",{code,host:true,t:Date.now()});call("change");if(!HUB)follow()}
   function phase(p,ms){H.phase=p;H.endAt=ms?Date.now()+ms:0}
   function hostAct(a){
     if(!H)return;const p=a.pid,mine=H.players.some(x=>x.pid===p),other=H.players.find(x=>x.pid!==H.host);
@@ -102,10 +146,9 @@
       if(mine)return pubState();
       if(H.players.length>1||H.phase!=="wait")return pub("full",{p});
       const n=window.uniqName(H.players,p,Match.clean(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
-      H.players.push({pid:p,name:n});oppAt=Date.now();
+      H.players.push({pid:p,name:n});H.mn=(H.mn||0)+1;H.on=0;oppAt=Date.now();
       if(H.pick)choose(H.pick);else phase("pick",T_PICK);
-      window.FX&&FX.track&&FX.track("تحدي 1v1 · لقى خصم");
-      commit();return call("found");
+      stat("لقى خصم");commit();statFound();return call("found");
     }
     if(!mine)return;
     if(a.k==="leave"&&p!==H.host)return drop(p);
@@ -114,11 +157,12 @@
     if(a.k==="again"&&H.phase==="final"&&!H.left&&other){H.again[p]=1;
       if(H.players.every(x=>H.again[x.pid]))reset();return commit()}
   }
-  function reset(){Object.assign(H,{pick:null,game:null,gcode:null,log:[],pts:{},v:{},dl:0,again:{},left:null});phase("pick",T_PICK)}
+  function reset(){H.mn=(H.mn||0)+1;H.on=0;Object.assign(H,{pick:null,game:null,gcode:null,log:[],pts:{},v:{},dl:0,again:{},left:null});phase("pick",T_PICK)}
   // الخصم طلع أو انقطع: قبل أول لعبة ندوّر غيره، وبعدها الفوز للي بقى
   function drop(p){
     if(H.phase==="final"){if(!H.left){H.off=1;commit()}return}
     if(!H.log.length&&(H.phase==="pick"||H.phase==="go")){H.players=H.players.filter(x=>x.pid!==p);H.pick=H.game||null;H.game=H.gcode=null;phase("wait");commit();return call("lost")}
+    if(begun(H))stat("انتهى بانسحاب");
     H.left=p;phase("final");commit();
   }
   function choose(g){H.game=g;H.gcode=code5();H.v={};H.dl=0;phase("go",H.log.length?T_GO:T_GO1)}
@@ -129,7 +173,7 @@
     const a=H.host,b=H.players.find(x=>x.pid!==a).pid,p={[a]:r.a>r.b?1:0,[b]:r.b>r.a?1:0};
     H.log.push({g:H.game,s:{[a]:r.a,[b]:r.b},p});for(const k in p)H.pts[k]=(H.pts[k]||0)+p[k];
     H.v={};H.dl=0;H.again={};
-    if(over(H.pts,H.log.length)){phase("final");window.FX&&FX.track&&FX.track("تحدي 1v1 · كمّلوا التحدي")}else phase("vote",T_VOTE);
+    if(over(H.pts,H.log.length)){phase("final");stat("كمّلوا التحدي")}else phase("vote",T_VOTE);
     commit();
   }
   function hostTick(){
@@ -137,22 +181,26 @@
     if(H.phase==="game")return HUB&&takeResult();
     if(!HUB)return;
     if(H.phase==="pick"&&due){choose(fresh());return commit()}
-    if(H.phase==="go"&&due){phase("game");commit();return setTimeout(follow,500)}
+    if(H.phase==="go"&&due){if(!H.log.length)stat("بدأت أول لعبة");H.on=1;phase("game");commit();return setTimeout(follow,500)}
     if(H.phase==="vote"){
       const v=H.players.map(x=>H.v[x.pid]),both=v[0]&&v[1];
       if(both&&v[0]===v[1]){choose(v[0]);return commit()}
       if(both&&!H.dl){H.dl=1;H.endAt=now+T_AGREE;return commit()}
-      // خلص الوقت: اختيار القائد، ولو ما اختار ناخذ اختيار الخصم
-      if(due){const o=H.players.find(x=>x.pid!==H.host);choose(H.v[H.host]||H.v[o.pid]||fresh());return commit()}
+      // خلص الوقت: قرعة بين اختيارين اللاعبين، ولو اختار واحد بس ناخذ اختياره
+      if(due){const l=v.filter(Boolean);choose(l.length?l[rnd(l.length)]:fresh());return commit()}
     }
   }
 
   /* ---------- مين انقطع ---------- */
-  function hostGone(){dead=true;st=Object.assign({},st,{phase:"final",left:st.host});send({k:"claim"});keepEnd();call("change");follow()}
+  function hostGone(){if(begun(st))stat("انتهى بانسحاب");dead=true;st=Object.assign({},st,{phase:"final",left:st.host});count();send({k:"claim"});keepEnd();call("change");follow()}
+  // النت عندي أنا مقطوع؟ الاتصال الميت يبان «متصل» لين دقيقة، فنتأكد بنبضتنا: السيرفر يرجّعها لنا، ولو وقفت فالقطع من عندنا.
+  // بعد دقيقتين ما نعتمد عليها، لأن الاتصال الميت ينكشف قبلها
+  const cut=now=>navigator.onLine===false||!netUp()||!!echoAt&&now-echoAt>10000&&now-echoAt<120000;
   setInterval(()=>{
     const now=Date.now();
     // الجوال كان مقفول أو النت عندي أنا مقطوع: ما نحسبها على الخصم
-    if(now-lastTick>4000||!netUp())oppAt=now;lastTick=now;
+    if(now-lastTick>4000)echoAt=0;
+    if(now-lastTick>4000||cut(now)){if(!cutAt)cutAt=now;oppAt=now}else cutAt=0;lastTick=now;
     if(!code||leaving)return;
     if(st&&opp()&&now-lastBeat>4000&&!dead){lastBeat=now;pub("hb",{p:me.pid})}
     if(live()&&now-oppAt>T_GONE){if(isHost)drop(opp().pid);else hostGone();return}
@@ -162,12 +210,12 @@
   setInterval(()=>{if(code&&!isHost&&netUp()&&!inIt())hello()},3000);
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){oppAt=lastTick=Date.now();lastBeat=0;if(code&&!isHost)hello()}});
   addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
-  let wEl=null;
+  let wEl=null,cutAt=0;
   function warn(){
-    const ms=Date.now()-oppAt,on=live()&&ms>T_WARN;
+    const ms=Date.now()-oppAt,off=cutAt&&Date.now()-cutAt>5000,on=live()&&(off||ms>T_WARN);
     if(!on){if(wEl)wEl.hidden=true;return}
     if(!wEl){wEl=document.createElement("div");wEl.setAttribute("role","status");wEl.className="du-warn";document.body.append(wEl)}
-    wEl.hidden=false;wEl.textContent=`📵 ${EN(opp().name)} انقطع. لو ما رجع خلال ${Math.max(0,Math.ceil((T_GONE-ms)/1000))} ثانية تفوز بالتحدي`;
+    wEl.hidden=false;wEl.textContent=off?"📵 نتك مقطوع، نحاول نرجعك. لو طوّلت تخسر التحدي":`📵 ${EN(opp().name)} انقطع. لو ما رجع خلال ${Math.max(0,Math.ceil((T_GONE-ms)/1000))} ثانية تفوز بالتحدي`;
   }
 
   /* ---------- التنقل ---------- */
@@ -187,15 +235,18 @@
     q.set("duel",code);
     const lh=ls.get(g.k+"_host"),ll=ls.get(g.k+"_last"),back=c&&c.gc===st.gcode&&ll&&ll.code===st.gcode&&(!isHost||lh&&lh.code===st.gcode);
     // لو كان داخل اللعبة وطلع منها بالغلط نرجعه لنفس الغرفة، وغيرها نفتح غرفة جديدة
-    if(!back){GAMES.forEach(x=>dropGame(x.id));q.set("mmgo",st.gcode);q.set("nm",me.name);if(isHost)q.set("mmh","1")}
+    if(!back){GAMES.forEach(x=>dropGame(x.id));if(isHost)stat("غرفة لعبة");q.set("mmgo",st.gcode);q.set("nm",me.name);if(isHost)q.set("mmh","1")}
     ss.set("du_ctx",{dc:code,gc:st.gcode,g:g.id,n:st.log.length+1,t:Date.now(),b:Q.get("broker")||""});
     nav("../"+g.id+"/?"+q);
   }
   function forget(){ls.del("du_last");ls.del("du_host");ls.del("du_end");ss.del("du_ctx");GAMES.forEach(x=>{const l=ls.get(x.k+"_last");if(ctx&&l&&l.code===ctx.gc)dropGame(x.id)})}
   function leave(then){
-    if(isHost&&H){if(opp()&&live()){H.left=me.pid;phase("final");commit()}else if(opp()&&!H.left&&!H.off){H.off=1;H.offBy=me.pid;commit()}
+    // نقول له بالبداية إن الانسحاب انحسب خسارة
+    if(live()&&begun(st))ss.set("du_quit",opp().name);
+    if(isHost&&H){if(opp()&&live()){if(begun(H))stat("انتهى بانسحاب");H.left=me.pid;phase("final");commit()}else if(opp()&&!H.left&&!H.off){H.off=1;H.offBy=me.pid;commit()}
       const C=clients,t=NS+code+"/state";setTimeout(()=>C.forEach(c=>{try{c.connected&&c.publish(t,"",{qos:1,retain:true})}catch(e){}}),700)}
-    else if(st&&!dead)send({k:"leave"});
+    else if(st&&!dead){send({k:"leave"});if(live()&&st.on)cnt(st.sid+"-"+st.mn,"quit",{n:st.log.length})}
+    ls.del("du_srch");
     forget();window.Match&&HUB&&Match.unadvertise();
     const cs=clients;clients=[];setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),1200);
     code=null;isHost=false;H=null;st=null;dead=false;clearTimeout(joinT);
@@ -204,7 +255,7 @@
 
   const D=window.Duel={GAMES,NEED,MAX,me,byId,esc,NS,BROKERS,
     get state(){return st},get isHost(){return isHost},get code(){return code},opp,inIt,
-    on(o){Object.assign(cb,o)},send,pub,leave,openGame,finished,
+    on(o){Object.assign(cb,o)},search,send,pub,leave,openGame,finished,
     left:()=>st&&(isHost?H.endAt?Math.max(0,H.endAt-Date.now()):0:Math.max(0,(st.ms||0)-(performance.now()-rv))),
     setName(n){me.name=n;ls.set("du_me",me)},
     host(c){code=c||code5();isHost=true;dead=false;
@@ -240,7 +291,7 @@
   // قبل ما يدخل الغرفة ما نطلّع صفحة اللعبة الرئيسية وشرحها (مكتوب للفرق وغرف الأصحاب)
   const app=document.getElementById("app"),load=document.createElement("p");
   load.className="du-load";load.textContent="ندخلكم اللعبة…";app.before(load);
-  const cover=()=>{const home=!!app.querySelector("#bCreate,.hero");app.style.display=home?"none":"";load.hidden=!home};
+  const cover=()=>{const home=!!app.querySelector("#bCreate,#fJoin,.hero");app.style.display=home?"none":"";load.hidden=!home};
   new MutationObserver(cover).observe(app,{childList:true});cover();
   const pts=()=>{const o=opp();bar.querySelector("b").textContent=st&&o&&st.log.length?`أنت ${st.pts[me.pid]||0} · ${EN(o.name)} ${st.pts[o.pid]||0}`:"أول من يفوز بلعبتين"};
   function quit(b){

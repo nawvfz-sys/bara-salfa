@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c2410c">
+<title>كلمة وحدة</title>
+<meta name="description" content="لعبة تلميحات للجلسات: واحد يخمّن والباقين يلمّحون له بكلمة وحدة، والكلمات المكررة تنحذف. من 3 لاعبين.">
+<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/room.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe8c7,#1c150c);--card:light-dark(#fffaf0,#2e2416);--ink:light-dark(#2b1a06,#fdf0da);--mute:light-dark(#77592f,#cdb48c);--line:light-dark(#2b1a06,#e8cfa2);--acc:#c2410c;--ok:#15803d}
+.w{background:light-dark(#2b1a06,#4a3416);color:#ffe8c7;text-align:center;padding:22px 16px}
+.w .big{font-size:clamp(46px,14vw,72px)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin:16px 0}
+.n{position:relative;background:#fff3a8;color:#2b1a06;border-radius:4px 4px 18px 4px;padding:18px 10px 12px;text-align:center;box-shadow:0 5px 12px rgba(43,26,6,.28);transform:rotate(-1.5deg);min-height:92px;border:0;width:100%}
+.n:nth-child(2n){background:#bde9ff;transform:rotate(1.2deg)}.n:nth-child(3n){background:#ffc9d8;transform:rotate(-.6deg)}.n:nth-child(4n){background:#c9f2c0}
+.n b{display:block;font:30px/1.2 Lalezar,sans-serif;word-break:break-word}
+.n small{font-weight:700;font-size:14px}
+.n.dup{background:#d9d2c5;color:#5e5344}.n.dup b{text-decoration:line-through;text-decoration-thickness:4px;text-decoration-color:#c2410c}
+.team{text-align:center;font:26px/1.2 Lalezar,sans-serif}
+.dotz{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0}
+.dotz i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line)}.dotz i.y{background:var(--ok)}.dotz i.n0{background:#c2410c}
+</style>
+<link rel="stylesheet" href="../shared/fx.css">
+<script src="../shared/fx.js"></script>
+</head>
+<body>
+<main id="app"><div class="hero"><h1>كلمة وحدة</h1><p class="mute">جاري التحميل…</p></div></main>
+<script src="../party/mqtt.min.js"></script>
+<script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
+<script src="../rooms/client.js"></script>
+<script src="../shared/party.js"></script>
+<script src="../shared/live.js"></script>
+<script src="../shared/chat.js"></script>
+<script src="../shared/room.js"></script>
+<script>
+{
+const WORDS="بحر,قهوة,مطر,مدرسة,قمر,سيارة,مفتاح,نار,ثلج,مرآة,ساعة,طيارة,كتاب,ليل,شمس,باب,كرة,خيمة,جمل,صحراء,نخلة,تمر,عرس,سفر,مطار,جواز,فندق,شاطئ,سمكة,قرش,قارب,جزيرة,كنز,خريطة,قرصان,سيف,درع,قلعة,ملك,تاج,ملعقة,سكين,ثلاجة,فرن,طباخ,مطعم,برجر,بيتزا,رز,كبسة,شاي,سكر,ملح,ليمون,بطيخ,موز,تفاح,عنب,برتقال,جزر,بصل,ثوم,بيض,دجاجة,ديك,بقرة,حليب,جبن,خروف,عيد,هدية,بالون,كيكة,شمعة,عمر,جد,طفل,حضانة,لعبة,دمية,كرتون,سينما,فشار,ممثل,مسرح,أغنية,عود,طبل,مايك,إذاعة,أخبار,جريدة,صورة,كاميرا,سيلفي,جوال,شاحن,رسالة,بريد,طابع,إنترنت,كمبيوتر,فأرة,لوحة,قلم,ممحاة,مسطرة,معلم,اختبار,نجاح,جامعة,تخرج,وظيفة,راتب,بنك,فلوس,محفظة,سوق,سوبرماركت,عربة,تخفيض,ثوب,شماغ,عقال,عباية,نظارة,خاتم,ذهب,ألماس,حذاء,شراب,قبعة,مظلة,برق,رعد,سحاب,قوس قزح,ربيع,وردة,شوك,نحلة,عسل,فراشة,عنكبوت,نملة,ذبابة,بعوضة,ثعبان,عقرب,أسد,نمر,فيل,زرافة,قرد,حصان,ذئب,ثعلب,أرنب,سلحفاة,ضفدع,تمساح,بطريق,دب,باندا,قطة,كلب,فأر,صقر,حمامة,بومة,ببغاء,ديناصور,تنين,وحش,شبح,ساحر,نوم,حلم,كابوس,سرير,وسادة,بطانية,منبه,صباح,فطور,قهوجي,نادي,عضلات,ركض,ماراثون,سباحة,هدف,حارس,حكم,صافرة,ملعب,جمهور,كأس,ميدالية,بطل,شطرنج,بلوت,حظ,نرد,سر,كذبة,ضحكة,دموع,حب,قلب,عقل,ذاكرة,نسيان,خوف,شجاعة,غضب,صبر,صداقة,أخ,جار,بيت,مجلس,كنب,سجادة,نافذة,درج,مصعد,سطح,حديقة,مسبح,شجرة,غابة,جبل,بركان,زلزال,نهر,شلال,جسر,نفق,طريق,إشارة,زحمة,شرطي,مخالفة,لص,سجن,قاضي,محامي,طبيب,إبرة,مستشفى,أسنان,دواء,ممرضة,إسعاف,إطفاء,رائد فضاء,صاروخ,كوكب,نجمة,مريخ,فضائي,روبوت,مصنع,نفط,كهرباء,بطارية,مصباح,ظل,ألوان,رسام,متحف,تمثال,أهرامات,فرعون,مومياء,تاريخ,حرب,سلام,علم,نشيد,وطن,سوشي,نودلز,شوكولاتة,آيسكريم,حلاق,شعر,شنب,عطر,بخور,مسبحة,مسجد,أذان,رمضان,سمبوسة,صيام,حج".split(",");
+const same=Room.same,norm=Room.norm;
+const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2b1a06" stroke-width="6" stroke-linejoin="round"><rect x="16" y="30" width="78" height="66" rx="6" fill="#fff3a8" transform="rotate(-8 55 63)"/><rect x="126" y="30" width="78" height="66" rx="6" fill="#fff3a8" transform="rotate(8 165 63)"/><rect x="70" y="66" width="80" height="70" rx="6" fill="#bde9ff"/></g><g font-family="Lalezar,sans-serif" font-size="28" text-anchor="middle" fill="#2b1a06"><text x="55" y="74" transform="rotate(-8 55 63)">موج</text><text x="165" y="74" transform="rotate(8 165 63)">موج</text><text x="110" y="112" font-size="34">ملح</text></g><g stroke="#c2410c" stroke-width="9" stroke-linecap="round"><path d="M26 84l58-40M136 44l58 40"/></g></svg>`;
+const per=s=>(s.players.length===3?2:1); // 3 لاعبين: كل واحد يكتب تلميحين
+const others=H=>H.players.map(x=>x.pid).filter(p=>p!==H.g);
+function turn(H,R){
+  // الدور على اللي بعده بالقائمة، ومين طلع ينتخطى
+  const ps=H.players.map(x=>x.pid),i=ps.indexOf(H.g);H.g=ps[i<0?H.gi%ps.length:(i+1)%ps.length];H.gi=ps.indexOf(H.g);word(H,R)}
+function word(H,R){R.S.w=R.pick("w",WORDS.map((_,i)=>i));H.w=null;H.clues=null;H.guess=null;H.res=null;H.delta={};H.per=per(H);R.open("clue",H.set.tc,others(H))}
+// كلمة وحدة، بحروف، وما فيها الكلمة السرية
+function bad(t,w){const a=Room.words(t);if(!a.length)return"اكتب كلمة";if(a.length>1)return"كلمة وحدة بس";const x=norm(t),y=norm(w);
+  if(x===y||x.length>2&&y.length>2&&(x.includes(y)||y.includes(x)&&x.length>=y.length-1))return"ما يصير تكتب الكلمة نفسها أو جزء منها";return""}
+const plur=n=>n===1?"كلمة وحدة":n===2?"كلمتين":n+(n<11?" كلمات":" كلمة");
+Room.start({
+  id:"kilma",key:"kw",name:"كلمة وحدة",min:3,max:12,logo,tag:"واحد يخمّن، والباقين يلمّحون له بكلمة وحدة. اللي يكتبون نفس الكلمة تنحذف كلمتهم!",
+  rules:`<ol><li>كل دور واحد يخمّن، والباقين تطلع لهم كلمة سرية.</li><li>كل واحد يكتب بالسر <b>كلمة وحدة</b> تلمّح لها.</li><li>لو اثنين كتبوا نفس الكلمة <b>تنحذف الثنتين</b>، فاكتب شي مفيد وتتوقع اللي جنبك ما بيكتبه.</li><li>اللي يخمّن يشوف التلميحات اللي بقت بس، وله محاولة وحدة.</li><li>كلكم فريق واحد: شوفوا كم كلمة تعرفون. وفيه نقاط لكل لاعب: التخمين الصح +2، وكل واحد بقى تلميحه +1.</li></ol><p class="mute">لو أنتم 3 بس، كل واحد يكتب تلميحين.</p>`,
+  head:s=>`الكلمة ${s.round} من ${s.total}`,
+  init(H){H.set={loops:2,tc:60,tg:60}},
+  settings:(s,R)=>`<label>كم مرة يخمّن كل واحد؟</label>${R.seg("loops",[[1,"مرة"],[2,"مرتين"],[3,"3 مرات"]])}<p class="mute" style="margin:0">يعني ${plur(s.players.length*s.set.loops)} في اللعبة</p><label>وقت التلميح</label>${R.seg("tc",[[30,"30 ث"],[60,"دقيقة"],[90,"90 ث"],[0,"بدون"]])}`,
+  begin(H,R){H.total=H.players.length*H.set.loops;H.round=1;H.log=[];H.stat={dup:{},g:{}};H.g=null;H.gi=R.rnd(H.players.length);turn(H,R)},
+  swap(H,R){if(H.phase!=="clue"&&H.phase!=="check")return false;word(H,R);R.note("🔄 المضيف غيّر الكلمة لأنها مكررة")},
+  left(H,p,R){if(p!==H.g||!["clue","check","guess"].includes(H.phase))return;if(H.players.length<3){R.show("done");return}H.g=null;turn(H,R);R.note("اللي يخمّن طلع، والدور على اللي بعده")},
+  sub(H,p,v,R){
+    if(H.phase==="clue"){const w=WORDS[R.S.w];if(!Array.isArray(v))return;const o=v.slice(0,H.per).map(t=>String(t||"").trim().slice(0,18)).filter(t=>t&&!bad(t,w));if(!o.length||o.length===2&&same(o[0],o[1]))return;return o}
+    if(H.phase==="check")return 1;
+    if(H.phase==="guess")return v===0?0:String(v||"").trim().slice(0,24)||undefined
+  },
+  act(H,a,R){
+    if(a.k==="cut"&&H.phase==="check"&&a.pid!==H.g&&a.key===H.key){const c=R.S.c[+a.i];if(!c||!!c.x===!!a.x)return;c.x=a.x?1:0;H.done={};R.S.a={};return true}
+  },
+  close(H,R){
+    if(H.phase==="clue"){
+      const c=[];for(const p of H.inr)for(const t of R.S.a[p]||[])c.push({p,t});
+      c.forEach((x,i)=>{if(c.some((y,j)=>j!==i&&same(x.t,y.t)))x.x=1});
+      R.S.c=R.shuffle(c);return R.open("check",25,others(H))}
+    if(H.phase==="check"){H.clues=R.S.c.filter(x=>!x.x).map(x=>({p:x.p,t:x.t}));H.cut=R.S.c.filter(x=>x.x).length;return R.open("guess",H.set.tg,[H.g])}
+    const g=R.S.a[H.g];fin(H,R,g||null,!!g&&same(g,WORDS[R.S.w]))},
+  next(H,R){if(H.phase!=="reveal")return;if(H.round>=H.total||H.players.length<3)return R.show("done");H.round++;turn(H,R)},
+  view(s,R){
+    const my=R.me.pid,gs=s.g===my,sec=R.peek(),w=s.phase==="reveal"?s.w:gs?null:WORDS[sec.w],nm=R.esc(R.nameOf(s.g)),did=R.sent!==undefined||s.done[my],good=(s.log||[]).filter(Boolean).length;
+    const card=w!=null?`<div class="card w pop"><p style="margin:0">${gs?"الكلمة كانت":`الكلمة السرية، لا يشوفها ${nm}`}</p><div class="big">${R.esc(w)}</div></div>`:`<div class="card w pop"><p style="margin:0">دورك تخمّن!</p><div class="big">؟؟؟</div></div>`;
+    const bar=`<div class="dotz">${Array.from({length:s.total},(_,i)=>`<i class="${s.log[i]===1?"y":s.log[i]===0?"n0":""}"></i>`).join("")}</div>`;
+    const note=(c,o)=>`<div class="n ${c.x?"dup":""} pop"><b>${R.esc(c.t)}</b>${o||""}</div>`;
+    if(s.phase==="clue"){
+      if(gs)return`${bar}${card}${R.timer()}<div class="card wait"><p class="mute dots">يكتبون لك تلميحات. لا تطالع جوالاتهم 👀</p></div>${R.prog()}${tools(s,R)}`;
+      if(!R.inRound)return`${bar}<div class="card wait"><p class="mute dots">بتدخل معهم الكلمة الجاية</p></div>${R.prog()}`;
+      return`${bar}${card}${R.timer()}${did?`<div class="card wait pop"><p class="mute" style="margin:0">${R.sent&&R.sent.length>1?"تلميحاتك":"تلميحك"}</p><div class="big" style="font-size:36px">${R.esc((R.sent||["وصل ✓"]).join("، "))}</div><p class="mute dots">إن شاء الله محد كتب مثلك</p></div>`
+        :`<form data-auto="1" class="card"><label for="inC" style="margin:0">${s.per>1?"تلميحين، كل واحد كلمة وحدة":`لمّح لـ${nm} بكلمة وحدة`}</label><input id="inC" data-keep="c${s.key}" maxlength="18" autocomplete="off" enterkeyhint="${s.per>1?"next":"send"}" placeholder="كلمة وحدة">${s.per>1?`<input id="inC2" data-keep="d${s.key}" maxlength="18" autocomplete="off" enterkeyhint="send" placeholder="تلميح ثاني" aria-label="تلميح ثاني">`:""}<p class="mute" style="margin:0">لو أحد كتب نفس كلمتك تنحذف الثنتين</p><button class="go" type="submit">أرسل</button></form>`}${R.prog()}${tools(s,R)}`}
+    if(s.phase==="check"){
+      if(gs)return`${bar}${card}<div class="card wait"><p class="mute dots">يراجعون التلميحات ويحذفون المكرر</p></div>${R.prog()}`;
+      return`${bar}${card}${R.timer()}<h2 class="mid">المكرر انحذف</h2><p class="mute mid">فيه كلمتين نفس المعنى أو تلميح مو قانوني؟ احذفوه قبل يشوفها ${nm}</p><div class="notes">${(sec.c||[]).map((c,i)=>note(c,`<small>${R.esc(R.nameOf(c.p))}</small><br><button class="x" data-c="cut" data-i="${i}" data-x="${c.x?0:1}">${c.x?"رجّعه":"احذفه"}</button>`)).join("")||`<p class="mute">محد كتب تلميح</p>`}</div>${did?`<p class="mute dots mid">ننتظر الباقين</p>`:R.inRound?`<button class="go" data-c="ok">تمام، ورّوه</button>`:""}${R.prog()}${tools(s,R)}`}
+    const clues=s.clues?`<div class="notes">${s.clues.map(c=>note(c,`<small>${R.esc(R.nameOf(c.p))}</small>`)).join("")}</div>${s.cut?`<p class="mute mid">🗑️ انحذف ${s.cut===1?"تلميح واحد":s.cut===2?"تلميحين":s.cut+" تلميحات"}</p>`:""}${!s.clues.length?`<div class="card wait"><b>ما بقى ولا تلميح! 😅</b></div>`:""}`:"";
+    if(s.phase==="guess")return`${bar}${card}${R.timer()}${clues}${gs?did?`<div class="card wait"><p class="mute dots">نشوف جوابك</p></div>`:`<form class="card"><label for="inG" style="margin:0">وش الكلمة؟ لك محاولة وحدة</label><input id="inG" data-keep="g${s.key}" maxlength="24" autocomplete="off" enterkeyhint="send" placeholder="اكتب تخمينك"><button class="go" type="submit">هذا جوابي</button><button class="wide" type="button" data-c="pass">ما أعرف، عدّها</button></form>`:`<p class="mute dots mid">${nm} يفكر، ولا كلمة!</p>`}${R.isHost&&!gs?`<button class="wide" data-h="force">خلص، اكشف الكلمة</button>`:""}`;
+    if(s.phase==="reveal"){const last=s.round>=s.total;
+      return`${bar}${card}<div class="card mid pop" style="border-color:${s.res?"var(--ok)":"var(--acc)"}"><div class="big" style="font-size:36px">${s.res?"صح! 🎉":s.guess?"غلط":"عدّاها"}</div>${s.guess?`<p style="margin:4px 0 0">${nm} قال: <b>${R.esc(s.guess)}</b></p>`:""}</div>${clues}
+${R.isHost&&s.guess&&!s.res?`<button class="wide" data-c="right">جوابه كان صح، احسبوه</button>`:""}${R.next(last?"النتيجة النهائية":"الكلمة الجاية")}${R.scores()}`}
+    const r=good/Math.max(1,s.log.length),top=Object.entries(s.stat.dup).sort((a,b)=>b[1]-a[1])[0],gt=Object.entries(s.stat.g).sort((a,b)=>b[1]-a[1])[0];
+    return`<div class="card winner pop"><p style="margin:0">عرفتوا</p><div class="big">${good} من ${s.log.length}</div><p style="margin:6px 0 0">${r>=.9?"تقرأون أفكار بعض! 🧠":r>=.7?"فريق قوي 💪":r>=.45?"مو بطالين، جولة ثانية؟":"تحتاجون تجلسون مع بعض أكثر 😂"}</p></div>${bar}${R.awards([gt&&{i:"🎯",t:"أحسن مخمّن",n:R.nameOf(gt[0]),d:"عرف "+plur(gt[1])},top&&{i:"🗑️",t:"أكثر واحد انحذف تلميحه",n:R.nameOf(top[0]),d:top[1]===1?"مرة وحدة":top[1]===2?"مرتين":top[1]+" مرات"}])}${R.again()}${R.scores("نقاط اللاعبين")}`},
+  submit(f,R){const s=R.st;
+    if(s.phase==="clue"){const w=WORDS[R.peek().w],v=[R.$("inC"),R.$("inC2")].filter(Boolean).map(i=>i.value.trim());
+      // خلص الوقت وكتب تلميح واحد من اثنين: نرسل اللي كتبه
+      const o=v.filter(Boolean);if(o.length<v.length&&R.left()!==-1&&R.left()<1000?!o.length:o.length<v.length)return(v[0]?R.$("inC2"):R.$("inC")).focus();
+      for(const t of o){const e=bad(t,w);if(e)return R.toast(e)}if(o.length===2&&same(o[0],o[1]))return R.toast("اكتب تلميحين مختلفين");return R.submit(o)}
+    if(s.phase==="guess"){const t=R.$("inG").value.trim();if(t)R.submit(t)}},
+  click(d,b,R){const s=R.st;if(d.c==="ok")R.submit(1);if(d.c==="pass")R.submit(0);
+    if(d.c==="cut"){delete R.L.sent[s.key];R.send({k:"cut",key:s.key,i:+d.i,x:+d.x})}
+    if(d.c==="right"&&R.isHost&&R.H.phase==="reveal"&&!R.H.res){const H=R.H;fin(H,R,H.guess,true);R.commit()}},
+  mute:s=>["clue","check","guess"].includes(s.phase)?"الشات يفتح بعد ما تنكشف الكلمة":""
+});
+function fin(H,R,g,ok){
+  H.guess=g;H.res=ok?1:0;H.w=WORDS[R.S.w];H.log[H.round-1]=H.res;const d={};
+  if(ok){d[H.g]=2;H.stat.g[H.g]=(H.stat.g[H.g]||0)+1;for(const c of H.clues||[])d[c.p]=1}
+  if(H.phase!=="reveal")for(const c of R.S.c||[])if(c.x)H.stat.dup[c.p]=(H.stat.dup[c.p]||0)+1;
+  R.add(d);R.show("reveal")}
+function tools(s,R){return R.hostTools({swap:"غيّر الكلمة لأنها مكررة",force:s.phase==="clue"?"كمّلوا بدون الباقين":s.phase==="check"?"ورّوه التلميحات الحين":""})}
+}
+</script>
+</body>
+</html>
