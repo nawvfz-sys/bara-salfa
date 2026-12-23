@@ -114,6 +114,10 @@ label{font-weight:700;display:block;margin-top:12px;color:var(--mute);font-size:
 .games .ghadr{--c:#7a1f3d;--t:#fff3e6}
 .games .ghadr .meta b{background:transparent}
 .games .talmiha{--c:#f2c14e;--t:#2a1d05}
+.games .laffiq{--c:#d6225f;--t:#fff}.games .laffiq .meta b{background:transparent}
+.games .sabbaq{--c:#a3e635;--t:#1a2407}
+.games .kilma{--c:#f4a261;--t:#2b1a06}
+.games .darb{--c:#4338ca;--t:#fff}.games .darb .meta b{background:transparent}
 .games .g:active{transform:translate(3px,3px)}
 .games .g .meta b{color:inherit}
 .games .few{filter:saturate(.45) brightness(.8)}
@@ -297,6 +301,8 @@ function lastGame(s){const L=s.league,e=L.log[L.log.length-1];if(!e)return"";
   const ts=[0,1].filter(t=>e.t[t]).map(t=>`<span>${esc(L.tn[t])} +${AR(e.t[t])}</span>`);
   const ps=Object.entries(e.p).sort((a,b)=>b[1]-a[1]).map(([pid,v])=>`<span>${esc(nameOf(s,pid))} +${AR(v)}</span>`);
   return`<div class="lastg">آخر لعبة، ${esc(gName(e.g))}: ${[...ts,...ps].join("")||"ما أحد سجّل"}</div>`}
+let mvOpen=false;
+document.addEventListener("toggle",e=>{if(e.target.id==="dMv")mvOpen=e.target.open},true);
 function leagueCard(s,host){
   const L=s.league;
   if(!L||!L.on)return host?`<div class="card lgcta pop"><span class="trophy">🏆</span><h2>النتيجة التراكمية</h2><p>نقاط تتجمع طول السهرة: ألعاب الفرق للفرق، والفردية لكل واحد. تقسمون فريقين مرة وحدة.</p><div class="cmp"><div><b>بدونها</b>كل الألعاب متاحة، بدون نقاط ولا فرق ثابتة</div><div><b>معها 🏆</b>بس الألعاب اللي فيها نقاط، فتختفي المافيا وليلة الغدر</div></div><button class="go gold" id="bLgOn">شغّلها</button></div>`:"";
@@ -305,10 +311,10 @@ function leagueCard(s,host){
     return`<div class="card pop"><h2>🏆 قسّموا الفرق</h2><p class="mute" style="margin-top:0">اضغط على أي اسم ينتقل للفريق الثاني، واكتب اسم كل فريق فوق.</p>
 ${vs(s,{edit:true})}
 <div class="row2"><button id="bLgShuf">🔀 خلط عشوائي</button><button id="bLgOff">إلغاء</button></div>
-${NOPTS.replace('style="margin-bottom:0"','')}<p class="warn">⚠️ بعد التثبيت ما تتغير الفرق لآخر السهرة. اللي يدخل بعدين ينحط في الفريق الأصغر.</p>
+${NOPTS.replace('style="margin-bottom:0"','')}<p class="warn">⚠️ بعد التثبيت اللاعبين ما يغيّرون فرقهم. اللي يدخل بعدين ينحط في الفريق الأصغر، وتقدر تنقل أحد لو نقص فريق.</p>
 ${err?`<p class="err">${esc(err)}</p>`:""}<button class="go gold" id="bLgLock">ثبّت الفرق</button>${RULES}</div>`;
   }
-  return`<div class="card pop"><div class="top"><h2>🏆 النتيجة</h2><span class="mute">${AR(L.log.length)} ${L.log.length===1?"لعبة محسوبة":"ألعاب محسوبة"}</span></div>${vs(s)}
+  return`<div class="card pop"><div class="top"><h2>🏆 النتيجة</h2><span class="mute">${AR(L.log.length)} ${L.log.length===1?"لعبة محسوبة":"ألعاب محسوبة"}</span></div>${vs(s)}${host?`<details class="rules" id="dMv"${mvOpen?" open":""}><summary>🔁 انقل لاعب (لو نقص فريق)</summary><p>اضغط على الاسم ينتقل للفريق الثاني. النقاط اللي انحسبت ما تتغير.</p><div class="chipz">${s.players.map(x=>`<button data-mv="${esc(x.pid)}" data-to="${1-L.teams[x.pid]}" aria-label="انقل ${esc(x.name)} للفريق الثاني"><span class="dot" style="background:${tcol(s,x.pid)}"></span> ${esc(x.name)}</button>`).join("")}</div></details>`:""}
 <h3>الأفراد</h3>${board(s)}${lastGame(s)}${RULES}${host?`<button class="go gold" id="bFinal" style="margin-top:14px">🏁 اعرض النتيجة النهائية</button>`:""}</div>`;
 }
 function finalView(s,host){
@@ -341,7 +347,7 @@ function room(s){
   const L=s.league,lgWait=L&&L.on&&!L.locked;
   const link=location.origin+location.pathname+"#"+s.code;
   const faces=`<div class="faces">${s.players.slice(0,7).map(p=>`<span style="--c:${tcol(s,p.pid)}">${esc((p.name||"؟").slice(0,1))}</span>`).join("")}<b>${AR(n)} ${n===1?"لاعب":n===2?"لاعبين":n<=10?"لاعبين":"لاعب"}</b></div>`;
-  let h=`<div class="top">${back}<button class="link" id="bLeave">${host?"قفل الجَمعة":"اطلع"}</button></div>`;
+  let h=`<div class="top">${back}${host&&s.players.length>1?`<button class="link" id="bGiveOut">سلّمها واطلع</button>`:""}<button class="link" id="bLeave">${host?"قفل الجَمعة":"اطلع"}</button></div>`;
   // لعبة شغالة أو تنفتح وهو هنا في الجَمعة
   const live=(s.phase==="game"||s.phase==="starting")&&s.game?Party.GAMES.find(g=>g.id===s.game):null;
   if(live){
@@ -363,7 +369,7 @@ ${host?`<div class="row2" style="grid-column:1/-1"><button class="go" id="bBackG
     h+=`<div class="ticket pop"><div class="tlab">كود الجَمعة</div><div class="code sm">${esc(s.code)}</div>${faces}</div>
 <div class="card inn pop"><div class="ring">🎉</div><div class="big">أنت داخل الجَمعة</div>${myT===0||myT===1?`<div><span class="myteam" style="--tc:var(--t${myT});--tcd:var(--t${myT}d)">فريقك: ${esc(L.tn[myT])}</span></div>`:""}${live?"":`<p class="mute dots">${esc(s.hostName||"المضيف")} يختار اللعبة</p>`}</div>`+leagueCard(s,false);
   }
-  h+=`<div class="card"><h2>الشلة <span class="mute" style="font-family:Tajawal;font-size:16px">(${AR(n)})</span></h2><ul class="list">${s.players.map(p=>`<li><span class="av" style="--c:${tcol(s,p.pid)}">${esc((p.name||"؟").slice(0,1))}</span><span class="nm">${esc(p.name)}${p.pid===me.pid?'<span class="you">أنت</span>':""}${p.pid===s.host?'<span class="crown">👑 المضيف</span>':""}</span>${host&&p.pid!==s.host?`<button class="x" data-kick="${esc(p.pid)}">طلّعه</button>`:""}</li>`).join("")}</ul>
+  h+=`<div class="card"><h2>الشلة <span class="mute" style="font-family:Tajawal;font-size:16px">(${AR(n)})</span></h2><ul class="list">${s.players.map(p=>`<li><span class="av" style="--c:${tcol(s,p.pid)}">${esc((p.name||"؟").slice(0,1))}</span><span class="nm">${esc(p.name)}${p.pid===me.pid?'<span class="you">أنت</span>':""}${p.pid===s.host?'<span class="crown">👑 المضيف</span>':""}</span>${host&&p.pid!==s.host?`<button class="x" data-give="${esc(p.pid)}" aria-label="سلّم الجَمعة لـ${esc(p.name)}">👑 سلّمه</button><button class="x" data-kick="${esc(p.pid)}">طلّعه</button>`:""}</li>`).join("")}</ul>
 ${s.played&&s.played.length?`<div class="played">${s.played.map(id=>`<span>${esc(gName(id))}</span>`).join("")}</div>`:""}</div>`;
   return h;
 }
@@ -395,10 +401,12 @@ app.addEventListener("click",e=>{
     Party.leave();history.replaceState(null,"",location.pathname+location.search);return go("home")}
   if(b.dataset.g){app.querySelectorAll(".games button").forEach(x=>x.disabled=true);b.classList.add("busy");const pp=b.querySelector("p");if(pp)pp.textContent="تنفتح عند الكل…";return Party.pick(b.dataset.g)}
   if(b.dataset.kick)return Party.kick(b.dataset.kick);
+  if(b.dataset.give){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}const p=b.dataset.give,n=(Party.state.players.find(x=>x.pid===p)||{}).name;if(Party.give(p))toast("سلّمت الجَمعة لـ"+n);return}
+  if(id==="bGiveOut"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return Party.give(null,true)}
   if(id==="bLgOn")return Party.leagueOn(true);
   if(id==="bLgOff"){err="";return Party.leagueOn(false)}
   if(id==="bLgShuf"){err="";return Party.shuffleTeams()}
-  if(id==="bLgLock"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟ بعدها ما تتغير الفرق";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="ثبّت الفرق"}},3500);return}
+  if(id==="bLgLock"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="ثبّت الفرق"}},3500);return}
     err=Party.lockTeams()||"";return render()}
   if(b.dataset.mv){err="";return Party.setTeam(b.dataset.mv,+b.dataset.to)}
   if(id==="bFinal")return Party.final(true);

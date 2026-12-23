@@ -255,7 +255,7 @@ function onNet(){
   netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
-function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name})}
+function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name,j:L.back?1:0})}
 function onMsg(sub,m){
   window.Live&&Live.recv(sub,m);if(sub==="lv")return;
   if(sub==="state"){
@@ -264,6 +264,11 @@ function onMsg(sub,m){
     if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
     if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
     st=m;L.recv=performance.now();KEY=dec(st);clearTimeout(L.joinT);
+    // المضيف طلّعني: أطلع للرئيسية وما أرجع لحالي، إلا لو كتبت الكود من جديد
+    if((m.ko||[]).includes(me.pid)&&!m.players.some(x=>x.pid===me.pid)){
+      if(view==="join"&&(ls.get("sh_last",null)||{}).code!==code)L.back=1;
+      if(!L.back){ls.del("sh_last");disconnect();st=null;go("home");return toast("المضيف طلّعك من الغرفة")}
+    }else L.back=0;
     if(view==="join"){view="room";ls.set("sh_last",{code,host:false})}
     afterState();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
@@ -310,6 +315,7 @@ function hostAct(a){
   if(!H)return;const p=a.pid;
   {const r=window.Match&&H.mm?(Match.nextAct(H,a)||Match.lobbyAct(H,a)):null;if(r==="commit")return commit();if(r==="ok")return}
   if(a.k==="hello"){
+    if((H.ko||[]).includes(p)){if(!a.j)return;H.ko=H.ko.filter(x=>x!==p)}
     const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name)return pubState();ex.name=name}
@@ -407,12 +413,12 @@ setInterval(()=>{
   const i=cands.indexOf(me.pid);if(i<0||gone<8000+i*5000)return;
   mmTake();
 },1000);
-function mmTake(){
+function mmTake(keep,sec){
   const old=st.host;
   H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;
   if(H.nextAt)H.nextAt=Date.now()+(H.nxl||0);
-  removeP(old);if(H.mm&&H.mm.rd)delete H.mm.rd[old];fixCaps();mmHb=Date.now();mmBye=0;
-  toast("القائد طلع، وصرت أنت القائد 👑");window.FX&&FX.sound&&FX.sound("good");commit();
+  if(!keep)removeP(old);H.hand="";H.seq+=1000;if(H.mm&&H.mm.rd)delete H.mm.rd[old];fixCaps();mmHb=Date.now();mmBye=0;
+  toast(H.mm?"القائد طلع، وصرت أنت القائد 👑":"👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 // لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
 function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("sh_host");ls.set("sh_last",{code,host:false,t:Date.now()});mmHb=Date.now()}
@@ -457,6 +463,7 @@ const logo=`<svg viewBox="0 0 200 160" aria-hidden="true"><g transform="translat
 <rect x="0" y="80" width="42" height="34" rx="7" fill="#4aa8ff"/><rect x="48" y="80" width="42" height="34" rx="7" fill="#c9b78f"/><rect x="96" y="80" width="42" height="34" rx="7" fill="#efe6d2"/>
 <circle cx="69" cy="54" r="6" fill="#ff4f64"/><path d="M66 57h6l2 10h-10z" fill="#ff4f64"/></g>
 <g transform="translate(118 104) rotate(-30)"><circle cx="0" cy="0" r="17" fill="none" stroke="#3ee6b5" stroke-width="7"/><rect x="15" y="-4" width="44" height="8" rx="3" fill="#3ee6b5"/><rect x="44" y="2" width="6" height="11" rx="2" fill="#3ee6b5"/><rect x="53" y="2" width="6" height="8" rx="2" fill="#3ee6b5"/></g></svg>`;
+const capIn=(s,t)=>s.players.some(x=>x.pid===s.cap[t]);
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const tName=t=>"فريق "+TEAMS[t].n;
 // اللي شاف ألوان اللوحة (قائد الحين أو كان قائد بنفس اللوحة) ما يكتب بالشات لين تخلص، عشان ما يغشش فريقه
@@ -512,7 +519,13 @@ ${isHost?`<div class="tools" style="margin-top:10px"><button id="bShuf">وزّع
 
 function scoreBar(){const s=st,k=KEY;return`<div class="score">${[0,1].map(t=>`<div class="sc ${s.phase==="play"?(s.turn===t?"on":"off"):""}" style="background:${TEAMS[t].c}"><span class="n">${AR(remaining(s,k,t))}</span><span class="l">${TEAMS[t].i} ${TEAMS[t].n}<br>باقي لهم</span></div>`).join("")}</div>`}
 
+// اللي يخمّنون بالفريق (كلهم إلا القائد)
+const guessers=(s,t)=>s.players.filter(x=>x.team===t&&x.pid!==s.cap[t]);
+// الفريق ما بقى فيه غير قائده: المضيف ينقل لهم واحد أو يمرّر الدور
+function soloBox(t){const s=st,T=TEAMS[t],o=guessers(s,1-t);return`<div class="turn" style="border-color:${T.c}"><div class="who" style="color:${T.c}">دور ${tName(t)}</div><div class="big" style="font-size:22px;margin-top:4px">ما بقى فيه أحد يخمّن</div>
+  ${isHost?`<p class="mute" style="margin:4px 0 8px">${o.length>1?"انقل لهم واحد من الفريق الثاني، أو مرّر الدور.":"مرّر الدور، أو ارجع للفرق ووزّعوا من جديد."}</p><div class="tools">${o.length>1?o.map(x=>`<button data-mvg="${esc(x.pid)}">انقل ${esc(x.name)}</button>`).join(""):""}<button id="bSkip">مرّر الدور</button></div>`:`<p class="mute dots" style="margin:4px 0 0">ننتظر ${esc(nameOf(s.host))} ينقل لهم لاعب أو يمرّر الدور</p>`}</div>`}
 function turnBox(){const s=st,t=s.turn,T=TEAMS[t],mt=myTeam(),cap=s.cap[t]===me.pid;
+  if(!s.mm&&capIn(s,t)&&!guessers(s,t).length)return soloBox(t);
   if(s.stage==="clue"){
     if(!s.players.some(x=>x.pid===s.cap[t]))return`<div class="turn" style="border-color:${T.c}"><div class="who" style="color:${T.c}">دور ${tName(t)}</div><div class="big" style="font-size:22px;margin-top:4px">الفريق بدون قائد</div>${mt===t?`<button class="wide" data-cap="1">أنا القائد</button>`:`<p class="mute" style="margin:4px 0 0">ننتظر واحد منهم يصير القائد</p>`}</div>`;
     if(cap)return`<div class="turn cbox pop" style="border-color:${T.c}"><div class="who" style="color:${T.c}">دورك يا قائد ${T.n}، عطهم تلميح</div>
@@ -550,7 +563,7 @@ function lastMsg(){const s=st,lt=s.last;if(!lt)return"";const w=s.words[lt.i],wh
 function vPlay(){const s=st,mt=myTeam();return`${header()}${scoreBar()}${turnBox()}${s.mm&&window.Match&&mmLeft()?`<p class="mute" style="text-align:center;margin:4px 0">باقي ${Match.cd(mmLeft())} ثانية ${s.stage==="clue"?"للتلميح":"للتخمين"}</p>`:""}
 ${amCap()||mt<0?"":`<p class="secret">أنت في ${tName(mt)} ${TEAMS[mt].i}</p>`}
 ${boardHtml()}${amCap()?`<p class="secret">أنت القائد: الألوان ظاهرة عندك بس.${s.mm?" ممنوع تلمّح بالشات، التلميح بس من هنا 🤫":" خبّ جوالك عن فريقك 🤫"}</p>`:""}${lastMsg()}${histHtml()}
-<details class="card"><summary>الفرق</summary>${teamCols()}</details>${hostTools()}
+<details class="card"${L.teamsOpen?" open":""} id="dTeams"><summary>الفرق</summary>${teamCols()}</details>${hostTools()}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}${dock()}`}
 
 // سطر واحد يوضح كيف انتهت اللعبة، لأن بطاقة الفوز تحت التصويت
@@ -625,17 +638,18 @@ app.addEventListener("click",e=>{
   if(id==="bLeave")return leave();
   if(!isHost||(H&&H.mm))return;
   // أزرار المضيف
-  if(d.kick){removeP(d.kick);return commit()}
+  if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}removeP(d.kick);H.ko=[...(H.ko||[]).filter(x=>x!==d.kick),d.kick].slice(-20);return commit()}
   if(id==="bShuf"){const p=shuffle(H.players);p.forEach((x,i)=>x.team=i%2);H.cap=[null,null];return commit()}
   if(id==="bCaps"){H.cap=[null,null];fixCaps();return commit()}
   if(id==="bStart")return startRound();
   if(id==="bNew"){if(H.phase==="play"&&!d.sure){d.sure=1;b.textContent="اللوحة الحالية بتنلغي، متأكد؟";return}return startRound()}
   if(id==="bLobby"){if(!d.sure){d.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="lobby";L.prev=null;return commit()}
+  if(d.mvg&&H.phase==="play"){const x=H.players.find(y=>y.pid===d.mvg);if(!x||H.cap.includes(x.pid)||guessers(H,x.team).length<2)return;x.team=1-x.team;delete H.picks[x.pid];toastAll(`${x.name} انتقل إلى ${tName(x.team)}`);return commit()}
   if(id==="bSkip"&&H.phase==="play"){endTurn();return commit()}
   if(id==="bUndo"&&L.prev&&L.prev.round===H.round){Object.assign(H,L.prev);L.prev=null;toast("رجعنا آخر كشف");return commit()}
   if(id==="bEnd"){if(!d.sure){d.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";commit();setTimeout(()=>{pub("state",null,true);ls.del("sh_host");ls.del("sh_last");disconnect()},800);return}
 });
-app.addEventListener("toggle",e=>{if(e.target.id==="dSet")L.setOpen=e.target.open;if(e.target.id==="dHist")L.histOpen=e.target.open},true);
+app.addEventListener("toggle",e=>{if(e.target.id==="dSet")L.setOpen=e.target.open;if(e.target.id==="dHist")L.histOpen=e.target.open;if(e.target.id==="dTeams")L.teamsOpen=e.target.open},true);
 function leave(){send({k:"leave"});ls.del("sh_last");setTimeout(disconnect,500);st=null;go("home")}
 
 // البداية
@@ -657,7 +671,7 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 if(Q.get("rand")==="1")location.replace("../1v1/");
 // بدون شات «فريقي»: عشان ما أحد يغش مع فريقه بالسر، وكل رسالة يشوفها الكل
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,noSend:()=>sawKey(me.pid)?"أنت تشوف ألوان الكلمات، فما تقدر تكتب لين تخلص اللوحة 🤫":"",nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"talmiha",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
 </body>
