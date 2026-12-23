@@ -4,11 +4,13 @@
    والسيرفرات العامة المجانية (emqx وhivemq) تبقى شغالة جنبه كاحتياط مثل قبل.
    المجانية تاخذ الغرف أول، وCloudflare (overflow) بس لما المجانية تتعبى أو توقف أو تخلص حصتها:
    لو السيرفر المختار ما اشتغل ٢٥ ثانية ننتقل للي بعده، والسيرفر اللي فشل نتخطاه نص ساعة.
+   ولو رد علينا بالرفض (كلمة سر غلط، حساب موقوف) ننتقل على طول بدون انتظار.
 
    أنواع السيرفرات:
      cf        سيرفر الغرف حقنا في Cloudflare (window.ROOMS_URL)
      mqtt      أي سيرفر MQTT فيه اسم مستخدم وكلمة سر (مثل EMQX Serverless)
-     ably      Ably (مفتاح Publish + Subscribe)
+     ably      Ably (مفتاح Publish + Subscribe). حسابنا يحسب عدد الأجهزة بالشهر (MAU)، فلازم
+               مكتبة @ably/pubsub-device ورقم ثابت لكل جهاز (clientId)
      supabase  Supabase Realtime (رابط المشروع + المفتاح العام)
    w = الوزن: كم نصيبه من الغرف مقارنة بالباقين.
    للتجربة: ?via=2 يجبر الغرفة تروح للسيرفر رقم ٢ في القائمة (من صفر). */
@@ -86,6 +88,7 @@
     let room=null,subs=[],t=null,closed=false;const mine={},me=Math.random().toString(36).slice(2);
     const c={connected:false};const emit=emitter(c);
     const h={
+      refuse(e){if(!closed)emit("refused",e)},
       open(){if(closed)return;c.connected=true;emit("connect");t.send({k:"s",i:me})},
       close(){if(!c.connected)return;c.connected=false;emit("offline");emit("close")},
       msg(m){if(!m||typeof m!=="object")return;
@@ -127,16 +130,20 @@
 
   // Ably (المكتبة تنحمّل بس لما تحتاجها غرفة)
   let ablyLoad=null;
-  function loadAbly(){return ablyLoad=ablyLoad||new Promise((ok,no)=>{if(window.Ably)return ok();
-    const s=document.createElement("script");s.src=new URL("../shared/ably.min.js",SELF).href;s.onload=ok;s.onerror=()=>{ablyLoad=null;no()};document.head.append(s)})}
+  function loadAbly(){return ablyLoad=ablyLoad||new Promise((ok,no)=>{if(window.AblyPubSub)return ok();
+    const s=document.createElement("script");s.src=new URL("../shared/ably-device.min.js",SELF).href;s.onload=ok;s.onerror=()=>{ablyLoad=null;no()};document.head.append(s)})}
+  // رقم ثابت لكل جهاز: Ably يرفض الاتصال بدونه، ولو تغيّر كل مرة ينحسب الجهاز أكثر من مرة
+  function deviceId(){const n=()=>"d"+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8);
+    try{let v=localStorage.getItem("net_dev");if(!v)localStorage.setItem("net_dev",v=n());return v}catch(e){return n()}}
   function ablyT(cfg,room,h){
     let rt=null,ch=null,closed=false;
     loadAbly().then(()=>{if(closed)return;
-      rt=new Ably.Realtime({key:cfg.key,echoMessages:true,logLevel:0});
+      rt=AblyPubSub.createClient({key:cfg.key,clientId:deviceId(),echoMessages:true,logLevel:0});
       ch=rt.channels.get(chName(room));
       ch.on("attached",()=>h.open());
       ch.on(s=>{if(s.current!=="attached"&&s.current!=="attaching")h.close()});
-      rt.connection.on(s=>{if(s.current!=="connected")h.close()});
+      // failed = رفض نهائي، والمكتبة ما تحاول بعده
+      rt.connection.on(s=>{if(s.current!=="connected")h.close();if(s.current==="failed")h.refuse(s.reason)});
       ch.subscribe("m",msg=>h.msg(msg.data));
     }).catch(()=>{});
     // لو Ably رفض بسبب الحد (خلصت الرسائل أو كثرت) نعتبره واقف عشان الغرفة تنتقل
@@ -154,24 +161,32 @@
 
   /* ---------- route:hosted ---------- */
   function Route(opt){
-    let room=null,subs=[],real=null,idx=0,list=[],pos=0,lastUp=0,chk=null,closed=false,everUp=false;
+    let room=null,subs=[],real=null,idx=0,list=[],pos=0,lastUp=0,chk=null,closed=false,refusals=0;
     const c={get connected(){return !!(real&&real.connected)}};const emit=emitter(c);
     function start(){
       const r=real=make(HOSTED[idx],opt);lastUp=Date.now();
-      r.on("connect",()=>{if(r!==real||!r.connected)return;lastUp=Date.now();everUp=true;r.subscribe(subs,{qos:1});emit("connect")});
+      r.on("connect",()=>{if(r!==real||!r.connected)return;lastUp=Date.now();refusals=0;r.subscribe(subs,{qos:1});emit("connect")});
       r.on("message",(t,m)=>{if(r===real)emit("message",t,m)});
       r.on("offline",()=>{if(r===real){lastUp=Date.now();emit("offline")}});
       r.on("close",()=>{if(r===real)emit("close")});
-      r.on("error",()=>{});
+      r.on("refused",e=>refused(r,e));
+      // رقم في code = رد السيرفر نفسه على طلب الدخول بالرفض، مو مشكلة نت
+      r.on("error",e=>{if(e&&typeof e.code==="number"&&e.code>0)refused(r,e)});
       if(HOSTED[idx].type!=="mqtt")r.subscribe(subs,{qos:1});
+    }
+    function next(){const old=real;real=null;try{old.end(true)}catch(e){}
+      markBad(idx);pos=(pos+1)%list.length;idx=list[pos];start()}
+    // رفض صريح: ننتقل على طول. لو كلهم رفضوا نرجع لانتظار check عشان ما ندور عليهم بدون توقف
+    function refused(r,e){
+      if(closed||r!==real)return;
+      try{console.warn("room server refused:",HOSTED[idx].type,e&&(e.code||""),e&&e.message)}catch(x){}
+      if(++refusals<list.length)next();
     }
     // لو السيرفر ما اشتغل فترة، ننتقل للي بعده
     function check(){
       if(closed||!real)return;
       if(real.connected){lastUp=Date.now();return}
-      if(list.length>1&&Date.now()-lastUp>SWITCH_MS){const old=real;real=null;try{old.end(true)}catch(e){}
-        markBad(idx);
-        everUp=false;pos=(pos+1)%list.length;idx=list[pos];start()}
+      if(list.length>1&&Date.now()-lastUp>SWITCH_MS)next();
     }
     c.subscribe=(f)=>{const add=[].concat(f);subs=[...new Set([...subs,...add])];
       if(!room){room=roomOf(add[0]);list=order(room);pos=0;idx=list[0];start();chk=setInterval(check,5000)}

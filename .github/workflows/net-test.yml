@@ -1,7 +1,7 @@
 name: Room servers
 on:
   pull_request:
-    paths: ["rooms/**", "shared/ably.min.js", ".github/net-test.js", ".github/workflows/net-test.yml"]
+    paths: ["rooms/**", "shared/ably-device.min.js", ".github/net-test.js", ".github/workflows/net-test.yml"]
   workflow_dispatch:
 jobs:
   rooms:
