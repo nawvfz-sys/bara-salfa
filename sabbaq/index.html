@@ -257,11 +257,12 @@ Room.start({
   head:s=>`السؤال ${s.round} من ${s.total}`,
   took(H){H.my=my.length},
   init(H){H.set={n:10,dur:20,src:"bank",hp:1};H.my=my.length},
-  cfg(H,k,v){if(k==="src"){H.set.src=v;H.set.hp=v==="mine"?0:1;H.my=my.length;return true}},
+  cfg(H,k,v){if(k==="hp"&&H.set.src==="mine")H.set.hp=0; // كاتب الأسئلة يعرف الأجوبة، فيقدّم بس
+    if(k==="src"){H.set.src=v;H.set.hp=v==="mine"?0:1;H.my=my.length;return true}},
   settings:(s,R)=>`<label>الأسئلة</label>${R.seg("src",[["bank","أسئلة الموقع"],["tf","صح أو خطأ"],["mine","أسئلتي أنا"]])}
 ${s.set.src==="mine"?`<div data-ed>${editor(R)}</div>`:`<label>عدد الأسئلة</label>${R.seg("n",[[7,"7"],[10,"10"],[15,"15"],[20,"20"]])}`}
 <label>وقت الجواب</label>${R.seg("dur",[[10,"10 ث"],[20,"20 ث"],[30,"30 ث"]])}
-<label>المضيف</label>${R.seg("hp",[[1,"يلعب معهم"],[0,"يقدّم بس"]])}`,
+<label>المضيف</label>${s.set.src==="mine"?`<p class="mute" style="margin:0">يقدّم بس، لأنه يعرف الأجوبة</p>`:R.seg("hp",[[1,"يلعب معهم"],[0,"يقدّم بس"]])}`,
   block:s=>mineLeft(s)||(s.players.length-(s.set.hp?0:1)<2?"المضيف يقدّم بس، فتحتاجون لاعبين اثنين غيره":""),
   begin(H,R){H.total=mineOn(H)?my.length:H.set.n;H.round=1;H.stat={ok:{},ms:{}};H.pr=H.set.hp?null:H.host;R.S.used=[];R.S.mine=mineOn(H)?my.slice():null; // مع السر، عشان ما تضيع لو انتقلت الغرفة
     ask(H,R)},
@@ -284,10 +285,10 @@ ${s.set.src==="mine"?`<div data-ed>${editor(R)}</div>`:`<label>عدد الأسئ
     if(s.phase==="play"){
       if(shown!==s.key){shown=s.key;t0=performance.now()}
       const v=R.sent,did=v!==undefined||s.done[me],can=R.inRound&&!did;
-      return`${q}${R.timer()}<div class="cs">${s.qq.c.map((c,i)=>`<button class="c c${s.qq.tf?1-i:i} ${v&&v.i===i?"sel":did?"dim":""}" data-c="a" data-i="${i}" ${can?"":"disabled"}>${s.qq.tf?"":SH[i]}${R.esc(c)}</button>`).join("")}</div><p class="mid"><b>${did?"وصل جوابك ✓ ":host?"أنت تقدّم ":!R.inRound?"بتدخل معهم السؤال الجاي ":""}</b><span class="mute">جاوب ${s.inr.filter(p=>s.done[p]).length} من ${s.inr.length}</span></p>${R.hostTools({force:"اكشف الجواب الحين"})}`}
+      return`${q}${R.timer()}<div class="cs">${s.qq.c.map((c,i)=>`<button class="c c${s.qq.tf?1-i:i} ${v&&v.i===i?"sel":did?"dim":""}" data-c="a" data-i="${i}" ${can?"":"disabled"}>${s.qq.tf?"":SH[i]}${R.esc(c)}</button>`).join("")}</div><p class="mid"><b>${did?"وصل جوابك ✓ ":host?"أنت تقدّم ":!R.inRound?"بتدخل معهم السؤال الجاي ":""}</b><span class="mute">جاوب ${s.inr.filter(p=>s.done[p]).length} من ${s.inr.length}</span></p>${R.hostTools({force:host?"اكشف الجواب الحين":""})}`}
     if(s.phase==="reveal"){
       const cnt=i=>Object.values(s.votes).filter(v=>v===i).length,v=s.votes[me],d=s.delta[me],ps=s.inr.includes(me)||d!==undefined,last=s.round>=s.total,rank=Object.values(s.scores).filter(x=>x>(s.scores[me]||0)).length+1;
-      return`${q}${ps?`<div class="card res pop ${d?"y":"n"}"><div class="big">${d?`<bdi dir="ltr">+${d}</bdi>`:v===undefined?"راح الوقت ⏰":"غلط"}</div><p style="margin:0">ترتيبك ${rank}</p></div>`:""}
+      return`${q}${ps?`<div class="card res pop ${d?"y":"n"}"><div class="big">${d?`<bdi dir="ltr">+${d}</bdi>`:v===undefined?"ما جاوبت ⏰":"غلط"}</div><p style="margin:0">ترتيبك ${rank}</p></div>`:""}
 <div class="cs">${s.qq.c.map((c,i)=>`<button class="c c${s.qq.tf?1-i:i} ${i===s.ok?"good":"dim"} ${v===i?"sel":""}" disabled>${s.qq.tf?"":SH[i]}${R.esc(c)}<span class="cnt">${cnt(i)}</span></button>`).join("")}</div>
 ${s.fast?`<p class="mid">⚡ الأسرع: <b>${R.esc(R.nameOf(s.fast.p))}</b> في <bdi dir="ltr">${(s.fast.ms/1000).toFixed(1)}</bdi> ث</p>`:`<p class="mid"><b>محد عرفها!</b></p>`}${R.next(last?"النتيجة النهائية":"السؤال الجاي")}${R.scores()}`}
     const ok=Object.entries(s.stat.ok).sort((a,b)=>b[1]-a[1]),av=ok.map(([p,n])=>[p,s.stat.ms[p]/n]).sort((a,b)=>a[1]-b[1])[0];
