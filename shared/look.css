@@ -50,10 +50,10 @@
 .lk-pod .one .lk-f{width:82px;height:82px}
 .lk-pod .bar,.lk-pod .bar:first-child{display:block;width:auto;margin:0;height:var(--h);min-height:74px;background:var(--b,#1f4fb0);border:3px solid #1d1a16;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:inset 0 8px 0 rgba(255,255,255,.22);transform-origin:50% 100%;color:#fff;padding:18px 6px 0}
 .lk-pod .bar .num{font-size:36px;color:#fff;width:auto}.lk-pod .bar span.n{display:block;height:auto;background:none;border-radius:0;font-weight:800;font-size:15px;line-height:1.35;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lk-f{display:block;flex:none;border-radius:50%;border:3px solid #1d1a16;background:#fff url(look-art/faces.webp?v=0) calc(var(--x)*100%/3) calc(var(--y)*100%/3)/400% 400%}
+.lk-f{display:block;flex:none;border-radius:50%;border:3px solid #1d1a16;background:#fff url(look-art/faces.webp?v=2) calc(var(--x)*100%/3) calc(var(--y)*100%/3)/400% 400%}
 
 /* وجوه اللعيبة في القوائم: كل لاعب له شخصية، والرقم أو ✓ شارة صغيرة عليها */
-.list .av.lk-av{position:relative;width:46px;height:46px;border-radius:50%;border:3px solid #1d1a16;background:#fff url(look-art/faces.webp?v=0) calc(var(--x)*100%/3) calc(var(--y)*100%/3)/400% 400%;overflow:visible}
+.list .av.lk-av{position:relative;width:46px;height:46px;border-radius:50%;border:3px solid #1d1a16;background:#fff url(look-art/faces.webp?v=2) calc(var(--x)*100%/3) calc(var(--y)*100%/3)/400% 400%;overflow:visible}
 .lk-av.tm{border-width:4px;border-color:var(--tc);box-shadow:0 0 0 2px #1d1a16}
 .lk-av i{position:absolute;bottom:-6px;left:-6px;min-width:22px;height:22px;padding:0 4px;border-radius:99px;background:#1d1a16;color:#fff;border:2px solid #fff;font:800 13px/18px Num,Tajawal,sans-serif;text-align:center}
 .lk-av.on i{background:#1f8f52}
@@ -90,6 +90,7 @@
 .lk .pts{font-family:NumP,Lalezar,sans-serif;font-weight:800}
 
 @media(max-width:380px){.lk .list li{flex-wrap:wrap}.lk .list li{gap:6px}.lk .list .nm{min-width:3.6em}.list .av.lk-av{width:40px;height:40px}.lk .list .x{padding:4px 6px;font-size:12px;min-width:0}}
+.lk .qr-b{font-family:Tajawal,sans-serif}
 @media(max-width:350px){.lk-hero .in{min-height:200px}}
 @media(prefers-reduced-motion:no-preference){
   .lk-stage::before,.lk-rays::before{animation:lkRays 90s linear infinite}@keyframes lkRays{to{transform:rotate(1turn)}}

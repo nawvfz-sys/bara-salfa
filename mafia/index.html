@@ -92,11 +92,11 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=c455b603">
-<link rel="stylesheet" href="theme.css?v=d86cfa56">
+<link rel="stylesheet" href="../shared/look.css?v=96fc5d08">
+<link rel="stylesheet" href="theme.css?v=4e3dd9c0">
 <script src="../shared/fx.js?v=312f9929"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/look.js?v=590fbd4f" data-g="mafia"></script>
+<script src="../shared/look.js?v=f00fc47d" data-g="mafia"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>المافيا</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -567,7 +567,7 @@ ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<but
 function vOver(){const s=st,w=s.winner,R=s.reveal||{},myT=inGameMe()?team(R[me.pid]):null;
 const title={m:"المافيا فازوا",t:"المواطنين فازوا",j:"المهرج فاز! ضحك عليكم"}[w]||(s.stopped?"الهوست أنهى اللعبة":"انتهت");
 return`${header()}
-${Look.win({t:title,s:myT&&w?myT===w?"مبروك، فزت!":"خسرت هالمرة":"",art:{m:"mafia_win",t:"mdet_win",j:"mjes"}[w]||"mafia",c:{m:"#a51d28",t:"#24705a",j:"#a86a00"}[w]})}
+${Look.win({t:title,s:myT&&w?myT===w?"مبروك، فزت!":"خسرت هالمرة":"",art:{m:"mafia_win",t:"mdet",j:"mjes"}[w]||"mafia",c:{m:"#a51d28",t:"#24705a",j:"#a86a00"}[w]})}
 ${s.news&&s.phase==="over"&&!s.verdict?`<div class="card news">${newsLines(s.news).map(l=>`<p>${l}</p>`).join("")}</div>`:""}
 <h2>مين كان مين</h2>${playersCard(null,{only:s.inGame,nokick:true,role:p=>R[p]})}
 ${winsCard()}
@@ -618,7 +618,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";const v=speechSynthesis.getVoices().find(v=>v.lang&&v.lang.startsWith("ar"));if(v)u.voice=v;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){toast("الجوال ما يدعم القراءة بصوت")}}
 
 // نجهز الصور من اللوبي عشان ما يتأخر كشف الدور
-let warmed=0;function warm(){if(warmed)return;warmed=1;setTimeout(()=>[...Object.keys(ROLES).map(r=>"r_"+r),"door","windows","bg_day","n_dead","n_saved","n_quiet","n_out"].forEach(n=>{new Image().src=`art/${n}.webp`}),600)}
+let warmed=0;function warm(){if(warmed)return;warmed=1;setTimeout(()=>[...Object.keys(ROLES).map(r=>"r_"+r),"door","bg_day","n_dead","n_saved","n_quiet","n_out"].forEach(n=>{new Image().src=`art/${n}.webp`}),600)}
 function enterAsHost(){warm();view="room";if(!H.one)connect();commit();wake()}
 function enterAsPlayer(c){warm();window.FX&&FX.track&&FX.track("المافيا · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;priv=null;view="join";L.err="";connect();render();
