@@ -358,6 +358,18 @@ function forceNext(){
   commit();
 }
 
+// ===== نقل الغرفة: لو طلع المضيف، لاعب ثاني يكمل من نفس النقطة (shared/live.js) =====
+// الأدوار والتصويت السري عند المضيف بس، فتوصلنا في sec
+function handTake(keep,sec){
+  H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;H.hand="";H.seq+=1000;
+  const ok=sec&&sec.g===H.game&&sec.s;H._s=ok?sec.s:null;H.votes=ok?sec.v||{}:{};if(ok&&sec.l!==undefined)H.lastTie=sec.l;
+  H.cfg.hostPlays=true;for(const p in privCache)delete privCache[p];priv=null;
+  if(!ok&&H.phase!=="over")H.phase="lobby"; // ما وصلتنا الأدوار: نبدأ لعبة جديدة بدل ما نكمل غلط
+  toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
+}
+function handDemote(){isHost=false;H=null;st=null;priv=null;ls.del("mf_host");ls.set("mf_last",{code,host:false})}
+function handLeave(){ls.del("mf_host");ls.del("mf_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;priv=null;go("home")}
+
 // ===== الواجهة =====
 let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3200)}
@@ -642,7 +654,7 @@ else{const last=ls.get("mf_last",null),hs=ls.get("mf_host",null);
   if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}
   else if(last&&!last.host&&me.name)enterAsPlayer(last.code);
   else render()}
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one,hand:{net:netUp,pub,take:handTake,demote:handDemote,leave:handLeave,remove:removeP,secret:()=>({g:H.game,s:H._s,v:H.votes,l:H.lastTie})}});
 }
 </script>
 </body>

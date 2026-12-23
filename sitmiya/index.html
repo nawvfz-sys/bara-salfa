@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6cc9f2">
 <title>سؤال وجواب</title>
-<meta name="description" content="لعبة أسئلة بالفرق: 20 فئة، وكل سؤال بـ200 أو 400 أو 600. اختاروا المربع وجاوبوا بالدور.">
+<meta name="description" content="لعبة أسئلة بالفرق: 21 فئة، وكل سؤال بـ200 أو 400 أو 600. اختاروا المربع وجاوبوا بالدور.">
 <link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1468,12 +1468,13 @@ setInterval(()=>{
   const i=cands.indexOf(me.pid);if(i<0||gone<8000+i*5000)return;
   mmTake();
 },1000);
-function mmTake(){
+function mmTake(keep,sec){
   const old=st.host,el=performance.now()-recvAt,left=x=>Math.max(0,(x||0)-el);
   H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;undo=null;
   if(H.deadline)H.deadline=Date.now()+left(H.left);if(H.nextAt)H.nextAt=Date.now()+left(H.nxl);
-  H.players=H.players.filter(x=>x.pid!==old);if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;
-  toast("القائد طلع، وصرت أنت القائد 👑");window.FX&&FX.sound&&FX.sound("good");commit();
+  if(!keep)H.players=H.players.filter(x=>x.pid!==old);H.hand="";H.seq+=1000;if(H.mm&&H.mm.rd)delete H.mm.rd[old];mmHb=Date.now();mmBye=0;
+  if(!H.mm&&H.set.judge){H.set.judge=0;fixTeams()} // الحكم كان المضيف القديم
+  toast(H.mm?"القائد طلع، وصرت أنت القائد 👑":"👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("b6_host");ls.set("b6_last",{code,host:false,t:Date.now()});mmHb=Date.now()}
 function mmMove(g,c){Match.unadvertise();ls.del("b6_host");ls.del("b6_last");Match.nextGo(g,c,me.name,true)}
@@ -1774,7 +1775,7 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 // روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
 if(Q.get("rand")==="1")location.replace("../1v1/");
 window.__b6={CATS,QB,hintOf};
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.tv});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.tv,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:p=>{H.players=H.players.filter(x=>x.pid!==p)}}});
 }
 </script>
 </body>

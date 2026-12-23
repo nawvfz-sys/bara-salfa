@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#4d7c0f">
+<title>السبّاق</title>
+<meta name="description" content="لعبة أسئلة سريعة للجلسات: سؤال وأربع خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. وتقدرون تكتبون أسئلتكم.">
+<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/room.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d9f99d,#12180a);--card:light-dark(#fff,#232c17);--ink:light-dark(#1a2407,#f1fadf);--mute:light-dark(#4d6021,#b3c78d);--line:light-dark(#1a2407,#d6ebaa);--acc:#4d7c0f;--ok:#15803d}
+.q{text-align:center;padding:22px 16px}
+.q .big{font-size:clamp(25px,7vw,36px);line-height:1.4}
+.x2{display:inline-block;background:#facc15;color:#1a2407;border-radius:999px;font-weight:800;font-size:14px;padding:2px 12px;margin-bottom:8px}
+.cs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.c{--c:#b91c1c;position:relative;min-height:112px;background:var(--c);color:#fff;border:0;border-radius:18px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 62%,#000);font-size:20px;line-height:1.35;padding:34px 10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;word-break:break-word;text-align:center}
+.c:disabled{opacity:1}
+.c svg{position:absolute;top:10px;inset-inline-start:12px;width:22px;height:22px;fill:#fff}
+.c1{--c:#1d4ed8}.c2{--c:#a14a00}.c3{--c:#6d28d9}
+.c.dim{opacity:.38}.c.sel{outline:5px solid var(--ink);outline-offset:3px}
+.c .cnt{font:22px/1 Lalezar,sans-serif;margin-top:6px;background:rgba(0,0,0,.28);border-radius:999px;padding:5px 14px 3px}
+.c.good::after{content:"✓";position:absolute;top:4px;inset-inline-end:12px;font:800 26px Tajawal}
+.res{text-align:center;color:#fff;border-color:transparent}.res .big{font-size:46px}
+.res.y{background:#15803d}.res.n{background:#7f1d1d}
+.ring{font:110px/1 Lalezar,sans-serif;text-align:center;margin:10px 0}
+.ed input{min-height:48px;font-size:17px}
+.ed input.ok{border-color:#15803d}
+.mq{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:2px dashed color-mix(in srgb,var(--line) 25%,transparent)}.mq span{flex:1;font-weight:700}
+</style>
+<link rel="stylesheet" href="../shared/fx.css">
+<script src="../shared/fx.js"></script>
+</head>
+<body>
+<main id="app"><div class="hero"><h1>السبّاق</h1><p class="mute">جاري التحميل…</p></div></main>
+<script src="../party/mqtt.min.js"></script>
+<script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
+<script src="../rooms/client.js"></script>
+<script src="../shared/party.js"></script>
+<script src="../shared/live.js"></script>
+<script src="../shared/chat.js"></script>
+<script src="../shared/room.js"></script>
+<script>
+{
+// السؤال | الصح | ثلاث خيارات غلط
+const BANK=`
+كم وجه للمكعب؟|6|4|8|12
+وش الحبة الأساسية في الحمص بطحينة؟|الحمص|الفول|العدس|الفاصوليا
+أي فاكهة تنسمى ملك الفواكه في جنوب شرق آسيا وريحتها قوية؟|الدوريان|المانجو|الباباي|الليتشي
+كم لاعب في فريق الكرة الطائرة داخل الملعب؟|6|5|7|11
+أي مدينة سعودية مشهورة بالورد؟|الطائف|جازان|حائل|ينبع
+وش اسم الأسد الصغير؟|شبل|جرو|مهر|دغفل
+وش اسم صغير الحصان؟|مهر|حوار|شبل|عجل
+وش اسم صغير الناقة؟|حوار|جدي|مهر|خشف
+أي أداة تقيس درجة الحرارة؟|الترمومتر|البارومتر|البوصلة|المجهر
+وش الشي اللي يقيسه جهاز ريختر؟|قوة الزلزال|سرعة الرياح|ضغط الدم|شدة الصوت
+كم دقيقة في 3 ساعات ونص؟|210|180|200|230
+كم ضلع للشكل السداسي؟|6|5|7|8
+أي كوكب يشتهر بحلقاته؟|زحل|المريخ|الزهرة|عطارد
+أي دولة شكلها على الخريطة مثل الجزمة؟|إيطاليا|اليونان|البرتغال|تشيلي
+في أي قارة تقع دولة تشيلي؟|أمريكا الجنوبية|أفريقيا|أوروبا|آسيا
+علم أي دولة فيه شجرة أرز؟|لبنان|سوريا|قبرص|الأردن
+وش الشي المشترك بين إسبرسو ولاتيه وكابتشينو؟|القهوة|الشوكولاتة|الكراميل|القرفة
+وش المكون الأساسي في التوفو؟|فول الصويا|الحليب|الرز|البيض
+من أي بلد أصل السوشي؟|اليابان|الصين|تايلند|فيتنام
+من أي بلد أصل التاكو؟|المكسيك|إسبانيا|البرازيل|كوبا
+وش الجبنة اللي تنحط عادة على بيتزا مارغريتا؟|موزاريلا|فيتا|حلومي|ريكفورد
+في لعبة ماريو، وش مهنة ماريو؟|سباك|نجار|طباخ|طيار
+في بوكيمون، وش لون بيكاتشو؟|أصفر|أزرق|أحمر|أخضر
+في ماينكرافت، أي وحش أخضر ينفجر لو قرب منك؟|كريبر|زومبي|إندرمان|سكيلتون
+كم مربع في لوحة الشطرنج؟|64|49|81|100
+كم ورقة في الكوتشينة الكاملة بدون الجوكر؟|52|48|54|50
+في كرة القدم، كم بطاقة صفراء بنفس المباراة تطلعك؟|2|1|3|4
+أي منتخب يلقب بالسامبا؟|البرازيل|الأرجنتين|إسبانيا|المكسيك
+أي رياضة فيها مصطلح «هول إن ون»؟|الجولف|التنس|البولينج|البيسبول
+وش اسم أخت إلسا في فيلم Frozen؟|آنا|بيلا|أريل|ياسمين
+أي بطل خارق يستخدم مطرقة اسمها ميولنير؟|ثور|هالك|آيرون مان|فلاش
+وش المدينة اللي يحميها باتمان؟|غوثام|متروبوليس|نيويورك|شيكاغو
+في «توم وجيري»، مين الفأر؟|جيري|توم|سبايك|تايك
+أي زرين ينسخون النص في الويندوز؟|Ctrl + C|Ctrl + V|Ctrl + Z|Ctrl + X
+أي شركة تسوي جوالات جالاكسي؟|سامسونج|هواوي|سوني|شاومي
+كم ميغابايت تقريبا في الجيجابايت؟|1000|100|10|10000
+وش لون الصندوق الأسود في الطيارات بالحقيقة؟|برتقالي|أسود|رمادي|أزرق
+وش أكل الباندا الأساسي؟|الخيزران|السمك|العسل|الجزر
+أي حيوان يغيّر لونه حسب حالته والمكان؟|الحرباء|الإغوانا|السلحفاة|الضبع
+وش اسم بيت النحل؟|خلية|جحر|عش|وكر
+وش اسم بيت الأسد؟|عرين|جحر|وكر|قن
+كم عين للنحلة؟|5|2|8|4
+أي عضو في الجسم ينتج الإنسولين؟|البنكرياس|الكبد|الكلى|الطحال
+أي فيتامين ناخذه من الشمس؟|د|ج|ب12|هـ
+كم لتر دم تقريبا في جسم الشخص البالغ؟|5|2|9|12
+أي غاز ينفخون فيه البالونات عشان تطير؟|الهيليوم|الأكسجين|النيتروجين|الكلور
+وش اسم العلم اللي يدرس الطقس؟|الأرصاد الجوية|الجيولوجيا|الفلك|الأحياء
+وش ناتج 7 × 8؟|56|54|63|48
+كم ثانية في الساعة؟|3600|360|6000|1200
+وش الرقم اللي يكمل: 2، 4، 8، 16، ؟|32|24|20|30
+كم يطلع نص الـ50 زائد 25؟|50|75|37|100
+لو اليوم الثلاثاء، وش اليوم بعد 10 أيام؟|الجمعة|الخميس|السبت|الأربعاء
+كم سنة في القرن؟|100|10|50|1000
+في أي سنة صار أول هبوط بشري على القمر؟|1969|1959|1979|1989
+أي سفينة مشهورة غرقت عام 1912؟|تيتانيك|لوسيتانيا|كوين ماري|بسمارك
+مدائن صالح (الحِجر) بناها أي شعب؟|الأنباط|الفينيقيين|الرومان|البابليين
+أقرب مدينة لقرية رجال ألمع؟|أبها|الدمام|تبوك|القطيف
+وش اللقب المعروف لمدينة جدة؟|عروس البحر الأحمر|عروس المصايف|بوابة الشمال|درة الخليج
+أي جزيرة سعودية جنوبية مشهورة بأشجار المانجروف والغزلان؟|فرسان|تاروت|دارين|أم القماري
+الجنبية أداة تقليدية، وش هي؟|خنجر|صينية|مبخرة|عمامة
+وش الدلة؟|إبريق القهوة|صحن التمر|سجادة|فنجان
+كم ركعة صلاة المغرب؟|3|2|4|1
+كم عدد سور القرآن الكريم؟|114|100|120|99
+وش عكس كلمة «بخيل»؟|كريم|شجاع|غني|نشيط
+كم نقطة على حرف الشين؟|3|2|1|بدون
+وش ترجمة كلمة «Library»؟|مكتبة|مختبر|حرية|معرض
+كلمة «مرحبا» بالإسبانية؟|Hola|Ciao|Bonjour|Hallo
+بأي لغة كلمة «شكراً» هي «Merci»؟|الفرنسية|الألمانية|الإيطالية|الهولندية
+في أي بلد ساعة «بيغ بن»؟|بريطانيا|فرنسا|هولندا|سويسرا
+في أي بلد «تاج محل»؟|الهند|باكستان|إيران|إندونيسيا
+أي بحر تقدر تطفو فيه بسهولة من كثر ملوحته؟|البحر الميت|البحر الأسود|بحر العرب|بحر الشمال
+وش الدولة اللي داخل مدينة روما؟|الفاتيكان|سان مارينو|موناكو|مالطا
+أي واحد من هذي مو من الفواكه الحمضية؟|البطيخ|الليمون|البرتقال|الجريب فروت
+أي حيوان من هذي يبيض؟|السلحفاة|الخفاش|الدب|الغزال
+أي واحد من هذي أثقل؟|الفيل|وحيد القرن|الزرافة|الجاموس
+أي دولة من هذي أكبر مساحة؟|كندا|الهند|السعودية|مصر
+أي مدينة من هذي هي الأقرب للرياض؟|الخرج|الدمام|بريدة|جدة
+أي دولة من هذي ما لها حدود برية مع السعودية؟|البحرين|العراق|الأردن|عمان
+أي واحد من هذي مو كوكب؟|القمر|نبتون|عطارد|أورانوس
+أي رقم من هذي أولي؟|17|15|21|27
+أي حيوان من هذي مو من فصيلة القطط؟|الضبع|الفهد|النمر|الوشق
+أي واحد من هذي ينتهي أول لو نسيته برا الثلاجة؟|الحليب|العسل|الملح|الرز
+كم مكعب تشوف لو رصيت 3 فوق 3 فوق 3 لين صار مكعب كبير؟|27|9|18|21
+كيلو حديد وكيلو قطن، أيهم أثقل؟|متساويين|الحديد|القطن|يعتمد على الجو
+عندك 3 تفاحات وأخذت منها 2، كم تفاحة معك؟|2|1|3|5
+كم شهر في السنة فيه 28 يوم على الأقل؟|12|1|6|11
+لو سبقت المركز الثاني في سباق، وش صار مركزك؟|الثاني|الأول|الثالث|الأخير
+أي كلمة من هذي مكتوبة صح؟|لكن|لاكن|لاكين|لكين
+أي كلمة من هذي فيها همزة قطع؟|أحمد|استقبال|ابن|اسم
+«الكتاب» إذا صار اثنين مرفوعين وش يصير؟|الكتابان|الكتابين|الكتابون|الكتبان
+أي حرف من هذي ما عليه نقط؟|الحاء|الجيم|الخاء|الزاي
+وش الشي اللي له أسنان وما يعض؟|المشط|التمساح|الباب|الجزمة
+وش الشي اللي كل ما أخذت منه كبر؟|الحفرة|الكيس|البالون|العمر
+في بلايستيشن، أي زر من هذي مو موجود على اليد؟|B|X|المثلث|الدائرة
+في لعبة ببجي وفورتنايت، وش يصير للمنطقة مع الوقت؟|تصغر|تكبر|تثبت|تغرق
+من أي لعبة شخصية «كراتوس»؟|God of War|Halo|Zelda|Sonic
+وش لون القنفذ سونيك؟|أزرق|أصفر|أحمر|أخضر
+في لعبة «أمونق أس»، وش مهمة الدخيل؟|يقتل الطاقم بدون ما ينكشف|يصلح السفينة|يقود الطاقم|يجمع عملات
+أي شخصية من هذي من عالم مارفل؟|سبايدرمان|سوبرمان|باتمان|أكوامان
+في «ون بيس»، وش حلم لوفي؟|يصير ملك القراصنة|يصير هوكاجي|يصير بطل ملاكمة|يصير طباخ
+في كرتون «سبونج بوب»، وين يسكن سبونج بوب؟|أناناسة|صدفة|سفينة غرقانة|بيت مرجان
+وش وظيفة سبونج بوب؟|طباخ|معلم سواقة|منقذ|صياد
+أي فيلم فيه لعبة اسمها «وودي»؟|حكاية لعبة|شركة المرعبين|سيارات|نيمو
+أي مشروب من هذي ما فيه كافيين عادة؟|البابونج|الشاي الأسود|القهوة|الماتشا
+من وش ينصنع الشيبس؟|البطاطس|الجزر|القمح|الموز
+«الجريش» ينسوى من أي حب؟|القمح|الذرة|العدس|السمسم
+«الطحينة» تنسوى من وش؟|السمسم|الفول السوداني|القمح|الحمص
+أي قهوة من هذي هي الأصغر حجم؟|إسبرسو|لاتيه|أمريكانو|كابتشينو
+أي مدينة من هذي على البحر؟|ينبع|الرياض|حائل|بريدة
+أي منطقة في السعودية ينزل فيها الثلج أحيانا؟|تبوك|جازان|نجران|الأحساء
+في أي مدينة سعودية قصر المصمك؟|الرياض|الدرعية|الهفوف|جدة
+أي مشروع سعودي فيه مدينة خطية اسمها «ذا لاين»؟|نيوم|القدية|البحر الأحمر|الدرعية
+أي طيران من هذي سعودي؟|طيران ناس|طيران الإمارات|الاتحاد|الجزيرة
+أي دولة من هذي في أفريقيا؟|غانا|بيرو|نيبال|لاوس
+أي دولة من هذي جزيرة؟|مدغشقر|النيبال|المجر|بوليفيا
+أي عاصمة من هذي في أوروبا؟|لشبونة|ليما|هانوي|نيروبي
+وش لون الباص المدرسي المشهور في أمريكا؟|أصفر|أحمر|أزرق|أبيض
+وش يعني لون الإشارة البرتقالي؟|استعد للوقوف|أسرع|ممنوع المرور|لف يمين
+كم كفر في الطيارة الورقية؟|ولا واحد|2|3|4
+أي آلة من هذي تنعزف بالنفخ؟|الناي|الكمان|القانون|الطبلة
+كم مفتاح في البيانو الكامل؟|88|66|100|52
+في كرة القدم، مين الوحيد اللي يمسك الكورة بيده داخل الملعب؟|الحارس|المدافع|الكابتن|الحكم الرابع
+أي نادي لونه أصفر وأزرق؟|النصر|الهلال|الأهلي|الاتحاد
+أي نادي من هذي إسباني؟|إشبيلية|بورتو|نابولي|ليون
+أي رياضة فيها ضربة اسمها «سماش»؟|البادل|السباحة|المصارعة|الجودو
+في الملاكمة، وش اسم الضربة القاضية بالإنجليزي؟|Knockout|Timeout|Checkmate|Strike
+كم لفة تدور الأرض حول نفسها في الأسبوع؟|7|1|14|24
+وش اللي يصير للماء إذا تجمد؟|يكبر حجمه|يصغر حجمه|يثقل وزنه|ما يتغير شي
+أي واحد من هذي يوصل الكهرباء أحسن؟|النحاس|الخشب|المطاط|البلاستيك
+أي حيوان من هذي من ذوات الدم البارد؟|السحلية|الدولفين|البطريق|الجمل
+كم رجل للعقرب؟|8|6|10|4
+`.trim().split("\n").map(l=>{const [q,...c]=l.split("|");return{q,c}});
+const SH=['<path d="M12 2l10 19H2z"/>','<path d="M12 1l11 11-11 11L1 12z"/>','<circle cx="12" cy="12" r="10.5"/>','<rect x="2" y="2" width="20" height="20" rx="2"/>'].map(p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`);
+const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#1a2407" stroke-width="6" stroke-linejoin="round"><rect x="20" y="14" width="84" height="56" rx="14" fill="#dc2626"/><rect x="116" y="14" width="84" height="56" rx="14" fill="#2563eb"/><rect x="20" y="82" width="84" height="56" rx="14" fill="#f59e0b"/><rect x="116" y="82" width="84" height="56" rx="14" fill="#7c3aed"/></g><path d="M118 34L84 84h22l-8 38 38-52h-24z" fill="#fff" stroke="#1a2407" stroke-width="6" stroke-linejoin="round"/></svg>`;
+const READ=3500; // نقرأ السؤال قبل تطلع الخيارات
+let my=[];try{my=JSON.parse(localStorage.getItem("sq_mine"))||[]}catch(e){}
+const save=()=>{try{localStorage.setItem("sq_mine",JSON.stringify(my))}catch(e){}};
+const mineOn=H=>H.set.src==="mine";
+const players=H=>H.players.map(x=>x.pid).filter(p=>H.set.hp||p!==H.host);
+const dbl=s=>s.round===s.total&&s.total>1;
+let shown="",t0=0;
+function ask(H,R){
+  let q;if(mineOn(H)){const f=my.map((_,i)=>i).filter(i=>!R.S.used.includes(i));if(!f.length)return false;const i=f[0];R.S.used.push(i);q=my[i]}
+  else q=BANK[R.pick("q",BANK.map((_,i)=>i))];
+  const o=R.shuffle([0,1,2,3]);R.S.ok=o.indexOf(0);H.ok=-1;H.votes=null;H.delta={};H.qq={q:q.q,c:o.map(i=>q.c[i])};R.show("ready");H.go=READ;H.goAt=Date.now()+READ}
+Room.start({
+  id:"sabbaq",key:"sq",name:"السبّاق",min:2,max:40,logo,tag:"سؤال وأربع خيارات على كل جوال. الجواب الصح ياخذ نقاط، والأسرع ياخذ أكثر.",
+  rules:`<ol><li>يطلع السؤال للكل بنفس اللحظة، وبعده 4 خيارات.</li><li>الصح ياخذ لين <b>1000</b> نقطة، وكل ما تأخرت تنقص لين 500.</li><li>الغلط ما ياخذ شي، وآخر سؤال نقاطه دبل.</li><li>تقدرون تلعبون بأسئلتنا، أو <b>تكتبون أسئلتكم</b> عن الشلة والعايلة وتنحفظ بجوالك.</li></ol>`,
+  head:s=>`السؤال ${s.round} من ${s.total}`,
+  init(H){H.set={n:10,dur:20,src:"bank",hp:1};H.my=my.length},
+  cfg(H,k,v){if(k==="src"){H.set.src=v;H.set.hp=v==="mine"?0:1;H.my=my.length;return true}},
+  settings:(s,R)=>`<label>الأسئلة</label>${R.seg("src",[["bank","أسئلة الموقع"],["mine","أسئلتي أنا"]])}
+${s.set.src==="mine"?`<div data-ed>${editor(R)}</div>`:`<label>عدد الأسئلة</label>${R.seg("n",[[7,"7"],[10,"10"],[15,"15"],[20,"20"]])}`}
+<label>وقت الجواب</label>${R.seg("dur",[[10,"10 ث"],[20,"20 ث"],[30,"30 ث"]])}
+<label>المضيف</label>${R.seg("hp",[[1,"يلعب معهم"],[0,"يقدّم بس"]])}`,
+  block:s=>mineLeft(s)||(s.players.length-(s.set.hp?0:1)<2?"المضيف يقدّم بس، فتحتاجون لاعبين اثنين غيره":""),
+  begin(H,R){H.total=mineOn(H)?my.length:H.set.n;H.round=1;H.stat={ok:{},ms:{}};R.S.used=[];ask(H,R)},
+  swap(H,R){if(!["ready","play"].includes(H.phase))return false;
+    if(ask(H,R)===false){R.toast("ما بقى أسئلة ثانية من أسئلتك");return false}
+    if(mineOn(H))H.total=Math.min(H.total,H.round+my.length-R.S.used.length);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
+  every(H,R){if(H.phase==="ready"&&Date.now()>=H.goAt){R.open("play",H.set.dur,players(H));return true}},
+  sub(H,p,v,R){if(H.phase!=="play"||!v||!(v.i>=0&&v.i<4)||H.done[p])return R.S.a[p];
+    // الوقت من جوال اللاعب نفسه عشان بطء النت ما يظلمه، وما يصير أقل من المعقول
+    const el=Date.now()-(H.end-H.dur*1000);return{i:+v.i,ms:Math.round(Math.max(Math.min(+v.ms||0,el,H.dur*1000),el-3000,150))}},
+  close(H,R){
+    if(H.phase!=="play")return;const a=R.S.a,d={},T=H.dur*1000,k=dbl(H)?2:1;H.ok=R.S.ok;H.votes={};
+    for(const p of H.inr){d[p]=0;const v=a[p];if(!v)continue;H.votes[p]=v.i;
+      if(v.i===H.ok){d[p]=Math.round((1-v.ms/T/2)*1000)*k;H.stat.ok[p]=(H.stat.ok[p]||0)+1;H.stat.ms[p]=(H.stat.ms[p]||0)+v.ms}}
+    const r=Object.keys(d).filter(p=>d[p]).sort((x,y)=>a[x].ms-a[y].ms);H.fast=r[0]?{p:r[0],ms:a[r[0]].ms}:null;R.add(d);R.show("reveal")},
+  next(H,R){if(H.phase!=="reveal")return;if(H.round>=H.total)return R.show("done");H.round++;if(ask(H,R)===false)R.show("done")},
+  view(s,R){
+    const me=R.me.pid,q=`<div class="card q pop">${dbl(s)?'<span class="x2">آخر سؤال، النقاط دبل ×2</span>':""}<div class="big">${R.esc(s.qq.q)}</div></div>`,host=!s.set.hp&&s.host===me;
+    if(s.phase==="ready")return`${q}<div class="ring pop">👀</div><p class="mid"><b>جهّز إصبعك…</b></p>${R.hostTools()}`;
+    if(s.phase==="play"){
+      if(shown!==s.key){shown=s.key;t0=performance.now()}
+      const v=R.sent,did=v!==undefined||s.done[me],can=R.inRound&&!did;
+      return`${q}${R.timer()}<div class="cs">${s.qq.c.map((c,i)=>`<button class="c c${i} ${v&&v.i===i?"sel":did?"dim":""}" data-c="a" data-i="${i}" ${can?"":"disabled"}>${SH[i]}${R.esc(c)}</button>`).join("")}</div><p class="mid"><b>${did?"وصل جوابك ✓ ":host?"أنت تقدّم ":!R.inRound?"بتدخل معهم السؤال الجاي ":""}</b><span class="mute">جاوب ${s.inr.filter(p=>s.done[p]).length} من ${s.inr.length}</span></p>${R.hostTools({force:"اكشف الجواب الحين"})}`}
+    if(s.phase==="reveal"){
+      const cnt=i=>Object.values(s.votes).filter(v=>v===i).length,v=s.votes[me],d=s.delta[me],ps=s.inr.includes(me)||d!==undefined,last=s.round>=s.total,rank=Object.values(s.scores).filter(x=>x>(s.scores[me]||0)).length+1;
+      return`${q}${ps?`<div class="card res pop ${d?"y":"n"}"><div class="big">${d?`<bdi dir="ltr">+${d}</bdi>`:v===undefined?"راح الوقت ⏰":"غلط"}</div><p style="margin:0">ترتيبك ${rank}</p></div>`:""}
+<div class="cs">${s.qq.c.map((c,i)=>`<button class="c c${i} ${i===s.ok?"good":"dim"} ${v===i?"sel":""}" disabled>${SH[i]}${R.esc(c)}<span class="cnt">${cnt(i)}</span></button>`).join("")}</div>
+${s.fast?`<p class="mid">⚡ الأسرع: <b>${R.esc(R.nameOf(s.fast.p))}</b> في <bdi dir="ltr">${(s.fast.ms/1000).toFixed(1)}</bdi> ث</p>`:`<p class="mid"><b>محد عرفها!</b></p>`}${R.next(last?"النتيجة النهائية":"السؤال الجاي")}${R.scores()}`}
+    const ok=Object.entries(s.stat.ok).sort((a,b)=>b[1]-a[1]),av=ok.map(([p,n])=>[p,s.stat.ms[p]/n]).sort((a,b)=>a[1]-b[1])[0];
+    return`${R.winCard()}${R.awards([ok[0]&&{i:"🎯",t:"الأكثر دقة",n:R.nameOf(ok[0][0]),d:`${ok[0][1]} صح من ${s.total}`},av&&{i:"⚡",t:"أسرع إصبع",n:R.nameOf(av[0]),d:`بمعدل ${(av[1]/1000).toFixed(1)} ثانية`}])}${R.again()}${R.scores("النتيجة النهائية")}`},
+  submit(f,R){if(f.dataset.f!=="mq")return;const g=i=>R.$("mq"+i).value.replace(/\s+/g," ").trim(),q=g(0),c=[1,2,3,4].map(g);
+    if(!q||c.some(x=>!x))return R.toast("اكتب السؤال و4 خيارات");if(new Set(c.map(Room.norm)).size<4)return R.toast("فيه خيارين مثل بعض");
+    if(my.length>=50)return R.toast("وصلت 50 سؤال، احذف بعضها");my.push({q,c});save();[0,1,2,3,4].forEach(i=>{R.$("mq"+i).value=""});R.L.drafts={};if(R.H){R.H.my=my.length;R.commit()}R.toast("انحفظ السؤال ✓");const i=R.$("mq0");i&&i.focus()},
+  click(d,b,R){if(d.c==="a")R.submit({i:+d.i,ms:Math.round(performance.now()-t0)});
+    if(d.c==="del"){my.splice(+d.i,1);save();if(R.H){R.H.my=my.length;R.commit()}}},
+  mute:s=>s.phase==="play"?"الشات يفتح بعد كشف الجواب":""
+});
+function mineLeft(s){return s.set.src==="mine"&&(s.my||0)<3?"اكتب 3 أسئلة على الأقل":""}
+function editor(R){return`<label>أسئلتك (${my.length})</label>${my.map((x,i)=>`<div class="mq"><span>${i+1}. ${R.esc(x.q)}</span><button type="button" class="x" data-c="del" data-i="${i}" aria-label="احذف السؤال ${i+1}">احذف</button></div>`).join("")}
+<form data-f="mq" class="ed"><label for="mq0">سؤال جديد</label><input id="mq0" data-keep="mq0" maxlength="120" autocomplete="off" placeholder="مثلا: مين أكثر واحد يتأخر؟"><input id="mq1" data-keep="mq1" class="ok" maxlength="50" autocomplete="off" placeholder="✓ الجواب الصح" aria-label="الجواب الصح">${[2,3,4].map(i=>`<input id="mq${i}" data-keep="mq${i}" maxlength="50" autocomplete="off" placeholder="خيار غلط" aria-label="خيار غلط ${i-1}">`).join("")}<button class="wide" type="submit">➕ أضف السؤال</button></form>`}
+}
+</script>
+</body>
+</html>

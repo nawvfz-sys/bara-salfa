@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#d6225f">
+<title>لفّقها</title>
+<meta name="description" content="لعبة كذب وخداع للجلسات: معلومة غريبة ناقصة كلمة، كل واحد يكتب جواب مزيف، والكل يحاول يعرف الحقيقة. من 3 لاعبين.">
+<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/room.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd9e4,#1e0d16);--card:light-dark(#fff,#331827);--ink:light-dark(#3a0a20,#ffe9f0);--mute:light-dark(#7c3a55,#d3a3b6);--line:light-dark(#3a0a20,#f3bfd0);--acc:#d6225f;--ok:#0f8a5f}
+.q{background:light-dark(#3a0a20,#4a1530);color:#fff;text-align:center;padding:24px 18px}
+.q .big{font-size:clamp(26px,7.4vw,36px);line-height:1.45}
+.q u{display:inline-block;min-width:3.2em;text-decoration:none;border-bottom:5px dashed #ff8fb3;color:#ffd9e4;padding:0 6px}
+.q .x2{display:inline-block;background:#ffcf3c;color:#3a0a20;border-radius:999px;font-weight:800;font-size:14px;padding:2px 12px;margin-bottom:8px}
+.opt{display:block;width:100%;text-align:center;margin:12px 0;font-size:21px;padding:14px;word-break:break-word}
+.opt.on{background:var(--acc);color:#fff}
+.opt small{display:block;font-size:13px;font-weight:700;opacity:.8}
+.rv{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px 16px;margin:12px 0}
+.rv .t{font:25px/1.3 Lalezar,sans-serif;word-break:break-word}
+.rv .by{font-size:15px;font-weight:700;color:var(--mute)}
+.rv.lie .t{text-decoration:line-through;text-decoration-thickness:3px;text-decoration-color:var(--acc)}
+.rv.tr{background:var(--ok);color:#fff;border-color:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 35%,transparent)}
+.rv.tr .by{color:#dffbef}
+.vt{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.vt span{font-weight:700;font-size:14px;border:2px solid currentColor;border-radius:999px;padding:0 10px}
+@media(prefers-reduced-motion:no-preference){.rv{animation:pop .4s ease-out both}}
+.me{border:3px dashed var(--acc);border-radius:18px;padding:12px;text-align:center;margin:14px 0}
+.me .big{font-size:30px}
+</style>
+<link rel="stylesheet" href="../shared/fx.css">
+<script src="../shared/fx.js"></script>
+</head>
+<body>
+<main id="app"><div class="hero"><h1>لفّقها</h1><p class="mute">جاري التحميل…</p></div></main>
+<script src="../party/mqtt.min.js"></script>
+<script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
+<script src="../rooms/client.js"></script>
+<script src="../shared/party.js"></script>
+<script src="../shared/live.js"></script>
+<script src="../shared/chat.js"></script>
+<script src="../shared/room.js"></script>
+<script>
+{
+// الجملة فيها ____ مكان الجواب | الجواب الحقيقي | كتابات ثانية تنقبل | كذبات جاهزة لو اللعيبة قليلين
+const BANK=`
+الحيوان الوطني الرسمي لاسكتلندا هو ____|اليونيكورن|يونيكورن;وحيد القرن;الحصان وحيد القرن|الخروف الأسود;النسر الذهبي;الأيل
+في سويسرا القانون يمنع إنك تربي ____ لحاله، لازم يكون معه رفيق|خنزير غينيا|خنزير هندي;خنازير غينيا;كابياء|ببغاء;سمكة;سلحفاة
+مجموعة الغربان بالإنجليزي لها اسم غريب معناه ____|جريمة قتل|جريمة;قتل;قاتل|جنازة;محكمة;عاصفة
+أول منتج انباع بالباركود في التاريخ كان ____|علك|علكة;لبان;علبة علك|بسكويت;علبة حليب;صابون
+في القرن الـ19 كان الكاتشب ينباع في أمريكا على إنه ____|دواء|علاج;دوا|صبغة شعر;سماد;غراء
+الكوالا عندها ____ تشبه الإنسان لدرجة إنها ممكن تلخبط المحققين|بصمات أصابع|بصمات;بصمة;بصمة اصبع|أسنان;ضحكة;أظافر
+في عام 1932 أستراليا أرسلت الجيش يحارب ____، وخسر الجيش|طيور الإيمو|الإيمو;ايمو;طيور;الطيور|الأرانب;الكناغر;الجراد
+محتال مشهور باع برج إيفل لتاجر على إنه ____|خردة|حديد خردة;سكراب;حديد|فندق;ملاهي;منارة
+شركة نينتندو بدأت عام 1889، وكانت تبيع ____|ورق لعب|أوراق لعب;كوتشينة;ورق بلوت;بلوت|مظلات;أحذية خشب;طيارات ورق
+قبل السيارات الفخمة، لامبورغيني كانت تصنع ____|جرارات زراعية|تراكتورات;تراكتور;جرارات;حراثات;الجرارات|ثلاجات;دراجات;قوارب صيد
+قبل الجوالات بأكثر من 100 سنة، نوكيا بدأت كمصنع ____|ورق|لب الورق;الورق;مناديل|أحذية;زجاج;صابون
+جزيرة أوشيما في اليابان فيها ____ أكثر من الناس|قطط|القطط;بساس;قطاوة|قرود;دمى;سلاحف
+عند الاسكتلنديين أكثر من 400 كلمة لوصف ____|الثلج|ثلج|الخروف;المطر;البخيل
+الدبابات البريطانية فيها جهاز مخصص لـ____|تحضير الشاي|الشاي;غلي الماء;غلي الشاي;سوي الشاي;عمل الشاي|كوي الملابس;قلي البيض;تجفيف الجوارب
+في عام 1923 فاز فارس بسباق خيل وهو ____|ميت|متوفي;ميّت;متوفى|نايم;راكب بالعكس;مغمض عيونه
+أول فأرة كمبيوتر في التاريخ كانت مصنوعة من ____|الخشب|خشب|الزجاج;المطاط;الجلد
+في الحرب العالمية الثانية هرّبوا للأسرى أدوات هروب داخل لعبة ____|مونوبولي|المونوبولي;مونبولي|الشطرنج;الدومينو;البلياردو
+الحيوان اللي ما يقدر يطلع لسانه برا فمه هو ____|التمساح|تمساح;التماسيح|الحصان;القنفذ;الجمل
+لسان الحوت الأزرق وزنه تقريبا مثل وزن ____|فيل|الفيل|باص;دراجة نارية;بقرة
+أول كلبة راحت الفضاء اسمها لايكا، ومعنى اسمها بالروسي ____|النباحة|نباحة;النباح;نباح;اللي تنبح|النجمة;الشجاعة;الثلج
+كلمة «كاراوكي» معناها باليابانية ____|أوركسترا فارغة|أوركسترا فاضية;فرقة فاضية;فرقة فارغة|صوت مزعج;ليلة طويلة;مغني خجول
+كلمة «روبوت» أصلها تشيكي، ومعناها ____|عمل إجباري|سخرة;عبودية;العمل القسري;عمل شاق;عمل قسري|رجل حديدي;عقل كبير;خادم الملك
+كلمة «ديناصور» معناها باليونانية ____|سحلية مرعبة|سحلية مخيفة;السحلية الرهيبة;سحلية رهيبة;زاحف مرعب|تنين نايم;وحش قديم;عظم كبير
+أول فيديو في تاريخ اليوتيوب كان مصوّر في ____|حديقة حيوان|حديقة الحيوان;حديقة حيوانات;حديقة الحيوانات|مطبخ;مصعد;محل كمبيوترات
+أول شي انباع في موقع eBay كان مؤشر ليزر ____|مكسور|خربان;عطلان;معطل;معطوب|ذهبي;مسروق;على شكل قطة
+قبل المنبهات، كان فيه موظف يدق على شبابيك الناس بـ____ عشان يصحيهم|عصا طويلة|عصا;عصاية;عصى|جزمة;كرة;جرس
+الرومان القدماء كانوا يبيّضون أسنانهم بـ____|البول|بول|الليمون;الرماد;قشر البيض
+في أوروبا بالعصور الوسطى كانوا يرفعون قضايا في المحكمة على ____|الحيوانات|حيوانات;الخنازير;حيوان|الأشباح;الأشجار;الأثاث
+الحرس الملكي النرويجي أعطى رتبة عسكرية عالية لـ____|بطريق|البطريق|حصان;دب قطبي;بومة
+بلدة صغيرة في ألاسكا كان عمدتها الفخري لسنين طويلة ____|قط|قطة;بس;بسة;قطو|كلب;طفل;غزال
+لما تموت القطة، كان المصريين القدماء يحلقون ____ من الحزن|حواجبهم|الحواجب;حواجب|شواربهم;نص روسهم;رموشهم
+يحكون إن نابليون هرب مرة من هجوم ____|الأرانب|أرانب;ارنب|البط;النحل;القرود
+الشخص اللي شارك في اختراع غزل البنات كانت مهنته ____|طبيب أسنان|دكتور أسنان;دكتور اسنان;طبيب|حلاق;مدرب سيرك;خياط
+بلاستيك الفقاعات اللي نفقعه انخترع أول مرة عشان يكون ____|ورق جدران|ورق حائط;ورق جدار|مخدة;ستارة حمام;لعبة أطفال
+صلصال «بلاي دو» كان في البداية منتج لتنظيف ____|ورق الجدران|الجدران;ورق الحائط;الجدار|الأسنان;السجاد;آذان الحصان
+مخترع الكوكاكولا كانت مهنته ____|صيدلي|الصيدلي;صيدلاني|طباخ;فلاح;ساعاتي
+رجل أمريكي اسمه روي سوليفان ضربه ____ 7 مرات في حياته وعاش|البرق|برق;الصاعقة;صاعقة|نيزك;قطار;ثور
+العلماء يعتقدون إن المطر في كوكب نبتون ممكن يكون من ____|الألماس|ألماس;الماس;ماس|الذهب;الزجاج;الملح
+رواد الفضاء يقولون إن ريحة الفضاء تشبه ____|اللحم المشوي|لحم محروق;ستيك محروق;ستيك;شواء;معدن محروق;لحم مشوي|البيض;المطر;النعناع
+الفيل البالغ ما يقدر ____|يقفز|ينط;القفز;النط;يقفز لفوق|يسبح;يعطس;يغمض عيونه
+ثعالب البحر وهي نايمة ____ عشان ما تبعد عن بعض|تمسك أيدي بعض|يمسكون أيدي بعض;تمسك ايدين بعض;يمسكون يدين بعض;تتماسك بالأيدي|تربط ذيولها;تصفّر لبعض;تعض ذيول بعض
+بعض ذكور البطريق إذا أعجبته أنثى يهديها ____|حجر|حصى;حصاة;حصوة;حجرة|سمكة;ريشة;قطعة ثلج
+الفلامنجو لونه وردي بسبب ____|أكله|الأكل;الطعام;الجمبري;الروبيان;غذائه;اكله|الشمس;النوم;الخوف
+عين النعامة أكبر من ____|مخها|المخ;دماغها;عقلها|قلبها;بيضتها;ركبتها
+كل كلب له بصمة خاصة فيه ما تتكرر، وهي بصمة ____|الأنف|أنفه;خشمه;الخشم;خشم|الذيل;اللسان;الأذن
+الفراشة تتذوق الأكل بـ____|أرجلها|رجولها;رجلها;الأرجل;رجل|جناحها;عيونها;بطنها
+في فنلندا فيه بطولة عالم للركض وأنت شايل ____|زوجتك|الزوجة;الزوجات;زوجة;مرتك|ثلاجة;خروف;باب بيتك
+في إنجلترا فيه سباق سنوي يركضون فيه ورا ____ تتدحرج من فوق التل|جبنة|قرص جبن;جبن;قرص جبنة;الجبنة|بطيخة;بيضة;كفرة
+في مدينة لوبوري التايلندية يسوون كل سنة بوفيه مفتوح لـ____|القرود|قرود;القردة;قردة|الفيلة;الحمام;الكلاب
+في الدنمارك لو صار عمرك 25 وأنت أعزب، أصحابك يرشونك بـ____|القرفة|قرفة;الدارسين|الملح;الطحين;الحليب
+في إسبانيا ياكلون 12 حبة ____ مع دقات الساعة ليلة رأس السنة|عنب|العنب|زيتون;فول;لوز
+ملك فرنسا شارل السادس كان مقتنع إن جسمه مصنوع من ____|الزجاج|زجاج;قزاز|الذهب;الشمع;الخشب
+في إندونيسيا صارت قضية مشهورة على حقوق سيلفي صوّره ____|قرد|القرد|فيل;ببغاء;طفل رضيع
+الجندي «فويتك» في الجيش البولندي بالحرب العالمية الثانية كان في الحقيقة ____|دب|الدب;دبا|حصان;امرأة;قرد
+في جزر سفالبارد النرويجية ينصحونك ما تطلع برا البلدة بدون سلاح بسبب ____|الدببة القطبية|الدب القطبي;الدببة;دببة;دب;الدب|الذئاب;الفقمات;القراصنة
+مشروب «فانتا» انخترع في ألمانيا وقت الحرب لأنهم ما قدروا يستوردون ____|مكونات الكوكاكولا|كوكاكولا;الكولا;كولا;شراب الكوكاكولا;كوكا كولا|السكر;الشاي;الحليب
+الكرواسون الفرنسي أصله من ____|النمسا|فيينا;نمسا|إيطاليا;المغرب;بلجيكا
+دافنشي كان يكتب ملاحظاته بطريقة غريبة: ____|بالمقلوب|معكوسة;بالعكس;كتابة معكوسة;من اليمين لليسار;مقلوبة|بحبر سري;بدون مسافات;بالأرقام
+أول من لبس الكعب العالي في أوروبا هم ____|الرجال|رجال;الفرسان|الأطباء;الخدم;الأطفال
+ريحة غيوم كوكب أورانوس تشبه ____|البيض الفاسد|بيض فاسد;بيض خربان;البيض الخربان;بيض;البيض|البنزين;الفانيلا;السمك
+أول مباراة كرة سلة في التاريخ كانوا يرمون الكورة في ____|سلة خوخ|سلة;سلة فواكه;سلة دراق;سلال خوخ|برميل;شبكة صيد;قدر طبخ
+أديداس وبوما أسسهم ____ تهاوشوا مع بعض|أخوين|أخوان;اخوان;شقيقين;اخوين;أشقاء|لاعبين كورة;زوجين;جارين
+سنة 1919 غرقت شوارع مدينة بوسطن الأمريكية بفيضان من ____|دبس السكر|دبس;العسل الأسود;مولاس;عسل اسود;دبس سكر|الحليب;الصابون;الشوربة
+في كوريا الجنوبية، العمر بالطريقة التقليدية يبدأ من ____ يوم الولادة|سنة|واحد;1;سنة وحدة;سنة واحدة|سنتين;ناقص سنة;9 شهور
+قلب ____ ممكن يدق أكثر من 1000 مرة في الدقيقة وهو يطير|الطائر الطنان|الطنان;طائر الطنان;طنان|الخفاش;النسر;الذبابة
+في عام 1859 طلقة وحدة على ____ كادت تشعل حرب بين أمريكا وبريطانيا|خنزير|الخنزير|بطة;جرس;علم
+القرش أقدم على الأرض من ____|الأشجار|الشجر;أشجار|البحر;الجبال;الهواء
+القطط ما تقدر تحس بطعم ____|الحلو|السكر;الحلاوة;حلو;الحلا|الملح;السمك;الماء
+العلماء اكتشفوا إن الأبقار تعطي حليب أكثر إذا سمعت ____|موسيقى هادئة|موسيقى;أغاني;اغاني هادية;موسيقى كلاسيكية|أخبار;صوت المطر;أسماء عيالها
+`.trim().split("\n").map(l=>{const [q,a,alt,f]=l.split("|");return{q,a,alt:alt?alt.split(";"):[],f:f?f.split(";"):[]}});
+const same=Room.same,truthy=(b,t)=>[b.a,...b.alt].some(x=>same(x,t));
+const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#3a0a20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 38h150a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16H92l-30 26 4-26H28a16 16 0 0 1-16-16V54a16 16 0 0 1 16-16z" fill="#fff"/><path d="M42 92h52" stroke="#d6225f" stroke-dasharray="1 14" stroke-width="8"/><path d="M194 74c16 0 22 7 22 13s-8 11-22 11" fill="#ffb3c9"/></g><g transform="rotate(-10 128 66)"><rect x="78" y="46" width="94" height="38" rx="8" fill="none" stroke="#d6225f" stroke-width="6"/><text x="125" y="75" font-family="Lalezar,sans-serif" font-size="29" text-anchor="middle" fill="#d6225f">صدق!</text></g></svg>`;
+const mult=s=>s.round===s.set.total?2:1;
+let knew="",edit="",mine={k:"",t:""};try{mine=JSON.parse(localStorage.getItem("lf_mine"))||mine}catch(e){}
+function ask(H,R){H.q=R.pick("q",BANK.map((_,i)=>i));H.opts=null;H.map=null;H.votes=null;H.delta={};R.S.knew={};R.S.map=null;R.open("write",H.set.tw)}
+Room.start({
+  id:"laffiq",key:"lf",name:"لفّقها",min:3,max:16,logo,tag:"معلومة غريبة ناقصة كلمة. لفّق جواب يصدقونه، واكتشف الحقيقة بين كذباتهم.",
+  rules:`<ol><li>تطلع معلومة غريبة لكن حقيقية، وناقصة كلمة.</li><li>كل واحد يكتب بالسر جواب مزيف يقنع الباقين. ولو كتبت الجواب الحقيقي، تاخذ نقاطه وتكتب كذبة.</li><li>تطلع كل الأجوبة ومعها الحقيقي، وكل واحد يختار اللي يصدقه.</li><li>عرفت الحقيقة: <b>1000</b>. وكل واحد صدّق كذبتك: <b>500</b> لك.</li><li>الجولة الأخيرة نقاطها دبل.</li></ol>`,
+  head:s=>`الجولة ${s.round} من ${s.set.total}`,
+  init(H){H.set={total:7,tw:60,tv:30}},
+  settings:(s,R)=>`<label>عدد الجولات</label>${R.seg("total",[[5,"5"],[7,"7"],[10,"10"]])}<label>وقت الكتابة</label>${R.seg("tw",[[45,"45 ث"],[60,"دقيقة"],[90,"90 ث"],[0,"بدون"]])}`,
+  begin(H,R){H.round=1;H.stat={r:{},f:{}};ask(H,R)},
+  swap(H,R){if(H.phase!=="write")return false;ask(H,R);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
+  act(H,a,R){if(a.k==="knew"&&H.phase==="write"&&a.key===H.key&&!R.S.knew[a.pid]){R.S.knew[a.pid]=1;return true}},
+  sub(H,p,v,R){
+    if(H.phase==="write"){const t=String(v||"").replace(/\s+/g," ").trim().slice(0,40);return!t||truthy(BANK[H.q],t)?undefined:t}
+    if(H.phase==="vote"){const m=R.S.map[v];return m&&!(m.by||[]).includes(p)?+v:undefined}
+  },
+  close(H,R){
+    if(H.phase==="write"){
+      const b=BANK[H.q],o=[{t:b.a,tr:1,by:[]}];
+      for(const p of H.inr){const t=R.S.a[p];if(!t)continue;const x=o.find(y=>!y.tr&&same(y.t,t));if(x)x.by.push(p);else o.push({t,by:[p]})}
+      // لعيبة قليلين أو ما كتبوا: نكمل بكذبات جاهزة لين يصير فيه 4 خيارات
+      for(const t of R.shuffle(b.f))if(o.length<4&&!o.some(y=>same(y.t,t)))o.push({t,by:[]});
+      R.S.map=R.shuffle(o);H.opts=R.S.map.map(x=>x.t);
+      return R.open("vote",H.set.tv,H.players.map(x=>x.pid).filter(p=>!R.S.knew[p]))}
+    const k=mult(H),d={},a=R.S.a;H.map=R.S.map;H.knew=Object.keys(R.S.knew);H.votes={...a};
+    H.players.forEach(x=>d[x.pid]=0);
+    for(const p of H.knew){d[p]=(d[p]||0)+1000*k;H.stat.r[p]=(H.stat.r[p]||0)+1}
+    for(const p in a){const m=H.map[a[p]];if(m.tr){d[p]=(d[p]||0)+1000*k;H.stat.r[p]=(H.stat.r[p]||0)+1}
+      else m.by.forEach(w=>{d[w]=(d[w]||0)+500*k;H.stat.f[w]=(H.stat.f[w]||0)+1})}
+    R.add(d);R.show("reveal")},
+  next(H,R){if(H.phase!=="reveal")return;if(H.round>=H.set.total)return R.show("done");H.round++;ask(H,R)},
+  view(s,R){
+    const b=BANK[s.q],fill=t=>R.esc(b.q).replace("____",t?`<u>${R.esc(t)}</u>`:"<u>&nbsp;</u>"),q=t=>`<div class="card q pop">${mult(s)>1?`<span class="x2">الجولة الأخيرة، النقاط دبل ×2</span>`:""}<div class="big">${fill(t)}</div></div>`;
+    const sent=R.sent,did=edit!==s.key&&(sent!==undefined||s.done[R.me.pid]);
+    if(s.phase==="write"){
+      if(!R.inRound)return`${q()}<div class="card wait"><p class="mute dots">يكتبون الحين، بتدخل معهم بعد شوي</p></div>${R.prog()}`;
+      const k=knew===s.key;
+      return`${q()}${R.timer()}${did?`<div class="me pop"><p class="mute" style="margin:0">كذبتك</p><div class="big">${R.esc(sent||(mine.k===s.key?mine.t:"وصلت ✓"))}</div><button class="link" data-c="edit">غيّرها</button></div>`
+      :`${k?`<div class="card winner pop" style="padding:12px"><b>عرفتها! نقاطها لك 🎯</b><br>الحين اكتب كذبة تخدعهم فيها</div>`:""}<form data-auto="1" class="card"><label for="inA" style="margin:0">${k?"كذبتك":"لفّق جواب يصدقونه"}</label><input id="inA" data-keep="w${s.key}${k?1:0}" maxlength="40" autocomplete="off" autocorrect="off" enterkeyhint="send" placeholder="كلمة أو كلمتين"><button class="go" type="submit">أرسل</button></form>`}${R.prog()}${R.hostTools({force:"كمّلوا بدون الباقين"})}`}
+    if(s.phase==="vote"){
+      const my=mine.k&&mine.r===s.round&&mine.g===s.gid?mine.t:null;
+      if(!R.inRound)return`${q()}${R.timer()}<div class="card wait"><p style="margin:0"><b>${knew.startsWith(s.gid)&&mine.r===s.round||knew===mine.k&&knew?"أنت عارف الحقيقة 🤫":"يصوّتون الحين"}</b></p><p class="mute dots">نشوف مين يصدق مين</p></div>${s.opts.map(t=>`<div class="rv"><div class="t mid">${R.esc(t)}</div></div>`).join("")}${R.prog()}`;
+      return`${q()}<h2 class="mid">وش الحقيقة؟</h2>${R.timer()}${s.opts.map((t,i)=>{const own=my&&same(my,t);return`<button class="opt ${sent===i?"on":""}" data-c="vote" data-i="${i}" ${own||did?"disabled":""} ${sent===i?'style="opacity:1"':""}>${R.esc(t)}${own?"<small>هذي كذبتك</small>":""}</button>`}).join("")}${R.prog()}${R.isHost?`<button class="wide" data-h="force">اكشفوا الحقيقة</button>`:""}`}
+    if(s.phase==="reveal"){
+      const o=s.map.map((m,i)=>({...m,v:Object.keys(s.votes).filter(p=>s.votes[p]===i)})).filter(m=>m.tr||m.v.length||m.by.length).sort((a,b)=>(a.tr||0)-(b.tr||0)||a.v.length-b.v.length),last=s.round>=s.set.total;
+      const d=s.delta[R.me.pid];
+      return`${q(b.a)}${o.map((m,i)=>`<div class="rv ${m.tr?"tr":"lie"}" style="animation-delay:${i*.25}s"><div class="t">${m.tr?"✅ ":""}${R.esc(m.t)}</div><div class="by">${m.tr?"الحقيقة":m.by.length?"كذبة "+m.by.map(p=>R.esc(R.nameOf(p))).join(" و"):"كذبة من الموقع"}</div>${m.v.length||m.tr&&s.knew.length?`<div class="vt">${m.tr?s.knew.map(p=>`<span>🎯 ${R.esc(R.nameOf(p))} كتبها من البداية</span>`).join(""):""}${m.v.map(p=>`<span>${m.tr?"👏":"🤦"} ${R.esc(R.nameOf(p))}</span>`).join("")}</div>`:`<div class="by">محد صدقها</div>`}</div>`).join("")}
+${R.isPlayer?`<p class="mid" style="font-size:20px"><b>نقاطك هالجولة: <bdi dir="ltr">+${d||0}</bdi></b></p>`:""}${R.next(last?"النتيجة النهائية":"الجولة الجاية")}${R.scores()}`}
+    const best=(o,i,t,u)=>{const e=Object.entries(o||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!e.length)return null;const w=e.filter(x=>x[1]===e[0][1]);return{i,t,n:w.map(x=>R.nameOf(x[0])).join(" و"),d:u(e[0][1])}};
+    return`${R.winCard()}${R.awards([best(s.stat.f,"🤥","أكبر ملفّق",n=>`انخدعوا فيه ${n} ${n>2&&n<11?"مرات":"مرة"}`),best(s.stat.r,"🔎","كاشف الكذب",n=>`عرف الحقيقة ${n} ${n>2&&n<11?"مرات":"مرة"}`)])}${R.again()}${R.scores("النتيجة النهائية")}`},
+  submit(f,R){const s=R.st,i=R.$("inA"),t=i.value.replace(/\s+/g," ").trim();if(!t){i.focus();return}
+    if(truthy(BANK[s.q],t)){i.value="";R.L.drafts={};if(knew===s.key)return R.toast("هذا الجواب الحقيقي! اكتب كذبة غيره");knew=s.key;mine={k:s.key,t:"",r:s.round,g:s.gid};R.send({k:"knew",key:s.key});window.FX&&FX.sound("win");return R.render()}
+    mine={k:s.key,t,r:s.round,g:s.gid};R.ls.set("lf_mine",mine);edit="";R.submit(t)},
+  click(d,b,R){if(d.c==="vote")R.submit(+d.i);if(d.c==="edit"){edit=R.st.key;R.L.drafts={};R.render();const i=R.$("inA");if(i){i.value=mine.t||"";i.focus()}}},
+  mute:s=>s.phase==="write"||s.phase==="vote"?"الشات يفتح بعد الكشف، عشان محد يحرق":""
+});
+}
+</script>
+</body>
+</html>
