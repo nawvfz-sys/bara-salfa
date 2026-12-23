@@ -58,7 +58,7 @@ form button{flex:none;background:var(--acc);color:#fff}
 </style>
 <!-- ?v= بصمة الملف: غيّرها مع أي تعديل في الملف، عشان الجوال ما يخلط ملف قديم محفوظ مع صفحة جديدة -->
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=d3a0693c"></script>
+<script src="../shared/fx.js?v=18b19036"></script>
 </head>
 <body>
 <main id="app"><div id="body"><p class="c mute dots">جاري التحميل</p></div>
@@ -68,7 +68,7 @@ form button{flex:none;background:var(--acc);color:#fff}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=bd03933c"></script>
 <script src="../shared/match.js?v=26b05ee1"></script>
-<script src="../shared/duel.js?v=82904c82"></script>
+<script src="../shared/duel.js?v=5381c605"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script src="data.js?v=95f248b4"></script>
 <script>
@@ -93,17 +93,20 @@ const ltr=t=>`<bdi dir="ltr">${t}</bdi>`;
 
 const ROUNDS=[
   {e:"❓",n:"أسئلة سريعة",one:"السؤال",count:5,ask:12000,show:4000,d:"5 أسئلة بخيارات. الصح له 10 نقاط، والأسرع ياخذ لين 10 نقاط زيادة."},
-  {e:"🔍",n:"وش الصورة؟",one:"الصورة",count:3,ask:30000,show:5000,d:"صورة مقرّبة مرة، وكل 3 ثواني تبعد شوي. أول واحد يكتب وش هي ياخذ 20 نقطة."},
+  {e:"🔍",n:"وش الصورة؟",one:"الصورة",count:3,ask:25000,show:5000,d:"صورة مقرّبة مرة، وكل ثانيتين تبعد شوي. أول واحد يكتب وش هي ياخذ 20 نقطة."},
   {e:"🏷️",n:"خمّن السعر",one:"السؤال",count:3,ask:20000,show:6500,d:"3 منتجات. الأقرب للسعر ياخذ 20 نقطة، وآخر سؤال دبل: 40 نقطة."},
 ];
 const POOLS=[QUIZ,PICS,PRICES],INTRO=5000,PT=20;
-const ZOOM=[8,6.4,5.1,4.1,3.3,2.6,2.1,1.65,1.3,1],ZSTEP=3000;
+const ZOOM=[8,6.4,5.1,4.1,3.3,2.6,2.1,1.65,1.3,1],ZSTEP=2000;
 
 const me=ls.get("qk_me",null)||{pid:uid(),name:""};ls.set("qk_me",me);
 let code=null,isHost=false,H=null,st=null,off=0,A={},pend=null,ended=false;
 let mine=ls.get("qk_mine",null)||{};   // جوابي في السؤال الحالي {key,v,e}
 // اللي مر علي من كل جولة، والضيف يرسله للقائد عشان ما يتكرر على أحد منهم
 let seen=ls.get("qk_seen",null);if(!Array.isArray(seen)||seen.length!==3)seen=[[],[],[]];
+
+// وقت الجولة من القائد (H.tm)، عشان لو أحد فاتح نسخة أقدم يبقى الزوم نفسه بالجوالين. النسخة اللي قبله ما ترسله، ووقت صورتها 30 ثانية وكل 3 ثواني
+const askMs=r=>r!==1?ROUNDS[r].ask:st.tm?st.tm.ask:30000,zStep=()=>st.tm?st.tm.z:3000;
 
 /* ---------- الشبكة ---------- */
 let clients=[];
@@ -143,7 +146,7 @@ function hostAct(a){
     if(H.players.length>=2)return;
     const n=window.uniqName(H.players,p,Match.clean(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
     H.players.push({pid:p,name:n});H.scores={};H.players.forEach(x=>H.scores[x.pid]=0);
-    H.plan=makePlan(a.sn);H.k=0;H.phase="intro";H.end=Date.now()+INTRO;return commit();
+    H.plan=makePlan(a.sn);H.k=0;H.tm={ask:ROUNDS[1].ask,z:ZSTEP};H.phase="intro";H.end=Date.now()+INTRO;return commit();
   }
   if(!inG||H.phase!=="ask"||a.i!==H.k)return;
   const s=step(H),R=ROUNDS[s.r],real=Date.now()-(H.end-R.ask);
@@ -225,7 +228,7 @@ function vQuiz(s){const q=QUIZ[s.id],show=st.phase==="show",a=myAns(),sel=show?(
     return`<button type="button" class="${cls}" data-o="${i}" ${show||sel!=null?"disabled":""}><span>${esc(q[o+1])}</span>${show?`<span class="who">${i===sel?`<span style="--c:var(--me)">أنت</span>`:""}${i===his?`<span style="--c:var(--op)">${esc(opp().name)}</span>`:""}</span>`:""}</button>`}).join("")}</div>
 ${show?`<div style="margin-top:12px">${gain(p=>{const x=st.res.a[p];return!x?"ما جاوب":s.o[x.v]===0?sec(x.e):"غلط"})}</div>`:`<p class="c mute" id="ol" style="font-weight:800">${oppLine()}</p>`}`}
 const img=(s,z)=>{const p=PICS[s.id];return`<div class="pic"><span class="dots">الصورة تحمّل</span><img id="im" src="i/${p[0]}.webp" alt="" draggable="false" style="transform-origin:${p[1]}% ${p[2]}%;transform:scale(${z})"></div>`};
-const zoomAt=()=>ZOOM[Math.min(ZOOM.length-1,Math.floor((ROUNDS[1].ask-left())/ZSTEP))]||1;
+const zoomAt=()=>ZOOM[Math.min(ZOOM.length-1,Math.floor((askMs(1)-left())/zStep()))]||1;
 function vPic(s){const show=st.phase==="show";
   if(!show)return`${score()}${head(s)}${img(s,zoomAt())}`;
   const w=st.players.map(x=>x.pid).filter(p=>st.res.pts[p]),p=PICS[s.id];
@@ -240,7 +243,7 @@ let lastKey="";
 function render(){
   if(!st||ended)return;
   if(!st.players.some(x=>x.pid===me.pid)||st.phase==="lobby"){forms();body.innerHTML=`<div class="card c"><h2>⚔️ تحدي 1v1</h2><p class="mute dots">نجهّز اللعبة وننتظر خصمك يدخل</p></div>`;return}
-  const s=step(st),a=myAns(),k=st.phase+st.k+(a?"a":"");
+  const s=step(st),a=myAns(),k=st.phase+st.k+(a?"a":"");if(s)Duel.round(s.r);
   preload();
   if(k===lastKey){const o=$("ol");if(o)o.innerHTML=oppLine();return}
   const phase0=lastKey.replace(/a$/,"")!==st.phase+st.k;lastKey=k;FX.view="room";
@@ -271,11 +274,13 @@ function tick(){
   if(!st||ended||!["intro","ask"].includes(st.phase))return;const ms=left(),t=Math.ceil(ms/1000),e=$("tm"),s=step(st);
   if(e&&e.textContent!==String(t))e.textContent=t;
   if(st.phase!=="ask")return;
-  const b=$("tb");if(b)b.style.width=ms/ROUNDS[s.r].ask*100+"%";
+  const b=$("tb");if(b)b.style.width=ms/askMs(s.r)*100+"%";
   if(t!==lastSec){lastSec=t;if(t<=3&&t>0&&!myAns())FX.sound("tap")}
+  // كتب السعر وما ثبّته: نرسله عنه قبل يخلص الوقت بلحظة
+  if(s.r===2&&ms>0&&ms<900&&open(2)){const v=num(pi.value);if(v>=0){pi.blur();answer({k:"ans",v},v);return}}
   if(s.r===1){const i=$("im"),z=`scale(${zoomAt()})`;if(i&&i.style.transform!==z)i.style.transform=z}
 }
-function answer(m,v){const s=step(st);m.i=st.k;m.e=Math.round(ROUNDS[s.r].ask-left());mine={key:keyOf(st),v,m};ls.set("qk_mine",mine);FX.sound("tap");FX.buzz(15);render();send(m)}
+function answer(m,v){const s=step(st);m.i=st.k;m.e=Math.round(askMs(s.r)-left());mine={key:keyOf(st),v,m};ls.set("qk_mine",mine);FX.sound("tap");FX.buzz(15);render();send(m)}
 const open=r=>st&&!ended&&st.phase==="ask"&&step(st).r===r&&left()>0&&!myAns();
 body.addEventListener("click",e=>{const b=e.target.closest("[data-o]");if(b&&open(0))answer({k:"ans",v:+b.dataset.o},+b.dataset.o)});
 gf.addEventListener("submit",e=>{e.preventDefault();const t=gi.value.trim();gi.focus();if(!t||!open(1))return;

@@ -59,7 +59,8 @@
   /* ---------- العدّاد الدقيق (سيرفرنا، reports/worker.js) ----------
      كل بحث له رقم، وكل تحدي له رقم (sid-mn) يعرفه الجوالين. الاثنين يبلّغون، والسيرفر يحسب كل رقم مرة وحدة.
      البلاغ ينحفظ بالجوال وينعاد لين يستلمه السيرفر، فقطع النت أو تحديث الصفحة ما يضيّعه ولا يكرره.
-     search بدأ يدوّر | found لقى خصم | pair تقابلوا | start بدأت أول لعبة | done كمّلوا | quit انسحاب أو انقطاع بعد البداية
+     search أنشأ غرفة أو ضغط على غرفة | found لقى خصم | pair تقابلوا | start بدأت أول لعبة | done كمّلوا | quit انسحاب أو انقطاع بعد البداية
+     room غرفة جديدة ورقمها sid | close صاحبها ألغاها قبل يدخل أحد | tap ضغط على غرفة | miss ما قدر يدخلها | r1 r2 r3 الجولة اللي وصلوها | gone انتهى بانقطاع مو انسحاب
      متصفحات التجربة (webdriver) ما تنعد، ولو قابلت لاعب حقيقي تعلّم التحدي test عشان ما ينحسب */
   const LIVE=location.hostname==="playestraha.com",BOT=!!navigator.webdriver;
   let qBusy=false;
@@ -81,6 +82,11 @@
   // البحث = أنشأ غرفة أو ضغط على غرفة، وله رقم جديد. لو الغرفة طلعت مليانة، المحاولة الجاية تكمّل نفس البحث
   function search(again){let s=ls.get("du_srch");if(!again||!s){s={id:uid()};ls.set("du_srch",s)}cnt(s.id,"search");
     try{sessionStorage.setItem("mm_searching",seg)}catch(x){}if(!again)stat("بحث عن لاعبين")}
+  // ما قدر يدخل الغرفة: اكتملت أو طلع صاحبها
+  function miss(){const q=ls.get("du_srch");if(q)cnt(q.id,"miss");call("full")}
+  const waiting=()=>isHost&&H&&H.phase==="wait"&&H.players.length<2;
+  // صفحة اللعبة تعلّمنا بكل جولة تبدأ (0 و1 و2)
+  function round(r){const s=st;if(s&&s.mn&&s.on&&inIt()&&opp()&&s.phase==="game")cnt(s.sid+"-"+s.mn,"r"+(r+1))}
   function count(){
     const s=st;if(!s||!s.mn||!inIt()||!opp())return;const id=s.sid+"-"+s.mn;
     if(BOT)return cnt(id,"test");
@@ -111,7 +117,7 @@
   function onMsg(sub,m){
     if(sub==="hb"){if(m&&m.p===me.pid)echoAt=Date.now();if(m&&opp()&&m.p===opp().pid){oppAt=Date.now();if(isHost&&H&&H.phase==="final")pubState()}return}
     if(sub==="chat")return m&&window.Chat&&HUB&&Chat.recv(m);
-    if(sub==="full")return!isHost&&m&&m.p===me.pid&&!inIt()?call("full"):undefined;
+    if(sub==="full")return!isHost&&m&&m.p===me.pid&&!inIt()?miss():undefined;
     if(sub==="act"){if(isHost&&m&&typeof m.pid==="string")hostAct(m);return}
     if(sub!=="state"||isHost)return;
     if(!m){if(live())return hostGone();return}
@@ -189,7 +195,7 @@
     if(now-lastTick>4000||cut(now)){if(!cutAt)cutAt=now;oppAt=now}else cutAt=0;lastTick=now;
     if(!code||leaving)return;
     if(st&&opp()&&now-lastBeat>4000&&!dead){lastBeat=now;pub("hb",{p:me.pid})}
-    if(live()&&now-oppAt>T_GONE){if(isHost)drop(opp().pid);else hostGone();return}
+    if(live()&&now-oppAt>T_GONE){if(begun(st)&&st.on)cnt(st.sid+"-"+st.mn,"gone",{n:st.log.length});if(isHost)drop(opp().pid);else hostGone();return}
     if(isHost&&H)hostTick();
     warn();
   },500);
@@ -227,6 +233,7 @@
   }
   function forget(){ls.del("du_last");ls.del("du_host");ls.del("du_end");ss.del("du_ctx");GAMES.forEach(x=>{const l=ls.get(x.k+"_last");if(ctx&&l&&l.code===ctx.gc)dropGame(x.id)})}
   function leave(then){
+    if(waiting())cnt(H.sid,"close");
     // نقول له بالبداية إن الانسحاب انحسب خسارة
     if(live()&&begun(st))ss.set("du_quit",opp().name);
     if(isHost&&H){if(opp()&&live()){if(begun(H))stat("انتهى بانسحاب");H.left=me.pid;phase("final");commit()}else if(opp()&&!H.left&&!H.off){H.off=1;H.offBy=me.pid;commit()}
@@ -241,15 +248,15 @@
 
   const D=window.Duel={GAMES,me,byId,esc,NS,BROKERS,
     get state(){return st},get isHost(){return isHost},get code(){return code},opp,inIt,
-    on(o){Object.assign(cb,o)},search,send,pub,leave,openGame,finished,
+    on(o){Object.assign(cb,o)},search,round,send,pub,leave,openGame,finished,
     left:()=>st&&(isHost?H.endAt?Math.max(0,H.endAt-Date.now()):0:Math.max(0,(st.ms||0)-(performance.now()-rv))),
     setName(n){me.name=n;ls.set("du_me",me)},
     host(g){code=code5();isHost=true;dead=false;
       H={sid:uid(),seq:0,code,host:me.pid,phase:"wait",players:[{pid:me.pid,name:me.name}],g,game:null,gcode:null,log:[],pts:{},again:{},left:null,endAt:0,ms:0,t:Date.now()};
-      ls.del("du_end");connect();commit()},
-    join(c){code=c;isHost=false;H=null;st=null;dead=false;ls.del("du_end");connect();clearTimeout(joinT);joinT=setTimeout(()=>{if(!inIt()){D.drop();call("full")}},9000);call("change")},
+      ls.del("du_end");connect();commit();cnt(H.sid,"room",{g})},
+    join(c){code=c;isHost=false;const q=ls.get("du_srch");if(q)cnt(q.id,"tap");H=null;st=null;dead=false;ls.del("du_end");connect();clearTimeout(joinT);joinT=setTimeout(()=>{if(!inIt()){D.drop();miss()}},9000);call("change")},
     // نطلع بدون ما نعلم أحد (الغرفة مليانة أو راحت)
-    drop(){if(isHost&&H)pub("state",null,true);clearTimeout(joinT);disconnect();forget();code=null;isHost=false;H=null;st=null},
+    drop(){if(waiting())cnt(H.sid,"close");if(isHost&&H)pub("state",null,true);clearTimeout(joinT);disconnect();forget();code=null;isHost=false;H=null;st=null},
     resume(){const l=ls.get("du_last");if(!l||Date.now()-l.t>36e5)return false;
       if(l.host){const h=ls.get("du_host");if(!h||h.code!==l.code||!byId(h.g))return false;H=st=h;code=h.code;isHost=true;connect();rv=performance.now();setTimeout(follow,800);return true}
       code=l.code;const e=ls.get("du_end");if(e&&e.code===code){st=e;dead=true;rv=performance.now();connect();return true}
