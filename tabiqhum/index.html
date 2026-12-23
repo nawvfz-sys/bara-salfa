@@ -246,6 +246,8 @@ function fixH(){if(!H)return;H.mode=H.mode||"solo";H.nt=H.nt||2;H.teams=H.teams|
 const TEAMS=[{n:"الأحمر",c:"#ff4d6d"},{n:"الأزرق",c:"#4b7bff"},{n:"الأصفر",c:"#f2b705"},{n:"البنفسجي",c:"#7b5cff"}];
 function smallTeam(){const c=Array(H.nt).fill(0);H.players.forEach(x=>{const t=H.teams[x.pid];if(t>=0&&t<H.nt)c[t]++});return c.indexOf(Math.min(...c))}
 function shuffleTeams(){const ps=H.players.map(x=>x.pid);for(let i=ps.length-1;i>0;i--){const j=rnd(i+1);[ps[i],ps[j]]=[ps[j],ps[i]]}const o=rnd(H.nt);ps.forEach((p,i)=>H.teams[p]=(i+o)%H.nt)}
+// أقل عدد: 3 في الفردي، ولاعبين اثنين لكل فريق في الفرق
+const minP=s=>s.mode==="teams"?s.nt*2:3;
 const teamsOk=s=>{if(s.mode!=="teams")return true;const c=Array(s.nt).fill(0);s.players.forEach(x=>c[s.teams[x.pid]]++);return c.every(n=>n>=2)};
 function commit(){window.Party&&Party.fix(H,"tabiqhum");L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;
   H.seq++;H.now=Date.now();st=H;pub("state",H,true);
@@ -479,10 +481,10 @@ ${s.mode==="teams"?`<label>عدد الفرق</label><div class="seg">${[2,3,4].m
 <label>عدد الأسئلة</label><div class="seg">${[5,8,10,15].map(n=>b("total",n,ar(n))).join("")}</div>
 <label>وقت الجواب</label><div class="seg">${b("dur",30,"30 ث")}${b("dur",45,"45 ث")}${b("dur",60,"دقيقة")}${b("dur",0,"بدون")}</div>`}
 
-function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,ok=s.players.length>=3,tok=teamsOk(s);return`${header()}
+function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,ok=s.players.length>=minP(s),tok=teamsOk(s);return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
 <div class="card"><h2>الإعدادات</h2>${settings()}
-${!ok?`<p class="err">تحتاجون 3 لاعبين على الأقل</p>`:!tok?`<p class="err">كل فريق لازم يكون فيه لاعبين على الأقل</p>`:""}<button class="go" id="bStart" ${ok&&tok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
+${!ok?`<p class="err">تحتاجون ${ar(minP(s))} لاعبين على الأقل${isTeams()?"، اثنين بكل فريق":""}</p>`:!tok?`<p class="err">كل فريق لازم يكون فيه لاعبين اثنين على الأقل</p>`:""}<button class="go" id="bStart" ${ok&&tok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
 :`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div>${isTeams()?`<p>أنت في <b style="color:${TEAMS[tOf(me.pid)].c}">${tName(tOf(me.pid))}</b></p>`:""}<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 <div class="top"><h2>اللعيبة (${ar(s.players.length)})</h2>${isHost&&isTeams()?`<button class="x" id="bShuf">🔀 وزّع الفرق</button>`:""}</div>${isHost&&isTeams()?`<p class="mute" style="margin:0">اضغط على اسم الفريق عشان تنقل اللاعب.</p>`:""}${playersCard()}${hostEnd()}`}
 
@@ -597,7 +599,7 @@ app.addEventListener("click",e=>{
   if(d.cfg){const k=d.cfg,v=isNaN(+d.v)?d.v:+d.v;if(H[k]===v)return;H[k]=v;if(k==="nt"||k==="mode"&&v==="teams")shuffleTeams();return commit()}
   if(d.team){H.teams[d.team]=((H.teams[d.team]||0)+1)%H.nt;return commit()}
   if(id==="bShuf"){shuffleTeams();window.FX&&FX.sound("good");return commit()}
-  if(id==="bStart"){if(H.players.length<3||!teamsOk(H))return;return startGame()}
+  if(id==="bStart"){if(H.players.length<minP(H)||!teamsOk(H))return;return startGame()}
   if(id==="bForce"&&H.phase==="answer"){toJudge();return commit()}
   if(id==="bSwap"&&H.phase==="answer"){H.q=pickQ();resetRound();H.note={id:uid(),t:"🔄 المضيف غيّر السؤال لأنه مكرر"};L.ansSent[H.round]=null;L.edit={};delete L.draft[H.round];L.q=H.q;toast(H.note.t);return commit()}
   if(d.det!=null&&H.phase==="judge"){detach(d.det);L.sel=-1;return commit()}
