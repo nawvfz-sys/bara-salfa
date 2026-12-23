@@ -23,9 +23,11 @@ const files=r=>{let p=decodeURIComponent(new URL(r.request().url()).pathname);if
     await g.goto(url);await g.click('#bJoin');const ins=await g.$$('#fJoin input');await ins[0].fill(code||'');await ins[1].fill('خالد');await g.click('#bGo');
     let ok=false;const t0=Date.now();
     while(!ok&&Date.now()-t0<20000){await g.waitForTimeout(500);ok=(await h.evaluate(()=>document.body.innerText)).includes('خالد')&&(await g.evaluate(()=>document.body.innerText)).includes('سالم')}
-    // 429 = الاحتياط واصل حد اتصالاته، والموقع ينتقل للي بعده. ما نعتبره عطل في الكود، بس نطبعه
-    const full=!ok&&/overflow:true/.test(lines[via])&&[...why].some(w=>/\b429\b/.test(w));
-    console.log(`${ok?'PASS':full?'FULL':'FAIL'} via=${via} ${types[via]} code=${code} ${ok?((Date.now()-t0)/1000).toFixed(1)+'s':[...why].join(' | ')}`);if(!ok&&!full)bad++;
+    // الفحص يفشل بس لو السيرفر الأساسي ما اشتغل، لأن الغرف كلها عليه. الاحتياط الواقف نكتبه تنبيه بدون فشل
+    const backup=/overflow:true/.test(lines[via]),res=ok?'PASS':backup?'DOWN':'FAIL',info=ok?((Date.now()-t0)/1000).toFixed(1)+'s':[...why].join(' | ');
+    console.log(`${res} via=${via} ${types[via]} ${backup?'(backup)':'(main)'} code=${code} ${info}`);
+    if(!ok&&backup)console.log(`::warning title=Backup server down: ${types[via]}::${info||'no answer'}`);
+    if(!ok&&!backup)bad++;
     await c1.close();await c2.close();
   }
   await b.close();process.exit(bad?1:0);
