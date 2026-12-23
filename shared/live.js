@@ -57,7 +57,7 @@
     if(!s.players.some(x=>x.pid===me))return;
     if(s.host===me&&s.hand===me){handAt=handAt||now;if(!O.hand.secret||hs&&hs.sid===s.sid&&hs.n>=s.seq||now-handAt>3000)take(true);return}
     const pt=window.Party&&Party.code&&Party.state?Party.state.host:null,gone=byeAt?now-byeAt:now-hostSeen;
-    const lim=(byeAt?T.bye:s.phase==="lobby"?T.lobby:T.game)+(pt?T.step+2000:0);if(gone<lim)return;
+    const lim=(byeAt?T.bye:s.phase==="lobby"?T.lobby:T.game)+(pt?T.step+6000:0);if(gone<lim)return;
     // داخل الجَمعة مضيف الجَمعة أولى، واللي مقطوع نته آخر واحد
     const c=s.players.map(x=>x.pid).filter(p=>p!==s.host).sort((a,b)=>(b===pt)-(a===pt)||(s.off||[]).includes(a)-(s.off||[]).includes(b));
     if(gone>=lim+c.indexOf(me)*T.step&&c.includes(me))take(false)}
@@ -114,9 +114,9 @@
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&act()){const n=Date.now();for(const p in beats)beats[p]=n;if(hostSeen)hostSeen=n;setTimeout(()=>act()&&beat(),1500)}});
   /* زر «سلّم الغرفة لغيرك» عند المضيف، ينضاف لحاله فوق زر إنهاء الغرفة */
   function outBtn(){
-    const e=document.getElementById("bEnd");if(!e||!O||!O.hand||!O.isHost()||!act()||document.querySelector("[data-lv-out]"))return;
+    const e=document.getElementById("bEnd")||document.getElementById("bStop"),a=document.getElementById("app");if(!O||!O.hand||!O.isHost()||!act()||document.querySelector("[data-lv-out]"))return;
     const H=O.H();if(!H||H.players.length<2)return;
-    const b=document.createElement("button");b.type="button";b.className=e.className;b.style.cssText=e.style.cssText;b.dataset.lvOut="1";b.textContent="👑 سلّم الغرفة لغيرك";e.parentNode.insertBefore(b,e)}
+    const b=document.createElement("button");b.type="button";b.className=e?e.className:"wide link";if(e)b.style.cssText=e.style.cssText;b.dataset.lvOut="1";b.textContent="👑 سلّم الغرفة لغيرك";e?e.parentNode.insertBefore(b,e):(a.querySelector("main")||a).append(b)}
   let dlg=null;
   function ask(){
     if(dlg||!O||!O.isHost())return;const H=O.H(),me=O.me(),ps=H.players.filter(x=>x.pid!==me&&!(H.off||[]).includes(x.pid));let pick=null;

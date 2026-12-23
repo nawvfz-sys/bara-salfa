@@ -136,14 +136,14 @@ const me=ls.get("lg_me",null)||{pid:uid(),name:""};ls.set("lg_me",me);
 let view="home",code=null,isHost=false,H=null,st=null,priv=null;
 const L={seen:{},readySent:{},nightSent:{},voteSent:{},revSent:{},sel:{},err:"",joinT:null,off:0};
 // جوال واحد: الجوال يدور على اللعيبة، وO.cur هو اللي ماسك الجوال الحين
-const REAL=me.pid,O={cur:null};
+let REAL=me.pid,O={cur:null};
 
 // ===== الشبكة =====
 let clients=[];
 const netUp=()=>clients.some(c=>c.connected);
 function connect(){
   disconnect();
-  const subs=(isHost?["/act"]:["/state","/p_"+me.pid]).concat("/lv").map(x=>NS+code+x);
+  const subs=["/act","/state","/p_"+me.pid,"/lv","/hs"].map(x=>NS+code+x);
   for(const url of BROKERS){
     let c;try{c=mqtt.connect(url,{clientId:"lg_"+uid(),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30})}catch(e){continue}
     c.on("connect",()=>{c.subscribe(subs,{qos:1});onNet()});
@@ -725,7 +725,7 @@ app.addEventListener("click",e=>{
 const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("lg"):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
-else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("lg_me",me);if(PT.host){const hs=ls.get("lg_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
+else if(PT){REAL=me.pid=PT.pid;me.name=PT.name;ls.set("lg_me",me);if(PT.host){const hs=ls.get("lg_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
 else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h);else go("join")}
 else{const last=ls.get("lg_last",null),hs=ls.get("lg_host",null);
   if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}

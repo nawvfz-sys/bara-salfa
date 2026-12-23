@@ -107,7 +107,7 @@
   /* ---------- نقل الجَمعة: لو طلع المضيف أو اختفى، غيره يمسكها ----------
      المضيف ينبض كل ١٠ ثواني (hb)، ولو اختفى ياخذها أول واحد بالقائمة. وgive يسلّمها بنفسه */
   const HT=Object.assign({beat:10000,gone:30000,bye:20000,step:5000},window.PARTY_T||{});
-  let hbAt=0,byeAt=0,lastT=Date.now(),rp;
+  let hbAt=0,byeAt=0,lastT=Date.now(),rp,out=false;
   function take(){
     H=JSON.parse(JSON.stringify(st));H.host=me.pid;H.hostName=me.name;H.hand="";H.seq+=1000;isHost=true;hbAt=Date.now();byeAt=0;
     if(H.phase==="starting")H.phase=H.gcode&&PAGE===H.game?"game":"lobby";
@@ -117,7 +117,7 @@
     const x=isHost&&H&&H.players.find(p=>p.pid===pid);if(!x||pid===me.pid)return false;
     if(leave)H.players=H.players.filter(p=>p.pid!==me.pid);H.host=pid;H.hostName=x.name;H.hand=pid;commit();
     isHost=false;st=JSON.parse(JSON.stringify(H));H=null;ls.del("pt_host");hbAt=Date.now();byeAt=0;
-    if(leave){ls.del("pt_last");leaving=true;const u=base+"party/";setTimeout(()=>{disconnect();location.replace(u)},900)}
+    if(leave){ls.del("pt_last");leaving=out=true;const u=base+"party/";setTimeout(()=>{disconnect();location.replace(u)},900)}
     else{ls.set("pt_last",{code,host:false});if(PAGE!=="lobby")bar();emit()}
     return true}
   const heir=()=>{const p=H&&H.players.find(x=>x.pid!==me.pid);return p?p.pid:null};
@@ -148,11 +148,12 @@
   const netUp=()=>clients.some(c=>c.connected);
   let onT,folT;
   function onNet(){clearTimeout(onT);onT=setTimeout(()=>{if(isHost&&H)pub("state",H,true);else hello()},150)}
-  function hello(){if(code&&!isHost)pub("act",{k:"hello",pid:me.pid,name:me.name})}
+  function hello(){if(code&&!isHost&&!leaving)pub("act",{k:"hello",pid:me.pid,name:me.name})}
   // لو ما لقينا اسمنا بالقائمة نسلم مرة ثانية
   setInterval(()=>{if(code&&!isHost&&netUp()&&(!st||!st.players.some(p=>p.pid===me.pid)))hello()},4000);
 
   function onMsg(sub,m){
+    if(out)return;
     if(sub==="hb"){if(m&&st&&!isHost&&m.h===st.host){if(m.bye)byeAt=Date.now();else{hbAt=Date.now();byeAt=0}}return}
     if(sub==="state"){
       if(isHost){
