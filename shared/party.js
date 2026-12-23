@@ -1,0 +1,367 @@
+/* الجَمعة: كود واحد للسهرة كلها.
+   المضيف يسوي جَمعة، والشلة يدخلون بكودها مرة وحدة. المضيف يختار لعبة، والكل ينتقل لها مع بعض
+   بدون كود جديد، ولما يضغط «رجوع للجَمعة» يرجع الكل لصفحة الجَمعة ويختار اللعبة اللي بعدها.
+
+   ينضاف بعد rooms/client.js. صفحة الجَمعة (party/) تستخدمه كامل، وصفحات الألعاب تستخدمه بس لما يكون
+   فيها ?party=<كود الجَمعة>&pg=<كود غرفة اللعبة>. في هالحالة اللعبة تسأل Party.game("bs") وقت البداية:
+     null  ما فيه جَمعة، اللعبة تشتغل عادي
+     {host,code,name}  المضيف يسوي غرفة بهالكود، والباقي يدخلونها بنفس الاسم
+
+   الرسائل (party/v1/<كود>/...):
+     state (محفوظة، من المضيف) {sid,seq,code,host,hostName,phase:"lobby"|"game",game,gcode,gen,players:[{pid,name}],played:[]}
+     act   (من اللاعبين)       {k:"hello",pid,name} | {k:"leave",pid}
+
+   النتيجة التراكمية (اختيارية): المضيف يقسم الشلة فريقين ويثبتهم، وبعدها الفرق ما تتغير.
+     state.league={on,locked,tn:[اسم,اسم],teams:{pid:0|1},p:{pid:نقاط},t:[نقاط,نقاط],names:{pid:اسم},log:[],counted:[]}
+   كل لعبة تعطي نقاط حسب الترتيب، عشان لعبة نقاطها بالمية ما تغطي على لعبة نقاطها ثلاث:
+     المافيا وليلة الغدر ما تنعرض وقت النتيجة التراكمية: الفوز فيها لجهة كاملة بأدوار سرية، مو نقاط لكل لاعب
+     الألعاب الفردية: الأول +5، الثاني +3، الثالث +2، وكل من سجّل شي +1 (المتعادلين ياخذون نفس النقاط)
+     ألعاب الفرق: الفريق الفايز +3 والتعادل +1 للكل، وأحسن لاعب بالفريق (لو اللعبة تحسب للأفراد) +1 للوحة الأفراد */
+(function(){
+  const NS="party/v1/";
+  const Q=new URLSearchParams(location.search);
+  const BROKERS=Q.get("pbroker")?Q.get("pbroker").split(","):Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+  const GAMES=[
+    {id:"bara",i:"🕵️",n:"الدخيل",d:"الكل يعرف السالفة إلا واحد",min:3,k:"bs",c:"#ffc93c",t:"#1d1a16"},
+    {id:"top10",i:"🔟",n:"توب 10",d:"خمّنوا القائمة",min:2,k:"t10",c:"#24c2a8",t:"#14201e"},
+    {id:"mafia",nopts:1,i:"🎩",n:"المافيا",d:"مين القاتل؟",min:5,k:"mf",c:"#1d1724",t:"#f6efe4"},
+    {id:"qool",i:"🤐",n:"قول بس لا تقول",d:"وصّف بدون الكلمات الممنوعة",min:4,k:"qb",c:"#7b5cff",t:"#fff"},
+    {id:"wala",i:"🎭",n:"مثّلها",d:"مثّل وفريقك يخمّن",min:4,k:"wk",c:"#ff8a3d",t:"#2a1608"},
+    {id:"jaras",i:"🔔",n:"الجرس",d:"أسرع واحد يضرب الجرس",min:2,k:"jr",c:"#4b7bff",t:"#fff"},
+    {id:"tabiqhum",i:"🤝",n:"طابقهم",d:"جاوب مثلهم",min:3,k:"mw",c:"#5fd068",t:"#10231a"},
+    {id:"ghadr",nopts:1,i:"🌙",n:"ليلة الغدر",d:"اكشفوا الخونة",min:5,k:"lg",c:"#7a1f3d",t:"#fff3e6"},
+    {id:"sitmiya",i:"❓",n:"سؤال وجواب",d:"لوحة أسئلة بالدور",min:4,k:"b6",c:"#6cc9f2",t:"#0d2433"},
+    {id:"talmiha",i:"💡",n:"كود نيمز",d:"لمّح لفريقك بكلمة",min:4,k:"sh",c:"#f2c14e",t:"#2a1d05"},
+    {id:"saar",i:"🏷️",n:"خمّن السعر",d:"الأقرب للسعر يكسب",min:2,k:"pr",c:"#0f4d38",t:"#fff"},
+    {id:"laffiq",i:"🤥",n:"لفّقها",d:"لفّق جواب واخدعهم",min:3,k:"lf",c:"#d6225f",t:"#fff"},
+    {id:"sabbaq",i:"⚡",n:"السبّاق",d:"الأسرع ياخذ أكثر",min:2,k:"sq",c:"#a3e635",t:"#1a2407"},
+    {id:"kilma",i:"📝",n:"كلمة وحدة",d:"لمّح بكلمة محد كتبها",min:3,k:"kw",c:"#f4a261",t:"#2b1a06"},
+    {id:"darb",i:"🐝",n:"خلية الحروف",d:"وصّلوا دربكم حرف حرف",min:2,k:"db",c:"#4338ca",t:"#fff"},
+  ];
+  const byId=id=>GAMES.find(g=>g.id===id);
+  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb"];
+  const SOLO_PTS=[5,3,2];
+
+  /* نتيجة اللعبة من حالة مضيفها: {kind:"solo",s:{pid:نقاط}} أو {kind:"team",t:[أ,ب],star:{pid:نقاط}} */
+  function resultOf(id,G){
+    if(!G||!G.players)return null;
+    const obj=o=>{const r={};for(const k in o||{})if(typeof o[k]==="number")r[k]=o[k];return r};
+    switch(id){
+      case"bara":case"tabiqhum":case"saar":case"laffiq":case"sabbaq":case"kilma":return{kind:"solo",s:obj(G.scores)};
+            case"qool":case"wala":return{kind:"team",t:[+(G.scores||[])[0]||0,+(G.scores||[])[1]||0]};
+      case"talmiha":return{kind:"team",t:[+(G.wins||[])[0]||0,+(G.wins||[])[1]||0]};
+      case"sitmiya":return{kind:"team",t:[+(G.scores||{})[0]||0,+(G.scores||{})[1]||0]};
+      case"jaras":return{kind:"team",t:[+(G.scores||{})[0]||0,+(G.scores||{})[1]||0],star:obj(G.ps)};
+      case"darb":return{kind:"team",t:[+(G.wins||[])[0]||0,+(G.wins||[])[1]||0],star:obj(G.ps)};
+      case"top10":return G.set&&G.set.teams?{kind:"team",t:[+(G.scores||{}).t0||0,+(G.scores||{}).t1||0],star:obj(G.ps)}:{kind:"solo",s:obj(G.scores)};
+    }
+    return null;
+  }
+  // نحوّل النتيجة لنقاط الجَمعة. يرجع null لو ما أحد سجّل شي
+  function awardsOf(r){
+    if(!r)return null;
+    if(r.kind==="solo"){
+      const rows=Object.entries(r.s).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);if(!rows.length)return null;
+      const p={};let rank=0;rows.forEach(([pid,v],i)=>{if(i&&v<rows[i-1][1])rank=i;p[pid]=rank<3?SOLO_PTS[rank]:1});
+      return{p,t:[0,0]};
+    }
+    const [a,b]=r.t;if(!a&&!b)return null;
+    const t=a===b?[1,1]:a>b?[3,0]:[0,3],p={};
+    const st=Object.entries(r.star||{}).filter(([,v])=>v>0).sort((x,y)=>y[1]-x[1]);
+    if(st.length&&!(st[1]&&st[1][1]===st[0][1]))p[st[0][0]]=1;
+    return{p,t};
+  }
+  // هل اللعبة وصلت لنهايتها؟ لو رجعوا للجَمعة قبلها نسأل المضيف يحسبها أو لا
+  function finOf(id,G){
+    const ph=G.phase;
+    switch(id){
+      case"bara":return ph==="lobby"||ph==="reveal";
+      case"tabiqhum":case"saar":case"laffiq":case"sabbaq":case"kilma":case"darb":return ph==="lobby"||ph==="done";
+      case"talmiha":return ph!=="play";
+      case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
+      case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}
+      case"qool":case"wala":{const s=G.scores||[0,0],t=G.set&&G.set.target;return ph!=="play"&&!(G.turn%2)&&(!t||Math.max(s[0],s[1])>=t&&s[0]!==s[1])}
+    }
+    return true;
+  }
+  const rnd=n=>{const c=window.crypto;if(!c||!c.getRandomValues)return Math.floor(Math.random()*n);const a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;do c.getRandomValues(a);while(a[0]>=lim);return a[0]%n};
+  const uid=()=>Array.from({length:10},()=>"abcdefghijkmnpqrstuvwxyz23456789"[rnd(32)]).join("");
+  const ls={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+  const code5=()=>String(10000+rnd(90000));
+
+  // هوية اللاعب في الجَمعة. الاسم ناخذه من أي لعبة لعبها قبل لو ما كتبه هنا
+  const me=ls.get("pt_me",null)||{pid:uid(),name:""};
+  if(!me.name)for(const g of GAMES){const o=ls.get(g.k+"_me",null);if(o&&o.name){me.name=o.name;break}}
+  ls.set("pt_me",me);
+
+  // وين احنا؟ "lobby" لصفحة الجَمعة، أو اسم مجلد اللعبة
+  const seg=location.pathname.replace(/\/index\.html$/,"/").split("/").filter(Boolean);
+  const PAGE=window.PARTY_LOBBY?"lobby":(seg[seg.length-1]||"");
+  const base=window.PARTY_LOBBY?"../":"../";
+  const curG=Q.get("pg")||"";
+  let gamePrefix=null;
+
+  let code=null,isHost=false,H=null,st=null,clients=[],subs=[],leaving=false;
+  const emit=()=>subs.forEach(f=>{try{f(st)}catch(e){}});
+
+  /* ---------- نقل الجَمعة: لو طلع المضيف أو اختفى، غيره يمسكها ----------
+     المضيف ينبض كل ١٠ ثواني (hb)، ولو اختفى ياخذها أول واحد بالقائمة. وgive يسلّمها بنفسه */
+  const HT=Object.assign({beat:10000,gone:30000,bye:20000,step:5000},window.PARTY_T||{});
+  let hbAt=0,byeAt=0,lastT=Date.now(),rp,out=false;
+  function take(){
+    H=JSON.parse(JSON.stringify(st));H.host=me.pid;H.hostName=me.name;H.hand="";H.seq+=1000;isHost=true;hbAt=Date.now();byeAt=0;
+    if(H.phase==="starting")H.phase=H.gcode&&PAGE===H.game?"game":"lobby";
+    commit();if(PAGE!=="lobby")bar();window.FX&&FX.track&&FX.track("الجَمعة · انتقل المضيف")}
+  function demote(){isHost=false;H=null;st=null;ls.del("pt_host");ls.del("pt_seen");ls.set("pt_last",{code,host:false});hbAt=Date.now();byeAt=0;if(PAGE!=="lobby")bar()}
+  function give(pid,leave){
+    const x=isHost&&H&&H.players.find(p=>p.pid===pid);if(!x||pid===me.pid)return false;
+    if(leave)H.players=H.players.filter(p=>p.pid!==me.pid);H.host=pid;H.hostName=x.name;H.hand=pid;commit();
+    isHost=false;st=JSON.parse(JSON.stringify(H));H=null;ls.del("pt_host");hbAt=Date.now();byeAt=0;
+    if(leave){ls.del("pt_last");leaving=out=true;const u=base+"party/";setTimeout(()=>{disconnect();location.replace(u)},900)}
+    else{ls.set("pt_last",{code,host:false});if(PAGE!=="lobby")bar();emit()}
+    return true}
+  const heir=()=>{const p=H&&H.players.find(x=>x.pid!==me.pid);return p?p.pid:null};
+  setInterval(()=>{
+    const now=Date.now(),slept=now-lastT>6000;lastT=now;if(!code||leaving)return;
+    if(isHost){if(H&&now-hbAt>=HT.beat){hbAt=now;pub("hb",{h:me.pid})}return}
+    if(!st||st.phase==="ended"||!st.players.some(p=>p.pid===me.pid))return;
+    if(slept||!hbAt||!netUp()){hbAt=now;if(byeAt)byeAt=now;return}
+    if(st.host===me.pid&&st.hand===me.pid)return take();
+    const gone=byeAt?now-byeAt:now-hbAt,lim=byeAt?HT.bye:HT.gone;if(gone<lim)return;
+    const i=st.players.map(p=>p.pid).filter(p=>p!==st.host).indexOf(me.pid);if(i>=0&&gone>=lim+i*HT.step)take();
+  },1000);
+  addEventListener("pagehide",()=>{if(isHost&&H)pub("hb",{h:me.pid,bye:1})});
+
+  /* ---------- الشبكة ---------- */
+  function connect(){
+    disconnect();
+    for(const url of BROKERS){
+      let c;try{c=mqtt.connect(url,{clientId:"pt_"+uid(),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30})}catch(e){continue}
+      c.on("connect",()=>{c.subscribe(NS+code+"/+",{qos:1});onNet()});
+      c.on("message",(t,p)=>{let m;try{m=JSON.parse(p.toString()||"null")}catch(e){return}onMsg(t.slice((NS+code+"/").length),m)});
+      c.on("error",()=>{});
+      clients.push(c);
+    }
+  }
+  function disconnect(){clients.forEach(c=>{try{c.end(true)}catch(e){}});clients=[]}
+  function pub(sub,obj,retain){const p=obj==null?"":JSON.stringify(obj);clients.forEach(c=>{if(c.connected)c.publish(NS+code+"/"+sub,p,{qos:1,retain:!!retain})})}
+  const netUp=()=>clients.some(c=>c.connected);
+  let onT,folT;
+  function onNet(){clearTimeout(onT);onT=setTimeout(()=>{if(isHost&&H)pub("state",H,true);else hello()},150)}
+  function hello(){if(code&&!isHost&&!leaving)pub("act",{k:"hello",pid:me.pid,name:me.name})}
+  // لو ما لقينا اسمنا بالقائمة نسلم مرة ثانية
+  setInterval(()=>{if(code&&!isHost&&netUp()&&(!st||!st.players.some(p=>p.pid===me.pid)))hello()},4000);
+
+  function onMsg(sub,m){
+    if(out)return;
+    if(sub==="hb"){if(m&&st&&!isHost&&m.h===st.host){if(m.bye)byeAt=Date.now();else{hbAt=Date.now();byeAt=0}}return}
+    if(sub==="state"){
+      if(isHost){
+        // مضيف قديم رجع، أو مضيف جديد مسكها وأنا غايب
+        if(!m||!H||m.sid!==H.sid||m.host===me.pid)return;
+        if(m.seq>H.seq||m.seq===H.seq&&m.host<me.pid)demote();else{clearTimeout(rp);rp=setTimeout(()=>isHost&&H&&commit(),400);return}}
+      if(!m){if(st){st=Object.assign({},st,{phase:"ended"});emit();follow(st)}return}
+      if(!m||typeof m.seq!=="number")return;
+      // كل سيرفر يحفظ آخر حالة وصلته، فممكن يجينا من سيرفر حالة قديمة. نتذكر أعلى رقم شفناه (حتى بعد تحميل صفحة جديدة) ونرمي الأقدم
+      const sn=ls.get("pt_seen",null);
+      if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
+      if(!st&&sn&&sn.code===code&&sn.sid===m.sid&&m.seq<sn.seq)return;
+      if(!st||m.host!==st.host){hbAt=Date.now();byeAt=0}
+      st=m;ls.set("pt_seen",{code,sid:m.sid,seq:m.seq,name:((m.players||[]).find(x=>x.pid===me.pid)||{}).name});ls.set("pt_last",{code,host:false});emit();
+      // ننتظر شوي قبل ننتقل، عشان لو فيه حالة أحدث جاية من سيرفر ثاني ناخذها هي
+      clearTimeout(folT);folT=setTimeout(()=>follow(st),600);
+    }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }
+
+  /* ---------- المضيف ---------- */
+  function commit(){H.seq++;st=H;pub("state",H,true);ls.set("pt_host",H);ls.set("pt_last",{code,host:true});emit()}
+  function hostAct(a){
+    if(!H)return;const p=a.pid;
+    if(a.k==="hello"){const name=(window.uniqName||((a,b,n)=>n))(H.players,p,String(a.name||"").trim().slice(0,18)||"لاعب");
+      const ex=H.players.find(x=>x.pid===p);
+      if(ex){if(ex.name===name)return pub("state",H,true);ex.name=name}
+      else{if(H.players.length>=30)return;H.players.push({pid:p,name})}
+      balance();return commit()}
+    if(a.k==="leave"){const n=H.players.length;H.players=H.players.filter(x=>x.pid!==p||p===H.host);if(H.players.length!==n)commit()}
+  }
+
+  // اللي ما له فريق ينحط في الفريق الأصغر
+  function balance(){const L=H&&H.league;if(!L||!L.on)return;const c=[0,0];
+    H.players.forEach(x=>{const t=L.teams[x.pid];if(t===0||t===1)c[t]++});
+    H.players.forEach(x=>{if(!(L.teams[x.pid]===0||L.teams[x.pid]===1)){const t=c[0]<=c[1]?0:1;L.teams[x.pid]=t;c[t]++}});
+    H.players.forEach(x=>L.names[x.pid]=x.name)}
+  // نضيف نتيجة آخر لعبة للوحة (مرة وحدة لكل غرفة)
+  const pending=()=>{const L=H&&H.league;if(!L||!L.on||!L.locked)return null;const res=ls.get("pt_res",null);
+    return res&&res.gcode===H.gcode&&!L.counted.includes(res.gcode)?res:null};
+  function applyPending(skip){
+    const L=H&&H.league,res=pending();if(!res)return;
+    L.counted=[...L.counted,res.gcode].slice(-50);const a=skip?null:awardsOf(res.r);if(!a)return;
+    for(const k in a.p)L.p[k]=(L.p[k]||0)+a.p[k];L.t=[L.t[0]+a.t[0],L.t[1]+a.t[1]];
+    L.log=[...L.log,{g:res.game,p:a.p,t:a.t}].slice(-30);
+  }
+
+  // اللعبة ما خلصت وفيها نقاط: نسأل المضيف قبل ما تنحسب بالنتيجة التراكمية
+  const undecided=()=>{const r=pending();return r&&r.fin===false&&awardsOf(r.r)?r:null};
+  let askEl=null;
+  function settle(then){
+    const r=undecided();if(!r){applyPending();return then()}
+    if(askEl)return;
+    const o=askEl=document.createElement("div");o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");
+    o.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(5,0,20,.78);display:grid;place-items:center;padding:16px;font-family:Tajawal,system-ui,sans-serif";
+    const b="display:block;width:100%;min-height:50px;margin:10px 0 0;padding:10px 14px;border-radius:14px;font:800 18px Tajawal,sans-serif;cursor:pointer;box-shadow:none;";
+    o.innerHTML=`<div style="width:100%;max-width:380px;box-sizing:border-box;background:#1d0f3f;color:#f7f2ff;border:2px solid #ff4fa3;border-radius:22px;padding:20px;text-align:center">
+<b style="font-size:23px;line-height:1.35;display:block">«${byId(r.game).n}» ما خلصت، نحسب نقاطها؟</b><p style="margin:6px 0 4px;font-size:16px;opacity:.85">نقاطها الحين بتدخل في نتيجة الجَمعة</p>
+<button type="button" data-a="yes" style="${b}border:0;background:#ff4fa3;color:#2a0015">احسبها</button><button type="button" data-a="no" style="${b}border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff">لا تحسبها</button><button type="button" data-a="back" style="${b}border:0;background:transparent;color:#ffd1e8;text-decoration:underline">كمّل اللعب</button></div>`;
+    o.addEventListener("click",e=>{const x=e.target.closest("[data-a]");if(!x)return;const a=x.dataset.a;o.remove();askEl=null;
+      if(a==="back"){if(PAGE==="lobby")Party.backToGame();return}
+      applyPending(a==="no");then()});
+    document.body.append(o);o.querySelector("button").focus();
+  }
+
+  /* ---------- التنقل ---------- */
+  // روابط التجربة (?broker و?pbroker) تنتقل مع اللاعب بين الصفحات
+  const keep=q=>{["broker","pbroker"].forEach(k=>{if(Q.get(k))q.set(k,Q.get(k))});return q};
+  const lobbyURL=()=>{const q=keep(new URLSearchParams()).toString();return base+"party/"+(q?"?"+q:"")+"#"+code};
+  function gameURL(s){const q=keep(new URLSearchParams());q.set("party",s.code);q.set("pg",s.gcode);return base+s.game+"/?"+q}
+  function cleanupGame(){if(gamePrefix){ls.del(gamePrefix+"_last");ls.del(gamePrefix+"_host")}}
+  function nav(u){if(leaving)return;leaving=true;cleanupGame();setTimeout(()=>location.replace(u),isHost?400:0)}
+  // آخر لعبة دخلها هالجوال (أو اختار يطلع منها). ما نسحبه تلقائياً إلا للعبة أجدد منها
+  const seenGen=()=>{const v=ls.get("pt_gen",null);return v&&v.code===code?v.gen:-1};
+  const setGen=g=>ls.set("pt_gen",{code,gen:g});
+  function follow(s){
+    if(!s||leaving)return;
+    if(s.phase==="game"&&byId(s.game)){
+      if(PAGE===s.game&&curG===s.gcode){setGen(s.gen);return}
+      // في صفحة الجَمعة: لو هو طالع من هاللعبة بنفسه نخليه، ونعرض له زر يرجع لها
+      if(PAGE==="lobby"&&s.gen<=seenGen())return;
+      setGen(s.gen);nav(gameURL(s))}
+    else if(s.phase==="starting"){if(PAGE!=="lobby"&&!(PAGE===s.game&&curG===s.gcode))nav(lobbyURL())}
+    else if(s.phase==="lobby"||s.phase==="final"){if(PAGE!=="lobby")nav(lobbyURL())}
+    else if(s.phase==="ended"){if(PAGE!=="lobby"){ls.del("pt_last");nav(base+"party/")}}
+  }
+
+  /* المضيف: اللعبة تنفتح عند الباقين بس لما تكون غرفته جاهزة ومتصلة، عشان ما يوصلون قبله ويطلع لهم «ما لقينا الغرفة» */
+  let gameUp=0;
+  function ready(gc){
+    const t0=Date.now();
+    const iv=setInterval(()=>{
+      if(!H||H.gcode!==gc||leaving){clearInterval(iv);return}
+      if(H.phase==="game"){clearInterval(iv);return}
+      const waited=Date.now()-t0;
+      if(netUp()&&(gameUp&&Date.now()-gameUp>1200||waited>8000)){H.phase="game";commit();clearInterval(iv)}
+    },400);
+  }
+
+  /* الجوال قفل أو طلعوا من المتصفح ورجعوا: نتأكد إن الاتصال شغال، ولو الصفحة رجعت من الكاش نحدثها */
+  addEventListener("pageshow",e=>{if(e.persisted&&code)location.reload()});
+  document.addEventListener("visibilitychange",()=>{
+    if(document.visibilityState!=="visible"||!code||leaving)return;
+    if(!netUp())connect();else onNet();
+    if(st&&!isHost)follow(st);
+  });
+
+  /* ---------- الواجهة العامة ---------- */
+  const Party=window.Party={
+    GAMES,me,
+    get code(){return code},get isHost(){return isHost},get state(){return st},get online(){return netUp()},
+    on(f){subs.push(f);return Party},
+    setName(n){me.name=String(n||"").trim().slice(0,18);ls.set("pt_me",me);if(isHost&&H){const x=H.players.find(p=>p.pid===me.pid);if(x){x.name=me.name;H.hostName=me.name;commit()}}else hello()},
+    create(){
+      code=code5();isHost=true;st=null;
+      H={sid:uid(),seq:0,code,host:me.pid,hostName:me.name,phase:"lobby",game:null,gcode:null,gen:0,players:[{pid:me.pid,name:me.name}],played:[]};
+      connect();commit();window.FX&&FX.track&&FX.track("الجَمعة · جَمعة جديدة");
+    },
+    join(c){code=String(c);isHost=false;st=null;H=null;connect();hello();window.FX&&FX.track&&FX.track("الجَمعة · لاعب دخل",c)},
+    // يرجع للجَمعة المحفوظة (بعد تحديث الصفحة أو الرجوع من لعبة). true لو رجع
+    resume(c){
+      const last=ls.get("pt_last",null),hs=ls.get("pt_host",null);
+      if(last&&last.host&&hs&&hs.host===me.pid&&(!c||hs.code===c)){H=hs;code=H.code;isHost=true;st=H;connect();emit();return true}
+      if(c||last&&!last.host){Party.join(c||last.code);return true}
+      return false;
+    },
+    pick(id){if(!isHost||!H||!byId(id))return;const L=H.league;if(L&&L.on&&(!L.locked||byId(id).nopts))return;settle(()=>{H.phase="starting";H.game=id;H.gcode=code5();H.gen++;H.played=[...(H.played||[]),id].slice(-30);commit();
+      window.FX&&FX.track&&FX.track("الجَمعة · "+byId(id).n);nav(gameURL(H))})},
+    toLobby(){if(!isHost||!H)return;settle(()=>{H.phase="lobby";H.game=null;H.gcode=null;commit();if(PAGE!=="lobby")nav(lobbyURL())})},
+    // للمضيف وهو في صفحة الجَمعة واللعبة شغالة
+    backToGame(){if(isHost&&H&&H.gcode&&byId(H.game))nav(gameURL(H))},
+    // للاعب: يطلع لصفحة الجَمعة بنفسه، وما نرجعه للعبة إلا لو بدأت وحدة جديدة
+    selfLobby(){if(st)setGen(st.gen);nav(lobbyURL())},
+    joinGame(){if(st&&(st.phase==="game")&&byId(st.game)){setGen(st.gen);nav(gameURL(st))}},
+    // يسلّم الجَمعة لغيره. leave: ويطلع. بدون اسم تروح لأول واحد
+    give(pid,leave){return give(pid||heir(),leave)},
+    kick(pid){if(!isHost||!H||pid===H.host)return;H.players=H.players.filter(x=>x.pid!==pid);commit()},
+    leave(){if(isHost&&H){pub("state",null,true);ls.del("pt_host")}else pub("act",{k:"leave",pid:me.pid});
+      ls.del("pt_last");setTimeout(disconnect,500);code=null;isHost=false;H=null;st=null;emit()},
+    /* ---------- النتيجة التراكمية ---------- */
+    leagueOn(on){if(!isHost||!H)return;const L=H.league;if(L&&L.locked)return;
+      if(!on){H.league=null;return commit()}
+      H.league={on:1,locked:0,tn:["الأحمر","الأزرق"],teams:{},p:{},t:[0,0],names:{},log:[],counted:[]};balance();commit()},
+    setTeam(pid,t){const L=H&&H.league;if(!isHost||!L||!(t===0||t===1))return;L.teams[pid]=t;commit()},
+    shuffleTeams(){const L=H&&H.league;if(!isHost||!L||L.locked)return;L.teams={};const ps=H.players.map(x=>x.pid);
+      for(let i=ps.length-1;i>0;i--){const j=rnd(i+1);[ps[i],ps[j]]=[ps[j],ps[i]]}ps.forEach((p,i)=>L.teams[p]=i%2);commit()},
+    teamName(t,n){const L=H&&H.league;if(!isHost||!L||L.locked)return;n=String(n||"").trim().slice(0,14);if(!n)return;L.tn[t]=n;commit()},
+    lockTeams(){const L=H&&H.league;if(!isHost||!L||L.locked)return;balance();const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
+      if(!c[0]||!c[1])return"لازم يكون في كل فريق لاعب واحد على الأقل";L.locked=1;commit();window.FX&&FX.track&&FX.track("الجَمعة · ثبتوا الفرق");return""},
+    final(on){if(!isHost||!H||!H.league)return;settle(()=>{H.phase=on?"final":"lobby";H.game=null;H.gcode=null;commit()})},
+    teamOf(pid){const L=st&&st.league;return L&&L.on?L.teams[pid]:undefined},
+    // تستدعيها اللعبة في كل commit عند المضيف: تثبت الفرق وتحفظ آخر نتيجة
+    fix(G,id){
+      try{
+        if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();const L=H.league;if(!L||!L.on||!L.locked)return;
+        const teamGame=TEAM_GAMES.includes(id)||id==="top10"&&G.set&&G.set.teams;
+        if(teamGame&&G.players){
+          if(G.set&&G.set.teams>2)G.set.teams=2;
+          G.players.forEach(x=>{if(x.team===-1&&(id==="top10"||id==="jaras"||id==="sitmiya"))return;const t=L.teams[x.pid];if(t===0||t===1)x.team=t});
+          if(id==="talmiha"&&G.cap)G.cap=G.cap.map((c,t)=>{const x=G.players.find(y=>y.pid===c);return x&&x.team===t?c:null});
+        }
+        ls.set("pt_res",{gcode:H.gcode,game:id,r:resultOf(id,G),fin:finOf(id,G)});
+      }catch(e){}
+    },
+    // تستدعيها اللعبة وقت البداية
+    game(prefix){
+      const pc=(Q.get("party")||"").replace(/\D/g,""),gc=(Q.get("pg")||"").replace(/\D/g,"");
+      if(pc.length!==5||gc.length!==5)return null;
+      gamePrefix=prefix||null;
+      Party.resume(pc);
+      bar();
+      // المضيف فتح صفحة لعبة قديمة: نوديه للي الجَمعة عليها الحين
+      if(isHost&&H){
+        if(H.gcode===gc&&(H.phase==="starting"||H.phase==="game"))ready(gc);else follow(H);
+      }
+      // الاسم من قائمة الجَمعة، عشان اللي صار «ريم 2» يبقى «ريم 2» في كل لعبة
+      const sn=ls.get("pt_seen",null),mine=((H||st||{}).players||[]).find(x=>x.pid===me.pid)||(sn&&sn.code===pc?sn:null);
+      return{host:isHost&&H&&H.gcode===gc,code:gc,name:mine&&mine.name||me.name||"لاعب",pid:me.pid};
+    },
+  };
+
+  /* ---------- شريط الجَمعة فوق صفحة اللعبة ---------- */
+  function bar(){
+    const css=document.createElement("style");
+    css.textContent=`.pt-bar{position:relative;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 16px 0;font:700 14px Tajawal,system-ui,sans-serif}
+.pt-bar .pt-tag{display:inline-flex;align-items:center;gap:6px;color:#f7f2ff;background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,79,163,.55);border-radius:999px;padding:3px 12px 3px 10px;box-shadow:0 4px 14px rgba(10,0,30,.35)}
+.pt-bar .pt-tag b{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:18px;letter-spacing:.08em;direction:ltr;color:#ffb3d9}
+.pt-bar button{font:800 14.5px Tajawal,sans-serif;min-height:38px;padding:4px 14px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff8cc6,#ff4fa3 45%,#e0206f);color:#fff;box-shadow:0 3px 0 #7a0f3d,0 6px 14px rgba(255,79,163,.3);cursor:pointer}
+.pt-bar button.sure{background:linear-gradient(180deg,#ffe07a,#ffcf4a 45%,#f59e0b);color:#3a2000;box-shadow:0 3px 0 #8a5200}
+.pt-bar .pt-solo{background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,255,255,.25);box-shadow:0 3px 0 #0c051e}
+.pt-bar .pt-team{display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:2px 12px;font-size:13.5px}`;
+    document.head.append(css);
+    document.querySelectorAll(".pt-bar").forEach(x=>x.remove()); // المضيف تغيّر: نرسم الشريط من جديد
+    const d=document.createElement("div");d.className="pt-bar";
+    const tag=`<span class="pt-tag">🎉 الجَمعة <b>${code}</b></span>`;
+    d.innerHTML=isHost?`${tag}<button type="button">↩ رجّع الكل للجَمعة</button>`:`${tag}<button type="button" class="pt-solo">↩ الجَمعة</button>`;
+    document.body.prepend(d);
+    // لو الفرق مثبتة من الجَمعة: نخفي أزرار تغيير الفريق ونوضح لكل واحد فريقه
+    const lk=document.createElement("style");document.head.append(lk);
+    const tm=document.createElement("span");tm.className="pt-team";d.firstChild.after(tm);
+    const upd=s=>{const L=s&&s.league,on=!!(L&&L.on&&L.locked);
+      lk.textContent=on?`[data-team],#bShuf{display:none!important}.card:has([data-team]):not(:has(li)){display:none!important}`:"";
+      const t=on?L.teams[me.pid]:undefined;tm.textContent=t===0||t===1?"فريقك: "+L.tn[t]:"";tm.style.cssText=t===0||t===1?"background:"+["#e2462f","#2f6fe2"][t]+";box-shadow:0 3px 0 "+["#8f1d16","#163b8c"][t]:"display:none"};
+    upd(st);subs.push(upd);
+    let b=d.querySelector("button");let sure=0,t;
+    if(b&&!isHost){const sb=b;sb.addEventListener("click",()=>{sb.disabled=true;Party.selfLobby()});b=null}
+    if(b)b.addEventListener("click",()=>{
+      if(undecided()){clearTimeout(t);sure=0;b.classList.remove("sure");b.textContent="↩ رجّع الكل للجَمعة";return Party.toLobby()}
+      if(!sure){sure=1;b.classList.add("sure");b.textContent="اضغط مرة ثانية للتأكيد";clearTimeout(t);t=setTimeout(()=>{sure=0;b.classList.remove("sure");b.textContent="↩ رجّع الكل للجَمعة"},4000);return}
+      b.disabled=true;b.textContent="يرجعكم…";Party.toLobby()});
+  }
+})();

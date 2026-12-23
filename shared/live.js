@@ -1,0 +1,134 @@
+/* مين انقطع عنه النت: كل جوال يرسل نبضة خفيفة كل ٣٠ ثانية، والمضيف يعرف مين اختفى ويحط أسماءهم في H.off،
+   فيطلع للكل شريط «📵 غير متصل: فهد». واللي يسكّر الصفحة ينعرف خلال ثواني.
+   Live.attach({pub, me, isHost, H, st, commit, active, fix})
+     pub(obj)   ينشر النبضة بموضوع lv بالغرفة
+     me()       رقمي (pid)
+     isHost()   هل أنا المضيف
+     H()        حالة المضيف، وst() آخر حالة وصلت
+     commit()   ينشر حالة المضيف
+     active()   true لما يكون داخل غرفة كود مع الأصحاب (اللعب العشوائي له نظامه: القائد يتبدل والساكت ينطلع)
+     fix()      (اختياري، للمضيف) أزرار تحل المشكلة: [{t:نص الزر, f:دالة}]
+   Live.recv(sub,m)  نناديها أول onMsg
+   نقل الغرفة (غرف الأصحاب): لو المضيف طلع أو اختفى، ينتقل دوره لغيره وتكمل اللعبة من نفس النقطة. hand:{…}
+     net()      متصل؟        pub(sub,m,retain)  نشر عام بالغرفة
+     take(keep,secret)       أصير المضيف من آخر حالة وصلتني. secret هو اللي رجعته secret() عند المضيف القديم
+     demote()                فيه مضيف جديد، أصير لاعب عادي
+     leave()                 أطلع من الغرفة بدون ما أقفلها       remove(pid)  أشيل لاعب من H
+     secret()                (اختياري) أشياء عند المضيف بس. تنرسل بموضوع hs مشفرة تشفير خفيف عشان ما تضيع لو اختفى */
+(function(){
+  const BEAT=window.LIVE_BEAT||30000,GONE=BEAT*2.5,CLOSED=6000;
+  const T=Object.assign({beat:10000,game:32000,lobby:75000,bye:15000,step:6000,quiet:22000},window.HAND_T||{});
+  let hs=null,hsN=-1,byeAt=0,lastT=Date.now(),handAt=0,rp,msg="",msgT=0;
+  let O=null,last=0,hostSeen=0,room="",el=null,html="",beats={},gone={},off=!navigator.onLine,fixes=[];
+  const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const act=()=>{try{return!!O&&!!O.active()}catch(e){return false}};
+  function beat(x){last=Date.now();try{O.pub(x?{p:O.me(),x:1}:{p:O.me()})}catch(e){}}
+  const seal=(o,k)=>{const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach((c,i)=>s+=String.fromCharCode(c^k.charCodeAt(i%k.length)));return btoa(s)};
+  const unseal=(t,k)=>{try{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)^k.charCodeAt(i%k.length);return JSON.parse(new TextDecoder().decode(b))}catch(e){return null}};
+  const nameOf=(s,p)=>(s&&(s.names&&s.names[p]||(s.players.find(x=>x.pid===p)||{}).name))||"لاعب";
+  const flash=t=>{msg=t;msgT=Date.now()+5000};
+  function pubHs(){const H=O.H();if(!H||!O.hand.secret||hsN===H.seq)return;hsN=H.seq;O.hand.pub("hs",{sid:H.sid,n:H.seq,x:seal(O.hand.secret(),H.sid)},true)}
+  // حالة وصلت: مضيف جديد مسك الغرفة، أو مضيف قديم رجع وينشر حالته القديمة
+  function onState(m){
+    const s=O.st();
+    if(O.isHost()){const H=O.H();if(!H||m.sid!==H.sid||m.host===O.me())return;
+      if(m.seq>H.seq||m.seq===H.seq&&m.host<O.me()){flash(`👑 ${esc(nameOf(m,m.host))} صار المضيف`);O.hand.demote();hostSeen=Date.now();byeAt=0}
+      else{clearTimeout(rp);rp=setTimeout(()=>act()&&O.isHost()&&O.commit(),400)}
+      return}
+    if(!s||m.sid!==s.sid||m.seq<=s.seq)return;hostSeen=Date.now();byeAt=0;
+    if(m.host!==s.host&&m.host!==O.me())flash(`👑 ${esc(nameOf(m,m.host))} صار المضيف`);
+  }
+  function take(handed){const s=O.st(),old=s.host,sec=hs&&hs.sid===s.sid?unseal(hs.x,s.sid):null;hsN=-1;handAt=0;
+    O.hand.take(true,sec);const H=O.H();if(!H)return;
+    H.off=(H.off||[]).filter(p=>p!==O.me()&&p!==old);if(!handed&&old!==O.me())H.off.push(old);O.commit();pubHs();beat();
+    window.FX&&FX.track&&FX.track("انتقل المضيف")}
+  // المضيف يسلّم الغرفة بنفسه. leave: ويطلع من الغرفة
+  function give(p,leave){
+    if(!O||!O.hand||!O.isHost()||!act()||!O.H().players.some(x=>x.pid===p))return false;
+    if(leave)O.hand.remove(O.me());const H=O.H();H.host=p;H.hand=p;O.commit();hsN=-1;pubHs();
+    const pt=window.Party&&Party.code&&Party.give&&Party.isHost;if(pt)Party.give(p,leave);
+    if(leave)O.hand.leave();else{O.hand.demote();flash(`👑 سلّمت الغرفة لـ${esc(nameOf(H,p))}`);hostSeen=Date.now()}
+    return true}
+  function follow(now){
+    const s=O.st(),me=O.me(),slept=now-lastT>6000;lastT=now;if(!s||s.phase==="ended")return;
+    if(O.isHost()){pubHs();return}
+    if(slept||off||!O.hand.net()){hostSeen=now;if(byeAt)byeAt=now;return}
+    if(!s.players.some(x=>x.pid===me))return;
+    if(s.host===me&&s.hand===me){handAt=handAt||now;if(!O.hand.secret||hs&&hs.sid===s.sid&&hs.n>=s.seq||now-handAt>3000)take(true);return}
+    const pt=window.Party&&Party.code&&Party.state?Party.state.host:null,gone=byeAt?now-byeAt:now-hostSeen;
+    const lim=(byeAt?T.bye:s.phase==="lobby"?T.lobby:T.game)+(pt?T.step+6000:0);if(gone<lim)return;
+    // داخل الجَمعة مضيف الجَمعة أولى، واللي مقطوع نته آخر واحد
+    const c=s.players.map(x=>x.pid).filter(p=>p!==s.host).sort((a,b)=>(b===pt)-(a===pt)||(s.off||[]).includes(a)-(s.off||[]).includes(b));
+    if(gone>=lim+c.indexOf(me)*T.step&&c.includes(me))take(false)}
+  function recv(sub,m){
+    if(!O||!m)return;
+    if(sub==="hs"){if(m.sid&&(!hs||hs.sid!==m.sid||m.n>=hs.n))hs=m;return}
+    if(sub==="state"&&O.hand){if(act())onState(m);return}
+    if(sub==="act"&&typeof m.pid==="string"&&beats[m.pid]){beats[m.pid]=Date.now();if(m.k!=="leave")delete gone[m.pid];return}
+    if(sub!=="lv"||typeof m.p!=="string")return;
+    const s=O.st();if(s&&m.p===s.host&&!O.isHost()){if(O.hand){if(m.x)byeAt=Date.now();else{hostSeen=Date.now();byeAt=0}}else hostSeen=m.x?Date.now()-GONE+CLOSED:Date.now();draw();return}
+    if(!O.isHost())return;
+    if(m.x)gone[m.p]=Date.now();else{beats[m.p]=Date.now();delete gone[m.p]}
+    tick();
+  }
+  function tick(){
+    if(!act()){if(el&&!el.hidden){el.hidden=true;html=""}room="";return}
+    const s=O.st(),now=Date.now(),r=s.code+"|"+O.isHost();
+    if(r!==room){room=r;beats={};gone={};hostSeen=O.hand?now:0;byeAt=0;last=0}
+    if(now-last>=(O.hand&&O.isHost()?T.beat:BEAT))beat();
+    if(O.hand)follow(now);if(!act())return;
+    const H=O.isHost()&&O.H();
+    if(H&&!off){
+      // ما نحكم إلا على اللي وصلت منه نبضة قبل، عشان اللي بدون جوال ما ينحسبون منقطعين
+      const was=H.off||[],list=H.players.map(x=>x.pid).filter(p=>p!==H.host&&(gone[p]?now-gone[p]>CLOSED:beats[p]?now-beats[p]>GONE:was.includes(p)));
+      if(list.join()!==was.join()){H.off=list;O.commit()}
+    }
+    draw();
+  }
+  function draw(){
+    if(!act()){if(el)el.hidden=true;return}
+    const s=O.st(),me=O.me();let t="";fixes=[];
+    if(off)t="📵 انقطع النت عندك، ننتظره يرجع";
+    else if(msgT>Date.now())t=msg;
+    else if(O.hand&&!O.isHost()&&(byeAt&&Date.now()-byeAt>CLOSED||hostSeen&&Date.now()-hostSeen>T.quiet))t="📵 المضيف غير متصل. لو طوّل بنعطي الغرفة لغيره";
+    else if(!O.hand&&!O.isHost()&&hostSeen&&Date.now()-hostSeen>GONE)t="📵 المضيف غير متصل، ننتظره يرجع";
+    else{
+      const n=(s.off||[]).filter(p=>p!==me).map(p=>(s.players.find(x=>x.pid===p)||{}).name).filter(Boolean);
+      if(n.length)t="📵 غير متصل: "+esc(n.join("، "));
+      if(O.isHost()&&O.fix)try{fixes=O.fix()||[]}catch(e){}
+    }
+    const h=t?`<span>${t}</span>${fixes.map((f,i)=>`<button type="button" data-lv="${i}">${esc(f.t)}</button>`).join("")}`:"";
+    if(!el){if(!h)return;
+      const c=document.createElement("style");c.textContent=`.lv{position:sticky;top:6px;z-index:8;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;width:fit-content;max-width:min(528px,calc(100% - 32px));box-sizing:border-box;margin:6px auto 0;padding:5px 14px;border-radius:16px;background:#2a1206;color:#ffe3c2;border:2px solid #ff9f43;font:700 14.5px/1.5 Tajawal,system-ui,sans-serif;text-align:center}
+.lv[hidden]{display:none}.lv button{font:800 14px Tajawal,sans-serif;min-height:36px;padding:4px 12px;margin:0;border:0;border-radius:999px;background:#ff9f43;color:#2a1206;box-shadow:none;cursor:pointer;width:auto}`;document.head.append(c);
+      el=document.createElement("div");el.className="lv";el.setAttribute("role","status");
+      el.addEventListener("click",e=>{const b=e.target.closest("[data-lv]"),f=b&&fixes[+b.dataset.lv];if(f){f.f();draw()}});
+      const a=document.getElementById("app");a.parentNode.insertBefore(el,a)}
+    if(h!==html){html=h;el.innerHTML=h}el.hidden=!h;
+  }
+  addEventListener("offline",()=>{off=true;draw()});
+  addEventListener("online",()=>{off=false;const n=Date.now();for(const p in beats)beats[p]=n;if(hostSeen)hostSeen=n;if(act())beat();draw()});
+  // قفل الجوال ما ينحسب خروج، بس تسكير الصفحة ينحسب
+  addEventListener("pagehide",()=>{if(act())beat(true)});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&act()){const n=Date.now();for(const p in beats)beats[p]=n;if(hostSeen)hostSeen=n;setTimeout(()=>act()&&beat(),1500)}});
+  /* زر «سلّم الغرفة لغيرك» عند المضيف، ينضاف لحاله فوق زر إنهاء الغرفة */
+  function outBtn(){
+    const e=document.getElementById("bEnd")||document.getElementById("bStop"),a=document.getElementById("app");if(!O||!O.hand||!O.isHost()||!act()||document.querySelector("[data-lv-out]"))return;
+    const H=O.H();if(!H||H.players.length<2)return;
+    const b=document.createElement("button");b.type="button";b.className=e?e.className:"wide link";if(e)b.style.cssText=e.style.cssText;b.dataset.lvOut="1";b.textContent="👑 سلّم الغرفة لغيرك";e?e.parentNode.insertBefore(b,e):(a.querySelector("main")||a).append(b)}
+  let dlg=null;
+  function ask(){
+    if(dlg||!O||!O.isHost())return;const H=O.H(),me=O.me(),ps=H.players.filter(x=>x.pid!==me&&!(H.off||[]).includes(x.pid));let pick=null;
+    dlg=document.createElement("div");dlg.setAttribute("role","dialog");dlg.setAttribute("aria-modal","true");dlg.setAttribute("aria-label","سلّم الغرفة لغيرك");
+    dlg.style.cssText="position:fixed;inset:0;z-index:9995;background:rgba(10,6,20,.78);display:grid;place-items:center;padding:16px;overflow:auto;direction:rtl;font-family:Tajawal,system-ui,sans-serif";
+    const b="display:block;width:100%;min-height:50px;margin:10px 0 0;padding:8px 14px;border-radius:14px;font:800 18px Tajawal,sans-serif;cursor:pointer;box-shadow:none;";
+    const paint=()=>{dlg.innerHTML=`<div style="width:100%;max-width:380px;box-sizing:border-box;background:#fff;color:#1d1a16;border-radius:22px;padding:20px;text-align:center">${!ps.length?`<b style="font-size:21px">ما فيه أحد متصل تسلّمه الغرفة</b>`:pick?`<b style="font-size:22px;line-height:1.4">${esc(pick.name)} بيصير المضيف</b><button type="button" data-a="stay" style="${b}border:0;background:#1d1a16;color:#fff">سلّمه وأكمّل ألعب</button><button type="button" data-a="out" style="${b}border:2px solid #1d1a16;background:#fff;color:#1d1a16">سلّمه وأطلع</button>`
+      :`<b style="font-size:22px">مين يصير المضيف بدالك؟</b>${ps.map((x,i)=>`<button type="button" data-a="p" data-i="${i}" style="${b}border:2px solid #1d1a16;background:#fff;color:#1d1a16">👑 ${esc(x.name)}</button>`).join("")}`}<button type="button" data-a="x" style="${b}border:0;background:transparent;color:#5a5348;text-decoration:underline">رجوع</button></div>`;const f=dlg.querySelector("button");f&&f.focus()};
+    dlg.addEventListener("click",e=>{const x=e.target.closest("[data-a]"),a=x&&x.dataset.a;if(!a&&e.target!==dlg)return;
+      if(a==="p"){pick=ps[+x.dataset.i];return paint()}
+      const p=pick;dlg.remove();dlg=null;if((a==="stay"||a==="out")&&p)give(p.pid,a==="out")});
+    document.body.append(dlg);paint()}
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lv-out]"))ask()});
+  window.Live={attach(o){O=o;setInterval(tick,1000);if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn()}},recv,give};
+})();

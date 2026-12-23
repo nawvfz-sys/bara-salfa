@@ -1,7 +1,7 @@
 /* طبقة موحدة لكل الألعاب: أصوات خفيفة، اهتزاز، حركة الانتقال، قصاصات الفوز، شريط الرجوع للألعاب */
 (()=>{
 /* تصفير سجل الألعاب: الكلمات والقوائم والبطاقات المستخدمة، والغرف القديمة. الاسم يبقى */
-const PRE=["bs_","t10_","mf_","qb_","wk_"];
+const PRE=["bs_","t10_","mf_","qb_","wk_","jr_","mw_","lg_","sh_","b6_","lf_u","sq_u","kw_u","db_u"];
 function wipe(){try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(localStorage.key(i));
   ks.forEach(k=>{if(PRE.some(p=>k.startsWith(p))&&!k.endsWith("_me"))localStorage.removeItem(k)})}catch(e){}}
 const EPOCH="2026-12-17-r1";
@@ -9,21 +9,100 @@ try{if(localStorage.getItem("games_epoch")!==EPOCH){wipe();localStorage.setItem(
 const KEY="games_sound";
 const FX=window.FX={on:localStorage.getItem(KEY)!=="0",view:null,reset:wipe};
 
+/* اسمين متشابهين في نفس الغرفة: الثاني يصير «ريم 2». المضيف يستدعيها لما أحد يدخل أو يغيّر اسمه */
+window.uniqName=(players,pid,name)=>{
+  const key=s=>String(s||"").trim().replace(/\s+/g," ").toLowerCase();
+  const taken=n=>players.some(x=>x.pid!==pid&&key(x.name)===key(n));
+  const base=name.slice(0,15).trim(),cur=(players.find(x=>x.pid===pid)||{}).name||"";
+  // اللي أخذ رقم يبقى عليه، عشان اسمه ما يتغير وسط اللعب
+  if(cur.startsWith(base+" ")&&/^\d+$/.test(cur.slice(base.length+1))&&!taken(cur))return cur;
+  if(!taken(name))return name;
+  let i=2;while(taken(base+" "+i))i++;return base+" "+i;
+};
+
 /* إحصائيات الزوار (GoatCounter): بدون كوكيز وبدون بيانات شخصية. غيّر الرمز هنا لو تغيّر الحساب */
 const GC="nawvfz";
 const gcq=[];
 FX.track=(name,once)=>{
   try{if(once){const k="gc_"+name+"_"+once;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1")}}catch(e){}
-  gcq.push(name);gcFlush();
+  gcq.push(nth(name));gcFlush();gaEvent(name);phEvent(name);
 };
+/* GoatCounter يحسب نفس الاسم مرة وحدة لكل زيارة (حوالي 8 ساعات). عشان نعد الغرف نفسها، الغرفة الثانية من نفس الجهاز
+   تنرسل باسم «… (2)» والثالثة «… (3)» لين 20. مجموعها = عدد الغرف. ونفس الشي لبداية اللعب ودخول اللاعبين */
+const NTH=/ · (غرفة جديدة|بدأ اللعب|خلصت|شاشة وحدة|جوال واحد|لاعب دخل غرفة|أونلاين: غرفة جديدة|أونلاين: بدأ اللعب|جَمعة جديدة|لقى خصم|بدأت أول لعبة|كمّلوا التحدي|انتهى بانسحاب|غرفة لعبة)$/;
+function nth(name){
+  if(!NTH.test(name))return name;
+  try{const o=JSON.parse(localStorage.getItem("gc_nth")||"{}"),now=Date.now(),v=o[name]&&now-o[name].t<8*36e5?o[name]:{n:0,t:now};
+    v.n++;o[name]=v;localStorage.setItem("gc_nth",JSON.stringify(o));return v.n>1?name+" ("+Math.min(v.n,20)+")":name}catch(e){return name}
+}
+/* Google Analytics (GA4): نفس الأحداث بأسماء إنجليزية، واسم اللعبة في game */
+const GA="G-1BFHVRN0KE"; /* خاصية «Estraha (playestraha.com)» في حساب Robez */
+const GA_EV={"غرفة جديدة":"room_created","لاعب دخل غرفة":"player_joined","بدأ اللعب":"game_started","خلصت":"game_finished",
+  "بحث عن لاعبين":"online_search","أونلاين: لقى ناس":"online_matched","أونلاين: غرفة جديدة":"online_room_created","أونلاين: بدأ اللعب":"online_game_started","أونلاين: اندمج":"online_room_merged",
+  "لقى خصم":"duel_matched","لقى خصم بعد البحث":"duel_search_matched","بدأت أول لعبة":"duel_started","كمّلوا التحدي":"duel_completed","انتهى بانسحاب":"duel_forfeited","غرفة لعبة":"duel_game_room"};
+function gaEvent(name){try{if(!window.gtag)return;const [g,e]=String(name).split(" · ");
+  if(e&&GA_EV[e])gtag("event",GA_EV[e],{game:g});else gtag("event",String(name).replace(/[^a-z0-9_]/gi,"_").slice(0,40)||"event")}catch(e){}}
+/* PostHog: نفس أحداث GA وفتح الصفحات، وتسجيل الجلسات لنسبة بسيطة من الزيارات (تحت).
+   PHKEY = مفتاح المشروع العام (phc_…)، وPH_HOST حسب منطقة الحساب: us أو eu. لو المفتاح فاضي ما يشتغل شي */
+const PHKEY="phc_D3KHHjckgwioUVxM85PUt6Sr7grzUHL9tLHaBn4qbjgA",PH_HOST="eu";
+const phq=[];
+function phEvent(name){if(!PHKEY)return;const [g,e]=String(name).split(" · ");
+  phq.push(e&&GA_EV[e]?[GA_EV[e],{game:g}]:["site_event",{name:String(name)}]);phFlush()}
+function phFlush(){const p=window.posthog;if(!p||!p.__loaded)return;
+  while(phq.length){const a=phq.shift();try{p.capture(a[0],a[1])}catch(e){}}}
+/* كود الغرفة يكون في الرابط (‎#12345 أو ‎?party=)، فنشيل كل شي بعد المسار إلا utm */
+function phUrl(u){try{const x=new URL(u);if(x.host!==location.host)return u;
+  [...x.searchParams.keys()].forEach(k=>{if(!k.startsWith("utm_"))x.searchParams.delete(k)});x.hash="";return x.href}catch(e){return u}}
+function phClean(ev){if(!ev)return ev;
+  [ev.properties,ev.$set,ev.$set_once,ev.properties&&ev.properties.$set,ev.properties&&ev.properties.$set_once].forEach(o=>{
+    if(o)for(const k in o)if(typeof o[k]==="string"&&/^https?:/.test(o[k]))o[k]=phUrl(o[k])});return ev}
+/* تسجيل الجلسات (Session replay). REC = نسبة الزيارات اللي تتسجل: 0.02 يعني 2%، و0 يطفيه.
+   المجاني 5000 تسجيل بالشهر. للتجربة: افتح الموقع بـ ‎?replay=1 وتتسجل زيارتك أكيد.
+   كل نص مخفي بنجوم إلا النص الثابت المكتوب في كود الصفحة نفسها، فالأسماء والأكواد وأي شي جديد ينخفي لحاله */
+const REC=0.02;
+function recPick(){try{const k="ph_rec";
+  if(/[?&]replay=1(&|$)/.test(location.search))sessionStorage.setItem(k,"1");
+  else if(!sessionStorage.getItem(k))sessionStorage.setItem(k,Math.random()<REC?"1":"0");
+  return sessionStorage.getItem(k)==="1"}catch(e){return false}}
+const recNorm=t=>t.replace(/\s+/g," ").trim();
+const recSafe=new Set();let recRead=0;
+// نص الصفحة قبل ما تشتغل أكوادها: كله ثابت وما فيه شي من اللاعبين. لازم تنقرا أول ما يتحمل هذا الملف
+function recStatic(){const w=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+  while(w.nextNode()){const n=w.currentNode;if(!/^(SCRIPT|STYLE)$/.test(n.parentNode.nodeName))recSafe.add(recNorm(n.data))}}
+function recText(t){
+  // النص الثابت داخل القوالب: اللي بين > و< بدون ${}
+  if(!recRead&&document.readyState!=="loading"){recRead=1;
+    document.querySelectorAll("script:not([src])").forEach(x=>{for(const m of x.textContent.matchAll(/>([^<>{}$`]+)(?=<)/g))recSafe.add(recNorm(m[1]))})}
+  return recSafe.has(recNorm(t))||!/[\p{L}\p{N}]/u.test(t)?t:t.replace(/\S/g,"*");
+}
+const recAttr=(n,v)=>/^(data-|aria-label|title$|alt$|value$|placeholder$|content$|srcset$)/.test(n)?"*":/^(href|src|action|xlink:href)$/.test(n)&&!v.startsWith("#")?recUrl(v):v;
+// موقعنا: المسار بس. غيره: اسم الموقع بس، لأن كود الغرفة يكون في رابط السيرفر والواتساب
+function recUrl(u){try{const x=new URL(u,location.href);return x.host===location.host?x.origin+x.pathname:x.origin}catch(e){return"*"}}
+const recOpts={maskAllInputs:true,maskTextSelector:"*",maskTextFn:recText,maskAttributeFn:recAttr,maskAllElementAttributes:false,
+  blockSelector:".ch-p,.qr-ov,.qr-img",recordHeaders:false,recordBody:false,captureCanvas:{recordCanvas:false},captureJsonLd:false,
+  maskCapturedNetworkRequestFn:q=>{q.name=recUrl(q.name);return q}};
+function phLoad(){
+  if(!PHKEY)return;
+  const rec=recPick();if(rec)recStatic();
+  const s=document.createElement("script");s.async=true;s.crossOrigin="anonymous";s.src=`https://${PH_HOST}-assets.i.posthog.com/static/array.js`;
+  s.onload=()=>{try{posthog.init(PHKEY,{api_host:`https://${PH_HOST}.i.posthog.com`,defaults:"2026-08-30",person_profiles:"identified_only",
+    capture_pageview:true,autocapture:false,rageclick:false,capture_heatmaps:false,capture_dead_clicks:false,capture_exceptions:false,disable_session_recording:!rec,session_recording:recOpts,enable_recording_console_log:false,disable_surveys:true,advanced_disable_flags:!rec,advanced_disable_feature_flags:true,
+    before_send:phClean});phFlush()}catch(e){}};
+  (document.head||document.documentElement).append(s);
+}
 function gcFlush(){const g=window.goatcounter;if(!g||!g.count)return;
   while(gcq.length){const n=gcq.shift();try{g.count({path:n,title:n,event:true})}catch(e){}}}
-if(!/^(localhost|127\.|192\.168\.|$)/.test(location.hostname)&&location.protocol.startsWith("http")){
+if(!/^(localhost|127\.|192\.168\.|[^/]*\.workers\.dev$|$)/.test(location.hostname)&&location.protocol.startsWith("http")){
   window.goatcounter=window.goatcounter||{};
   const sc=document.createElement("script");sc.async=true;sc.src="https://gc.zgo.at/count.js";
   sc.setAttribute("data-goatcounter",`https://${GC}.goatcounter.com/count`);
   sc.onload=()=>setTimeout(gcFlush,50);
   (document.head||document.documentElement).append(sc);
+  window.dataLayer=window.dataLayer||[];window.gtag=function(){dataLayer.push(arguments)};
+  gtag("js",new Date());gtag("config",GA);
+  const ga=document.createElement("script");ga.async=true;ga.src="https://www.googletagmanager.com/gtag/js?id="+GA;
+  (document.head||document.documentElement).append(ga);
+  phLoad();
 }
 let ctx=null;
 function ac(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){ctx=null}return ctx}
@@ -96,6 +175,19 @@ document.addEventListener("DOMContentLoaded",()=>{
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-fx-snd]");if(!b)return;
   FX.on=!FX.on;localStorage.setItem(KEY,FX.on?"1":"0");b.textContent=FX.on?"🔊":"🔇";if(FX.on){FX.sound("good");FX.buzz(20)}
+});
+/* الأرقام اللي تنكتب من كيبورد عربي تتحول إنجليزي بنفس الخانة */
+function enDigits(e){
+  const i=e.target;if(e.isComposing||!i||!/^(INPUT|TEXTAREA)$/.test(i.tagName)||!/[٠-٩]/.test(i.value))return;
+  const s=i.selectionStart,n=i.selectionEnd;i.value=i.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
+  try{i.setSelectionRange(s,n)}catch(x){}
+}
+document.addEventListener("input",enDigits,true);document.addEventListener("compositionend",enDigits,true);
+/* QR كود للانضمام في كل صفحة فيها كود غرفة: shared/qr.js */
+const HERE=(document.currentScript||{}).src;
+document.addEventListener("DOMContentLoaded",()=>{
+  if(!HERE||!document.getElementById("app"))return;
+  ["qrcode.min.js?v=47dbed15","qr.js?v=dae52d4d"].forEach(f=>{const s=document.createElement("script");s.async=false;s.src=new URL(f,HERE).href;document.head.append(s)});
 });
 /* نقرة خفيفة على كل زر */
 document.addEventListener("pointerdown",e=>{

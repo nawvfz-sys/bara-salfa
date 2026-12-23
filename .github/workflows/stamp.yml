@@ -1,0 +1,10 @@
+name: File versions
+on:
+  pull_request:
+jobs:
+  stamps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: node .github/stamp.js --check
