@@ -10,7 +10,7 @@
 <link rel="apple-touch-icon" href="../shared/icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/room.css">
+<link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffe8c7,#1c150c);--card:light-dark(#fffaf0,#2e2416);--ink:light-dark(#2b1a06,#fdf0da);--mute:light-dark(#77592f,#cdb48c);--line:light-dark(#2b1a06,#e8cfa2);--acc:#c2410c;--ok:#15803d}
 .w{background:light-dark(#2b1a06,#4a3416);color:#ffe8c7;text-align:center;padding:22px 16px}
@@ -25,18 +25,18 @@
 .dotz{display:flex;justify-content:center;flex-wrap:wrap;gap:6px;margin:8px 0}
 .dotz i{width:18px;height:18px;border-radius:50%;border:3px solid var(--line)}.dotz i.y{background:var(--ok)}.dotz i.n0{background:#c2410c}
 </style>
-<link rel="stylesheet" href="../shared/fx.css">
-<script src="../shared/fx.js"></script>
+<link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<script src="../shared/fx.js?v=312f9929"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>كلمة وحدة</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="../party/mqtt.min.js"></script>
+<script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js"></script>
-<script src="../shared/party.js"></script>
-<script src="../shared/live.js"></script>
-<script src="../shared/chat.js"></script>
-<script src="../shared/room.js"></script>
+<script src="../rooms/client.js?v=f676c152"></script>
+<script src="../shared/party.js?v=35f05af0"></script>
+<script src="../shared/live.js?v=dccd171f"></script>
+<script src="../shared/chat.js?v=14ce5149"></script>
+<script src="../shared/room.js?v=256c07d2"></script>
 <script>
 {
 const WORDS="بحر,قهوة,مطر,مدرسة,قمر,سيارة,مفتاح,نار,ثلج,مرآة,ساعة,طيارة,كتاب,ليل,شمس,باب,كرة,خيمة,جمل,صحراء,نخلة,تمر,عرس,سفر,مطار,جواز,فندق,شاطئ,سمكة,قرش,قارب,جزيرة,كنز,خريطة,قرصان,سيف,درع,قلعة,ملك,تاج,ملعقة,سكين,ثلاجة,فرن,طباخ,مطعم,برجر,بيتزا,رز,كبسة,شاي,سكر,ملح,ليمون,بطيخ,موز,تفاح,عنب,برتقال,جزر,بصل,ثوم,بيض,دجاجة,ديك,بقرة,حليب,جبن,خروف,عيد,هدية,بالون,كيكة,شمعة,عمر,جد,طفل,حضانة,لعبة,دمية,كرتون,سينما,فشار,ممثل,مسرح,أغنية,عود,طبل,مايك,إذاعة,أخبار,جريدة,صورة,كاميرا,سيلفي,جوال,شاحن,رسالة,بريد,طابع,إنترنت,كمبيوتر,فأرة,لوحة,قلم,ممحاة,مسطرة,معلم,اختبار,نجاح,جامعة,تخرج,وظيفة,راتب,بنك,فلوس,محفظة,سوق,سوبرماركت,عربة,تخفيض,ثوب,شماغ,عقال,عباية,نظارة,خاتم,ذهب,ألماس,حذاء,شراب,قبعة,مظلة,برق,رعد,سحاب,قوس قزح,ربيع,وردة,شوك,نحلة,عسل,فراشة,عنكبوت,نملة,ذبابة,بعوضة,ثعبان,عقرب,أسد,نمر,فيل,زرافة,قرد,حصان,ذئب,ثعلب,أرنب,سلحفاة,ضفدع,تمساح,بطريق,دب,باندا,قطة,كلب,فأر,صقر,حمامة,بومة,ببغاء,ديناصور,تنين,وحش,شبح,ساحر,نوم,حلم,كابوس,سرير,وسادة,بطانية,منبه,صباح,فطور,قهوجي,نادي,عضلات,ركض,ماراثون,سباحة,هدف,حارس,حكم,صافرة,ملعب,جمهور,كأس,ميدالية,بطل,شطرنج,بلوت,حظ,نرد,سر,كذبة,ضحكة,دموع,حب,قلب,عقل,ذاكرة,نسيان,خوف,شجاعة,غضب,صبر,صداقة,أخ,جار,بيت,مجلس,كنب,سجادة,نافذة,درج,مصعد,سطح,حديقة,مسبح,شجرة,غابة,جبل,بركان,زلزال,نهر,شلال,جسر,نفق,طريق,إشارة,زحمة,شرطي,مخالفة,لص,سجن,قاضي,محامي,طبيب,إبرة,مستشفى,أسنان,دواء,ممرضة,إسعاف,إطفاء,رائد فضاء,صاروخ,كوكب,نجمة,مريخ,فضائي,روبوت,مصنع,نفط,كهرباء,بطارية,مصباح,ظل,ألوان,رسام,متحف,تمثال,أهرامات,فرعون,مومياء,تاريخ,حرب,سلام,علم,نشيد,وطن,سوشي,نودلز,شوكولاتة,آيسكريم,حلاق,شعر,شنب,عطر,بخور,مسبحة,مسجد,أذان,رمضان,سمبوسة,صيام,حج".split(",");
