@@ -1,0 +1,23 @@
+// يحط بصمة ?v= على كل ملف js وcss تناديه الصفحات، عشان الجوال ما يخلط ملف قديم محفوظ مع صفحة جديدة.
+//   node .github/stamp.js          يحدّث البصمات (شغّله بعد أي تعديل على ملف js أو css، وبعد حل أي تعارض دمج)
+//   node .github/stamp.js --check  يفشل لو فيه بصمة قديمة أو ناقصة
+const fs=require('fs'),path=require('path'),crypto=require('crypto');
+const root=path.join(__dirname,'..'),check=process.argv.includes('--check'),stale=[];
+const hash=f=>crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0,8);
+const stamp=(file,re)=>{
+  const old=fs.readFileSync(file,'utf8');
+  const now=old.replace(re,(all,a,ref,b)=>{const t=path.join(path.dirname(file),ref);
+    if(!fs.existsSync(t))throw new Error(path.relative(root,file)+': الملف مو موجود '+ref);
+    return a+ref+'?v='+hash(t)+b});
+  if(now===old)return;
+  stale.push(path.relative(root,file));if(!check)fs.writeFileSync(file,now);
+};
+// الملفات اللي تنادي ملفات ثانية أول، لأن بصمتها هي تتغير معها
+const inJs=/(")([\w./-]+\.js)(?:\?v=\w+)?(")/g;
+stamp(path.join(root,'shared/fx.js'),inJs);
+stamp(path.join(root,'rooms/client.js'),inJs);
+const inHtml=/(<(?:script|link)\b[^>]*?\b(?:src|href)=")(?![a-z]+:|\/\/)([^"?]+\.(?:js|css))(?:\?v=\w+)?(")/g;
+for(const d of ['.',...fs.readdirSync(root).filter(d=>!d.startsWith('.')&&fs.statSync(path.join(root,d)).isDirectory())])
+  for(const f of fs.readdirSync(path.join(root,d)).filter(f=>f.endsWith('.html')))stamp(path.join(root,d,f),inHtml);
+if(check&&stale.length){console.error('بصمات قديمة، شغّل: node .github/stamp.js\n'+stale.join('\n'));process.exit(1)}
+console.log(stale.length?'تحدثت:\n'+stale.join('\n'):'كل البصمات صحيحة');

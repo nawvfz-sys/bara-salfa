@@ -2,7 +2,8 @@
    ينضاف بعد mqtt.min.js. الألعاب تكتب في BROKERS الرابط "route:hosted"، وهذا الملف يختار
    لكل غرفة سيرفر واحد من HOSTED حسب كود الغرفة. كل اللي بنفس الكود يروحون لنفس السيرفر،
    والسيرفرات العامة المجانية (emqx وhivemq) تبقى شغالة جنبه كاحتياط مثل قبل.
-   المجانية تاخذ الغرف أول، وCloudflare (overflow) بس لما المجانية تتعبى أو توقف أو تخلص حصتها:
+   المجانية تاخذ الغرف أول، والاحتياط (overflow) بس لما المجانية تتعبى أو توقف أو تخلص حصتها:
+   Ably أول (مجاني بس ٥٠٠ جهاز بالشهر، وبعدها يضيّق علينا)، وبعده Cloudflare المدفوع.
    لو السيرفر المختار ما اشتغل ٢٥ ثانية ننتقل للي بعده، والسيرفر اللي فشل نتخطاه نص ساعة.
    ولو رد علينا بالرفض (كلمة سر غلط، حساب موقوف) ننتقل على طول بدون انتظار.
 
@@ -18,7 +19,7 @@
   if(!window.mqtt)return;
   const HOSTED=[
     {type:"mqtt",w:1,url:"wss://f6f08efc.aka.eu-central-1.emqxsl.com:8084/mqtt",username:"games-public",password:"Wd75F7LNxvG7kzXEKiUx"},
-    {type:"ably",w:1,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
+    {type:"ably",overflow:true,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
     {type:"supabase",w:1,url:"https://cirieczntnmvjmordpju.supabase.co",key:"sb_publishable_wssKFXtLhxEzHE64b5vjpQ_gAHyLrPq"},
     {type:"cf",overflow:true},  // Cloudflare مدفوع: ما ياخذ غرف إلا لما المجانية تتعبى أو توقف
   ];
@@ -38,7 +39,7 @@
   const BAD_KEY="net_bad",BAD_MS=30*60e3;
   const badList=()=>{try{const b=JSON.parse(localStorage.getItem(BAD_KEY)||"{}"),now=Date.now();for(const k in b)if(now-b[k]>BAD_MS)delete b[k];return b}catch(e){return{}}};
   const markBad=i=>{try{const b=badList();b[i]=Date.now();localStorage.setItem(BAD_KEY,JSON.stringify(b))}catch(e){}};
-  // المجانية أول، وبينها نوزع حسب كود الغرفة. Cloudflare (overflow) آخر شي
+  // المجانية أول، وبينها نوزع حسب كود الغرفة. الاحتياط (overflow) آخر شي
   function order(room){
     const via=new URLSearchParams(location.search).get("via");
     if(via!==null&&HOSTED[+via])return[+via];
@@ -47,8 +48,8 @@
     const tot=free.reduce((a,i)=>a+(HOSTED[i].w||1),0);let x=tot?hash(room)%tot:0,first=0;
     for(let k=0;k<free.length;k++){x-=HOSTED[free[k]].w||1;if(x<0){first=k;break}}
     const ring=free.slice(first).concat(free.slice(0,first));
-    const ok=ring.filter(i=>!bad[i]),skipped=ring.filter(i=>bad[i]);
-    return ok.concat(over,skipped);
+    const all=ring.concat(over);
+    return all.filter(i=>!bad[i]).concat(all.filter(i=>bad[i]));
   }
 
   /* ---------- Cloudflare: سيرفر الغرف حقنا ---------- */
@@ -131,7 +132,7 @@
   // Ably (المكتبة تنحمّل بس لما تحتاجها غرفة)
   let ablyLoad=null;
   function loadAbly(){return ablyLoad=ablyLoad||new Promise((ok,no)=>{if(window.AblyPubSub)return ok();
-    const s=document.createElement("script");s.src=new URL("../shared/ably-device.min.js",SELF).href;s.onload=ok;s.onerror=()=>{ablyLoad=null;no()};document.head.append(s)})}
+    const s=document.createElement("script");s.src=new URL("../shared/ably-device.min.js?v=8cabf3ac",SELF).href;s.onload=ok;s.onerror=()=>{ablyLoad=null;no()};document.head.append(s)})}
   // رقم ثابت لكل جهاز: Ably يرفض الاتصال بدونه، ولو تغيّر كل مرة ينحسب الجهاز أكثر من مرة
   function deviceId(){const n=()=>"d"+Math.random().toString(36).slice(2,12)+Math.random().toString(36).slice(2,8);
     try{let v=localStorage.getItem("net_dev");if(!v)localStorage.setItem("net_dev",v=n());return v}catch(e){return n()}}

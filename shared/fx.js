@@ -187,7 +187,7 @@ document.addEventListener("input",enDigits,true);document.addEventListener("comp
 const HERE=(document.currentScript||{}).src;
 document.addEventListener("DOMContentLoaded",()=>{
   if(!HERE||!document.getElementById("app"))return;
-  ["qrcode.min.js","qr.js"].forEach(f=>{const s=document.createElement("script");s.async=false;s.src=new URL(f,HERE).href;document.head.append(s)});
+  ["qrcode.min.js?v=47dbed15","qr.js?v=dae52d4d"].forEach(f=>{const s=document.createElement("script");s.async=false;s.src=new URL(f,HERE).href;document.head.append(s)});
 });
 /* نقرة خفيفة على كل زر */
 document.addEventListener("pointerdown",e=>{
