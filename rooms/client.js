@@ -15,13 +15,12 @@
                مكتبة @ably/pubsub-device ورقم ثابت لكل جهاز (clientId)
      supabase  Supabase Realtime (رابط المشروع + المفتاح العام)
    off = موقّف: ما ياخذ غرف. لا تحذف سطره، لأن الجوالات تحفظ السيرفرات برقم ترتيبها.
-         EMQX موقّف لأنه يرفض كلمة السر. بعد ما تتغير من حسابه احذف off وشغّل stamp.js.
    w = الوزن: كم نصيبه من الغرف مقارنة بالباقين.
    للتجربة: ?via=2 يجبر الغرفة تروح للسيرفر رقم ٢ في القائمة (من صفر). */
 (function(){
   if(!window.mqtt)return;
   const HOSTED=[
-    {type:"mqtt",off:true,w:1,url:"wss://f6f08efc.aka.eu-central-1.emqxsl.com:8084/mqtt",username:"games-public",password:"Wd75F7LNxvG7kzXEKiUx"},
+    {type:"mqtt",overflow:true,url:"wss://f6f08efc.aka.eu-central-1.emqxsl.com:8084/mqtt",username:"games-public",password:"Wd75F7LNxvG7kzXEKiUx"},
     {type:"ably",overflow:true,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
     {type:"supabase",overflow:true,url:"https://cirieczntnmvjmordpju.supabase.co",key:"sb_publishable_wssKFXtLhxEzHE64b5vjpQ_gAHyLrPq"},
     {type:"cf",w:1},
