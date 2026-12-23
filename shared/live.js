@@ -117,6 +117,13 @@
     const e=document.getElementById("bEnd")||document.getElementById("bStop"),a=document.getElementById("app");if(!O||!O.hand||!O.isHost()||!act()||document.querySelector("[data-lv-out]"))return;
     const H=O.H();if(!H||H.players.length<2)return;
     const b=document.createElement("button");b.type="button";b.className=e?e.className:"wide link";if(e)b.style.cssText=e.style.cssText;b.dataset.lvOut="1";b.textContent="👑 سلّم الغرفة لغيرك";e?e.parentNode.insertBefore(b,e):(a.querySelector("main")||a).append(b)}
+  /* «متأكد؟ اضغط مرة ثانية» على زر الإنهاء أو الخروج يبقى 5 ثواني، حتى لو انرسمت الشاشة من جديد بين الضغطتين
+     (لاعب دخل أو جاوب). قبل كان التأكيد يضيع، فيضغط المضيف وما يصير شي */
+  let arm=null;
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bEnd,#bLeave");if(!b)return;
+    arm=b.isConnected&&b.dataset.sure?{id:b.id,w:b.textContent,t:Date.now()+5000}:null});
+  function keepArm(){if(!arm)return;if(Date.now()>arm.t){arm=null;return}
+    const b=document.getElementById(arm.id);if(b&&!b.dataset.sure){b.dataset.sure=1;b.textContent=arm.w}}
   let dlg=null;
   function ask(){
     if(dlg||!O||!O.isHost())return;const H=O.H(),me=O.me(),ps=H.players.filter(x=>x.pid!==me&&!(H.off||[]).includes(x.pid));let pick=null;
@@ -130,5 +137,5 @@
       const p=pick;dlg.remove();dlg=null;if((a==="stay"||a==="out")&&p)give(p.pid,a==="out")});
     document.body.append(dlg);paint()}
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lv-out]"))ask()});
-  window.Live={attach(o){O=o;setInterval(tick,1000);if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn()}},recv,give};
+  window.Live={attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn()}},recv,give};
 })();
