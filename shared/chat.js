@@ -9,6 +9,7 @@
      people()     أرقام اللاعبين في اللعب العشوائي، وnull مع الأصحاب. لو فيه: الفلتر أشد، ويطلع بلاغ على اللاعب
      g            اسم مجلد اللعبة (للبلاغ)
      canAll()     (اختياري) false لو «الكل» مقفول الحين، مثل الليل بالمافيا: يبقى «فريقي» بس
+     noSend()     (اختياري) نص لو ممنوع أكتب الحين، مثل قائد كود نيمز وقت اللوحة: يقرأ الشات ويطلع له النص مكان خانة الكتابة
    Chat.recv(msg) نناديها لما توصل رسالة chat
    Chat.reset()   لما يطلع من الغرفة */
 (function(){
@@ -36,6 +37,7 @@
 .ch-o{display:flex;align-items:center;gap:8px;margin:8px 0;padding:6px 10px;border-radius:12px;background:rgba(127,127,127,.14)}.ch-o b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-l button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:12px;padding:8px 12px;min-height:42px;cursor:pointer;background:rgba(127,127,127,.22);color:inherit;box-shadow:none;margin:0;width:auto}.ch-l .ch-w{display:block;width:100%;margin:8px 0;font-size:17px;min-height:48px;text-align:start}
 .ch-f{display:flex;gap:8px;padding:8px 10px 10px;border-top:1px solid var(--line,rgba(0,0,0,.12))}
+.ch-no{margin:0;justify-content:center;text-align:center;font-weight:800;font-size:15px;line-height:1.5}
 .ch-f input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid var(--line,#ccc);background:rgba(255,255,255,.08);color:inherit;margin:0}
 .ch-f button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:0 16px;background:var(--acc,#e2462f);color:#fff;cursor:pointer;margin:0;width:auto;box-shadow:none}`;
   let btn,panel;
@@ -55,6 +57,7 @@
     panel.addEventListener("input",e=>{if(e.target.id==="chIn")draft=e.target.value});
     document.body.append(btn,panel);
   }
+  const noSend=()=>{try{return O.noSend&&O.noSend()||""}catch(e){return""}};
   const myTeam=()=>{try{const t=O.team();return t==null||t<0?null:t}catch(e){return null}};
   const nm=m=>{let n="";try{n=O.nameOf(m.pid)}catch(e){}return clean(String(n||m.n||"لاعب").slice(0,18),"name")||"لاعب"};
   function visible(m){if(mute.has(m.pid))return false;if(m.s==="team")return myTeam()!=null&&m.tm===myTeam();return true}
@@ -84,12 +87,13 @@
     unread[tab]=0;const me=O.me(),list=msgs.filter(m=>visible(m)&&(tab==="team"?m.s==="team":m.s!=="team"));
     const hasTeam=myTeam()!=null,ps=people();if(!ps)pane=null;
     panel.innerHTML=`<div class="ch-h">${canAll?`<button data-ch="all" class="${tab==="all"?"on":""}">الكل${unread.all?`<b>${unread.all}</b>`:""}</button>`:""}${hasTeam?`<button data-ch="team" class="${tab==="team"?"on":""}">فريقي${unread.team?`<b>${unread.team}</b>`:""}</button>`:""}${ps?`<button data-ch="ppl" class="${pane?"on":""}">👥 اللاعبين</button>`:""}<button class="ch-x" data-ch="x" aria-label="سكّر">✕</button></div>
-<div class="ch-l">${note?`<p class="ch-e" role="status" style="opacity:1;font-weight:800">${note}</p>`:""}${pane?paneHtml(ps):(list.length?list.map(m=>`<p class="${m.pid===me.pid?"ch-me":""}"><span class="ch-n" ${m.pid!==me.pid?`data-ch="${ps?"who":"mute"}" data-p="${esc(m.pid)}" title="${ps?"اكتمه أو بلّغ عنه":"اضغط تكتمه"}"`:""}>${esc(nm(m))}:</span> ${esc(m.t)}</p>`).join(""):`<p class="ch-e">${tab==="team"?"هنا تتكلم مع فريقك بس، الفريق الثاني ما يشوف.":"اكتب للكل. احترم الباقين، ولا تكتب معلومات عنك."}<br>${ps?"ضايقك أحد؟ اضغط على اسمه تكتمه أو تبلّغ عنه.":"تبي تكتم أحد؟ اضغط على اسمه."}</p>`)+(mute.size?`<p class="ch-e" style="margin-top:6px">كتمت ${mute.size}. ${[...mute].map(p=>`<span class="ch-n" data-ch="mute" data-p="${esc(p)}">↩ ${esc(nm({pid:p}))}</span>`).join(" ")}</p>`:"")}</div>
-<form class="ch-f"><input id="chIn" maxlength="${MAX}" autocomplete="off" enterkeyhint="send" placeholder="${tab==="team"?"رسالة لفريقك":"رسالة للكل"}" value="${esc(draft)}"><button type="submit">أرسل</button></form>`;
+<div class="ch-l">${note?`<p class="ch-e" role="status" style="opacity:1;font-weight:800">${note}</p>`:""}${pane?paneHtml(ps):(list.length?list.map(m=>`<p class="${m.pid===me.pid?"ch-me":""}"><span class="ch-n" ${m.pid!==me.pid?`data-ch="${ps?"who":"mute"}" data-p="${esc(m.pid)}" title="${ps?"اكتمه أو بلّغ عنه":"اضغط تكتمه"}"`:""}>${esc(nm(m))}:</span> ${esc(m.t)}</p>`).join(""):`<p class="ch-e">${tab==="team"?"هنا تتكلم مع فريقك بس، الفريق الثاني ما يشوف.":noSend()?"هنا تقرأ كلام الكل.":"اكتب للكل. احترم الباقين، ولا تكتب معلومات عنك."}<br>${ps?"ضايقك أحد؟ اضغط على اسمه تكتمه أو تبلّغ عنه.":"تبي تكتم أحد؟ اضغط على اسمه."}</p>`)+(mute.size?`<p class="ch-e" style="margin-top:6px">كتمت ${mute.size}. ${[...mute].map(p=>`<span class="ch-n" data-ch="mute" data-p="${esc(p)}">↩ ${esc(nm({pid:p}))}</span>`).join(" ")}</p>`:"")}</div>
+${noSend()?`<p class="ch-f ch-no">${esc(noSend())}</p>`:`<form class="ch-f"><input id="chIn" maxlength="${MAX}" autocomplete="off" enterkeyhint="send" placeholder="${tab==="team"?"رسالة لفريقك":"رسالة للكل"}" value="${esc(draft)}"><button type="submit">أرسل</button></form>`}`;
     const l=panel.querySelector(".ch-l");l.scrollTop=l.scrollHeight;
     if(focus){const i=panel.querySelector("#chIn");i&&i.focus()}
   }
   function sendNow(){
+    if(noSend())return draw();
     const inp=panel.querySelector("#chIn");const t=(inp?inp.value:"").trim().slice(0,MAX);if(!t)return;
     const now=Date.now();if(now-lastSend<1200)return;lastSend=now;
     const me=O.me(),s=tab==="team"&&myTeam()!=null?"team":"all";
@@ -109,7 +113,7 @@
     draw(open&&document.activeElement&&document.activeElement.id==="chIn")}}
   function reset(){msgs=[];seen=new Set();unread={all:0,team:0};open=false;draft="";draw()}
   function attach(o){O=o;ui();draw();setInterval(()=>{let r="";try{r=O.room?O.room():""}catch(e){}if(r!==room){room=r;msgs=[];seen=new Set();unread={all:0,team:0};open=false;pane=null;note=""}
-    const act=(()=>{try{return!!O.active()}catch(e){return false}})();const ca=(()=>{try{return!O.canAll||!!O.canAll()}catch(e){return true}})()+"|"+myTeam();if(ca!==lastCa){lastCa=ca;return draw()}
+    const act=(()=>{try{return!!O.active()}catch(e){return false}})();const ca=(()=>{try{return!O.canAll||!!O.canAll()}catch(e){return true}})()+"|"+myTeam()+"|"+noSend();if(ca!==lastCa){lastCa=ca;return draw()}
     if(btn.hidden===(act&&!open)||panel.hidden===(act&&open))draw()},700)}
   window.Chat={attach,recv,reset};
 })();
