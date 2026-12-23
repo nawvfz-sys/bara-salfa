@@ -297,6 +297,8 @@ function lastGame(s){const L=s.league,e=L.log[L.log.length-1];if(!e)return"";
   const ts=[0,1].filter(t=>e.t[t]).map(t=>`<span>${esc(L.tn[t])} +${AR(e.t[t])}</span>`);
   const ps=Object.entries(e.p).sort((a,b)=>b[1]-a[1]).map(([pid,v])=>`<span>${esc(nameOf(s,pid))} +${AR(v)}</span>`);
   return`<div class="lastg">آخر لعبة، ${esc(gName(e.g))}: ${[...ts,...ps].join("")||"ما أحد سجّل"}</div>`}
+let mvOpen=false;
+document.addEventListener("toggle",e=>{if(e.target.id==="dMv")mvOpen=e.target.open},true);
 function leagueCard(s,host){
   const L=s.league;
   if(!L||!L.on)return host?`<div class="card lgcta pop"><span class="trophy">🏆</span><h2>النتيجة التراكمية</h2><p>نقاط تتجمع طول السهرة: ألعاب الفرق للفرق، والفردية لكل واحد. تقسمون فريقين مرة وحدة.</p><div class="cmp"><div><b>بدونها</b>كل الألعاب متاحة، بدون نقاط ولا فرق ثابتة</div><div><b>معها 🏆</b>بس الألعاب اللي فيها نقاط، فتختفي المافيا وليلة الغدر</div></div><button class="go gold" id="bLgOn">شغّلها</button></div>`:"";
@@ -305,10 +307,10 @@ function leagueCard(s,host){
     return`<div class="card pop"><h2>🏆 قسّموا الفرق</h2><p class="mute" style="margin-top:0">اضغط على أي اسم ينتقل للفريق الثاني، واكتب اسم كل فريق فوق.</p>
 ${vs(s,{edit:true})}
 <div class="row2"><button id="bLgShuf">🔀 خلط عشوائي</button><button id="bLgOff">إلغاء</button></div>
-${NOPTS.replace('style="margin-bottom:0"','')}<p class="warn">⚠️ بعد التثبيت ما تتغير الفرق لآخر السهرة. اللي يدخل بعدين ينحط في الفريق الأصغر.</p>
+${NOPTS.replace('style="margin-bottom:0"','')}<p class="warn">⚠️ بعد التثبيت اللاعبين ما يغيّرون فرقهم. اللي يدخل بعدين ينحط في الفريق الأصغر، وتقدر تنقل أحد لو نقص فريق.</p>
 ${err?`<p class="err">${esc(err)}</p>`:""}<button class="go gold" id="bLgLock">ثبّت الفرق</button>${RULES}</div>`;
   }
-  return`<div class="card pop"><div class="top"><h2>🏆 النتيجة</h2><span class="mute">${AR(L.log.length)} ${L.log.length===1?"لعبة محسوبة":"ألعاب محسوبة"}</span></div>${vs(s)}
+  return`<div class="card pop"><div class="top"><h2>🏆 النتيجة</h2><span class="mute">${AR(L.log.length)} ${L.log.length===1?"لعبة محسوبة":"ألعاب محسوبة"}</span></div>${vs(s)}${host?`<details class="rules" id="dMv"${mvOpen?" open":""}><summary>🔁 انقل لاعب (لو نقص فريق)</summary><p>اضغط على الاسم ينتقل للفريق الثاني. النقاط اللي انحسبت ما تتغير.</p><div class="chipz">${s.players.map(x=>`<button data-mv="${esc(x.pid)}" data-to="${1-L.teams[x.pid]}" aria-label="انقل ${esc(x.name)} للفريق الثاني"><span class="dot" style="background:${tcol(s,x.pid)}"></span> ${esc(x.name)}</button>`).join("")}</div></details>`:""}
 <h3>الأفراد</h3>${board(s)}${lastGame(s)}${RULES}${host?`<button class="go gold" id="bFinal" style="margin-top:14px">🏁 اعرض النتيجة النهائية</button>`:""}</div>`;
 }
 function finalView(s,host){
@@ -398,7 +400,7 @@ app.addEventListener("click",e=>{
   if(id==="bLgOn")return Party.leagueOn(true);
   if(id==="bLgOff"){err="";return Party.leagueOn(false)}
   if(id==="bLgShuf"){err="";return Party.shuffleTeams()}
-  if(id==="bLgLock"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟ بعدها ما تتغير الفرق";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="ثبّت الفرق"}},3500);return}
+  if(id==="bLgLock"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="ثبّت الفرق"}},3500);return}
     err=Party.lockTeams()||"";return render()}
   if(b.dataset.mv){err="";return Party.setTeam(b.dataset.mv,+b.dataset.to)}
   if(id==="bFinal")return Party.final(true);
