@@ -81,7 +81,8 @@ function start(G){
     scores(title){const s=st,ids=[...new Set([...s.players.map(x=>x.pid),...Object.keys(s.scores||{})])],rows=ids.map(p=>[p,(s.scores||{})[p]||0]).sort((a,b)=>b[1]-a[1]);
       return`<div class="card"><h2>${title||"الترتيب"}</h2><ul class="list">${rows.map(([p,v])=>`<li><span class="av">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span>${s.phase!=="done"&&s.delta&&s.delta[p]?R.plus(s.delta[p]):""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`},
     winners(){const s=st,rows=Object.entries(s.scores||{}).filter(([p])=>nameOf(p)).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0;return{top,w:top>0?rows.filter(r=>r[1]===top).map(r=>nameOf(r[0])):[]}},
-    winCard(){const{top,w}=R.winners(),j=w.length>1?w.slice(0,-1).map(esc).join("، ")+" و"+esc(w[w.length-1]):esc(w[0]||"");
+    winCard(){const{top,w}=R.winners(),s=st,j=w.length>1?w.slice(0,-1).map(esc).join("، ")+" و"+esc(w[w.length-1]):esc(w[0]||"");
+      if(window.Look)return Look.win(w.length?{t:w.length>1?"تعادل!":"فاز "+j,s:w.length>1?j:"",pod:Object.entries(s.scores).filter(([p])=>nameOf(p)).map(([p,v])=>({n:nameOf(p),v}))}:{t:"محد جاب نقاط",art:G.id});
       return w.length?`<div class="card winner pop"><p style="margin:0">${w.length>1?"تعادل! الفايزين":"الفايز"}</p><div class="big">${j}</div><p style="margin:6px 0 0">${top} نقطة 🏆</p></div>`:`<div class="card winner pop"><div class="big">محد جاب نقاط 🤷</div></div>`},
     awards(a){a=a.filter(Boolean);return a.length?`<div class="aw">${a.map(x=>`<div class="pop"><span>${x.i}</span><small>${x.t}</small><b>${esc(x.n)}</b>${x.d?`<small>${esc(x.d)}</small>`:""}</div>`).join("")}</div>`:""},
     again(){return isHost?`<button class="go" data-h="again">لعبة جديدة بنفس اللعيبة</button>`:`<p class="mute dots mid">ننتظر ${esc(nameOf(st.host))} يبدأ لعبة جديدة</p>`},
@@ -213,20 +214,20 @@ function start(G){
   function players(){const s=st;return`<div class="card"><h2>اللعيبة (${s.players.length})</h2><ul class="list">${s.players.map((x,i)=>`<li><span class="av">${x.pid===s.host?"👑":i+1}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}</span>${isHost&&x.pid!==me.pid?`<button class="x" data-give="${esc(x.pid)}" aria-label="سلّم الغرفة لـ${esc(x.name)}">👑 سلّمه</button><button class="x" data-kick="${esc(x.pid)}" aria-label="طلّع ${esc(x.name)}">طلّع</button>`:""}</li>`).join("")}</ul></div>`}
   const canResume=()=>{const l=ls.get(K("last"),null),h=ls.get(K("host"),null);return l&&(l.host?h&&h.phase!=="ended":true)?l:null};
   const V={
-    home(){const l=canResume();return`<div class="hero pop">${G.logo}<h1>${G.name}</h1><p class="mute">${G.tag}</p></div>
+    home(){const l=canResume();return`${window.Look?Look.hero(G.name,{lead:G.tag}):`<div class="hero pop">${G.logo}<h1>${G.name}</h1><p class="mute">${G.tag}</p></div>`}
 <button class="go" data-h="create">سوّ غرفة، أنا المضيف</button><button class="wide" data-h="join">ادخل غرفة بالكود</button>
 ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)}</button>`:""}<div class="card"><h2>طريقة اللعب</h2>${G.rules}</div>`},
     create(){return`<div class="top"><button class="link" data-h="home">رجوع</button></div><h2>سوّ غرفة</h2><form data-f="create"><label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(me.name)}" placeholder="مثلا نواف" required><button class="go" type="submit">سوّ الغرفة</button></form>`},
     join(){return`<div class="top"><button class="link" data-h="home">رجوع</button></div><h2>ادخل الغرفة</h2><form data-f="join"><label for="inCode">كود الغرفة</label><input id="inCode" class="codein" inputmode="numeric" maxlength="5" autocomplete="off" value="${esc(code||"")}" placeholder="12345" required><label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(me.name)}" placeholder="اسمك" required>${L.err?`<p class="err">${esc(L.err)}</p>`:""}<button class="go" type="submit" id="bGo">ادخل</button></form>`},
     room(){const s=st;
       if(!s)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><div class="mid"><button class="link" data-h="home">رجوع</button></div>`;
-      if(s.phase==="ended")return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${Object.keys(s.scores||{}).length?R.scores():""}<button class="go" data-h="home">الرئيسية</button>`;
+      if(s.phase==="ended")return`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${Object.keys(s.scores||{}).length?R.scores():""}<button class="go" data-h="home">الرئيسية</button>`;
       if(!isHost&&!R.isPlayer)return`${header()}<div class="card wait"><p class="mute dots">${s.players.length>=MAX?"الغرفة مليانة":"ندخلك الغرفة"}</p></div>${foot()}`;
       if(s.phase!=="lobby")return header()+G.view(s,R)+foot();
       const link=location.origin+location.pathname+"#"+s.code,ok=s.players.length>=MIN,why=!ok?`تحتاجون ${MIN===2?"لاعبين اثنين":MIN+" لاعبين"} على الأقل`:G.block&&G.block(s,R)||"";
       return`${header()}${isHost?`<div class="card mid"><p class="mute" style="margin:0">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare" data-h="copy">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend" data-h="share">أرسل</button>`:""}</div></div>
 <div class="card"><h2>الإعدادات</h2>${G.settings(s,R)}${why?`<p class="err">${why}</p>`:""}<button class="go" data-h="start" ${why?"disabled":""}>${s.played?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
-      :`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}${G.lobby?G.lobby(s,R):""}${players()}${foot()}`}
+      :`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}${G.lobby?G.lobby(s,R):""}${players()}${foot()}`}
   };
   function render(){
     // نحافظ على اللي ينكتب لو وصلت حالة جديدة وانت تكتب

@@ -92,8 +92,11 @@ label{font-weight:700;display:block;margin-top:8px}
 .winner .big{font-size:clamp(44px,13vw,64px)}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="theme.css?v=cb05620a">
+<link rel="stylesheet" href="../shared/look.css?v=82b22951">
+<link rel="stylesheet" href="theme.css?v=cfc065bb">
 <script src="../shared/fx.js?v=312f9929"></script>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/look.js?v=590fbd4f" data-g="tabiqhum"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>طابق أو اختلف</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -430,14 +433,14 @@ const BULBS=`<div class="bulbs" aria-hidden="true"></div>`;
 const machine=(sign,body,cls="")=>`<section class="mach ${cls}">${BULBS}<div class="sign">${sign}</div>${body}</section>`;
 const reel=(t,cls="")=>`<span class="reel ${cls}"><b>${t}</b></span>`;
 const FRUIT=["🍒","🍋","🔔","🍉","⭐","🍇"];
-function reelsCard(){const s=st;return`<ul class="reels">${s.inRound.map((p,i)=>{const on=s.done[p];return`<li class="${on?"on":""}"><span class="reel" aria-hidden="true">${on?"<b>✓</b>":`<i class="spin" style="--d:${i%5}">${[0,1,2,3,0].map(k=>`<em>${FRUIT[(i+k)%6]}</em>`).join("")}</i>`}</span><span class="nm">${dot(p)}${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span></li>`}).join("")}</ul>`}
+function reelsCard(){const s=st;return`<ul class="reels">${s.inRound.map((p,i)=>{const on=s.done[p];return`<li class="${on?"on":""}"><span class="reel" aria-hidden="true">${on?"<b>✓</b>":`<i class="spin" style="--d:${i%5}">${[0,1,2,3,0].map(k=>`<em>${FRUIT[(i+k)%6]}</em>`).join("")}</i>`}</span><span class="nm">${dot(p)}${Look.face(nameOf(p))}${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span></li>`}).join("")}</ul>`}
 const COINS=`<div class="coins" aria-hidden="true">${Array.from({length:14},(_,i)=>`<i style="--x:${(i*37+6)%96}%;--d:${i*5%9};--s:${1+i%3*.18}"></i>`).join("")}</div>`;
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 
 const pointsHtml=`<p style="margin:4px 0"><b>طابق</b>: تبي جوابك نفس جوابهم.</p><ul style="padding-inline-start:20px;margin:4px 0"><li>فردي: <b>+1</b> عن كل واحد جاوب مثلك، و<b>+1</b> زيادة لأكبر مجموعة إذا ما فيه تعادل.</li><li>فرق: كل لاعب طابق زميل له في الفريق = <b>+1</b> لفريقه، وإذا الفريق كله جاوب نفس الجواب <b>+1</b> زيادة.</li></ul>
 <p style="margin:10px 0 4px"><b>اختلف</b>: تبي جوابك غير عن الكل.</p><ul style="padding-inline-start:20px;margin:4px 0"><li>فردي: إذا محد جاوب مثلك <b>+2</b>، وإذا طابقت أحد <b>0</b>.</li><li>فرق: كل لاعب جوابه ما طابق أحد = <b>+1</b> لفريقه. وإذا تطابق اثنين من نفس الفريق، الفريق كله ياخذ <b>0</b> في هالسؤال.</li></ul><p style="margin:10px 0 4px">لو فريق أصغر من الثاني، نقاطه تنحسب بنسبة عدده عشان تكون عادلة.</p>`;
 function vHome(){const last=ls.get("mw_last",null),hs=ls.get("mw_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
-<div class="hero"><h1>طابق أو اختلف</h1>${machine("ثلاثة بصف",`<div class="rrow">${["🍒","🍒","🍋"].map(x=>reel(x)).join("")}</div>`,"pop")}<p class="mute">سؤال واحد، وكل واحد يكتب جوابه بالسر. مرة تبي تطابقهم، ومرة تبي تختلف عنهم!</p></div>
+<div class="hero"><h1>طابق أو اختلف</h1>${Look.art("tabiqhum","lk-bob")}${machine("ثلاثة بصف",`<div class="rrow">${["🍒","🍒","🍋"].map(x=>reel(x)).join("")}</div>`,"pop")}<p class="mute">سؤال واحد، وكل واحد يكتب جوابه بالسر. مرة تبي تطابقهم، ومرة تبي تختلف عنهم!</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
@@ -492,7 +495,7 @@ function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
 <div class="card"><h2>الإعدادات</h2>${settings()}
 ${!ok?`<p class="err">تحتاجون ${ar(minP(s))} لاعبين على الأقل${isTeams()?"، اثنين بكل فريق":""}</p>`:!tok?`<p class="err">كل فريق لازم يكون فيه لاعبين اثنين على الأقل</p>`:""}<button class="go" id="bStart" ${ok&&tok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
-:`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div>${isTeams()?`<p>أنت في <b style="color:${TEAMS[tOf(me.pid)].c}">${tName(tOf(me.pid))}</b></p>`:""}<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${isTeams()?`<p>أنت في <b style="color:${TEAMS[tOf(me.pid)].c}">${tName(tOf(me.pid))}</b></p>`:""}<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 <div class="top"><h2>اللعيبة (${ar(s.players.length)})</h2>${isHost&&isTeams()?`<button class="x" id="bShuf">🔀 وزّع الفرق</button>`:""}</div>${isHost&&isTeams()?`<p class="mute" style="margin:0">اضغط على اسم الفريق عشان تنقل اللاعب.</p>`:""}${playersCard()}${hostEnd()}`}
 
 function rtHint(){const s=st,d=s.rt==="diff";return isTeams()
@@ -547,11 +550,11 @@ function vDone(){const s=st,tm=isTeams();
   const rows=tm?Array.from({length:s.nt},(_,t)=>[t,s.tscores?.[t]||0]).sort((a,b)=>b[1]-a[1]):Object.entries(s.scores).sort((a,b)=>b[1]-a[1]);
   const top=rows.length?rows[0][1]:0,win=rows.filter(r=>r[1]===top).map(r=>tm?tName(r[0]):nameOf(r[0]));
   const list=win.length>1?win.slice(0,-1).map(esc).join("، ")+" و"+esc(win[win.length-1]):esc(win[0]||"");return`${header()}
-${top<=0?`<div class="card winner pop"><div class="big">محد جاب نقاط</div><p style="margin:6px 0 0">تفكيركم بعيد عن بعض هالمرة</p></div>`:`<div class="card winner pop">${COINS}<p style="margin:0">${win.length>1?(tm?"تعادل! الفرق الفايزة":"تعادل! الفايزين"):(tm?"الفريق الفايز":"الفايز")}</p><div class="big">${list}</div><p style="margin:6px 0 0">${ar(top)} نقطة</p></div>`}
+${top<=0?Look.win({t:"محد جاب نقاط",s:"تفكيركم بعيد عن بعض هالمرة",art:"tabiqhum"}):Look.win({t:win.length>1?"تعادل!":"فاز "+list,s:win.length>1?list:"",x:COINS,pod:rows.map(([k,v])=>tm?{n:tName(k),v,c:TEAMS[k].c}:{n:nameOf(k),v})})}
 ${scoreCard("النتيجة النهائية")}
 ${s.mm?"":isHost?`<button class="go" id="bAgain">لعبة جديدة بنفس اللعيبة</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ لعبة جديدة</p>`}${hostEnd()}`}
 
-function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreCard():""}<button class="go" data-go="home">الرئيسية</button>`}
+function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreCard():""}<button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;

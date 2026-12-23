@@ -1,5 +1,5 @@
 /* طابق أو اختلف: «ثلاثة بصف». مكينة حظ: كل لاعب بكرة، والتطابق يوقف بصف وتطيح العملات */
-:root{color-scheme:light;--bg:#ff6b1a;--card:#fff;--ink:#3b0d3f;--mute:#6e4674;--red:#e0115f;--line:#3b0d3f;--soft:#ffe9c2;--gold:#ffd21f;--mach:#3b0d3f}
+:root{--hc:#7a1160;color-scheme:light;--bg:#ff6b1a;--card:#fff;--ink:#3b0d3f;--mute:#6e4674;--red:#e0115f;--line:#3b0d3f;--soft:#ffe9c2;--gold:#ffd21f;--mach:#3b0d3f}
 body{background:var(--bg);color:#3b0d3f}
 body::before{opacity:1;-webkit-mask-image:none;mask-image:none;background:repeating-conic-gradient(from 0deg at 50% 18%,#ff7d26 0 9deg,#ff6412 9deg 18deg)}
 .card{border:0;border-radius:18px;box-shadow:0 0 0 4px var(--mach),0 7px 0 4px #b83e00}
@@ -67,3 +67,7 @@ button{border:0;border-radius:14px;box-shadow:0 5px 0 #0004}button:active{transf
 .card .seg button.on:not(.go):not(.tb):not(.link){background:var(--mach);color:#ffd21f}
 .grp .lbl .reel:only-child{grid-column:1/-1}
 .jack{padding-bottom:38px}.crown{line-height:1.7;font-family:Tajawal,sans-serif}
+
+/* الشكل الموحد داخل الثيم */
+.hero .lk-art{width:min(66vw,270px);margin:0 auto -30px;position:relative;z-index:2}
+.reels .nm .lk-f{width:30px;height:30px;border-width:2px;margin:0 auto 2px}.lk-win .coins{z-index:-1}

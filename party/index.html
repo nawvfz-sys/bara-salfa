@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#12082a;--card:#1d1140;--card2:#291a57;--ink:#f7f2ff;--mute:#b4a6d8;--line:rgba(255,255,255,.12);
+:root{--hc:#d92b86;color-scheme:dark;--bg:#12082a;--card:#1d1140;--card2:#291a57;--ink:#f7f2ff;--mute:#b4a6d8;--line:rgba(255,255,255,.12);
   --pink:#ff4fa3;--pink2:#e0206f;--pinkd:#7a0f3d;--cyan:#38e1ff;--gold:#ffcf4a;--gold2:#f59e0b;--goldd:#8a5200;--ok:#4ade80;
   --t0:#ff5a4e;--t0d:#8f1d16;--t1:#4c8dff;--t1d:#163b8c}
 *{box-sizing:border-box;min-width:0}
@@ -72,8 +72,8 @@ label{font-weight:700;display:block;margin-top:12px;color:var(--mute);font-size:
 .roomlink{direction:ltr;font-size:13.5px;color:var(--mute);word-break:break-all;margin:6px 0 10px;padding:7px 10px;border:1px dashed var(--line);border-radius:12px;background:rgba(0,0,0,.18)}
 .sharerow{display:flex;gap:8px}.sharerow button{flex:1;min-height:48px}
 .faces{display:flex;justify-content:center;align-items:center;margin-top:12px}
-.faces span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;margin-inline-start:-8px;border:2.5px solid #2b1860;background:var(--c,#6b5ca8);color:#fff}
-.faces span:first-child{margin-inline-start:0}
+.faces .lk-f{width:44px;height:44px;margin-inline-start:-8px}
+.faces .lk-f:first-child{margin-inline-start:0}
 .faces b{margin-inline-start:10px;font-size:14.5px;color:var(--mute);font-weight:700}
 
 /* أنت داخل */
@@ -196,13 +196,13 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
 .podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:18px 0 6px}
 .pod{text-align:center}
 .pod .nmx{font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:6px}
-.pod .av{margin:0 auto 6px;width:48px;height:48px;font-size:20px}
+.pod .lk-f{margin:0 auto 6px;width:56px;height:56px}
 .pod .blk{border-radius:16px 16px 6px 6px;display:grid;place-items:center;font:400 30px/1 Lalezar,sans-serif;padding-top:6px}
 .pod.r1 .blk{height:118px;background:linear-gradient(180deg,#ffe07a,var(--gold) 50%,var(--gold2));color:#2e1900;box-shadow:0 0 30px rgba(255,207,74,.35)}
 .pod.r2 .blk{height:88px;background:linear-gradient(180deg,#f1f5f9,#94a3b8);color:#1e293b}
 .pod.r3 .blk{height:68px;background:linear-gradient(180deg,#fdba74,#c2410c);color:#fff}
 .pod .blk small{display:block;font:700 12px Tajawal,sans-serif;opacity:.8}
-.pod.r1 .av{width:58px;height:58px;font-size:24px;box-shadow:0 0 0 3px var(--gold)}
+.pod.r1 .lk-f{width:74px;height:74px}
 @media(prefers-reduced-motion:no-preference){
   .pop{animation:pop .35s ease-out both}@keyframes pop{from{transform:scale(.96);opacity:.3}to{transform:none;opacity:1}}
   .ring{animation:beat 2.2s ease-in-out infinite}@keyframes beat{50%{box-shadow:0 0 0 14px rgba(255,79,163,.08),0 0 54px rgba(255,79,163,.55)}}
@@ -213,7 +213,10 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
 }
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<link rel="stylesheet" href="../shared/look.css?v=82b22951">
 <script src="../shared/fx.js?v=312f9929"></script>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/look.js?v=590fbd4f" data-g="party"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>الجَمعة</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -258,7 +261,7 @@ function render(){
   if(typeof mqtt==="undefined"||!window.Party){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل الصفحة. حدّث الصفحة.</p></div>`;return}
   const s=Party.state,me=Party.me;
   if(view==="home")app.innerHTML=`<div class="top">${back}</div>
-<div class="hero pop">${LOGO}<h1>الجَمعة</h1><p class="mute">كود واحد للسهرة كلها. تدخلون مرة وحدة، والمضيف يختار اللعبة وتنفتح عند الكل مع بعض.</p></div>
+${Look.hero("الجَمعة",{lead:"كود واحد للسهرة كلها. تدخلون مرة وحدة، والمضيف يختار اللعبة وتنفتح عند الكل مع بعض."})}
 <div class="ribbon"><span>🎮 ${AR(Party.GAMES.length)} ألعاب</span><span>🔑 كود واحد</span><span>🏆 نتيجة تراكمية</span></div>
 <button class="go" id="bNew">سوّ جَمعة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل جَمعة بالكود</button>
@@ -267,7 +270,7 @@ function render(){
 <li>الشلة يدخلون الكود مرة وحدة بس، طول السهرة.</li>
 <li>المضيف يختار لعبة، وتنفتح عند الكل مع بعض.</li>
 <li>لما تخلصون يرجعكم للجَمعة ويختار اللعبة اللي بعدها. وإذا تبون، النقاط تتجمع لآخر السهرة.</li></ol></div>`;
-  else if(view==="create")app.innerHTML=`<div class="top">${back}</div><div class="hero pop" style="margin-top:6px">${LOGO.replace('viewBox','style="width:min(44%,170px)" viewBox')}</div>
+  else if(view==="create")app.innerHTML=`<div class="top">${back}</div>${Look.say()}
 <form class="card pop" id="fCreate"><h2>جَمعة جديدة</h2><label for="inName">اسمك</label><input id="inName" maxlength="18" autocomplete="nickname" value="${esc(me.name)}" placeholder="اسمك" required><button class="go" type="submit">يلا نبدأ</button></form>
 <button class="link" id="bBack">رجوع</button>`;
   else if(view==="join")app.innerHTML=`<div class="top">${back}</div>
@@ -321,8 +324,8 @@ function finalView(s,host){
   const L=s.league,w=L.t[0]===L.t[1]?-1:L.t[0]>L.t[1]?0:1,rk=ranked(s).filter(r=>r[1]>0);
   const best=rk.length?rk[0][1]:0,stars=rk.filter(r=>r[1]===best).map(r=>esc(nameOf(s,r[0])));
   const pod=(i,cls)=>{const r=rk[i];if(!r)return`<div class="pod ${cls}"></div>`;const nm=nameOf(s,r[0]);
-    return`<div class="pod ${cls}"><div class="av" style="--c:${tcol(s,r[0])}">${esc(nm.slice(0,1))}</div><div class="nmx">${esc(nm)}</div><div class="blk">${AR(r[1])}<small>نقطة</small></div></div>`};
-  return`<div class="fin pop">${TROPHY}<p class="mute" style="margin:4px 0 0">النتيجة النهائية</p><h1>${w<0?"تعادل الفريقين!":"فاز "+esc(L.tn[w])}</h1></div>
+    return`<div class="pod ${cls}">${Look.face(nm)}<div class="nmx">${esc(nm)}</div><div class="blk">${AR(r[1])}<small>نقطة</small></div></div>`};
+  return`${Look.win({t:w<0?"تعادل الفريقين!":"فاز "+esc(L.tn[w]),s:"النتيجة النهائية"})}
 <div class="card">${vs(s)}</div>
 ${rk.length?`<div class="card"><h2 style="text-align:center">${stars.length>1?"نجوم السهرة":"نجم السهرة"} 🌟</h2><p style="text-align:center;font-weight:800;font-size:19px;margin:0">${stars.join(" و")}</p>
 <div class="podium">${pod(1,"r2")}${pod(0,"r1")}${pod(2,"r3")}</div></div>`:""}
@@ -341,12 +344,12 @@ let finalShown=null;
 function room(s){
   const me=Party.me;
   if(!s)return`<div class="top">${back}</div><div class="card inn pop"><div class="ring">🔎</div><div class="big">ندوّر الجَمعة <span dir="ltr">${esc(Party.code)}</span></div><p class="mute dots">لحظات</p>${err?`<p class="err">${esc(err)}</p>`:""}<button class="link" id="bLeave">رجوع</button></div>`;
-  if(s.phase==="ended")return`<div class="card inn pop"><div class="ring">👋</div><div class="big">انتهت الجَمعة</div><p class="mute">المضيف قفلها. شكراً على السهرة 🎉</p><button class="go" id="bHome">تمام</button></div>`;
+  if(s.phase==="ended")return`<div class="card inn pop">${Look.say()}<div class="big">انتهت الجَمعة</div><p class="mute">المضيف قفلها. شكراً على السهرة 🎉</p><button class="go" id="bHome">تمام</button></div>`;
   const host=Party.isHost,n=s.players.length;
   if(s.phase==="final"&&s.league){if(finalShown!==s.sid+s.seq){finalShown=s.sid+s.seq;setTimeout(()=>{window.FX&&FX.confetti&&FX.confetti(220);FX.sound&&FX.sound("win")},60)}return finalView(s,host)}
   const L=s.league,lgWait=L&&L.on&&!L.locked;
   const link=location.origin+location.pathname+"#"+s.code;
-  const faces=`<div class="faces">${s.players.slice(0,7).map(p=>`<span style="--c:${tcol(s,p.pid)}">${esc((p.name||"؟").slice(0,1))}</span>`).join("")}<b>${AR(n)} ${n===1?"لاعب":n===2?"لاعبين":n<=10?"لاعبين":"لاعب"}</b></div>`;
+  const faces=`<div class="faces">${s.players.slice(0,7).map(p=>Look.face(p.name)).join("")}<b>${AR(n)} ${n===1?"لاعب":n===2?"لاعبين":n<=10?"لاعبين":"لاعب"}</b></div>`;
   let h=`<div class="top">${back}${host&&s.players.length>1?`<button class="link" id="bGiveOut">سلّمها واطلع</button>`:""}<button class="link" id="bLeave">${host?"قفل الجَمعة":"اطلع"}</button></div>`;
   // لعبة شغالة أو تنفتح وهو هنا في الجَمعة
   const live=(s.phase==="game"||s.phase==="starting")&&s.game?Party.GAMES.find(g=>g.id===s.game):null;
@@ -367,9 +370,9 @@ ${host?`<div class="row2" style="grid-column:1/-1"><button class="go" id="bBackG
   }else{
     const myT=L&&L.on?L.teams[me.pid]:undefined;
     h+=`<div class="ticket pop"><div class="tlab">كود الجَمعة</div><div class="code sm">${esc(s.code)}</div>${faces}</div>
-<div class="card inn pop"><div class="ring">🎉</div><div class="big">أنت داخل الجَمعة</div>${myT===0||myT===1?`<div><span class="myteam" style="--tc:var(--t${myT});--tcd:var(--t${myT}d)">فريقك: ${esc(L.tn[myT])}</span></div>`:""}${live?"":`<p class="mute dots">${esc(s.hostName||"المضيف")} يختار اللعبة</p>`}</div>`+leagueCard(s,false);
+<div class="card inn pop">${Look.say()}<div class="big">أنت داخل الجَمعة</div>${myT===0||myT===1?`<div><span class="myteam" style="--tc:var(--t${myT});--tcd:var(--t${myT}d)">فريقك: ${esc(L.tn[myT])}</span></div>`:""}${live?"":`<p class="mute dots">${esc(s.hostName||"المضيف")} يختار اللعبة</p>`}</div>`+leagueCard(s,false);
   }
-  h+=`<div class="card"><h2>الشلة <span class="mute" style="font-family:Tajawal;font-size:16px">(${AR(n)})</span></h2><ul class="list">${s.players.map(p=>`<li><span class="av" style="--c:${tcol(s,p.pid)}">${esc((p.name||"؟").slice(0,1))}</span><span class="nm">${esc(p.name)}${p.pid===me.pid?'<span class="you">أنت</span>':""}${p.pid===s.host?'<span class="crown">👑 المضيف</span>':""}</span>${host&&p.pid!==s.host?`<button class="x" data-give="${esc(p.pid)}" aria-label="سلّم الجَمعة لـ${esc(p.name)}">👑 سلّمه</button><button class="x" data-kick="${esc(p.pid)}">طلّعه</button>`:""}</li>`).join("")}</ul>
+  h+=`<div class="card"><h2>الشلة <span class="mute" style="font-family:Tajawal;font-size:16px">(${AR(n)})</span></h2><ul class="list">${s.players.map(p=>`<li><span class="av"></span><span class="nm">${esc(p.name)}${p.pid===me.pid?'<span class="you">أنت</span>':""}${p.pid===s.host?'<span class="crown">👑 المضيف</span>':""}</span>${host&&p.pid!==s.host?`<button class="x" data-give="${esc(p.pid)}" aria-label="سلّم الجَمعة لـ${esc(p.name)}">👑 سلّمه</button><button class="x" data-kick="${esc(p.pid)}">طلّعه</button>`:""}</li>`).join("")}</ul>
 ${s.played&&s.played.length?`<div class="played">${s.played.map(id=>`<span>${esc(gName(id))}</span>`).join("")}</div>`:""}</div>`;
   return h;
 }

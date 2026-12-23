@@ -1,5 +1,5 @@
 /* مثّلها: «خشبة المسرح». الكلمة تحت البقعة بين ستارتين حمر، والجمهور يصفّق على كل صح */
-:root{color-scheme:dark;--bg:#4a0610;--card:#fff3d9;--ink:#3a0a10;--mute:#7a4a3c;--acc:#c4172c;--line:#3a0a10;--soft:#ffe3ad;--gold:#ffd06a;--ok:#1b7f4b;--t0:#d8342b;--t1:#2563c9;
+:root{--hc:#a3122a;--go:var(--trim);--got:#3a0a10;--gof:var(--show);color-scheme:dark;--bg:#4a0610;--card:#fff3d9;--ink:#3a0a10;--mute:#7a4a3c;--acc:#c4172c;--line:#3a0a10;--soft:#ffe3ad;--gold:#ffd06a;--ok:#1b7f4b;--t0:#d8342b;--t1:#2563c9;
   --trim:#ffd06a;--red:#c4172c;--red-d:#8a0c1d;--red-dd:#5c0713;--wood:#a2592a;--show:Rakkas,Lalezar,serif;
   --folds:repeating-linear-gradient(90deg,var(--red-d) 0,var(--red) 11px,#dc2f40 18px,var(--red) 25px,var(--red-d) 36px)}
 body{background:var(--bg);color:#fff3d9}
@@ -81,3 +81,7 @@ input{border-width:2px;color:#3a0a10;background:#fffaf0}
 .hero .crowd{width:100%;animation:none}
 .card .res button.r.ok{background:var(--ok);color:#fff}.card .res button.r.skip{background:var(--gold);color:#2a1608}.card .res button.r.taboo{background:var(--acc);color:#fff}
 .top .tag{font-size:13.5px;padding-inline:10px}
+
+/* الشكل الموحد داخل الثيم */
+.hero .floor{padding:52px 20px 0;align-self:end}.hero .lk-art{width:min(62vw,250px);margin:-14px auto -4px;position:relative;z-index:-1}.hero .lk-lead{color:#ffe3ad}
+.floor .lk-say{width:120px;margin:0 auto 6px}

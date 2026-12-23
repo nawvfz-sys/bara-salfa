@@ -1,5 +1,5 @@
 /* قول بس لا تقول: «على الهواء». شاشة مذيع بيضا، شريط رقابة على الممنوع، ولوحة حمرا بالوقت */
-:root{color-scheme:light;--bg:#0b3b3c;--card:#f4fbf3;--ink:#0b2627;--mute:#3f6163;--acc:#e31b23;--ok:#138a4b;--line:#062425;--soft:#d5ebe2;--gold:#ffc93c;--t0:#d8342b;--t1:#2563c9;--ui:Alexandria,Tajawal,sans-serif}
+:root{--hc:#0f7a72;--go:var(--gold);--got:#062425;--gof:var(--ui);--gow:800;color-scheme:light;--bg:#0b3b3c;--card:#f4fbf3;--ink:#0b2627;--mute:#3f6163;--acc:#e31b23;--ok:#138a4b;--line:#062425;--soft:#d5ebe2;--gold:#ffc93c;--t0:#d8342b;--t1:#2563c9;--ui:Alexandria,Tajawal,sans-serif}
 body{background:var(--bg);color:#fff;font-family:var(--ui);font-size:16px;line-height:1.7}
 body::before{opacity:1;-webkit-mask-image:none;mask-image:none;background:radial-gradient(70% 45% at 50% 0,#1c6d68,transparent),repeating-linear-gradient(90deg,#0000 0 46px,#0002 46px 50px)}
 h1,h2,.big,.word,.pts,.timer,.code,.flag{font-family:var(--ui)!important;font-weight:800;line-height:1.35}
@@ -65,3 +65,7 @@ input{color:#062425;background:#fff;border-width:2px}#app>form label{color:#fff}
 .hero .mic{width:104px;margin:14px auto 6px}
 .card .res button.r.ok{background:var(--ok);color:#fff}.card .res button.r.skip{background:var(--gold);color:#2a1608}.card .res button.r.taboo{background:var(--acc);color:#fff}
 .top .tag{font-size:13.5px;padding-inline:10px}
+
+/* الشكل الموحد داخل الثيم */
+.airtop{margin-top:14px}.lk-hero h1{font-family:var(--ui);font-size:clamp(34px,10.4vw,54px)!important}.lk-hero.bare::before{background:radial-gradient(closest-side,#57d3bf88,transparent)}
+.lk .card{box-shadow:0 6px 0 var(--ol)}

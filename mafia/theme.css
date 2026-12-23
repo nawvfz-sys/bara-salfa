@@ -1,5 +1,5 @@
 /* المافيا: «عمارة آخر الليل». كل لاعب شباك مضوي، والصبح جريدة. الصور في art/ */
-:root{--bg:#151a33;--card:#221f42;--ink:#fff6e3;--mute:#b9b5d6;--red:#d92b36;--red2:#ff7078;--line:#48426f;--soft:#312c58;--gold:#ffcf5c;--ok:#6fd3a0;
+:root{--hc:#a51d28;--gof:var(--ui);--gow:700;--bg:#151a33;--card:#221f42;--ink:#fff6e3;--mute:#b9b5d6;--red:#d92b36;--red2:#ff7078;--line:#48426f;--soft:#312c58;--gold:#ffcf5c;--ok:#6fd3a0;
   --wall:#4a3048;--frame:#2b2036;--ledge:#7d5674;--dark:#1d2140;--ui:"El Messiri",Tajawal,sans-serif;--print:Amiri,"El Messiri",serif}
 body{background:var(--bg);font-family:var(--ui);font-weight:500;line-height:1.6}
 body::before{opacity:1;background:linear-gradient(#151a3399,#151a338c 55%,#151a33bf),url(art/bg_night.webp) 50% 100%/cover no-repeat;-webkit-mask-image:none;mask-image:none}
@@ -41,8 +41,7 @@ body[data-ph=home] #app>.wide:not(.link){background:#221f42f2}
 .many .wins{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
 .win{position:relative;display:flex;flex-direction:column;min-height:0;padding:0;border:0;border-radius:0;background:var(--frame);color:#fff6e3;text-align:center;box-shadow:0 6px 0 var(--ledge)}
 .glass{display:block;position:relative;aspect-ratio:1.16;margin:6px 6px 0;overflow:hidden;background:var(--dark)}
-.glass::before{content:"";position:absolute;inset:0;background:#ffcf5c url(art/windows.webp) calc(var(--x)*100%/3) calc(var(--y)*50%)/400% 300%}
-.glass.flip::before{transform:scaleX(-1)}
+.glass::before{content:"";position:absolute;inset:0;background:#ffcf5c url(../shared/look-art/faces.webp?v=0) calc(var(--x)*100%/3) calc((var(--y) + .069)*31.87%)/400% auto}
 .glass::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #0004,inset 0 7px 10px -4px #0008}
 .glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 .known .glass::after{display:none}
@@ -114,3 +113,7 @@ body[data-ph=morning],body[data-ph=verdict]{background:#cfc6b1;--ink:#1b1714;--m
 @keyframes mfStamp{from{opacity:0;transform:rotate(-4deg) scale(2)}to{opacity:1;transform:rotate(-4deg)}}
 body[data-ph=home]::before,body[data-ph=create]::before,body[data-ph=join]::before{background-image:linear-gradient(#151a3300 30%,#151a3399 62%,#151a33d9),url(art/bg_night.webp)}
 @media(max-width:360px){.row .face{display:none}.step{gap:2px}}
+
+/* الشكل الموحد داخل الثيم */
+body[data-ph=home] .lk-hero{margin-top:15vh}.lk-hero h1{color:var(--gold)}.lk-hero .lk-art{filter:drop-shadow(0 0 1px #fff8) drop-shadow(0 0 18px #ffcf5c66)}
+.lk button.win{border:0;border-radius:0;box-shadow:0 6px 0 var(--ledge);transform:none}.lk .win .x{border-color:#7d5674}
