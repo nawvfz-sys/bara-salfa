@@ -5,7 +5,7 @@
      data          {cats:[[id,إيموجي,اسم]],q:[[فئة,صعوبة,…]]} لو فيها فئات، وتضيف خيارات الفئات والصعوبة لحالها
      noAll:[id]    فئات ما تطلع إلا لو اختاروها
      n,dur         [القيمة الأولى, الخيارات]
-     late:1        زر «كمّلوا بدون الباقين» للمضيف: بعد ثلث الوقت لو أكثرهم جاوبوا، وبعد ثلثينه لو نصهم
+     late:0.5      زر «كمّلوا بدون الباقين» للمضيف بالفردي بس: لو أكثرهم جاوبوا وباقي أقل من هالنسبة من الوقت، ولو نصهم فنصها
      cap:1         بالفرق: قائد كل فريق يرسل عنهم، ويتبدل كل جولة
      minTeam       أقل عدد بكل فريق
      tie:0         بدون جولات حسم للأفراد
@@ -87,7 +87,7 @@ function start(G){
       else{const l=pr(H).map(x=>x.pid),m=Math.max(0,...l.map(p=>H.scores[p]||0)),w=l.filter(p=>(H.scores[p]||0)===m);if(m>0&&w.length>1){H.who=w;H.tb=(H.tb||0)+1;return R.show("tie")}}}
     R.show("done")}
   const again=(H,R,t)=>{if(["cd","play","reveal"].includes(H.phase)||H.phase===H.mid){ask(H,R);R.note(t)}};
-  const late=(s,R)=>{const n=(s.inr||[]).filter(p=>s.done[p]).length;return!!(G.late&&R.isHost&&s.phase==="play"&&n*2>=s.inr.length&&n<s.inr.length&&R.left()<s.dur*1000/3*(n*2>s.inr.length?2:1))};
+  const late=(s,R)=>{const n=(s.inr||[]).filter(p=>s.done[p]).length;return!!(G.late&&R.isHost&&s.phase==="play"&&!teams(s)&&n*2>=s.inr.length&&n<s.inr.length&&R.left()<s.dur*1000*G.late*(n*2>s.inr.length?1:.5))};
   const L={k:""},mute=G.mute||(s=>s.phase==="play"?"الشات يفتح بعد كشف الجواب":"");
 
   const RR=Room.start({
