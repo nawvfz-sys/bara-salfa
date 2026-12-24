@@ -117,7 +117,7 @@
 
   /* ---------- نقل الجَمعة: لو طلع المضيف أو اختفى، غيره يمسكها ----------
      المضيف ينبض كل ١٠ ثواني (hb)، ولو اختفى ياخذها أول واحد بالقائمة. وgive يسلّمها بنفسه */
-  const HT=Object.assign({beat:10000,gone:30000,bye:20000,step:5000},window.PARTY_T||{});
+  const HT=Object.assign({beat:10000,gone:60000,bye:20000,step:5000},window.PARTY_T||{});
   let hbAt=0,byeAt=0,lastT=Date.now(),rp,out=false;
   function take(){
     H=JSON.parse(JSON.stringify(st));H.host=me.pid;H.hostName=me.name;H.hand="";H.seq+=1000;isHost=true;hbAt=Date.now();byeAt=0;
