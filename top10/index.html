@@ -152,7 +152,7 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=f57554d1"></script>
+<script src="../shared/party.js?v=a8e2a4c8"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/match.js?v=30d1be94"></script>
 <script src="../shared/duel.js?v=968cf791"></script>
@@ -308,7 +308,9 @@ function findItem(text,li,found){
 // كلمة عامة مثل «تمساح» انحسبت لـ«تمساح النيل»: لو باقي تمساح ثاني مخفي، تنحسب له
 function generic(text,li,found,r){
   const items=LISTS[li].items,g=norm(text);if(items[r.i].g||norm(items[r.i].al[0])===g)return null;
-  const i=items.findIndex((it,j)=>!it.g&&(found||{})[j]==null&&it.al.some(a=>{const w=a.trim().split(/\s+/);return w.length>1&&norm(w[0])===g}));
+  // الكلمة العامة تنحسب مرة وحدة، وما تكفي لو الفرق بينهم رقم («بلايستيشن» وفيه 2 و4 و5)
+  if(Object.values(found||{}).some(f=>f.w===g))return null;
+  const i=items.findIndex((it,j)=>!it.g&&(found||{})[j]==null&&it.al.some(a=>{const w=a.trim().split(/\s+/);return w.length>1&&norm(w[0])===g&&!/^[\d٠-٩]+$/.test(w[1])}));
   return i<0?null:{i,d:0,c:undefined,avail:true};
 }
 function findItem1(text,li,found){
@@ -455,7 +457,7 @@ function hostAct(a){
     seenN.add(a.n);
     const res=findItem(g,H.li,H.found);
     if(res&&res.avail){
-      H.found[res.i]={p,k,c:res.c,ap:H.one?null:p};const pts=res.i+1;H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.one)addP(p,pts);
+      H.found[res.i]={p,k,c:res.c,ap:H.one?null:p,w:norm(g)};const pts=res.i+1;H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.one)addP(p,pts);
       H.log.push({p,k,g:gs,n:a.n,ok:1,i:res.i,c:res.c});
       if(Object.keys(H.found).length>=10)endRound();else if(turns)advance();
     }else if(res){
@@ -686,11 +688,13 @@ function playerBoard(title){const s=st,ps=s.ps||{};const rows=playing(s).map(x=>
  const medal=["🥇","🥈","🥉"];return`<div class="card"><h2>${title}</h2><ul class="list">${rows.map(([p,v])=>{const rank=rows.findIndex(r=>r[1]===v);return`<li><span class="av" style="background:${s.set.teams?TEAMS[s.players.find(x=>x.pid===p)?.team]?.c||"#777":keyColor(p)};color:#fff">${rank<3&&v>0?medal[rank]:rank+1}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span>${s.pd&&s.pd[p]?`<span class="plus">+${s.pd[p]}</span>`:""}<span class="pts">${v}</span></li>`}).join("")}</ul></div>`}
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">${st&&st.one?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
+// وش ناقصهم قبل يبدون؟
+function needMsg(s){const l=playing(s);if(l.length<2)return s.set.judge?"تحتاجون لاعبين اثنين على الأقل غير الحكم":"تحتاجون لاعبين اثنين على الأقل";return s.set.teams&&new Set(l.map(x=>x.team)).size<2?"وزّعوا اللاعبين على فريقين على الأقل":""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-recvAt))})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;if(s.one)return`${header()}
 <div class="card"><h2>📺 شاشة وحدة</h2><p>اعرض شاشة جوالك على التلفزيون. القائمة تطلع مخفية للكل، والفرق تتناوب: الفريق اللي عليه الدور يقول تخمينه، وأنت تكتبه. الصح ينكشف على الشاشة، والغلط يحسب ✗.</p></div>
 <button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}${s.round?scoreCard():""}${hostEnd()}`;return`${header()}${mmNote()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 ${teamPicker()}${playersCard()}${s.round?scoreCard():""}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
@@ -727,7 +731,7 @@ function updPlay(){
     if(e.jd&&!e.ok)m=`<div class="msg no pop">الحكم: غلط على ${who} ✗</div>`;
     else if(e.to)m=`<div class="msg no pop">خلص وقت ${who} ✗</div>`;
     else if(e.ok)m=`<div class="msg ok pop">${who}: «${esc(disp(s.li,e.i,e))}» صح! رقم ${e.i+1} (+${e.i+1})</div>`;
-    else if(e.dup)m=`<div class="msg dup pop">${who}: «${esc(e.g)}» ${e.full?"صح، بس خاناتها انملت بغيرها. جرب غيرها":"انقالت قبل، جرب غيرها"}</div>`;
+    else if(e.dup)m=`<div class="msg dup pop">${who}: «${esc(e.g)}» ${e.full?"صح، بس خاناتها انملت بغيرها. جرب غيرها":"انقالت قبل، حدد أكثر أو جرب غيرها"}</div>`;
     else m=`<div class="msg no pop">${who}: «${esc(e.g)}» مو في القائمة ✗</div>`;
   }else if(Object.keys(L.pend).length)m=`<div class="msg info dots">نرسل تخمينك</div>`;
   else if(s.swapR&&s.swapR===s.round)m=`<div class="msg info pop">🔄 المضيف غيّر القائمة لأنها مكررة، ما تنحسب جولة</div>`;

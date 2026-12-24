@@ -44,23 +44,26 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=f57554d1"></script>
+<script src="../shared/party.js?v=a8e2a4c8"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script src="../shared/room.js?v=7257031a"></script>
-<script src="../shared/rounds.js?v=3ffb8014"></script>
+<script src="../shared/rounds.js?v=b1268607"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
-<script src="data.js?v=55404579"></script>
+<script src="data.js?v=b115c2df"></script>
 <script>
 {
 const D=window.TL_DATA,CAT=Object.fromEntries(D.cats.map(c=>[c[0],c]));
 const shown=(H,ms)=>Math.max(1,Math.min(5,1+Math.floor(ms/(H.set.dur*1000))));
 const el=(s,R)=>s.dur*1000-R.left();
-const ok=(t,acc)=>acc.some(a=>Room.same(t,a)||Room.norm(t)===Room.norm(a));
+// الألقاب والكلمات الزايدة قبل الاسم وبعده ما تغلّط الجواب: «سيدنا يعقوب عليه السلام» = «يعقوب»
+const T0=/^(سيدنا|نبي الله|النبي|الصحابي|الخليفة|الكابتن|كابتن|اللاعب|لاعب|الشاعر|الشيخ|حلى|أكلة|اكلة|دولة|مدينة|حيوان|لعبة)\s+(?=\S)/,T1=/\s+(عليه السلام|عليها السلام|رضي الله عنه|رضي الله عنها|رحمه الله|صلى الله عليه وسلم)$/;
+const bare=t=>{t=String(t||"").replace(/\s+/g," ").trim();for(let o="";o!==t;){o=t;t=t.replace(T0,"").replace(T1,"")}return t};
+const ok1=(t,acc)=>acc.some(a=>Room.same(t,a)||Room.norm(t)===Room.norm(a)),ok=(t,acc)=>ok1(t,acc)||ok1(bare(t),acc)||ok1(bare(t),acc.map(bare));
 const Z=Stage({name:"التلميحات",tagl:"5 ظروف مختومة، وكل ظرف فيه تلميح. افهمها قبل الكل",players:"المحققين",ready:n=>`القضية تنتظرك يا ${n}`,cd:"env",bar:"glass",q:"قضية",fem:1,cup:"/cup",win:"أذكى محقق",wins:"أذكى المحققين",nName:"عدد القضايا",durName:"وقت كل تلميح",cats:1,
   cdNote:(s,R)=>Rounds.teams(s)&&s.cap?`<p>القائد يرسل عن فريقه: ${s.cap.filter(Boolean).map(p=>R.esc(R.nameOf(p))).join(" و")}</p>`:""});
 Z.bind(Rounds.start({ui:Z.ui,
-  id:"talmih",key:"tl",name:"التلميحات",tag:"تلميح ورا تلميح. جاوب بدري وخذ نقاط أكثر، بس لك محاولة وحدة!",data:D,noDiff:1,cap:1,late:1,
+  id:"talmih",key:"tl",name:"التلميحات",tag:"تلميح ورا تلميح. جاوب بدري وخذ نقاط أكثر، بس لك محاولة وحدة!",data:D,noDiff:1,cap:1,late:.3,
   n:[10,[5,8,10,15,20]],dur:[10,[7,10,15,20]],durName:"وقت كل تلميح",time:H=>H.set.dur*6,
   rules:Z.how([["open","كل ظرف فيه تلميح","الجواب مخفي، والظروف الخمسة تنفتح ورا بعض، من الصعب للسهل."],
     ["glass","لك محاولة وحدة","بعد أول ظرف الصح بـ5 نقاط، وبعد الخامس بنقطة. فاختر وقتك!"],

@@ -48,11 +48,11 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=f57554d1"></script>
+<script src="../shared/party.js?v=a8e2a4c8"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script src="../shared/room.js?v=7257031a"></script>
-<script src="../shared/rounds.js?v=3ffb8014"></script>
+<script src="../shared/rounds.js?v=b1268607"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="words.js?v=ce8d517f"></script>
 <script>
@@ -159,7 +159,11 @@ function fin(H,R,g,ok){const d={},first=H.phase!=="reveal",add=(p,n)=>{d[p]=(d[p
   if(first&&tms(H)&&(R.S.c||[]).some(c=>c.x&&c.f)){H.hk=1;H.ts[1-H.tt]++} // صيد التلميح: نقطة وحدة لفريق الصياد في كل كلمة
   if(first)for(const c of R.S.c||[])if(c.x){H.stat.dup[c.p]=(H.stat.dup[c.p]||0)+1;if(c.f){add(c.f,1);H.stat.f[c.f]=(H.stat.f[c.f]||0)+1}}
   if(tms(H)){H.delta=d;for(const p in d)H.ps[p]=(H.ps[p]||0)+d[p]}else R.add(d);R.show("reveal")}
-function tools(s,R){return R.hostTools({swap:"غيّر الكلمة لأنها مكررة",force:s.phase==="clue"?"كمّلوا بدون الباقين":s.phase==="check"?"ورّوه التلميحات الحين":""})}
+// ما يطلع إلا لو أكثرهم أرسلوا، أو أحد أرسل وتأخر الباقين 45 ثانية
+let lk="",lt=0,lT;
+function late(s,R){const n=s.inr.filter(p=>s.done[p]).length;if(lk!==s.key){lk=s.key;lt=Date.now();clearTimeout(lT);lT=setTimeout(()=>R.st&&R.st.phase==="clue"&&R.render(),45200)}
+  return n*2>s.inr.length||n>0&&Date.now()-lt>=45e3}
+function tools(s,R){return R.hostTools({swap:"غيّر الكلمة لأنها مكررة",force:s.phase==="clue"?late(s,R)?"كمّلوا بدون الباقين":"":s.phase==="check"?"ورّوه التلميحات الحين":""})}
 }
 </script>
 </body>
