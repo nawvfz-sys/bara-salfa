@@ -68,7 +68,7 @@ form button{flex:none;min-width:86px;background:var(--acc);color:#fff;font:400 2
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=2858b3c4"></script>
-<script src="../shared/fx.js?v=3d3a673e"></script>
+<script src="../shared/fx.js?v=aded90b5"></script>
 </head>
 <body>
 <main id="app"><div id="hud" hidden></div><div id="body"><p class="c mute dots">جاري التحميل</p></div>
@@ -77,9 +77,9 @@ form button{flex:none;min-width:86px;background:var(--acc);color:#fff;font:400 2
 <script src="../1v1/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/match.js?v=30d1be94"></script>
-<script src="../shared/duel.js?v=968cf791"></script>
-<script src="../shared/chat.js?v=14ce5149"></script>
+<script src="../shared/match.js?v=97e29522"></script>
+<script src="../shared/duel.js?v=374981b9"></script>
+<script src="../shared/chat.js?v=f1e77332"></script>
 <script src="data.js?v=95f248b4"></script>
 <script>
 /* جولات 1v1 السريعة. ما تنفتح إلا من صفحة التحدي (1v1/)، عن طريق shared/duel.js.
@@ -399,7 +399,8 @@ if(window.Duel&&typeof mqtt!=="undefined"){
     else join(last.code,me.name||nm)}
   else location.replace("../1v1/");
 }else if(window.Duel)body.innerHTML=`<div class="card c"><p>ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`;
-window.Chat&&window.Duel&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>{const x=st&&st.players.find(y=>y.pid===p);return x&&x.name},active:()=>!!st&&st.players.length>1,room:()=>code||"",g:"quick",people:()=>st?st.players.map(x=>x.pid):null});
+// الشات يمشي على غرفة التحدي نفسها، عشان يكمّل بين صفحة التحدي وصفحة اللعبة وما ينمسح بعد كل لعبة
+window.Chat&&window.Duel&&Chat.attach({pub:m=>Duel.pub("chat",m),me:()=>({pid:Duel.me.pid,name:Duel.me.name}),team:()=>null,nameOf:p=>{const s=Duel.state,x=s&&s.players.find(y=>y.pid===p);return x&&x.name},active:()=>Duel.inIt()&&!!Duel.opp()&&!Duel.state.left,room:()=>Duel.code||"",g:"quick",people:()=>Duel.state?Duel.state.players.map(x=>x.pid):null});
 }
 </script>
 </body>
