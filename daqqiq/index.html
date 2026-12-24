@@ -92,7 +92,7 @@ Z.bind(Rounds.start({ui:Z.ui,
   n:[8,[5,8,10,12]],dur:[45,[30,45,60]],set:{mem:10,src:"mix",size:2},
   rules:Z.how([["cam","تطلع صورة لثواني","صورة حقيقية أو مربعات ملونة. دقّق فيها زين قبل تختفي!"],
     ["eye","3 أسئلة عنها","كل جواب صح بنقطة."],
-    ["/team","لحالك أو فريقين","جواب الفريق هو اللي اختاره أغلبكم. الفريق اللي جاب أكثر ياخذ نقطة، ولو تعادلتوا كل فريق ياخذ نقطة."]]),
+    ["/team","لحالك أو فريقين","جواب الفريق هو اللي اختاره أغلبكم. ولو انقسمتوا بالتساوي وفيكم من جابها، تنحسب لكم. الفريق اللي جاب أكثر ياخذ نقطة، ولو تعادلتوا كل فريق ياخذ نقطة، إلا لو محد جاب شي."]]),
   prep(H,R){const ph=H.set.src==="ph"||H.set.src==="mix"&&(H.alt=!H.alt);
     if(ph){const p=D.ph[R.pick("p",D.ph.map((_,i)=>i))],q=R.shuffle(p.q).slice(0,3).map(([t,o])=>{const x=R.shuffle(o);return{t,o:x,a:x.indexOf(o[0])}});H.qq={ph:p.i,cr:p.c};R.S.q=q}
     else{const z=scene(H.set.size);H.qq={sc:z.sc};R.S.q=z.q}},
@@ -103,7 +103,7 @@ Z.bind(Rounds.start({ui:Z.ui,
   score(H,R,a){const A=R.S.q.map(x=>x.a),p={},rv={A,a:{}};H.miss={};
     for(const x of H.inr){const v=a[x];p[x]=v?v.filter((k,i)=>k===A[i]).length:0;if(v)rv.a[x]=v;else H.miss[x]=1;if(p[x]===3)H.stat[x]=(H.stat[x]||0)+1}
     H.rv=rv;if(!Rounds.teams(H))return{p};
-    rv.tc=[0,1].map(t=>A.filter((g,i)=>{const c=[0,0,0,0];for(const x in rv.a)if(Rounds.tOf(H,x)===t&&rv.a[x][i]>=0)c[rv.a[x][i]]++;const m=Math.max(...c);return m&&c[g]===m&&c.filter(z=>z===m).length===1}).length);
+    rv.tc=[0,1].map(t=>A.filter((g,i)=>{const c=[0,0,0,0];for(const x in rv.a)if(Rounds.tOf(H,x)===t&&rv.a[x][i]>=0)c[rv.a[x][i]]++;const m=Math.max(...c);return m&&c[g]===m}).length);
     const[m,n]=rv.tc;return{p,t:[m&&m>=n?1:0,n&&n>=m?1:0]}},
   q:(s,R)=>s.phase==="reveal"?(Rounds.isGold(s)?`<div class="mid"><span class="tag" style="background:var(--gold);color:#1d1a16">سؤال الذهب ×2</span></div>`:""):"",
   in(s,R,o){if(!R.inRound&&!R.isPlayer)return"";const c=R.sent||cur(s);

@@ -507,7 +507,7 @@ function nightTask(P){
   }else if(r==="sniper"&&!P.used){
     html+=`<h2>تطلق طلقتك الوحيدة؟</h2><p class="mute">لو ما أنت متأكد، خلها لليلة ثانية.</p><div class="picks"><button class="skip ${sel.shoot==="-"?"on":""}" data-sel="shoot" data-v="-">ما أطلق الليلة</button></div><div style="height:10px"></div>${pickGrid("shoot",others,sel.shoot)}`;ready=!!sel.shoot;
   }else{
-    html+=`<h2>مين أكثر واحد تشك فيه؟</h2><p class="mute">${r==="sniper"?"خلصت طلقتك. ":""}هذا ما يأثر على شي، بس عشان الكل يضغط بجواله ومحد يلاحظ مين عنده دور.</p>${pickGrid("sus",others,sel.sus)}`;ready=!!sel.sus;
+    html+=`<h2>مين أكثر واحد تشك فيه؟</h2><p class="mute">${r==="sniper"?"خلصت طلقتك. ":""}هذا ما يأثر على شي، بس عشان الكل يضغط ومحد يلاحظ مين عنده دور.</p>${pickGrid("sus",others,sel.sus)}`;ready=!!sel.sus;
   }
   return html+`<button class="go" id="bNight" ${ready?"":"disabled"}>${doing(r,sel)}</button>`;
 }

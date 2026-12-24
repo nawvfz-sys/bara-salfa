@@ -322,7 +322,7 @@ function resolveNight(){
     else dead.push({pid:tgt,how:"kill"});
   }
   dead.forEach(d=>{H.alive[d.pid]=0;if(H.cfg.reveal)d.role=R[d.pid]});
-  H.news={night:H.night,dead,quiet:saved||recruited?1:0,saved,mixed:!!H.cfg.recruit};
+  H.news={night:H.night,dead,quiet:saved||recruited?1:0,saved,mixed:!!H.cfg.recruit&&H.night>=2};
   const av=dead.find(d=>R[d.pid]==="avenger");
   if(av&&aliveIn().length>0){startRevenge(av.pid,"morning");return}
   toMorning();
@@ -559,7 +559,7 @@ function nightTask(P){
   }else if(r==="seer"){
     html+=`<h2>مين تحقق معه الليلة؟</h2>${pickGrid("check",others,sel.check)}`;ready=!!sel.check;
   }else{
-    html+=`<h2>مين أكثر واحد تشك فيه؟</h2><p class="mute">هذا ما يأثر على شي، بس عشان الكل يضغط بجواله ومحد يلاحظ مين عنده دور.</p>${pickGrid("sus",others,sel.sus)}`;ready=!!sel.sus;
+    html+=`<h2>مين أكثر واحد تشك فيه؟</h2><p class="mute">هذا ما يأثر على شي، بس عشان الكل يضغط ومحد يلاحظ مين عنده دور.</p>${pickGrid("sus",others,sel.sus)}`;ready=!!sel.sus;
   }
   return html+`<button class="go" id="bNight" ${ready?"":"disabled"}>${doing(sel)}</button>`;
 }

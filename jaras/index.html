@@ -3689,8 +3689,7 @@ function shuffleTeams(){const p=shuffle(H.players.filter(x=>!isJudge(x.pid)));p.
 const nCats=s=>Math.ceil(s.set.q/PER);
 const stealT=()=>Math.max(5,Math.round(H.set.tq/2));
 // الفرق اللي تقدر تضغط الجرس الحين
-// شاشة وحدة: لو انكشف الجواب على الشاشة ما فيه سرقة، لأن الكل شافه
-function eligibleOf(s){const c=s.cur;if(!c||s.tv&&c.pk)return[];if(c.lock.length&&s.set.steal===0)return[];return s.order.filter(t=>!c.lock.includes(t))}
+function eligibleOf(s){const c=s.cur;if(!c)return[];if(c.lock.length&&s.set.steal===0)return[];return s.order.filter(t=>!c.lock.includes(t))}
 
 function hostAct(a){
   if(!H)return;const p=a.pid;
@@ -3952,7 +3951,7 @@ function qCard(showAns){const s=st,c=s.cur,qq=QB[c.q],cat=CAT[qq.c];
 ${(s.phase==="play"||s.phase==="buzz")&&(s.left||s.paused)?`<div class="turn" style="margin-top:6px"><span class="mute" id="tl">${lbl}</span><span class="timer" id="tm"></span></div><div class="tbar"><i id="tb"></i></div>`:""}</div>`}
 
 function hostAnswer(){const s=st,qq=QB[s.cur.q];if(!isHost||s.mm)return"";
- if(s.tv)return s.phase==="buzz"?(s.cur.pk?`<div class="ans">${esc(qq.a)}</div>`:`<button class="wide" id="bPeekTV">👀 ما تدري؟ اكشف الجواب للكل${s.set.steal!==0&&eligibleOf(s).length>1?`<small style="display:block;font-size:15px;font-weight:600">إذا انكشف، ما فيه سرقة بهالسؤال</small>`:""}</button>`):"";
+ if(s.tv)return s.phase==="buzz"?(L.peek===tid(s)?`<div class="ans">${esc(qq.a)}</div>`:`<button class="wide" id="bPeekTV">👀 اكشف الجواب عشان تحكم</button>`):"";
  if(s.set.judge)return`<div class="card" style="padding:12px"><div class="mute">الجواب (عندك بس)</div><div class="big" style="font-size:28px;color:#1f9d55">${esc(qq.a)}</div></div>`;
  return`<details class="card peek" style="padding:10px 16px"${L.peek===tid(s)?" open":""}><summary>${s.cur.buzz&&s.cur.buzz.p===me.pid?"👀 جاوبت بصوت عالي؟ شوف الجواب عشان تحكم":s.cur.pk?"👀 الجواب (عندك بس)":"👀 الجواب (لو شفته ما تقدر تضغط الجرس بهالسؤال)"}</summary><div class="big" style="font-size:28px;color:#1f9d55">${esc(qq.a)}</div></details>`}
 
@@ -3981,7 +3980,7 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
  const swap=isHost&&!s.mm?`<button class="wide" id="bSwapQ">🔄 غيّر السؤال لأنه مكرر</button>`:"";
  const pause=isHost&&!s.mm&&(s.deadline||s.paused)?`<button class="wide" id="bPause">${s.paused?"▶ كمّل المؤقت":"⏸ وقّف المؤقت"}</button>`:"";
  const smsg=c.swapped&&!c.lock.length&&s.phase==="play"?`<div class="msg info pop">🔄 المضيف غيّر السؤال لأنه مكرر، هذا ما ينحسب عليكم</div>`:"";
- const kmsg=c.pk&&!isHost&&!s.mm&&!s.tv?`<p class="mute" style="text-align:center;">👀 ${esc(nameOf(s.host))} شاف الجواب عشان يحكم، فما يقدر يضغط الجرس بهالسؤال</p>`:"";
+ const kmsg=c.pk&&!isHost&&!s.mm?`<p class="mute" style="text-align:center;">👀 ${esc(nameOf(s.host))} شاف الجواب عشان يحكم، فما يقدر يضغط الجرس بهالسؤال</p>`:"";
  const pmsg=s.paused?`<div class="msg info">⏸ المؤقت واقف، خذوا راحتكم بالنقاش</div>`:"";
  return`${header()}${scoreBar()}${qCard(false)}${smsg}${pmsg}${triesHtml()}${mid}${locks}${kmsg}${pause}${hostAnswer()}${host}${swap}${hostEnd()}`}
 
@@ -4077,7 +4076,7 @@ app.addEventListener("click",e=>{
   if(id==="bNo"&&H.phase==="buzz")return wrong();
   if(id==="bNone"&&H.phase==="play"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return revealNone(0)}
   if(d.give!=null&&H.phase==="play")return award(+d.give,null);
-  if(id==="bPeekTV"&&H.phase==="buzz"){H.cur.pk=1;return commit()}
+  if(id==="bPeekTV"&&H.phase==="buzz"){L.peek=tid(H);return render()}
   if(d.nogive!=null&&H.phase==="play"){H.cur.buzz={p:null,t:+d.nogive};return wrong()}
   if(id==="bPause"&&(H.phase==="play"||H.phase==="buzz")){if(H.paused){H.deadline=Date.now()+H.paused;H.paused=0}else if(H.deadline){H.paused=Math.max(1000,H.deadline-Date.now());H.deadline=0}return commit()}
   if(d.addp!=null){const inp=$("inAdd"),n=(inp?inp.value:"").trim().slice(0,18);if(!n){toast("اكتب اسم اللاعب أول");inp&&inp.focus();return}if(H.players.length>=20)return toast("الغرفة مليانة");
