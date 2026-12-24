@@ -6,12 +6,21 @@
 <meta name="theme-color" content="#6cc9f2">
 <title>سؤال وجواب</title>
 <meta name="description" content="لعبة أسئلة بالفرق: 20 فئة، وكل سؤال بـ200 أو 400 أو 600. اختاروا المربع وجاوبوا بالدور.">
-<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ألعاب الاستراحة">
+<meta property="og:title" content="سؤال وجواب · ألعاب الاستراحة">
+<meta property="og:description" content="لعبة أسئلة بالفرق: 20 فئة، وكل سؤال بـ200 أو 400 أو 600. اختاروا المربع وجاوبوا بالدور.">
+<meta property="og:url" content="https://playestraha.com/sitmiya/">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#6cc9f2,#0c1a24);--card:light-dark(#fff,#162a38);--ink:light-dark(#0d2433,#eaf6fd);--mute:light-dark(#3f5a6b,#9fbccd);--acc:#e2462f;--line:light-dark(#0d2433,#eaf6fd);--soft:light-dark(#e3f4fd,#20394a);--gold:#ffc93c}
+:root{--hc:#1f9bd6;color-scheme:light dark;--bg:light-dark(#dff3fd,#0c1a24);--card:light-dark(#fff,#162a38);--ink:light-dark(#0d2433,#eaf6fd);--mute:light-dark(#3f5a6b,#9fbccd);--acc:#e2462f;--line:light-dark(#0d2433,#eaf6fd);--soft:light-dark(#e3f4fd,#20394a);--gold:#ffc93c}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
 main{max-width:600px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 14px max(60px,env(safe-area-inset-bottom))}
@@ -131,7 +140,10 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<link rel="stylesheet" href="../shared/look.css?v=1ff16865">
 <script src="../shared/fx.js?v=d793180b"></script>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/look.js?v=80d86d7f" data-g="sitmiya"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>سؤال وجواب</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -2092,7 +2104,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <ul style="padding-inline-start:20px;margin:6px 0"><li><b>✌️ دبّلها:</b> قبل تختارون السؤال. الصح بالضعف، والغلط يخصم قيمة السؤال.</li><li><b>💡 تلميح:</b> يطلع أول حرف من الجواب.</li><li><b>🔄 بدّل السؤال:</b> سؤال ثاني بنفس الفئة والنقاط.</li></ul>`}
 
 function vHome(){const last=ls.get("b6_last",null),hs=ls.get("b6_host",null);const canResume=last&&(last.host?hs&&hs.v===2&&hs.phase!=="ended":true);return`
-<div class="hero">${logo}<h1>${GAME}</h1><p class="mute">اختاروا الفئة والنقاط، وكل فريق يجاوب بدوره.</p></div>
+${Look.hero(GAME,{lead:"اختاروا الفئة والنقاط، وكل فريق يجاوب بدوره."})}
 <button class="go" id="bTV">📺 شاشة وحدة للكل</button>
 <button class="wide" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
@@ -2146,7 +2158,7 @@ function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bE
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st;return`${header()}
 ${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p style="margin-bottom:0">اعرض الشاشة على التلفزيون، وقسّموا نفسكم فرق، واختاروا الفئات.</p></div><button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-<button class="go" id="bStart">ابدأ اللعب</button>`:`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+<button class="go" id="bStart">ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 ${teamPicker()}${playersCard()}${isHost&&!s.tv?settingsCard():""}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
@@ -2194,13 +2206,13 @@ function vJudge(){const s=st,c=s.cur,own=turnTeam(s),ts=[own];
 ${s.mm?`${triesHtml()}<p class="mute" style="text-align:center">محد جاوب صح. نرجع للوحة بعد ${Match.cd(mmLeft())} ثانية</p>`:isHost?`<div class="card"><h2 style="font-size:24px">مين جاوب صح؟</h2><div class="teams">${ts.map(t=>`<button data-win="${t}" style="background:${tCol(t)}">${esc(TEAMS[t].n)} <bdi dir="ltr">+${AR(t===own?valOf(c):VAL[c.l])}</bdi></button>`).join("")}</div><button class="wide" id="bNobody">محد جاوب صح</button>${c.dbl?`<p class="hint" style="margin:10px 0 0">✌️ دبل: لو ${esc(tName(own))} ما جاوب صح ينخصم منه ${AR(VAL[c.l])}.</p>`:""}</div>`:`<p class="mute dots" style="text-align:center">${esc(nameOf(s.host))} يحسب النقاط</p>`}${hostEnd()}`}
 
 function vOver(){const s=st,rows=s.order.map(t=>[t,s.scores[t]||0]).sort((a,b)=>b[1]-a[1]),top=rows[0][1],win=rows.filter(r=>r[1]===top),mt=myTeam(),tie=win.length>1;
- return`${header()}<div class="card" style="text-align:center"><div style="font-size:54px">🏆</div><div class="win" style="color:${tie?"var(--ink)":tCol(win[0][0])}">${tie?"تعادل!":"فاز "+esc(tName(win[0][0]))}</div>${!tie&&mt===win[0][0]?`<p class="mute">مبروك ${duel()?"عليك":"عليكم"} 🎉</p>`:""}</div>
+ return`${header()}${Look.win({t:tie?"تعادل!":"فاز "+esc(tName(win[0][0])),s:!tie&&mt===win[0][0]?`مبروك ${duel()?"عليك":"عليكم"} 🎉`:"",pod:rows.map(([t,v])=>({n:tName(t),v,c:duel()?"":tCol(t)}))})}
 ${lastMsg()}${s.last?repHtml(s.last.q,s.last.l):""}
 <div class="card"><h2>النتيجة</h2><ul class="list">${rows.map(([t,v])=>`<li><span class="av" style="background:${tCol(t)}">${AR(rows.findIndex(r=>r[1]===v)+1)}</span><span class="nm">${esc(tName(t))}${t===mt?`<span class="you">${duel()?"أنت":"فريقك"}</span>`:""}</span><span class="pts" dir="ltr">${sgn(v)}</span></li>`).join("")}</ul></div>
 ${s.mm?"":isHost?`<button class="go" id="bStart">لوحة جديدة بنفس الإعدادات</button><button class="wide" id="bLobby">غيّر الفئات والإعدادات</button>${undo?`<button class="wide" id="bUndo">↩ غلطت بالحكم، رجّعني</button>`:""}`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ لوحة جديدة</p>`}
 ${boardHtml(false)}${hostEnd()}`}
 
-function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت اللعبة</div><p class="mute">شكرا على اللعب</p></div><button class="go" data-go="home">الرئيسية</button>`}
+function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت اللعبة</div><p class="mute">شكرا على اللعب</p></div><button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;

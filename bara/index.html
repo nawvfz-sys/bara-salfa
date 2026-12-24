@@ -6,12 +6,21 @@
 <meta name="theme-color" content="#ffc93c">
 <title>الدخيل</title>
 <meta name="description" content="لعبة الدخيل للجلسات: غرفة بكود واحد، كل واحد يشوف دوره ويصوت من جواله.">
-<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ألعاب الاستراحة">
+<meta property="og:title" content="الدخيل · ألعاب الاستراحة">
+<meta property="og:description" content="لعبة الدخيل للجلسات: غرفة بكود واحد، كل واحد يشوف دوره ويصوت من جواله.">
+<meta property="og:url" content="https://playestraha.com/bara/">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffc93c,#17130f);--card:light-dark(#fff,#272019);--ink:light-dark(#1d1a16,#fbefd9);--mute:light-dark(#5b4e3a,#b9a98c);--red:#e2462f;--line:light-dark(#1d1a16,#fbefd9);--soft:light-dark(#fff3cf,#352b21);--ok:light-dark(#1d1a16,#fbefd9)}
+:root{--hc:#f6a90c;--key:#a85c00;--code:#fff;color-scheme:light dark;--bg:light-dark(#fff1cf,#17130f);--card:light-dark(#fff,#272019);--ink:light-dark(#1d1a16,#fbefd9);--mute:light-dark(#5b4e3a,#b9a98c);--red:#e2462f;--line:light-dark(#1d1a16,#fbefd9);--soft:light-dark(#fff3cf,#352b21);--ok:light-dark(#1d1a16,#fbefd9)}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
 main{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(60px,env(safe-area-inset-bottom))}
@@ -51,7 +60,7 @@ label{font-weight:700;display:block;margin-top:8px}
 .out{background:var(--red);color:#fff}
 .out .mute{color:#ffe1d8}
 .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.picks button{min-height:60px}
+.picks button{min-height:64px;display:flex;align-items:center;gap:10px;text-align:start}.picks .lk-f{width:46px;height:46px}
 .picks button.on{background:var(--ink);color:var(--bg)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chips button{min-height:48px;padding:6px 14px;font-size:17px;box-shadow:none;border-width:2px}
@@ -74,7 +83,10 @@ label{font-weight:700;display:block;margin-top:8px}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.94);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<link rel="stylesheet" href="../shared/look.css?v=1ff16865">
 <script src="../shared/fx.js?v=d793180b"></script>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/look.js?v=80d86d7f" data-g="bara"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>الدخيل</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -365,10 +377,10 @@ function localClick(b,id,d){
 }
 function lHeader(){const s=P;return`<div class="top"><span class="tag">📱 جوال واحد</span>${s.round&&s.phase!=="setup"&&s.phase!=="pick"?`<span class="tag">الجولة ${s.round} · ${CATS[s.cat].n}</span>`:""}</div>`}
 function lRole(p,next){const s=P,isOut=s.out===p,nm=esc(lName(p));return`
-${isOut?`<div class="card reveal out pop"><div><p>${nm}</p><div class="big">أنت الدخيل</div><p>الفئة: <b>${CATS[s.cat].n}</b></p><p class="mute">اندمج معهم وحاول تعرف الكلمة.</p></div></div>`
+${isOut?`<div class="card reveal out lk-rays pop"><div>${Look.say()}<p>${nm}</p><div class="big out-t">أنت الدخيل</div><p>الفئة: <b>${CATS[s.cat].n}</b></p><p class="mute">اندمج معهم وحاول تعرف الكلمة.</p></div></div>`
 :`<div class="card reveal pop"><div><p class="mute">${nm} · ${CATS[s.cat].n}</p><div class="big">${esc(CATS[s.cat].w[s.word])}</div><p class="mute">أنت جوا السالفة. لا تفضحها!</p></div></div>`}
 <button class="go" data-l="hide">${next}</button>`}
-function lAsk(p,sub){const nm=esc(lName(p));return`<div class="card reveal" data-l="show"><div><p class="mute">عطوا الجوال لـ</p><div class="big">${nm}</div><p class="mute">${sub||`${nm}، تأكد ما أحد يشوف الشاشة، واضغط هنا عشان تشوف دورك.`}</p></div></div>`}
+function lAsk(p,sub){const nm=esc(lName(p));return`<div class="card reveal lk-rays" data-l="show"><div>${Look.face(lName(p))}<p class="mute">عطوا الجوال لـ</p><div class="big out-t">${nm}</div><p class="mute">${sub||`${nm}، تأكد ما أحد يشوف الشاشة، واضغط هنا عشان تشوف دورك.`}</p></div></div>`}
 
 function vLocal(){
   const s=P;if(!s)return vHome();
@@ -390,16 +402,16 @@ ${s.shown?lRole(p,nx?`خبّيته، مرّر الجوال لـ ${esc(lName(nx))
   if(s.phase==="talk"){
     if(s.peek)return`${lHeader()}${s.shown?lRole(s.peek,"خبّيته"):lAsk(s.peek)+`<button class="wide link" data-l="peekBack">رجوع</button>`}`;
     return`${lHeader()}
-<div class="card pop" style="text-align:center"><div class="big" style="font-size:40px">الكل شاف دوره</div><p>يبدأ: <b>${esc(lName(s.starter))}</b></p><p class="mute">سولفوا جولتين، كل واحد يقول كلمة لها علاقة بالسالفة أو يسأل اللي جنبه. وبعدها صوتوا.</p></div>
+<div class="card pop" style="text-align:center">${Look.say()}<div class="big" style="font-size:40px">الكل شاف دوره</div><p>يبدأ: <b>${esc(lName(s.starter))}</b></p><p class="mute">سولفوا جولتين، كل واحد يقول كلمة لها علاقة بالسالفة أو يسأل اللي جنبه. وبعدها صوتوا.</p></div>
 <button class="go" data-l="toVote">يلا نصوت</button>
 <div class="card"><h2>نسيت دورك؟</h2><p class="mute">اضغط اسمك وشوفه بروحك.</p><div class="chips">${s.inRound.map(p=>`<button data-l="peek" data-p="${esc(p)}">${esc(lName(p))}</button>`).join("")}</div></div>`}
   if(s.phase==="vote"){const v=s.inRound[s.i];return`${lHeader()}
 <div class="card" style="text-align:center"><p class="mute">الجوال عند</p><div class="big" style="font-size:44px">${esc(lName(v))}</div><p class="mute">صوتك سري. مين الدخيل برأيك؟</p></div>
-<div class="picks">${s.inRound.filter(p=>p!==v).map(p=>`<button data-l="vote" data-p="${esc(p)}">${esc(lName(p))}</button>`).join("")}</div>
+<div class="picks">${s.inRound.filter(p=>p!==v).map(p=>`<button data-l="vote" data-p="${esc(p)}">${Look.face(lName(p))}${esc(lName(p))}</button>`).join("")}</div>
 <p class="mute" style="text-align:center">صوّت ${s.i} من ${s.inRound.length}</p>
 ${s.i>0?`<button class="wide link" data-l="vBack">رجوع، أبي أعيد صوت ${esc(lName(s.inRound[s.i-1]))}</button>`:""}`}
   if(s.phase==="reveal"){const {cnt,mx}=tally(s),outN=esc(lName(s.out)),done=s.guess!=null;return`${lHeader()}
-<div class="card out pop" style="text-align:center"><p>الدخيل كان</p><div class="big" style="font-size:52px">${outN}</div><p><b>${s.caught?"انكشف!":escWhy(s)}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
+<div class="card out lk-rays pop">${Look.say()}<p>الدخيل كان</p><div class="big out-t" style="font-size:52px">${outN}</div><p><b>${s.caught?"انكشف!":escWhy(s)}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
 ${!done?`<div class="card"><h2>عطوا الجوال لـ ${outN}</h2><p class="mute">${outN}، خمّن الكلمة. الفئة ${CATS[s.cat].n}:</p><div class="chips">${s.options.map(i=>`<button data-l="guess" data-g="${i}">${esc(CATS[s.cat].w[i])}</button>`).join("")}</div><button class="wide link" data-l="skip">تخطّى التخمين</button></div>`
 :`<div class="card pop" style="text-align:center"><h2>${s.guess===s.word?"خمّنها صح!":s.guess<0?"ما خمّن":"خمّن غلط"}</h2>${s.guess>=0?`<p>اختار: <b>${esc(CATS[s.cat].w[s.guess])}</b></p>`:""}</div>`}
 <div class="card"><h2>الأصوات</h2>${s.inRound.map(p=>`<div class="bar"><b>${esc(lName(p))}</b><span class="${p===s.out?"hit":""}" style="width:${mx?Math.max(3,cnt[p]/mx*65):3}%"></span><i>${cnt[p]}</i></div>`).join("")}
@@ -416,7 +428,7 @@ const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"ل�
 const pointsHtml=`<ul style="padding-inline-start:20px;margin:6px 0"><li>جوا السالفة وصوّت على الدخيل: <b>+1</b></li><li>الدخيل ما انكشف: <b>+2</b></li><li>الدخيل خمّن الكلمة: <b>+2</b></li></ul>`;
 
 function vHome(){const last=ls.get("bs_last",null),hs=ls.get("bs_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
-<div class="hero pop">${logo}<h1>الدخيل</h1><p class="mute">كل واحد من جواله. واحد بس ما يدري وش السالفة.</p></div>
+${Look.hero("الدخيل",{lead:"كل واحد من جواله. واحد بس ما يدري وش السالفة."})}
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 <button class="wide" id="bLocal">${P&&P.round?"📱 كمّل لعبة الجوال الواحد":"📱 جوال واحد للكل، بدون نت"}</button>
@@ -458,20 +470,20 @@ function catPicker(){const left=c=>CATS[c].w.length-new Set(used[c]||[]).size;co
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-L.rv))})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>`:""}
-${s.mm?`<div class="card" style="text-align:center"><h2>🎲 غرفة عشوائية</h2><p class="mute">${s.players.length>=3?(mmLeft()?`اللعب يبدأ بعد ${Match.cd(mmLeft())} ثانية`:"نبدأ الحين…"):`ننتظر اللاعبين يدخلون (نحتاج 3 على الأقل)`}</p><p class="mute" style="font-size:14px">كل واحد يكتب تلميح عن الكلمة، والدخيل ما يعرفها. بعدها تصوتون مين الدخيل.</p></div>`:isHost?catPicker():`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يختار الفئة</p></div>`}
+${s.mm?`<div class="card" style="text-align:center"><h2>🎲 غرفة عشوائية</h2><p class="mute">${s.players.length>=3?(mmLeft()?`اللعب يبدأ بعد ${Match.cd(mmLeft())} ثانية`:"نبدأ الحين…"):`ننتظر اللاعبين يدخلون (نحتاج 3 على الأقل)`}</p><p class="mute" style="font-size:14px">كل واحد يكتب تلميح عن الكلمة، والدخيل ما يعرفها. بعدها تصوتون مين الدخيل.</p></div>`:isHost?catPicker():`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يختار الفئة</p></div>`}
 <h2>اللعيبة (${s.players.length})</h2>${playersCard()}${scoreCard()}${hostEnd()}`}
 
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
 function roleCard(){const s=st,isOut=s.out===me.pid;return isOut?`
-<div class="card reveal out pop" id="tapHide"><div><div class="big">أنت الدخيل</div><p>الفئة: <b>${CATS[s.cat].n}</b></p><p class="mute">اندمج معهم وحاول تعرف الكلمة. اضغط عشان تخفي.</p></div></div>`:`
+<div class="card reveal out lk-rays pop" id="tapHide"><div>${Look.say()}<div class="big out-t">أنت الدخيل</div><p>الفئة: <b>${CATS[s.cat].n}</b></p><p class="mute">اندمج معهم وحاول تعرف الكلمة. اضغط عشان تخفي.</p></div></div>`:`
 <div class="card reveal pop" id="tapHide"><div><p class="mute">${CATS[s.cat].n}</p><div class="big">${esc(CATS[s.cat].w[s.word])}</div><p class="mute">أنت جوا السالفة. اضغط عشان تخفي.</p></div></div>`}
 
 function vRoles(){if(st.mm)return mmRoles();const s=st,inr=s.inRound.includes(me.pid),r=s.round,n=s.inRound.filter(p=>s.ready[p]).length;
 if(!inr)return`${header()}<div class="card wait"><div class="big" style="font-size:32px">الجولة بادية</div><p class="mute">بتدخل معهم من الجولة الجاية</p></div>${playersCard()}`;
 const ready=!!s.ready[me.pid]||L.readySent[r];return`${header()}
 ${s.wsw===r?`<div class="card wait pop"><b>🔄 المضيف غيّر الكلمة لأنها مكررة</b><p class="mute">شوف دورك مرة ثانية</p></div>`:""}
-${L.seen[r]==="show"?roleCard():`<div class="card reveal" id="tapShow"><div><div class="big">${L.seen[r]?"اضغط وشوف دورك مرة ثانية":"اضغط وشوف دورك"}</div><p class="mute">تأكد ما أحد يشوف شاشتك</p></div></div>`}
+${L.seen[r]==="show"?roleCard():`<div class="card reveal lk-rays" id="tapShow"><div><div class="big out-t">${L.seen[r]?"اضغط وشوف دورك مرة ثانية":"اضغط وشوف دورك"}</div><p class="mute">تأكد ما أحد يشوف شاشتك</p></div></div>`}
 ${ready?`<div class="card wait"><b>جاهز ✓</b><p class="mute dots">ننتظر الباقين (${n} من ${s.inRound.length})</p></div>`:`<button class="go" id="bReady" ${L.seen[r]?"":"disabled"}>جاهز للتصويت</button><p class="mute" style="text-align:center">سولفوا جولتين، وبعدها كل واحد يضغط جاهز</p>`}
 <h2>مين جاهز</h2>${playersCard(p=>s.ready[p])}
 ${isHost?`${s.mm?"":`<button class="wide" id="bSwapW">🔄 غيّر الكلمة لأنها مكررة</button>`}<button class="wide link" id="bForce">كمّل للتصويت بدون اللي ما جهزوا</button>`:""}`}
@@ -479,13 +491,13 @@ ${isHost?`${s.mm?"":`<button class="wide" id="bSwapW">🔄 غيّر الكلمة
 function vVote(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.votes[p]).length,mine=s.votes[me.pid]||L.voteSent[r];
 if(!inr)return`${header()}<div class="card wait"><p class="mute dots">يصوتون الحين</p></div>`;return`${header()}
 <h2>مين الدخيل؟</h2><p class="mute">اختار واحد. تقدر تغير صوتك لين يصوت الكل.</p>${cluesCard()}
-<div class="picks">${s.inRound.filter(p=>p!==me.pid).map(p=>`<button data-vote="${esc(p)}" class="${mine===p?"on":""}">${esc(nameOf(p))}</button>`).join("")}</div>
+<div class="picks">${s.inRound.filter(p=>p!==me.pid).map(p=>`<button data-vote="${esc(p)}" class="${mine===p?"on":""}">${Look.face(nameOf(p))}${esc(nameOf(p))}</button>`).join("")}</div>
 <div class="card wait"><p class="mute dots">صوّت ${n} من ${s.inRound.length}</p></div>
 ${mmCd("التصويت يقفل بعد")}${playersCard(p=>s.votes[p])}
 ${isHost&&!s.mm?`<button class="wide link" id="bForce">اكشف بالأصوات اللي وصلت</button>`:""}${s.mm?hostEnd():""}`}
 
 function vReveal(){const s=st,{cnt,mx}=tally(s),r=s.round,outN=esc(nameOf(s.out)),done=s.guess!=null;return`${header()}
-<div class="card out pop" style="text-align:center"><p>الدخيل كان</p><div class="big" style="font-size:52px">${outN}${s.out===me.pid?" (أنت)":""}</div><p><b>${s.caught?"انكشف!":escWhy(s)}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
+<div class="card out lk-rays pop">${Look.say()}<p>الدخيل كان</p><div class="big out-t" style="font-size:52px">${outN}${s.out===me.pid?" (أنت)":""}</div><p><b>${s.caught?"انكشف!":escWhy(s)}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
 ${!done?(s.out===me.pid?`<div class="card"><h2>خمّن الكلمة</h2><p class="mute">الفئة ${CATS[s.cat].n}. اختار وحدة:</p><div class="chips">${s.options.map(i=>`<button data-guess="${i}" ${L.guessSent[r]!=null?"disabled":""}>${esc(CATS[s.cat].w[i])}</button>`).join("")}</div></div>`:`<div class="card wait"><p class="mute dots">ننتظر ${outN} يخمّن الكلمة</p></div>`)
 :`<div class="card pop" style="text-align:center"><h2>${s.guess===s.word?"خمّنها صح!":s.guess<0?"ما خمّن":"خمّن غلط"}</h2>${s.guess>=0?`<p>اختار: <b>${esc(CATS[s.cat].w[s.guess])}</b></p>`:""}</div>`}
 <div class="card"><h2>الأصوات</h2>${s.inRound.map(p=>`<div class="bar"><b>${esc(nameOf(p))}</b><span class="${p===s.out?"hit":""}" style="width:${mx?Math.max(3,cnt[p]/mx*65):3}%"></span><i>${cnt[p]}</i></div>`).join("")}
@@ -494,7 +506,7 @@ ${done?scoreCard():""}${cluesCard()}
 ${s.mm?mmCd(done?"الجولة الجاية بعد":"باقي على التخمين")+hostEnd():isHost?(done?`<button class="go" id="bNext">التالي</button>`:`<button class="wide link" id="bForce">تخطّى التخمين</button>`):(done?`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ الجولة الجاية</p>`:"")}`}
 
 function vPick(){return isHost?`${header()}${catPicker()}<h2>اللعيبة (${st.players.length})</h2>${playersCard()}${scoreCard()}${hostEnd()}`:vLobby()}
-function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreCard():""}<button class="go" data-go="home">الرئيسية</button>`}
+function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreCard():""}<button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
