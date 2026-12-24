@@ -1,0 +1,11 @@
+{
+  "name": "estraha-online",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "rooms.playestraha.com/online", "zone_name": "playestraha.com" }],
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": { "ORIGINS": "https://playestraha.com" },
+  "d1_databases": [{ "binding": "DB", "database_name": "estraha-stats", "database_id": "db37896c-ddbb-4fdf-917b-6387d0f0c3c9" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4602", "simple": { "limit": 600, "period": 60 } }]
+}
