@@ -112,8 +112,8 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=a8e2a4c8"></script>
-<script src="../shared/live.js?v=773769a0"></script>
+<script src="../shared/party.js?v=6ac45bf6"></script>
+<script src="../shared/live.js?v=5929a77f"></script>
 <script>
 {
 // ===== الأدوار =====
@@ -358,7 +358,7 @@ function hostAct(a){
 function removeP(p){
   H.players=H.players.filter(x=>x.pid!==p);
   if(isIn(p)&&H.alive[p]&&H.phase!=="over"&&H.phase!=="lobby"){
-    H.alive[p]=0;delete H.votes[p];for(const k in H.votes)if(H.votes[k]===p)delete H.votes[k];
+    H.alive[p]=0;if(H.phase==="roles")H.done[p]=1;delete H.votes[p];for(const k in H.votes)if(H.votes[k]===p)delete H.votes[k];
     if(H.cands)H.cands=H.cands.filter(x=>x!==p);
     const w=checkWin();if(w){endGame(w);H.phase="over";return}
     maybeAdvance();
@@ -378,9 +378,11 @@ function handTake(keep,sec){
   const ok=sec&&sec.g===H.game&&sec.s;H._s=ok?sec.s:null;H.votes=ok?sec.v||{}:{};if(ok&&sec.l!==undefined)H.lastTie=sec.l;
   H.cfg.hostPlays=true;for(const p in privCache)delete privCache[p];priv=null;
   if(!ok&&H.phase!=="over")H.phase="lobby"; // ما وصلتنا الأدوار: نبدأ لعبة جديدة بدل ما نكمل غلط
+  // حركة انحسبت «تم» بس ما وصلتنا مع الأدوار: نفتحها عشان جوال صاحبها يرسلها من جديد
+  if(ok&&H.phase==="night")for(const p in H.done)if(!H._s.picks[p])delete H.done[p];
   toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
-function handDemote(){isHost=false;H=null;st=null;priv=null;ls.del("mf_host");ls.set("mf_last",{code,host:false})}
+function handDemote(){setTimeout(hello,500);isHost=false;H=null;st=null;priv=null;ls.del("mf_host");ls.set("mf_last",{code,host:false})}
 function handLeave(){ls.del("mf_host");ls.del("mf_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;priv=null;go("home")}
 
 // ===== الواجهة =====
@@ -699,7 +701,7 @@ else{const last=ls.get("mf_last",null),hs=ls.get("mf_host",null);
   if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}
   else if(last&&!last.host&&me.name)enterAsPlayer(last.code);
   else render()}
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one,hand:{net:netUp,pub,take:handTake,demote:handDemote,leave:handLeave,remove:removeP,secret:()=>({g:H.game,s:H._s,v:H.votes,l:H.lastTie})}});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one,hand:{net:netUp,pub,take:handTake,redo:()=>{lastResync=0;resync()},fresh:()=>pubAll(true),demote:handDemote,leave:handLeave,remove:removeP,secret:()=>({g:H.game,s:H._s,v:H.votes,l:H.lastTie})}});
 }
 </script>
 </body>

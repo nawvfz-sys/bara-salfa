@@ -49,7 +49,7 @@ const same=(a,b)=>{if(!near(a,b))return false;const x=mix(norm(a)),y=mix(norm(b)
 const seal=(o,k)=>{const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach((c,i)=>s+=String.fromCharCode(c^k.charCodeAt(i%k.length)));return btoa(s)};
 const unseal=(t,k)=>{try{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)^k.charCodeAt(i%k.length);return JSON.parse(new TextDecoder().decode(b))}catch(e){return null}};
 // كم ننتظر المضيف قبل ما ينتقل دوره. باللوبي أطول لأنه غالباً راح يرسل الرابط
-const T=Object.assign({beat:8000,game:30000,lobby:75000,bye:12000,step:6000},window.ROOM_T||{});
+const T=Object.assign({beat:8000,game:60000,lobby:75000,bye:12000,step:6000},window.ROOM_T||{});
 
 function start(G){
   const K=k=>G.key+"_"+k,NS=G.id+(/\.workers\.dev$/.test(location.hostname)?"/v9/":"/v1/"),app=$("app"),MIN=G.min||2,MAX=G.max||20;
@@ -199,7 +199,9 @@ function start(G){
     const i=c.indexOf(me.pid);if(i<0||gone<lim+i*T.step)return;adopt(false)},1000);
   function adopt(handed){const old=st.host,o=L.off;H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;H.hand="";H.seq+=1000;
     R.S=unseal(H.sx||"",H.sid)||{a:{}};R.S.a=R.S.a||{};if(H.end)H.end-=o;if(H.nextAt)H.nextAt-=o;L.off=0;L.hb=Date.now();L.bye=0;hold=0;H.off=(H.off||[]).filter(p=>p!==me.pid&&p!==old);if(!handed&&old!==me.pid)H.off.push(old); // يبقى بمكانه لين يرجع، وما ننتظره
-    H.note={id:uid(),t:`👑 ${nameOf(me.pid)} صار المضيف`};L.note=H.note.id;G.took&&G.took(H,R);toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound("good");track("انتقل المضيف");commit()}
+    H.note={id:uid(),t:`👑 ${nameOf(me.pid)} صار المضيف`};L.note=H.note.id;G.took&&G.took(H,R);toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound("good");track("انتقل المضيف");commit();
+    // جوابي اللي أرسلته والمضيف القديم غايب ما وصل لأحد
+    if(H.key&&L.sent[H.key]!==undefined&&!H.done[me.pid])send({k:"sub",key:H.key,v:L.sent[H.key]})}
   function demote(){isHost=false;H=null;st=null;R.S={a:{}};hold=0;ls.del(K("host"));ls.set(K("last"),{code,host:false,t:Date.now()});L.hb=Date.now();toast("فيه مضيف جديد مسك الغرفة وأنت غايب")}
   // يسلّم الغرفة للاعب محدد. leave: ويطلع هو
   function handTo(p,leave){if(!isHost||!H||!H.players.some(x=>x.pid===p))return false;
