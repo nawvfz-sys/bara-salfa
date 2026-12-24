@@ -301,6 +301,8 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
 
   /* ---------- البداية ---------- */
   if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`;return}
+  // بعد ما يخلص سكربت اللعبة كله: المضيف اللي يحدّث الصفحة يرجع لنص اللعبة على طول، والشاشة تحتاج أشياء معرّفة تحت Room.start
+  queueMicrotask(()=>{
   const PT=window.Party?Party.game(G.key):null,h=location.hash.replace(/\D/g,"");
   const last=ls.get(K("last"),null),hs=ls.get(K("host"),null),fresh=last&&Date.now()-(last.t||0)<12*3600e3;
   if(PT){me.pid=PT.pid;me.name=PT.name;ls.set(K("me"),me);
@@ -310,6 +312,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
   else if(fresh&&last.host&&hs&&hs.phase!=="ended")resumeHost(hs);
   else if(fresh&&!last.host&&me.name)enterPlayer(last.code);
   else render();
+  });
   const active=()=>view==="room"&&!!st&&st.phase!=="ended";
   window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active,room:()=>view==="room"?code||"":"",g:G.id,people:()=>null,noSend:()=>G.mute&&st?G.mute(st,R):""});
   window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active});
