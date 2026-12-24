@@ -434,7 +434,7 @@ function skipList(){
   const r=H.round,cat=LISTS[H.li].c;H.round--;startRound(cat);if(H.round<r)H.round=r;H.swapR=H.round;commit();
 }
 // القوائم المسموحة: حسب الفئة، وبدون قوائم الكورة لو اللعبة للبنات، وبدون اللي تخطيناها
-function listOk(i,c){if(H.set.who==="girls"&&LISTS[i].b)return false;return c==="all"||LISTS[i].c===c}
+function listOk(i,c){if(H.set.who==="girls"&&LISTS[i].b)return false;return c==="all"||String(c).split(",").includes(LISTS[i].c)}
 function pickIds(catOv){
   const sk=H.skipped||[],all=LISTS.map((l,i)=>i);
   const fresh=c=>all.filter(i=>listOk(i,c)&&!sk.includes(LISTS[i].q)&&!used.includes(LISTS[i].q));
@@ -606,7 +606,7 @@ ${st.one?"":`<label>طريقة اللعب</label><div class="seg">${b("mode","tu
 <label>الفرق</label><div class="seg">${st.one?"":b("teams",0,"كل واحد لحاله")}${b("teams",2,"فريقين")}${b("teams",3,"3 فرق")}${b("teams",4,"4 فرق")}</div>
 ${st.one?"":`<label>المضيف</label><div class="seg">${b("judge",0,"يلعب معهم")}${b("judge",1,"حكم بس")}</div><p class="mute" style="margin:4px 0 0;font-size:14px">${s.judge?"أنت ما تلعب مع أي فريق، وتشوف القائمة كاملة. لما أحد يقول إجابة صح اضغط عليها، وتنكشف عند الكل.":"أنت لاعب مثلهم، والإجابات مخفية عنك."}</p>`}
 <label>${s.mode==="turns"?"وقت كل دور":"وقت الجولة"}</label><div class="seg">${s.mode==="turns"?b("tTurn",30,"30 ثانية")+b("tTurn",45,"45 ثانية")+b("tTurn",60,"دقيقة"):b("tRace",60,"دقيقة")+b("tRace",90,"دقيقة ونص")+b("tRace",120,"دقيقتين")}</div>
-<label>نوع القوائم</label><div class="seg">${b("cat","all","الكل")}${Object.entries(CATS).map(([k,v])=>b("cat",k,v)).join("")}</div>
+<label>نوع القوائم <span class="mute" style="font-weight:500">(تقدر تختار أكثر من وحدة)</span></label><div class="seg">${(()=>{const sel=s.cat==="all"?[]:String(s.cat).split(","),c=(v,t)=>`<button data-set="cat" data-v="${v}" class="${(v==="all"?!sel.length:sel.includes(v))?"on":""}" aria-pressed="${v==="all"?!sel.length:sel.includes(v)}">${t}</button>`;return c("all","الكل")+Object.entries(CATS).map(([k,v])=>c(k,v)).join("")})()}</div>
 <label>التلميحات</label><div class="seg">${b("nohint",0,"تطلع")}${b("nohint",1,"بدون تلميحات")}</div><p class="mute" style="margin:4px 0 0;font-size:14px">${s.nohint?"السطر الصغير اللي تحت السؤال ما يطلع وقت اللعب، ويطلع بس لما تخلص الجولة.":"يطلع تحت السؤال سطر صغير يوضح القائمة، مثل «بدون روسيا» أو «فيها أقمار!»."}</p>
 ${s.teams&&!st.one?`<button class="wide" id="bShuf">وزّع الفرق عشوائي</button>`:""}</div>`}
 
@@ -769,6 +769,7 @@ app.addEventListener("click",e=>{
   // أزرار المضيف. مع ناس عشوائيين القائد لاعب مثل غيره: ما يحسب إجابات ولا ينهي جولة ولا يغيّر إعدادات
   if(H&&H.mm)return;
   if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}removeP(d.kick);H.ko=[...(H.ko||[]).filter(x=>x!==d.kick),d.kick].slice(-20);return commit()}
+  if(d.set==="cat"){const v=d.v;let sel=H.set.cat==="all"?[]:String(H.set.cat).split(",");if(v==="all")sel=[];else sel=sel.includes(v)?sel.filter(x=>x!==v):[...sel,v];sel=Object.keys(CATS).filter(k=>sel.includes(k));H.set.cat=!sel.length||sel.length===Object.keys(CATS).length?"all":sel.join(",");return commit()}
   if(d.set){const k=d.set;let v=d.v;if(k!=="mode"&&k!=="cat"&&k!=="who")v=+v;if(H.set[k]===v)return;
     if(k==="judge"){H.set.judge=v;const x=H.players.find(y=>y.pid===H.host);if(x){if(v)x.team=-1;else{x.team=-1;if(H.set.teams)x.team=smallestTeam();else x.team=0}}fixTeams();return commit()}
     if(k==="teams"){H.set.teams=v;H.scores={};H.delta={};H.ps={};H.pd={};if(v){H.players.forEach(x=>x.team=-1);shuffleTeams()}toast("تصفرت النقاط لأن الفرق تغيرت")}else H.set[k]=v;return commit()}
