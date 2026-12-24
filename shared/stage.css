@@ -63,7 +63,7 @@
 @media(max-height:700px){.qq,.qq.g2{padding:12px;min-height:84px;margin:8px 0}.pw{height:28px;margin:9px 0 14px}.pw .z{width:29px}.o{min-height:88px}}
 
 /* إضافات للألعاب الثانية */
-.stg.fin::before,.stg.mid::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.12) 55%)}
+.stg:not(.hero,.low,.cd)::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(0,0,0,.55),rgba(0,0,0,.12) 55%)}
 .tw .bz,.pz .bz{max-height:96px}.you{display:inline-block;line-height:1.7}.slots .bz{height:70px}.hz h1{white-space:nowrap}
 .bst.dk{background:var(--sb)}.bst .rays{opacity:.55}
 .tw2{display:flex;align-items:center;gap:12px;margin:12px 0 16px}.tw2 .pw{flex:1;margin:0}.tw2 b{flex:none;width:58px;height:52px;display:grid;place-items:center;font-size:27px;border-radius:17px;background:#1d1a16;border:3px solid var(--gold);color:#fff}.tw2.hot b{border-color:#ff6a52;color:#ff9a86}
@@ -76,3 +76,5 @@ input{border-color:var(--line)}form.card{background:color-mix(in srgb,var(--vio)
 .hudt,.huds div,.rows .rw{box-shadow:0 4px 0 var(--line)}
 .bz{object-fit:contain}
 .slots em{display:table;margin:2px auto 0}
+/* العلامات الطويلة (اللوحة، القلم، الكرة) ما تغطي الكلام اللي فوقها */
+.stg>.me{max-height:min(60%,230px)}
