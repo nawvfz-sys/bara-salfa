@@ -42,7 +42,7 @@ body[data-ph=home] #app>.wide:not(.link){background:#221f42f2}
 .many .wins{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
 .win{position:relative;display:flex;flex-direction:column;min-height:0;padding:0;border:0;border-radius:0;background:var(--frame);color:#fff6e3;text-align:center;box-shadow:0 6px 0 var(--ledge)}
 .glass{display:block;position:relative;aspect-ratio:1.16;margin:6px 6px 0;overflow:hidden;background:var(--dark)}
-.glass::before{content:"";position:absolute;inset:0;background:#ffcf5c url(../shared/look-art/faces.webp?v=3) calc(var(--x)*100%/3) calc((var(--y) + .069)*31.87%)/400% auto}
+.glass::before{content:"";position:absolute;inset:0;background:#ffcf5c url(../shared/look-art/faces.webp?v=4) calc(var(--x)*100%/3) calc((var(--y) + .069)*31.87%)/400% auto}
 .glass::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #0004,inset 0 7px 10px -4px #0008}
 .glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
 .known .glass::after{display:none}

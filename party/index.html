@@ -234,7 +234,7 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.PARTY_LOBBY=1</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=2253cdfc"></script>
+<script src="../shared/party.js?v=939174b9"></script>
 <script>
 {
 const app=document.getElementById("app");
@@ -273,7 +273,7 @@ function render(){
   const s=Party.state,me=Party.me;
   if(view==="home")app.innerHTML=`<div class="top">${back}</div>
 <div class="hero pop">${LOGO}<h1>الجَمعة</h1><p class="mute">كود واحد للسهرة كلها. تدخلون مرة وحدة، والمضيف يختار اللعبة وتنفتح عند الكل مع بعض.</p></div>
-<div class="ribbon"><span>🎮 ${AR(Party.GAMES.length)} ألعاب</span><span>🔑 كود واحد</span><span>🏆 نتيجة تراكمية</span></div>
+<div class="ribbon"><span>🎮 ${AR(Party.GAMES.length)} ${Party.GAMES.length>10?"لعبة":"ألعاب"}</span><span>🔑 كود واحد</span><span>🏆 نتيجة تراكمية</span></div>
 <button class="go" id="bNew">سوّ جَمعة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل جَمعة بالكود</button>
 <div class="card howcard"><h2>كيف تمشي؟</h2><ol class="steps">
@@ -310,7 +310,7 @@ const NOPTS=`<p class="warn" style="margin-bottom:0">🎩 <b>ليش ما تطل�
 const RULES=`<details class="rules"><summary>كيف تنحسب النقاط؟</summary>
 <p>النقاط حسب ترتيبكم في كل لعبة، مو حسب نقاط اللعبة نفسها، عشان ما تغطي لعبة على الثانية.</p>
 <div class="pt"><b>+5</b><span>الأول في الألعاب الفردية (+3 الثاني، +2 الثالث، و+1 لكل من سجّل)</span><b>+3</b><span>الفريق الفايز في ألعاب الفرق، و+1 لكل فريق لو تعادلوا</span><b>+1</b><span>أحسن لاعب في الجرس وتوب 10 بفرق، تنضاف للوحة الأفراد</span></div>
-<p>ألعاب الفرق: قول بس لا تقول، مثّلها، كود نيمز، الجرس، وتوب 10 بفرق. والفردية: الدخيل، طابقهم، وتوب 10 كل واحد لحاله. النتيجة تنحسب لما المضيف يرجعكم للجَمعة.</p>${NOPTS}</details>`;
+<p>لو لعبتوها بفرق تروح النقاط للفريق، ولو كل واحد لحاله تروح لصاحبها. النتيجة تنحسب لما المضيف يرجعكم للجَمعة.</p>${NOPTS}</details>`;
 function lastGame(s){const L=s.league,e=L.log[L.log.length-1];if(!e)return"";
   const ts=[0,1].filter(t=>e.t[t]).map(t=>`<span>${esc(L.tn[t])} +${AR(e.t[t])}</span>`);
   const ps=Object.entries(e.p).sort((a,b)=>b[1]-a[1]).map(([pid,v])=>`<span>${esc(nameOf(s,pid))} +${AR(v)}</span>`);
@@ -357,7 +357,7 @@ function room(s){
   if(!s)return`<div class="top">${back}</div><div class="card inn pop"><div class="ring">🔎</div><div class="big">ندوّر الجَمعة <span dir="ltr">${esc(Party.code)}</span></div><p class="mute dots">لحظات</p>${err?`<p class="err">${esc(err)}</p>`:""}<button class="link" id="bLeave">رجوع</button></div>`;
   if(s.phase==="ended")return`<div class="card inn pop"><div class="ring">👋</div><div class="big">انتهت الجَمعة</div><p class="mute">المضيف قفلها. شكراً على السهرة 🎉</p><button class="go" id="bHome">تمام</button></div>`;
   const host=Party.isHost,n=s.players.length;
-  if(s.phase==="final"&&s.league){if(finalShown!==s.sid+s.seq){finalShown=s.sid+s.seq;setTimeout(()=>{window.FX&&FX.confetti&&FX.confetti(220);FX.sound&&FX.sound("win")},60)}return finalView(s,host)}
+  if(s.phase==="final"&&s.league){if(finalShown!==s.sid+s.seq){finalShown=s.sid+s.seq;setTimeout(()=>{window.FX&&FX.confetti&&(s.league.t[0]||s.league.t[1]||ranked(s).some(r=>r[1]>0))&&FX.confetti(220);FX.sound&&FX.sound("win")},60)}return finalView(s,host)}
   const L=s.league,lgWait=L&&L.on&&!L.locked;
   const link=location.origin+location.pathname+"#"+s.code;
   const faces=`<div class="faces">${s.players.slice(0,7).map(p=>`<span style="--c:${tcol(s,p.pid)}">${esc((p.name||"؟").slice(0,1))}</span>`).join("")}<b>${AR(n)} ${n===1?"لاعب":n===2?"لاعبين":n<=10?"لاعبين":"لاعب"}</b></div>`;

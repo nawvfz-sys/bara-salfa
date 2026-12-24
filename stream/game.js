@@ -81,7 +81,7 @@ function ask(){
   S.q=pick(S.g);S.ph="q";S.nx=0;S.gs={};S.found={};S.win=null;S.rank=[];S.cnt=0;
   S.end=Date.now()+(set.dur[S.g]||GAMES[S.g].dur)*1000;paint();
 }
-function finish(){S.ph="end";S.end=S.nx=0;paint();fx("win");window.FX&&setTimeout(()=>FX.confetti(),250)}
+function finish(){S.ph="end";S.end=S.nx=0;paint();fx("win");if(window.FX&&(Object.values(S.sc).some(v=>v>0)||S.g==="mazad"&&set.ko&&alive().length===1))setTimeout(()=>FX.confetti(),250)}
 function reveal(){
   if(S.ph!=="q")return;S.ph="show";S.end=0;
   if(S.g==="saar")scoreSaar();
@@ -267,7 +267,7 @@ function pMazad(){const c=S.q&&qMz(),d=S.duel,cat=c?`<div class="q">${c.e} ${esc
   const rest=c.items.map(a=>a[0]).filter(a=>!S.got.includes(a)).slice(0,14);
   return`${cat}<div class="huge new" style="font-size:clamp(44px,8vw,92px)">${d.ok?"ثبّتها! 🎉":"ما ثبّتها 💥"}</div><p class="how">${N(d.by)} جاب ${got()} من ${d.bid}</p><p class="how">الفايز <mark>${N(d.w)}</mark>${set.ko?` · طلع ${N(other(d.w))}`:""}</p>${cells}${rest.length?`<p class="c mute" style="margin-top:12px">كان ينفع بعد: ${rest.map(esc).join("، ")}</p>`:""}`}
 function pEnd(){const r=Object.entries(S.sc).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
-  if(S.g==="mazad"&&set.ko){const w=alive()[0];return Look.win({t:w?N(w.u):"محد",s:"بطل المزاد"})}
+  if(S.g==="mazad"&&set.ko&&alive().length===1)return Look.win({t:N(alive()[0].u),s:"بطل المزاد"});
   const w=r.filter(x=>x[1]===r[0][1]);return Look.win({t:!w.length?"محد سجّل":w.length>1?"تعادل!":"فاز "+N(w[0][0]),s:w.length>1?w.slice(0,3).map(x=>N(x[0])).join(" و"):"",pod:r.length?r.map(([u,v])=>({n:nameOf(u),v})):0,art:w.length?"":"stream"})}
 function ctl(){const p=S.ph,g=S.g;
   if(p==="end")return`<button class="go" id="bAgain">لعبة جديدة</button><button id="bGames">كل الألعاب</button>`;

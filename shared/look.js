@@ -4,7 +4,7 @@
 (function(){
   const me=document.currentScript,GAME=me.dataset.g||"";
   document.documentElement.classList.add("lk",document.querySelector('link[href*="theme.css"]')?"th":"nt"); // th: لعبة لها ثيم خاص
-  const BASE=new URL("look-art/",me.src).href,V="3";
+  const BASE=new URL("look-art/",me.src).href,V="4";
   const G=window.gsap,calm=matchMedia("(prefers-reduced-motion: reduce)").matches,on=!!G&&!calm;
   const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
   const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));

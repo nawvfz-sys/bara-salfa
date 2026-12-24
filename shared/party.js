@@ -24,11 +24,11 @@
   const GAMES=[
     {id:"bara",i:"🕵️",n:"الدخيل",d:"الكل يعرف السالفة إلا واحد",min:3,k:"bs",c:"#ffc93c",t:"#1d1a16"},
     {id:"top10",i:"🔟",n:"توب 10",d:"خمّنوا القائمة",min:2,k:"t10",c:"#24c2a8",t:"#14201e"},
-    {id:"mafia",nopts:1,i:"🎩",n:"المافيا",d:"مين القاتل؟",min:5,k:"mf",c:"#1d1724",t:"#f6efe4"},
+    {id:"mafia",nopts:1,i:"🎩",n:"المافيا",d:"مين القاتل؟",min:4,k:"mf",c:"#1d1724",t:"#f6efe4"},
     {id:"qool",i:"🤐",n:"قول بس لا تقول",d:"وصّف بدون الكلمات الممنوعة",min:4,k:"qb",c:"#7b5cff",t:"#fff"},
     {id:"wala",i:"🎭",n:"مثّلها",d:"مثّل وفريقك يخمّن",min:4,k:"wk",c:"#ff8a3d",t:"#2a1608"},
     {id:"jaras",i:"🔔",n:"الجرس",d:"أسرع واحد يضرب الجرس",min:2,k:"jr",c:"#4b7bff",t:"#fff"},
-    {id:"tabiqhum",i:"🤝",n:"طابقهم",d:"جاوب مثلهم",min:3,k:"mw",c:"#5fd068",t:"#10231a"},
+    {id:"tabiqhum",i:"🤝",n:"طابق أو اختلف",d:"جاوب مثلهم",min:3,k:"mw",c:"#5fd068",t:"#10231a"},
     {id:"ghadr",nopts:1,i:"🌙",n:"ليلة الغدر",d:"اكشفوا الخونة",min:5,k:"lg",c:"#7a1f3d",t:"#fff3e6"},
     {id:"sitmiya",i:"❓",n:"سؤال وجواب",d:"لوحة أسئلة بالدور",min:4,k:"b6",c:"#6cc9f2",t:"#0d2433"},
     {id:"talmiha",i:"💡",n:"كود نيمز",d:"لمّح لفريقك بكلمة",min:4,k:"sh",c:"#f2c14e",t:"#2a1d05"},
@@ -346,13 +346,13 @@
   /* ---------- شريط الجَمعة فوق صفحة اللعبة ---------- */
   function bar(){
     const css=document.createElement("style");
-    css.textContent=`.pt-bar{position:relative;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 16px 0;font:700 14px Tajawal,system-ui,sans-serif}
-.pt-bar .pt-tag{display:inline-flex;align-items:center;gap:6px;color:#f7f2ff;background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,79,163,.55);border-radius:999px;padding:3px 12px 3px 10px;box-shadow:0 4px 14px rgba(10,0,30,.35)}
+    css.textContent=`.pt-bar{position:relative;z-index:8;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 16px 0;font:700 14px Tajawal,system-ui,sans-serif}
+.pt-bar .pt-tag{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:#f7f2ff;background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,79,163,.55);border-radius:999px;padding:3px 12px 3px 10px;box-shadow:0 4px 14px rgba(10,0,30,.35)}
 .pt-bar .pt-tag b{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:18px;letter-spacing:.08em;direction:ltr;color:#ffb3d9}
 .pt-bar button{font:800 14.5px Tajawal,sans-serif;min-height:38px;padding:4px 14px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff8cc6,#ff4fa3 45%,#e0206f);color:#fff;box-shadow:0 3px 0 #7a0f3d,0 6px 14px rgba(255,79,163,.3);cursor:pointer}
 .pt-bar button.sure{background:linear-gradient(180deg,#ffe07a,#ffcf4a 45%,#f59e0b);color:#3a2000;box-shadow:0 3px 0 #8a5200}
 .pt-bar .pt-solo{background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,255,255,.25);box-shadow:0 3px 0 #0c051e}
-.pt-bar .pt-team{display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:2px 12px;font-size:13.5px}`;
+.pt-bar .pt-team{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:2px 12px;font-size:13.5px}`;
     document.head.append(css);
     document.querySelectorAll(".pt-bar").forEach(x=>x.remove()); // المضيف تغيّر: نرسم الشريط من جديد
     const d=document.createElement("div");d.className="pt-bar";
