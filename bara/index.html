@@ -94,7 +94,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=746a1a54"></script>
+<script src="../shared/party.js?v=f57554d1"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/match.js?v=30d1be94"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
@@ -415,8 +415,7 @@ ${s.i>0?`<button class="wide link" data-l="vBack">رجوع، أبي أعيد ص�
 <div class="card out lk-rays pop">${Look.say()}<p>الدخيل كان</p><div class="big out-t" style="font-size:52px">${outN}</div><p><b>${s.caught?"انكشف!":escWhy(s)}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
 ${!done?`<div class="card"><h2>عطوا الجوال لـ ${outN}</h2><p class="mute">${outN}، خمّن الكلمة. الفئة ${CATS[s.cat].n}:</p><div class="chips">${s.options.map(i=>`<button data-l="guess" data-g="${i}">${esc(CATS[s.cat].w[i])}</button>`).join("")}</div><button class="wide link" data-l="skip">تخطّى التخمين</button></div>`
 :`<div class="card pop" style="text-align:center"><h2>${s.guess===s.word?"خمّنها صح!":s.guess<0?"ما خمّن":"خمّن غلط"}</h2>${s.guess>=0?`<p>اختار: <b>${esc(CATS[s.cat].w[s.guess])}</b></p>`:""}</div>`}
-<div class="card"><h2>الأصوات</h2>${s.inRound.map(p=>`<div class="bar"><b>${esc(lName(p))}</b><span class="${p===s.out?"hit":""}" style="width:${mx?Math.max(3,cnt[p]/mx*65):3}%"></span><i>${cnt[p]}</i></div>`).join("")}
-<p class="mute">${s.inRound.filter(p=>s.votes[p]).map(p=>`${esc(lName(p))} ← ${esc(lName(s.votes[p]))}`).join("، ")}</p></div>
+<div class="card"><h2>الأصوات</h2>${votesHtml(lName)}</div>
 ${done?scoreCard()+`<button class="go" data-l="next">الجولة الجاية</button><button class="wide link" data-l="end">لعبة جديدة من الصفر</button>`:""}`}
   return vHome();
 }
@@ -498,12 +497,13 @@ if(!inr)return`${header()}<div class="card wait"><p class="mute dots">يصوتو
 ${mmCd("التصويت يقفل بعد")}${playersCard(p=>s.votes[p])}
 ${isHost&&!s.mm?`<button class="wide link" id="bForce">اكشف بالأصوات اللي وصلت</button>`:""}${s.mm?hostEnd():""}`}
 
+// كل واحد انصوّت عليه: كم صوت، ومين صوّت له تحت اسمه
+function votesHtml(nm){const s=st,{cnt,mx}=tally(s);return s.inRound.filter(p=>cnt[p]).sort((a,b)=>cnt[b]-cnt[a]).map(p=>`<div class="bar"><b>${esc(nm(p))}</b><span class="${p===s.out?"hit":""}" style="width:${Math.max(3,cnt[p]/mx*65)}%"></span><i>${cnt[p]}</i></div><p class="mute" style="margin:-4px 0 10px">صوّت عليه: ${s.inRound.filter(x=>s.votes[x]===p).map(x=>esc(nm(x))).join("، ")}</p>`).join("")||`<p class="mute">محد صوّت</p>`}
 function vReveal(){const s=st,{cnt,mx}=tally(s),r=s.round,outN=esc(nameOf(s.out)),done=s.guess!=null;return`${header()}
 <div class="card out lk-rays pop">${Look.say()}<p>الدخيل كان</p><div class="big out-t" style="font-size:52px">${outN}${s.out===me.pid?" (أنت)":""}</div><p><b>${s.caught?"انكشف!":escWhy(s)}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
 ${!done?(s.out===me.pid?`<div class="card"><h2>خمّن الكلمة</h2><p class="mute">الفئة ${CATS[s.cat].n}. اختار وحدة:</p><div class="chips">${s.options.map(i=>`<button data-guess="${i}" ${L.guessSent[r]!=null?"disabled":""}>${esc(CATS[s.cat].w[i])}</button>`).join("")}</div></div>`:`<div class="card wait"><p class="mute dots">ننتظر ${outN} يخمّن الكلمة</p></div>`)
 :`<div class="card pop" style="text-align:center"><h2>${s.guess===s.word?"خمّنها صح!":s.guess<0?"ما خمّن":"خمّن غلط"}</h2>${s.guess>=0?`<p>اختار: <b>${esc(CATS[s.cat].w[s.guess])}</b></p>`:""}</div>`}
-<div class="card"><h2>الأصوات</h2>${s.inRound.map(p=>`<div class="bar"><b>${esc(nameOf(p))}</b><span class="${p===s.out?"hit":""}" style="width:${mx?Math.max(3,cnt[p]/mx*65):3}%"></span><i>${cnt[p]}</i></div>`).join("")}
-<p class="mute">${s.inRound.filter(p=>s.votes[p]).map(p=>`${esc(nameOf(p))} ← ${esc(nameOf(s.votes[p]))}`).join("، ")}</p></div>
+<div class="card"><h2>الأصوات</h2>${votesHtml(nameOf)}</div>
 ${done?scoreCard():""}${cluesCard()}
 ${s.mm?mmCd(done?"الجولة الجاية بعد":"باقي على التخمين")+hostEnd():isHost?(done?`<button class="go" id="bNext">التالي</button>`:`<button class="wide link" id="bForce">تخطّى التخمين</button>`):(done?`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ الجولة الجاية</p>`:"")}`}
 

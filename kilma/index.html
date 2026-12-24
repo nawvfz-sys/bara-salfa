@@ -48,11 +48,11 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=746a1a54"></script>
+<script src="../shared/party.js?v=f57554d1"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script src="../shared/room.js?v=7257031a"></script>
-<script src="../shared/rounds.js?v=d2394f25"></script>
+<script src="../shared/rounds.js?v=3ffb8014"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="words.js?v=ce8d517f"></script>
 <script>
@@ -104,12 +104,13 @@ Z.bind(Room.start({
   act(H,a,R){
     if(U.teamAct(H,a))return true;
     if(a.k==="right"&&H.phase==="reveal"&&a.r===H.round&&H.guess&&!H.res&&judge(H,a.pid)){fin(H,R,H.guess,true);return true}
-    if(a.k==="cut"&&H.phase==="check"&&mates(H).includes(a.pid)&&a.key===H.key){const c=R.S.c[+a.i];if(!c||!!c.x===!!a.x)return;c.x=a.x?1:0;if(!c.x)delete c.f;H.done={};R.S.a={};return true}
+    if(a.k==="cut"&&H.phase==="check"&&mates(H).includes(a.pid)&&a.key===H.key){const c=R.S.c[+a.i];if(!c||c.d||!!c.x===!!a.x)return; // نفس الكلمة بالضبط أو اللي صادها الخصم ما ترجع
+      c.x=a.x?1:0;if(!c.x)delete c.f;H.done={};R.S.a={};return true}
   },
   close(H,R){
     if(H.phase==="clue"){
       const c=[],f=[],m=mates(H);for(const p of H.inr)for(const t of R.S.a[p]||[])(m.includes(p)?c:f).push({p,t});
-      c.forEach((x,i)=>{if(c.some((y,j)=>j!==i&&same(x.t,y.t)))x.x=1;const h=f.find(y=>same(x.t,y.t));if(h){x.x=1;x.f=h.p}});
+      c.forEach((x,i)=>{for(const y of c)if(y!==x&&same(x.t,y.t)){x.x=1;if(Room.norm(x.t)===Room.norm(y.t))x.d=1}const h=f.find(y=>same(x.t,y.t));if(h){x.x=x.d=1;x.f=h.p}});
       R.S.c=R.shuffle(c);return R.open("check",25,mates(H))}
     if(H.phase==="check"){H.clues=R.S.c.filter(x=>!x.x).map(x=>({p:x.p,t:x.t}));H.cut=R.S.c.filter(x=>x.x).length;return R.open("guess",H.set.tg,[H.g])}
     const g=R.S.a[H.g];fin(H,R,g||null,!!g&&same(g,WORDS[R.S.w]))},
@@ -128,7 +129,7 @@ Z.bind(Room.start({
         :`<form data-auto="1" class="card rise"><label for="inC" style="margin:0">${foe?`🎣 صد تلميح ${U.TN[s.tt]}: وش بيكتبون؟`:two?"تلميحين، كل واحد كلمة وحدة":`لمّح لـ${nm} بكلمة وحدة`}</label><input id="inC" data-keep="c${s.key}" maxlength="18" autocomplete="off" enterkeyhint="${two?"next":"send"}" placeholder="كلمة وحدة">${two?`<input id="inC2" data-keep="d${s.key}" maxlength="18" autocomplete="off" enterkeyhint="send" placeholder="تلميح ثاني" aria-label="تلميح ثاني">`:""}<p class="mute" style="margin:6px 0 0">${foe?"لو كتبت نفس تلميحهم ينحذف عليهم، ولفريقك نقطة":T?"لو الخصم توقعها أو خويك كتبها تنحذف":"لو أحد كتب نفس كلمتك تنحذف الثنتين"}</p><button class="go" type="submit">أرسل</button></form>`}${prog()}${tools(s,R)}`}
     if(s.phase==="check"){
       if(gs)return`${top}${card}${wait("يراجعون التلميحات ويحذفون المكرر")}${prog()}`;
-      return`${top}${card}${Z.tb(s,R)}<div class="shr">${Z.img("shred")}<div><h2>المكرر انفرم</h2><p class="mute">${foe?`${U.TN[s.tt]} يراجعون تلميحاتهم قبل يشوفها ${nm}`:`فيه كلمتين نفس المعنى أو تلميح مو قانوني؟ احذفوه قبل يشوفها ${nm}`}</p></div></div><div class="notes">${(sec.c||[]).map((c,i)=>note(c,`<small>${R.esc(R.nameOf(c.p))}${c.f?`<br>🎣 صادها ${R.esc(R.nameOf(c.f))}`:""}</small>${foe?"":`<br><button class="x" data-c="cut" data-i="${i}" data-x="${c.x?0:1}">${c.x?"رجّعه":"احذفه"}</button>`}`)).join("")||`<p class="mute">محد كتب تلميح</p>`}</div>${did?wait("ننتظر الباقين"):R.inRound?`<button class="go" data-c="ok">تمام، ورّوه</button>`:""}${prog()}${tools(s,R)}`}
+      return`${top}${card}${Z.tb(s,R)}<div class="shr">${Z.img("shred")}<div><h2>المكرر انفرم</h2><p class="mute">${foe?`${U.TN[s.tt]} يراجعون تلميحاتهم قبل يشوفها ${nm}`:`فيه كلمتين نفس المعنى أو تلميح مو قانوني؟ احذفوه قبل يشوفها ${nm}`}</p></div></div><div class="notes">${(sec.c||[]).map((c,i)=>note(c,`<small>${R.esc(R.nameOf(c.p))}${c.f?`<br>🎣 صادها ${R.esc(R.nameOf(c.f))}`:""}</small>${foe||c.d?"":`<br><button class="x" data-c="cut" data-i="${i}" data-x="${c.x?0:1}">${c.x?"رجّعه":"احذفه"}</button>`}`)).join("")||`<p class="mute">محد كتب تلميح</p>`}</div>${did?wait("ننتظر الباقين"):R.inRound?`<button class="go" data-c="ok">تمام، ورّوه</button>`:""}${prog()}${tools(s,R)}`}
     const clues=s.clues?`<div class="notes">${s.clues.map(c=>note(c,`<small>${R.esc(R.nameOf(c.p))}</small>`)).join("")}</div>${s.cut?`<p class="mute mid">🗑️ انحذف ${U.cnt(s.cut,["تلميح واحد","تلميحين","تلميحات","تلميح"])}</p>`:""}${!s.clues.length?`<div class="qq" style="min-height:0"><span>ما بقى ولا تلميح! 😅</span></div>`:""}`:"";
     if(s.phase==="guess")return`${top}${card}${Z.tb(s,R)}${clues}${gs?did?wait("نشوف جوابك"):`<form class="card"><label for="inG" style="margin:0">وش الكلمة؟ لك محاولة وحدة</label><input id="inG" data-keep="g${s.key}" maxlength="24" autocomplete="off" enterkeyhint="send" placeholder="اكتب تخمينك"><button class="go" type="submit">هذا جوابي</button><button class="wide" type="button" data-c="pass">ما أعرف، عدّها</button></form>`:wait(`${nm} يفكر، ولا كلمة!`)}${R.isHost&&!gs&&!foe?`<button class="wide" data-h="force">خلص، اكشف الكلمة</button>`:""}`;
     if(s.phase==="reveal"){const last=s.round>=s.total;

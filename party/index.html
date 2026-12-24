@@ -234,13 +234,37 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.PARTY_LOBBY=1</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=746a1a54"></script>
+<script src="../shared/party.js?v=f57554d1"></script>
 <script>
 {
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let view="home",err="",joinCode="",joinT=null,toastT;
+// ممكن الكود يكون كود غرفة لعبة عادية مو جَمعة. ندوّره في كل الألعاب، ولو لقيناه نفتحها على طول.
+// السيرفرات العامة عندها نسخة من كل غرفة، واتصال واحد فيها يكفي لكل الألعاب
+const GNS={bara:"barasalfa/v2/",ghadr:"ghadr/v1/",jaras:"jaras/v1/",mafia:"mafiasa/v1/",qool:"qoolbas/v1/",saar:"saar/v1/",sitmiya:"sitmiya/v1/",tabiqhum:"mawja/v1/",talmiha:"shifra/v1/",top10:"top10sa/v1/",wala:"walakalma/v1/"};
+["daqqiq","darb","jawib","kilma","laffiq","mazad","qaddir","sabbaq","talmih"].forEach(g=>GNS[g]=g+(/\.workers\.dev$/.test(location.hostname)?"/v9/":"/v1/"));
+let gameF=null;
+function findGame(c){
+  if(gameF){if(gameF.c===c)return;gameF.end()}
+  const Q=new URLSearchParams(location.search),b=Q.get("broker"),cl=[],hit={};let t=null;
+  const f=gameF={c,end(){clearTimeout(t);clearTimeout(f.z);cl.forEach(x=>{try{x.end(true)}catch(e){}});if(gameF===f)gameF=null}};
+  f.z=setTimeout(f.end,9000);
+  for(const url of b?[b]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"]){
+    let m;try{m=mqtt.connect(url,{clientId:"pf_"+Math.random().toString(36).slice(2,10),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30})}catch(e){continue}
+    cl.push(m);m.on("error",()=>{});
+    m.on("connect",()=>m.subscribe(Object.values(GNS).map(n=>n+c+"/state"),{qos:1}));
+    m.on("message",(tp,p)=>{let s;try{s=JSON.parse(p.toString()||"null")}catch(e){return}
+      const g=Object.keys(GNS).find(k=>GNS[k]+c+"/state"===String(tp));
+      if(!g||!s||!s.phase||s.phase==="ended"||s.mm||s.now&&Date.now()-s.now>6*36e5)return;
+      if(!(g in hit)||(s.now||0)>hit[g])hit[g]=s.now||0;
+      // ننتظر شوي: لو فيه جَمعة بنفس الكود فهي الأولى
+      clearTimeout(t);t=setTimeout(()=>{if(Party.state||!(view==="join"||view==="room"&&Party.code===c))return f.end();
+        const to=Object.keys(hit).sort((x,y)=>hit[y]-hit[x])[0];f.end();clearTimeout(joinT);if(view==="room")Party.leave();
+        location.replace("../"+to+"/"+location.search+"#"+c)},1200)});
+  }
+}
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
 const AR=n=>String(n);
 const AVC=["#ff5a8a","#9b5cff","#2fb8d8","#f5a524","#34c27a","#ff7a45","#5b7cff","#d65cff"];
@@ -310,11 +334,11 @@ const NOPTS=`<p class="warn" style="margin-bottom:0">🎩 <b>ليش ما تطل�
 const RULES=`<details class="rules"><summary>كيف تنحسب النقاط؟</summary>
 <p>النقاط حسب ترتيبكم في كل لعبة، مو حسب نقاط اللعبة نفسها، عشان ما تغطي لعبة على الثانية.</p>
 <div class="pt"><b>+5</b><span>الأول في الألعاب الفردية (+3 الثاني، +2 الثالث، و+1 لكل من سجّل)</span><b>+3</b><span>الفريق الفايز في ألعاب الفرق، و+1 لكل فريق لو تعادلوا</span><b>+1</b><span>أحسن لاعب في الجرس وخلية الحروف وتوب 10 بفرق، تنضاف للوحة الأفراد</span></div>
-<p>لو لعبتوها بفرق تروح النقاط للفريق، ولو كل واحد لحاله تروح لصاحبها. النتيجة تنحسب لما المضيف يرجعكم للجَمعة.</p>${NOPTS}</details>`;
+<p>لو لعبتوها بفرق تروح النقاط للفريق، ولو كل واحد لحاله تروح لصاحبها. النتيجة تنحسب لما المضيف يرجعكم للجَمعة. ولو رجعتوا قبل ما تخلص اللعبة، يختار المضيف: تنحسب بنص النقاط أو ما تنحسب.</p>${NOPTS}</details>`;
 function lastGame(s){const L=s.league,e=L.log[L.log.length-1];if(!e)return"";
   const ts=[0,1].filter(t=>e.t[t]).map(t=>`<span>${esc(L.tn[t])} +${AR(e.t[t])}</span>`);
   const ps=Object.entries(e.p).sort((a,b)=>b[1]-a[1]).map(([pid,v])=>`<span>${esc(nameOf(s,pid))} +${AR(v)}</span>`);
-  return`<div class="lastg">آخر لعبة، ${esc(gName(e.g))}: ${[...ts,...ps].join("")||"ما أحد سجّل"}</div>`}
+  return`<div class="lastg">آخر لعبة، ${esc(gName(e.g))}${e.h?" (نص النقاط)":""}: ${[...ts,...ps].join("")||"ما أحد سجّل"}</div>`}
 let mvOpen=false;
 document.addEventListener("toggle",e=>{if(e.target.id==="dMv")mvOpen=e.target.open},true);
 function leagueCard(s,host){
@@ -392,8 +416,8 @@ ${s.played&&s.played.length?`<div class="played">${s.played.map(id=>`<span>${esc
 
 Party.on(()=>{if(view==="room"){clearTimeout(joinT);err="";const a=document.activeElement;if(a&&a.dataset&&a.dataset.tn!=null)return;render()}});
 
-function enterRoom(){view="room";err="";render();clearTimeout(joinT);
-  joinT=setTimeout(()=>{if(view==="room"&&!Party.state){err="ما لقينا جَمعة بهالكود. تأكد منه أو اطلب من المضيف يرسله مرة ثانية.";render()}},10000);
+function enterRoom(){view="room";err="";render();clearTimeout(joinT);if(!Party.isHost&&!Party.state)findGame(Party.code);
+  joinT=setTimeout(()=>{if(view==="room"&&!Party.state){err="ما لقينا جَمعة ولا غرفة لعبة بهالكود. تأكد منه أو اطلب من المضيف يرسله مرة ثانية.";render()}},10000);
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
   if(location.hash.replace(/\D/g,"")!==Party.code)history.replaceState(null,"",location.pathname+location.search+"#"+Party.code);
 }
@@ -448,7 +472,7 @@ if(typeof mqtt!=="undefined"&&window.Party){
   if(h.length===5){
     const hs=(()=>{try{return JSON.parse(localStorage.getItem("pt_host")||"null")}catch(e){return null}})();
     if(hs&&hs.code===h&&hs.host===Party.me.pid||Party.me.name){Party.resume(h);enterRoom()}
-    else{joinCode=h;go("join")}
+    else{joinCode=h;go("join");findGame(h)}
   }else if(Party.resume())enterRoom();
   else if(location.hash==="#new")go("create"); // زر «سوّ جَمعة» في الصفحة الرئيسية
   else render();
