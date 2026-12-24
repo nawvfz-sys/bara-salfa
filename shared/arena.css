@@ -46,7 +46,7 @@ input::placeholder{color:var(--mute);opacity:1}
 #hud .tug{position:absolute;top:-4px;bottom:-4px;right:auto;background:var(--me);border-left:6px solid var(--gold);transform-origin:100% 50%;transform:translateX(50%) skewX(-12deg);width:130%;left:0}
 #hud .sd{position:absolute;top:0;bottom:0;width:calc(50% - 34px);display:flex;align-items:center;gap:6px;padding:0 8px}
 #hud .sd.r{right:0}#hud .sd.l{left:0;flex-direction:row-reverse}
-#hud .av{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid #1d1a16;background:#fff center 8%/150% no-repeat;position:relative}
+#hud .av{flex:none;width:46px;height:46px;border-radius:50%;border:3px solid #1d1a16;background:#fff 50% -5px/94% no-repeat;position:relative}
 #hud .av i{position:absolute;bottom:-5px;left:-5px;width:22px;height:22px;border-radius:50%;background:var(--ok);border:2px solid #fff;color:#fff;font:900 13px/18px system-ui;text-align:center;transform:scale(0);transition:transform .25s cubic-bezier(.3,1.8,.5,1)}#hud .av.ok i{transform:none}
 #hud .tx{flex:1;text-align:start;line-height:1.15}#hud .l .tx{text-align:end}
 #hud .tx span{display:block;font-weight:800;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-top:4px;margin-bottom:-2px}

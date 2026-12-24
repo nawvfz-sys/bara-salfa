@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- ?v= بصمة الملف: غيّرها مع أي تعديل في الملف، عشان الجوال ما يخلط ملف قديم محفوظ مع صفحة جديدة -->
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
+<link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <style>
 main{padding:8px 16px 100px}
 /* بداية الجولة */
@@ -67,7 +67,7 @@ form button{flex:none;min-width:86px;background:var(--acc);color:#fff;font:400 2
 @media(prefers-reduced-motion:reduce){.pic .z,.pic.show .z{transition:none}}
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/arena.js?v=2858b3c4"></script>
+<script src="../shared/arena.js?v=31d74756"></script>
 <script src="../shared/fx.js?v=aded90b5"></script>
 </head>
 <body>
@@ -359,7 +359,7 @@ function forms(s,fresh){
 }
 function msg(id,t,c){const e=$(id);e.className="msg "+(c||"");e.textContent=t}
 let pre=false;
-function preload(){if(pre||!st.plan)return;pre=true;st.plan.filter(x=>x.r===1).forEach(x=>{LAY.forEach(([l])=>{const i=new Image();i.src=`i/${PICS[x.id][0]}${l}.webp`;(window._pre=window._pre||[]).push(i)})});[...IART,"falcon","wolf","falcon_win","wolf_win","falcon_sad","wolf_sad"].forEach(n=>{const i=new Image();i.src=AR.BASE+n+".webp?v="+AR.V;window._pre.push(i)})}
+function preload(){if(pre||!st.plan)return;pre=true;st.plan.filter(x=>x.r===1).forEach(x=>{LAY.forEach(([l])=>{const i=new Image();i.src=`i/${PICS[x.id][0]}${l}.webp`;(window._pre=window._pre||[]).push(i)})});[...IART,"red","blue","red_win","blue_win","red_sad","blue_sad"].forEach(n=>{const i=new Image();i.src=AR.BASE+n+".webp?v="+AR.V;window._pre.push(i)})}
 let lastSec=-1;
 function tick(){
   if(!st||ended||!["intro","ask"].includes(st.phase))return;const ms=left(),t=Math.ceil(ms/1000),e=$("tm"),s=step(st);

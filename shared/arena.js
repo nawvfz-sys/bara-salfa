@@ -5,8 +5,8 @@
   const BASE=new URL("duel-art/",document.currentScript.src).href,V="8725c7b1";
   const all=(r,s)=>r?[...r.querySelectorAll(s)]:[];
   const art=(n,w,c="")=>`<img class="art ${c}" src="${BASE}${n}.webp?v=${V}" width="${w}" height="${w}" alt="" draggable="false">`;
-  // الصقر أنت (يمين)، والذيب خصمك (يسار)
-  const face=me=>me?"falcon":"wolf";
+  // القفاز الأحمر أنت (يمين)، والأزرق خصمك (يسار)
+  const face=me=>me?"red":"blue";
   const n=(v,c="")=>`<b class="num ${c}">${v}</b>`;
   const stage=(inner,h)=>`<div class="stage" style="height:${h}"><div class="rays"></div><div class="seam"></div><div class="red"></div>${inner}</div>`;
 
