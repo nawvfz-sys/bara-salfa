@@ -37,6 +37,8 @@
 .t b{font:22px/1.2 Lalezar,sans-serif;display:block}.t small{font-weight:700;font-size:13px}
 .t .win{font-size:15px;letter-spacing:3px;direction:ltr}
 .q{text-align:center;padding:18px 16px}.q .big{font-size:clamp(24px,6.8vw,34px);line-height:1.4}
+.w{visibility:hidden}.w.on{visibility:visible}
+@media(prefers-reduced-motion:no-preference){.w.in{display:inline-block;animation:wi .25s ease-out}@keyframes wi{from{opacity:0;transform:translateY(8px) scale(.9)}}}
 .let{display:inline-grid;place-items:center;width:64px;height:60px;background:#facc15;color:#141a4a;font:40px/1 Lalezar,sans-serif;padding-top:8px;margin-bottom:8px;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
 .bz{display:block;width:min(72vw,270px);aspect-ratio:1;margin:18px auto;border-radius:50%;font:54px/1 Lalezar,sans-serif;color:#fff;border:0;background:radial-gradient(circle at 50% 30%,#ff8b70,#d92d20 60%);box-shadow:0 14px 0 #7f1d1d,0 20px 30px rgba(0,0,0,.35)}
 .bz:active{transform:translateY(10px);box-shadow:0 4px 0 #7f1d1d}
@@ -385,6 +387,11 @@ function path(b,t){
     for(const j of near(i))if(b[j].o===t&&!from.has(j)){from.set(j,i);q.push(j)}}return null}
 const ph=(H,R,name,dur)=>{R.show(name);H.dur=dur||0;H.end=dur?Date.now()+dur*1000:0};
 const qOf=c=>BANK[c.l][c.q];
+// السؤال كلمة كلمة: كم كلمة بانت من بداية السؤال. الكلمات المخفية تحجز مكانها عشان زر الجرس ما يتحرك تحت الإصبع
+const WMS=900,shown=(s,left)=>Math.max(1,Math.floor((s.dur*1000-left)/WMS)+1);
+let RR=null;
+setInterval(()=>{const s=RR&&RR.st;if(!s||s.phase!=="ask"||!s.set.ww)return;const n=shown(s,RR.left());
+  document.querySelectorAll("[data-ww] .w:not(.on)").forEach(x=>{if(+x.dataset.n<n)x.classList.add("on","in")})},100);
 function round(H,R){H.board=R.shuffle(LET).slice(0,N*N).map(l=>({l,o:null}));H.cur=null;H.path=null;H.last=null;ph(H,R,"pick",25)}
 function ask(H,R,i){const l=H.board[i].l;H.cur={i,l,q:R.pick("q"+l,BANK[l].map((_,k)=>k)),out:[],by:null,bt:null,tries:[]};H.n=(H.n||0)+1;ph(H,R,"ask",H.set.tq)}
 function wrong(H,R,p,t){const c=H.cur;c.tries.push({p,t,b:c.bt});c.out.push(c.bt);
@@ -394,11 +401,11 @@ function after(H,R){if(H.path){H.wins[H.last]++;H.cur=null;return ph(H,R,H.wins[
 const has=b=>b.o==null;
 Room.start({
   id:"darb",key:"db",name:"خلية الحروف",min:2,max:20,logo,tag:"كل خانة حرف، وكل حرف سؤال جوابه يبدأ فيه. وصّلوا دربكم من جهة لجهة قبل الفريق الثاني.",
-  rules:`<ol><li>فريقين: <b>الأحمر</b> يوصّل بين اليمين واليسار، و<b>الأزرق</b> بين فوق وتحت.</li><li>الفريق اللي عليه الدور يختار حرف، ويطلع سؤال جوابه يبدأ بهالحرف.</li><li>أسرع واحد يضرب الجرس يكتب الجواب، والموقع يصححه.</li><li>لو غلط، الفرصة تروح للفريق الثاني. واللي يجاوب صح ياخذ الخانة ويختار اللي بعدها.</li><li>أول فريق يكمّل دربه ياخذ الجولة.</li></ol>`,
+  rules:`<ol><li>فريقين: <b>الأحمر</b> يوصّل بين اليمين واليسار، و<b>الأزرق</b> بين فوق وتحت.</li><li>الفريق اللي عليه الدور يختار حرف، ويطلع سؤال جوابه يبدأ بهالحرف.</li><li>أسرع واحد يضرب الجرس يكتب الجواب، والموقع يصححه.</li><li>لو السؤال يطلع <b>كلمة كلمة</b>، يوقف أول ما ينضرب الجرس. ولو غلط، يطلع كامل للفريق الثاني.</li><li>لو غلط، الفرصة تروح للفريق الثاني. واللي يجاوب صح ياخذ الخانة ويختار اللي بعدها.</li><li>أول فريق يكمّل دربه ياخذ الجولة.</li></ol>`,
   head:s=>`الجولة ${s.round}`,
-  init(H){H.set={win:2,tq:30};H.players[0].team=0},
+  init(H){H.set={win:2,tq:30,ww:1};H.players[0].team=0},
   join(H,p){H.players.find(x=>x.pid===p).team=small(H)},
-  settings:(s,R)=>`<label>كم جولة للفوز؟</label>${R.seg("win",[[1,"جولة وحدة"],[2,"أول من ياخذ 2"],[3,"أول من ياخذ 3"]])}<label>وقت السؤال</label>${R.seg("tq",[[20,"20 ث"],[30,"30 ث"],[45,"45 ث"]])}`,
+  settings:(s,R)=>`<label>كم جولة للفوز؟</label>${R.seg("win",[[1,"جولة وحدة"],[2,"أول من ياخذ 2"],[3,"أول من ياخذ 3"]])}<label>وقت السؤال</label>${R.seg("tq",[[20,"20 ث"],[30,"30 ث"],[45,"45 ث"]])}<label>ظهور السؤال</label>${R.seg("ww",[[1,"كلمة كلمة"],[0,"كامل على طول"]])}`,
   lobby:(s,R)=>`<div class="card"><div class="top"><h2>الفرق</h2>${R.isHost?`<button class="x" id="bShuf" data-c="shuf">🔀 وزّع</button>`:""}</div><div class="lt">${[0,1].map(t=>`<div style="background:${COL[t]}"><b>${TN[t]}</b><br><small>${DIR[t]}</small>${s.players.filter(x=>x.team===t).map(x=>`<button data-c="mv" data-team="${R.esc(x.pid)}" ${R.isHost||x.pid===R.me.pid?"":"disabled"} aria-label="انقل ${R.esc(x.name)} للفريق الثاني">${R.esc(x.name)}${R.isHost||x.pid===R.me.pid?" ⇄":""}</button>`).join("")}</div>`).join("")}</div></div>`,
   block:s=>[0,1].every(t=>s.players.some(x=>x.team===t))?"":"لازم كل فريق فيه لاعب على الأقل",
   begin(H,R){H.wins=[0,0];H.ps={};H.round=1;H.n=0;H.turn=R.rnd(2);round(H,R)},
@@ -407,7 +414,7 @@ Room.start({
   act(H,a,R){const p=a.pid,t=tm(H,p),c=H.cur;
     if(a.k==="team"&&H.phase==="lobby"){const x=H.players.find(y=>y.pid===(p===H.host?a.p:p));if(!x)return;x.team=a.t?1:0;return true}
     if(a.k==="pick"&&H.phase==="pick"&&t===H.turn&&H.board[a.i]&&has(H.board[a.i])&&a.n===H.n){ask(H,R,a.i);return true}
-    if(a.k==="buzz"&&H.phase==="ask"&&a.n===H.n){c.by=p;c.bt=t;ph(H,R,"buzz",20);return true}
+    if(a.k==="buzz"&&H.phase==="ask"&&a.n===H.n){c.by=p;c.bt=t;if(H.set.ww)c.sh=shown(H,H.end-Date.now());ph(H,R,"buzz",20);return true}
     if(a.k==="ans"&&a.n===H.n&&(H.phase==="buzz"&&p===c.by||H.phase==="steal"&&t===c.bt)){const v=String(a.t||"").trim().slice(0,30),b=qOf(c);if(!v)return;
       const w1=v.trim().split(/\s+/);if([b.a,...b.alt].some(x=>Room.near(x,v)||w1.length===2&&!/\s/.test(x)&&Room.near(x,w1[0]))){c.tries.push({p,t:v,b:t,ok:1});res(H,R,t,p)}else wrong(H,R,p,v);return true}},
   every(H,R){const now=Date.now();
@@ -419,9 +426,10 @@ Room.start({
   left(H,p,R){if(H.phase==="buzz"&&H.cur.by===p)wrong(H,R,p,null)},
   next(H,R){if(H.phase==="res")after(H,R);else if(H.phase==="rend"){H.round++;H.turn=1-H.last;round(H,R)}},
   view(s,R){
-    const me=R.me.pid,t=tm(s,me),c=s.cur,b=c&&qOf(c),e=R.esc,nm=p=>e(R.nameOf(p)),host=R.isHost;
+    RR=R;const me=R.me.pid,t=tm(s,me),c=s.cur,b=c&&qOf(c),e=R.esc,nm=p=>e(R.nameOf(p)),host=R.isHost;
     const teams=`<div class="tb2">${[0,1].map(k=>`<div class="t t${k} ${(["pick"].includes(s.phase)?s.turn===k:["buzz","steal"].includes(s.phase)&&c.bt===k)?"on":""}"><b>${TN[k]}${t===k?" (فريقك)":""}</b><small>${DIR[k]}</small><div class="win">${"★".repeat(s.wins[k])}${"☆".repeat(Math.max(0,s.set.win-s.wins[k]))}</div></div>`).join("")}</div>`;
-    const bd=can=>board(s,can,R),qc=ans=>`<div class="card q pop"><span class="let">${c.l}</span><div class="big">${e(b.q)}</div>${ans?`<div class="big" style="color:#8df0ac;margin-top:8px">${e(b.a)}</div>`:`<p class="mute" style="margin:6px 0 0">الجواب يبدأ بحرف <b>${c.l}</b> (بدون ال التعريف)</p>`}</div>`;
+    const part=!c||!s.set.ww?0:s.phase==="ask"?shown(s,R.left()):s.phase==="buzz"?c.sh||0:0,cut=s.phase==="buzz"&&part&&part<b.q.split(" ").length;
+    const bd=can=>board(s,can,R),qc=ans=>`<div class="card q pop"><span class="let">${c.l}</span><div class="big"${part?" data-ww":""}>${part?b.q.split(" ").map((x,i)=>`<span class="w${i<part?" on":""}" data-n="${i}">${e(x)}</span>`).join(" "):e(b.q)}</div>${ans?`<div class="big" style="color:#8df0ac;margin-top:8px">${e(b.a)}</div>`:`<p class="mute" style="margin:6px 0 0">${cut?"وقف السؤال عند الجرس ✋<br>":""}الجواب يبدأ بحرف <b>${c.l}</b> (بدون ال التعريف)</p>`}</div>`;
     const tr=c&&c.tries.length?`<p class="mid">${c.tries.map(x=>`<span style="color:${["#ff8f7a","#6fc8ff"][x.b]};font-weight:800">${x.p?nm(x.p):TN[x.b]}</span>: ${x.t?`«${e(x.t)}» ${x.ok?"✅":"❌"}`:"راح وقته ⏰"}`).join("<br>")}</p>`:"";
     if(s.phase==="pick"){const m=t===s.turn;return`${teams}<div class="ban" style="background:${COL[s.turn]}">${m?"دور فريقك، اختاروا حرف 👇":`${TN[s.turn]} يختار حرف`}</div>${bd(m)}${R.timer()}`}
     if(s.phase==="ask")return`${teams}${qc()}${R.timer()}${t==null?"":`<button class="bz" data-c="buzz">اضغط!</button>`}${R.hostTools()}`;
