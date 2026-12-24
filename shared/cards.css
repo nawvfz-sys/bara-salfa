@@ -1,0 +1,38 @@
+/* البطاقة المدمجة للألعاب في الصفحة الرئيسية والجَمعة (class="g gx"). المشهد يسار بعرض 1200×800، والكلام يمين.
+   كل لعبة تحط: --c لون البطاقة، --tc لون الاسم، --ts لون حدوده */
+.g.gx{--h:148px;display:block;padding:0;height:calc(var(--h) + 6px);background:var(--c);color:#fff;text-align:start;overflow:hidden;isolation:isolate}
+.g.gx .sc{position:absolute;z-index:-1;left:0;top:0;width:min(64%,330px);height:100%;object-fit:cover;object-position:50% 55%;-webkit-mask:linear-gradient(90deg,#000 62%,transparent);mask:linear-gradient(90deg,#000 62%,transparent)}
+.g.gx .tx{position:absolute;inset:0 0 0 auto;width:54%;padding:8px 14px 9px 0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:4px}
+.g.gx h2{margin:0;font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:var(--fs,46px);line-height:1;white-space:nowrap;color:var(--tc,#ffd23f);transform:skewX(-6deg);text-shadow:0 4px 0 var(--ts,#1d1a16),2.5px 0 0 var(--ts,#1d1a16),-2.5px 0 0 var(--ts,#1d1a16),0 -2.5px 0 var(--ts,#1d1a16),2px 2px 0 var(--ts,#1d1a16),-2px 2px 0 var(--ts,#1d1a16),2px -2px 0 var(--ts,#1d1a16),-2px -2px 0 var(--ts,#1d1a16)}
+.g.gx p{margin:0;font-weight:700;font-size:15px;line-height:1.35;opacity:1;text-shadow:0 1px 3px rgba(0,0,0,.45);text-wrap:balance}
+/* لوحة اللمبات (مرسومة بـ FLUX.2 klein من هاجن فيس): طريقة اللعب */
+.g.gx .md{display:inline-flex;align-items:center;gap:5px;margin-top:2px;border:11px solid transparent;border-image:url(card-art/plate.webp) 44 fill/11px round;font:400 16px/1 Lalezar,sans-serif;color:#ffe9a8;white-space:nowrap;margin-inline-start:-4px}
+.g.gx .md img{width:auto;height:21px;margin-block:-2px}
+.g.gx .nw{position:absolute;left:5px;top:5px;width:62px;height:60px;display:grid;place-items:center;font:400 19px/1 Lalezar,sans-serif;color:#fff;text-shadow:0 2px 0 #6e0a3c,1px 0 0 #6e0a3c,-1px 0 0 #6e0a3c,0 -1px 0 #6e0a3c;background:url(card-art/burst.webp) center/contain no-repeat;transform:rotate(-12deg)}
+.g.gx .play{display:none}
+.g.gx .live,.g.gx .lastp{z-index:2;inset:auto auto 9px 9px}
+@media(max-width:350px){.g.gx{--h:138px}.g.gx h2{font-size:calc(var(--fs,46px)*.84)}.g.gx p{font-size:14px}.g.gx .md{font-size:14.5px;border-width:9px}}
+@media(min-width:560px){.g.gx{--h:160px}.g.gx h2{font-size:calc(var(--fs,46px)*1.22)}.g.gx p{font-size:16.5px}}
+@media(prefers-reduced-motion:no-preference){.g.gx .nw{animation:gxNw 2.4s ease-in-out infinite}@keyframes gxNw{50%{transform:rotate(-5deg) scale(1.07)}}}
+/* ألوان كل لعبة */
+.g.sabbaq{--fs:38px;--c:#6c2bd9;--ts:#1d0b45}
+.g.laffiq{--fs:48px;--c:#b5164f;--ts:#3d0319}
+.g.darb{--fs:36px;--c:#3730b5;--ts:#110d45}
+.g.bara{--fs:48px;--c:#a85c00;--ts:#3a1d00}
+.g.top10{--fs:48px;--c:#0b7f6c;--ts:#03302a}
+.g.mafia{--fs:48px;--c:#2a1d3a;--ts:#0d0716}
+.g.qool{--fs:30px;--c:#0d6a60;--ts:#042825}
+.g.wala{--fs:48px;--c:#a11526;--ts:#35040b}
+.g.sitmiya{--fs:36px;--c:#1c5fb8;--ts:#082348}
+.g.jaras{--fs:48px;--c:#2450cf;--ts:#0a1a52}
+.g.mawja{--fs:31px;--c:#c93a0c;--ts:#451002}
+.g.ghadr{--fs:42px;--c:#4a1d5e;--ts:#1b0726}
+.g.talmiha{--fs:44px;--c:#273a63;--ts:#0a1226}
+.g.saar{--fs:42px;--c:#157042;--ts:#042b17}
+.g.stream{--fs:44px;--c:#0e6670;--ts:#03282d}
+.g.talmih{--fs:39px;--c:#1f5fd6;--ts:#0a1f4d}
+.g.jawib{--fs:42px;--c:#c2216e;--ts:#3d0620}
+.g.qaddir{--c:#d9600f;--ts:#3d1600}
+.g.daqqiq{--fs:46px;--c:#0d8f86;--ts:#02302d}
+.g.mazad{--fs:33px;--c:#a8243a;--ts:#360510}
+.g.kilma{--fs:38px;--c:#23834a;--ts:#06290f}

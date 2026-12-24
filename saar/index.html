@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#0f4d38,#0a2a1f);--card:light-dark(#fff,#15382b);--ink:light-dark(#0a2219,#ecfff5);--mute:light-dark(#44685a,#9cc9b4);--red:#e2462f;--line:light-dark(#0a2219,#ecfff5);--soft:light-dark(#e6f7ef,#1d4636);--gold:#ffcf3c;--goldi:#2a1c02;--sh:light-dark(#04140e,#ecfff5);--dk:#04140e;--ok:#1f9d55}
+:root{--hc:#148a5b;color-scheme:light dark;--bg:light-dark(#e2f5ea,#0a2a1f);--card:light-dark(#fff,#15382b);--ink:light-dark(#0a2219,#ecfff5);--mute:light-dark(#44685a,#9cc9b4);--red:#e2462f;--line:light-dark(#0a2219,#ecfff5);--soft:light-dark(#e6f7ef,#1d4636);--gold:#ffcf3c;--goldi:#2a1c02;--sh:light-dark(#04140e,#ecfff5);--dk:#04140e;--ok:#1f9d55}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Tajawal,system-ui,sans-serif;overflow-x:clip;min-height:100vh;-webkit-tap-highlight-color:transparent}
 main{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(60px,env(safe-area-inset-bottom))}
@@ -29,7 +29,7 @@ h1{font-size:clamp(46px,14vw,66px);color:var(--gold);text-shadow:3px 3px 0 var(-
 h2{font-size:28px;margin-bottom:8px}
 p{margin:6px 0 12px}
 .mute{color:var(--mute);font-size:15px}
-.hero .mute,.onbg{color:#cfeee0}
+.onbg{color:var(--mute)}
 .card{background:var(--card);border:3px solid var(--sh);border-radius:22px;padding:18px;margin:14px 0;box-shadow:5px 5px 0 var(--sh)}
 button{font:700 18px Tajawal,sans-serif;border:3px solid var(--sh);border-radius:16px;background:var(--card);color:var(--ink);padding:12px 16px;min-height:52px;cursor:pointer;box-shadow:3px 3px 0 var(--sh);touch-action:manipulation}
 button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--sh)}
@@ -55,12 +55,11 @@ label{font-weight:700;display:block;margin-top:10px}
 .pts{font-family:Lalezar,sans-serif;font-size:26px}
 .plus{color:var(--ok);font-weight:800;font-size:15px;white-space:nowrap}
 .link{background:none;border:0;box-shadow:none;color:var(--ink);text-decoration:underline;padding:6px 4px;min-height:44px;font-weight:600;font-size:15px}
-main>.link,main>p>.link,main>.wide.link{color:#fff}
-.fx-bar{color:#fff}
-main>#fCreate>label,main>#fJoin>label,main>.top>.link{color:#fff}
+
+
 main>#fJoin>.err{background:var(--card);border:2px solid var(--sh);border-radius:12px;padding:8px 12px}
-main>h2{color:#fff;text-shadow:2px 2px 0 var(--dk)}
-main>p.mute,main>.mute{color:#cfeee0}
+
+
 .link:active{transform:none}
 .err{color:var(--red);font-weight:700}
 .net{position:fixed;top:8px;inset-inline:0;margin:auto;width:max-content;background:var(--red);color:#fff;border-radius:999px;padding:4px 14px;font-size:14px;font-weight:700;z-index:9}
@@ -80,7 +79,7 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 .qcard::before{content:"";position:absolute;top:14px;inset-inline-start:16px;width:14px;height:14px;border-radius:50%;background:var(--bg);border:3px solid var(--sh)}
 .badge{position:absolute;top:-18px;inset-inline:0;margin:auto;width:max-content;max-width:86%;background:var(--card);color:var(--ink);border:3px solid var(--sh);font-weight:800;font-size:15px;padding:2px 14px;border-radius:999px;box-shadow:3px 3px 0 var(--sh);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qname{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(28px,8.2vw,40px);line-height:1.2}
-.qdesc{font-size:15px;margin:10px auto 0;max-width:440px;line-height:1.6;color:#5a4008}
+.qdesc{font-size:15px;margin:10px auto 0;max-width:440px;line-height:1.6;color:#d3f3e2}
 .turn{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
 .timer{font-family:Lalezar,sans-serif;font-size:32px;direction:ltr;line-height:1.1}
 .tbar{height:12px;border:2px solid var(--sh);border-radius:999px;overflow:hidden;background:var(--card);margin-top:6px}
@@ -153,16 +152,19 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 @keyframes after{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=312f9929"></script>
+<link rel="stylesheet" href="../shared/look.css?v=f73b5cf8">
+<script src="../shared/fx.js?v=d793180b"></script>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/look.js?v=9d4a2149" data-g="saar"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>خمّن السعر</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=35f05af0"></script>
+<script src="../shared/party.js?v=939174b9"></script>
 <script src="../shared/live.js?v=773769a0"></script>
-<script src="../shared/match.js?v=26b05ee1"></script>
+<script src="../shared/match.js?v=30d1be94"></script>
 <script src="../shared/duel.js?v=968cf791"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script>
@@ -1412,7 +1414,7 @@ const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"ل�
 const pointsHtml=`<div class="pt"><b>+3</b><span>الأقرب للسعر الحقيقي (والثاني <b style="display:inline;background:none;padding:0;font-size:18px">+2</b>، والثالث <b style="display:inline;background:none;padding:0;font-size:18px">+1</b>)</span><b>+2</b><span>إذا كان فرقك 5% أو أقل</span><b>+3</b><span>إذا جبت السعر بالضبط</span><b>0</b><span>إذا كان تخمينك بعيد مرة: أقل من نص السعر أو أكثر من ضعفه</span><b>0</b><span>في قاعدة «بدون ما تتعدى»: اللي يكتب أكثر من السعر</span></div>`;
 
 function vHome(){const last=ls.get("pr_last",null),hs=ls.get("pr_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
-<div class="hero pop">${logo}<h1>خمّن السعر</h1><p class="mute onbg">يطلع منتج من السوق السعودي، وكل واحد يكتب كم يتوقع سعره. الأقرب ياخذ النقاط!</p></div>
+${Look.hero("خمّن السعر",{lead:"يطلع منتج من السوق السعودي، وكل واحد يكتب كم يتوقع سعره. الأقرب ياخذ النقاط!"})}
 <div class="ribbon"><span>🛒 ${ar(QS.length)} منتج</span><span>🏷️ ${ar(CATS.length)} فئة</span><span>📱 لاعبين وأكثر</span></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
@@ -1459,13 +1461,15 @@ function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
 <div class="card"><h2>الإعدادات</h2>${settings()}
 ${ok?"":`<p class="err">تحتاجون لاعبين على الأقل</p>`}<button class="go" id="bStart" ${ok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
-:`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 <h2>اللعيبة (${ar(s.players.length)})</h2>${playersCard()}${hostEnd()}`}
 
 function noteHtml(){const n=st.note,now=isHost?Date.now():Date.now()+L.off;return n&&now-n.at<8000?`<div class="card pop" style="padding:10px 14px;text-align:center;font-weight:800;background:var(--gold);color:var(--goldi)">${esc(n.t)}</div>`:""}
 function qCard(){const s=st,q=QS[s.q];return`<div class="qcard pop"><span class="badge">${esc(CATS[q[3]])}</span><div class="qname">${esc(q[0])}</div>${q[1]?`<p class="qdesc">${esc(q[1])}</p>`:""}</div>`}
 function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="card tcard" style="padding:12px 16px"><div class="turn"><span>الوقت</span><span class="timer" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tbar"><i id="tmrb" style="width:${ms/(s.dur*1000)*100}%"></i></div></div>`}
 
+// الهوست يلعب معهم، فما يقدر يقفل السؤال على غيره: الكشف يدوي بس لو ما فيه وقت وأغلبهم خمّنوا
+const canForce=s=>!s.end&&s.inRound.filter(p=>s.done[p]).length*2>s.inRound.length;
 function vAnswer(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.done[p]).length;
 if(!inr)return`${header()}${noteHtml()}${qCard()}<div class="card wait"><p class="mute dots">يخمّنون الحين، بتدخل معهم السؤال الجاي</p></div>${playersCard(p=>s.done[p])}`;
 const sent=L.ansSent[r],editing=sent==null||L.edit[r];return`${header()}${noteHtml()}${qCard()}${timer()}
@@ -1473,7 +1477,7 @@ ${editing?`<form id="fAns" class="card"><label for="inAns" style="margin:0;text-
 :`<div class="card mine pop"><p class="mute" style="margin:0">تخمينك</p><div class="big">${fmt(sent)} <small>ريال</small></div>${s.done[me.pid]?`<p class="mute" style="margin:2px 0 0">✓ وصل</p>`:`<p class="mute dots" style="margin:2px 0 0">يوصل</p>`}<button class="link" id="bEdit">غيّر تخمينك</button></div>`}
 <div class="card cnt"><span class="mute">خمّن</span><b>${ar(n)}</b><span class="mute">من ${ar(s.inRound.length)}</span></div>
 ${playersCard(p=>s.done[p])}
-${s.mm?hostEnd():isHost?`<button class="wide" id="bForce">اكشف السعر الحين</button><button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر<small style="display:block;font-size:14px;font-weight:600">يجي منتج ثاني بنفس رقم السؤال، وما تتغير النقاط</small></button>`:""}`}
+${s.mm?hostEnd():isHost?`${canForce(s)?`<button class="wide" id="bForce">اكشف السعر الحين</button>`:""}<button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر<small style="display:block;font-size:14px;font-weight:600">يجي منتج ثاني بنفس رقم السؤال، وما تتغير النقاط</small></button>`:""}`}
 
 function rankHtml(){const s=st,none=s.inRound.filter(p=>s.ans[p]==null),price=QS[s.q][2];
   if(!s.rank.length)return`<div class="card wait"><p class="mute" style="margin:0">محد خمّن هالمرة</p></div>`;
@@ -1532,11 +1536,11 @@ ${scoreCard()}
 ${s.mm?`<p class="mute" style="text-align:center">${last?"النتيجة النهائية":"المنتج الجاي"} بعد ${Match.cd(mmLeft())} ثانية</p>${hostEnd()}`:isHost?`<button class="go" id="bNext">${last?"النتيجة النهائية 🏆":"المنتج الجاي"}</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${last?"يكشف النتيجة":"يجيب المنتج الجاي"}</p>`}</div>`}
 
 function vDone(){const s=st,none=!Object.values(s.scores).some(v=>v>0),rows=Object.entries(s.scores).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0,win=rows.filter(r=>r[1]===top).map(r=>nameOf(r[0]));return`${header()}
-${none?`<div class="card winner pop"><div style="font-size:46px;line-height:1">🤷</div><div class="big">محد جاب نقاط</div><p style="margin:6px 0 0;font-weight:700">الأسعار غلبتكم هالمرة</p></div>`:`<div class="card winner pop"><div style="font-size:46px;line-height:1">🏆</div><p style="margin:4px 0 0;font-weight:800">${win.length>1?"تعادل! الفايزين":"الفايز"}</p><div class="big">${win.length>1?win.slice(0,-1).map(esc).join("، ")+" و"+esc(win[win.length-1]):esc(win[0]||"")}</div><p style="margin:6px 0 0;font-weight:700">${ar(top)} نقطة، ${win.length>1?"يعرفون":"يعرف"} أسعار السوق زين 🛒</p></div>`}
+${none?Look.win({t:"محد جاب نقاط",s:"الأسعار غلبتكم هالمرة",art:"saar"}):Look.win({t:win.length>1?"تعادل!":"فاز "+esc(win[0]),s:win.length>1?win.slice(0,-1).map(esc).join("، ")+" و"+esc(win[win.length-1]):"يعرف أسعار السوق زين 🛒",pod:rows.map(([p,v])=>({n:nameOf(p),v}))})}
 ${scoreCard("النتيجة النهائية")}
 ${s.mm?"":isHost?`<button class="go" id="bAgain">لعبة جديدة بنفس اللعيبة</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ لعبة جديدة</p>`}${hostEnd()}`}
 
-function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreCard():""}<button class="go" data-go="home">الرئيسية</button>`}
+function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreCard():""}<button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
@@ -1592,7 +1596,7 @@ app.addEventListener("click",e=>{
   if(id==="bStart")return startGame();
   if(d.rule){H.rule=d.rule;return commit()}
   if(d.cat!=null){if(d.cat==="all")H.cats=[];else{const i=+d.cat,c=H.cats;if(c.includes(i))c.splice(c.indexOf(i),1);else c.push(i)}return commit()}
-  if(id==="bForce"&&H.phase==="answer"){score();return commit()}
+  if(id==="bForce"&&H.phase==="answer"&&canForce(H)){score();return commit()}
   if(id==="bSwap"&&H.phase==="answer")return swapQ();
   if(id==="bNext"&&H.phase==="reveal"){if(revealAge()<SW)return;return nextQ()}
   if(id==="bAgain"&&H.phase==="done"){H.phase="lobby";H.round=0;H.scores={};H.delta={};return commit()}

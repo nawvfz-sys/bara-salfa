@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#e3e6ff,#0e1130);--card:light-dark(#fff,#1c2152);--ink:light-dark(#141a4a,#eceeff);--mute:light-dark(#4b5390,#b0b6ea);--line:light-dark(#141a4a,#c3c8ff);--acc:#4338ca;--ok:#15803d;--a:#e2462f;--b:#0891b2}
+:root{--hc:#5546e8;color-scheme:light dark;--bg:light-dark(#eceeff,#0e1130);--card:light-dark(#fff,#1c2152);--ink:light-dark(#141a4a,#eceeff);--mute:light-dark(#4b5390,#b0b6ea);--line:light-dark(#141a4a,#c3c8ff);--acc:#4338ca;--ok:#15803d;--a:#e2462f;--b:#0891b2}
 .bd{width:100%;height:auto;display:block;margin:10px 0;touch-action:manipulation}
 .bd .hx{stroke:light-dark(#141a4a,#0a0d28);stroke-width:4;fill:light-dark(#fff8dc,#fff3c4)}
 .bd text{font-family:Lalezar,sans-serif;font-size:34px;fill:#141a4a;text-anchor:middle;pointer-events:none}
@@ -46,17 +46,20 @@
 .lt button:disabled{opacity:.9}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=312f9929"></script>
+<link rel="stylesheet" href="../shared/look.css?v=f73b5cf8">
+<script src="../shared/fx.js?v=d793180b"></script>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/look.js?v=9d4a2149" data-g="darb"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>خلية الحروف</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=35f05af0"></script>
+<script src="../shared/party.js?v=939174b9"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
-<script src="../shared/room.js?v=256c07d2"></script>
+<script src="../shared/room.js?v=bb2aa795"></script>
 <script>
 {
 // #الحرف، وبعده: السؤال | الجواب | كتابات ثانية تنقبل
@@ -418,8 +421,8 @@ Room.start({
   view(s,R){
     const me=R.me.pid,t=tm(s,me),c=s.cur,b=c&&qOf(c),e=R.esc,nm=p=>e(R.nameOf(p)),host=R.isHost;
     const teams=`<div class="tb2">${[0,1].map(k=>`<div class="t t${k} ${(["pick"].includes(s.phase)?s.turn===k:["buzz","steal"].includes(s.phase)&&c.bt===k)?"on":""}"><b>${TN[k]}${t===k?" (فريقك)":""}</b><small>${DIR[k]}</small><div class="win">${"★".repeat(s.wins[k])}${"☆".repeat(Math.max(0,s.set.win-s.wins[k]))}</div></div>`).join("")}</div>`;
-    const bd=can=>board(s,can,R),qc=ans=>`<div class="card q pop"><span class="let">${c.l}</span><div class="big">${e(b.q)}</div>${ans?`<div class="big" style="color:var(--ok);margin-top:8px">${e(b.a)}</div>`:`<p class="mute" style="margin:6px 0 0">الجواب يبدأ بحرف <b>${c.l}</b> (بدون ال التعريف)</p>`}</div>`;
-    const tr=c&&c.tries.length?`<p class="mid">${c.tries.map(x=>`<span style="color:${COL[x.b]};font-weight:800">${x.p?nm(x.p):TN[x.b]}</span>: ${x.t?`«${e(x.t)}» ${x.ok?"✅":"❌"}`:"راح وقته ⏰"}`).join("<br>")}</p>`:"";
+    const bd=can=>board(s,can,R),qc=ans=>`<div class="card q pop"><span class="let">${c.l}</span><div class="big">${e(b.q)}</div>${ans?`<div class="big" style="color:#8df0ac;margin-top:8px">${e(b.a)}</div>`:`<p class="mute" style="margin:6px 0 0">الجواب يبدأ بحرف <b>${c.l}</b> (بدون ال التعريف)</p>`}</div>`;
+    const tr=c&&c.tries.length?`<p class="mid">${c.tries.map(x=>`<span style="color:${["#ff8f7a","#6fc8ff"][x.b]};font-weight:800">${x.p?nm(x.p):TN[x.b]}</span>: ${x.t?`«${e(x.t)}» ${x.ok?"✅":"❌"}`:"راح وقته ⏰"}`).join("<br>")}</p>`:"";
     if(s.phase==="pick"){const m=t===s.turn;return`${teams}<div class="ban" style="background:${COL[s.turn]}">${m?"دور فريقك، اختاروا حرف 👇":`${TN[s.turn]} يختار حرف`}</div>${bd(m)}${R.timer()}`}
     if(s.phase==="ask")return`${teams}${qc()}${R.timer()}${t==null?"":`<button class="bz" data-c="buzz">اضغط!</button>`}${R.hostTools()}`;
     if(s.phase==="buzz"||s.phase==="steal"){const m=s.phase==="buzz"?c.by===me:t===c.bt;
@@ -428,7 +431,7 @@ Room.start({
       return`${teams}<div class="ban pop" style="background:${c.w==null?"#475569":COL[c.w]}">${c.w==null?"محد عرفها، الخانة باقية":`الخانة للفريق ${TN[c.w]}${c.wp?`، كفو ${nm(c.wp)}`:""}`}</div>${qc(true)}${tr}${host&&c.w==null?bad.map(x=>`<button class="wide" data-c="right" data-i="${x.i}">جواب ${nm(x.p)} «${e(x.t)}» صح، احسبوه</button>`).join(""):""}${bd(false)}${host?`<button class="wide" data-h="next">كمّل</button>`:""}`}
     if(s.phase==="rend")return`${teams}<div class="ban pop" style="background:${COL[s.last]};font-size:26px">الفريق ${TN[s.last]} كمّل دربه! 🎉</div>${bd(false)}${R.next("الجولة الجاية","يبدأ الجولة الجاية")}`;
     const best=Object.entries(s.ps).sort((a,b)=>b[1]-a[1])[0];
-    return`<div class="card winner pop" style="background:${COL[s.last]};color:#fff"><p style="margin:0">الفايز</p><div class="big">الفريق ${TN[s.last]}</div><p style="margin:6px 0 0"><bdi dir="ltr">${s.wins[s.last]} - ${s.wins[1-s.last]}</bdi> 🏆</p></div>${bd(false)}${R.awards([best&&{i:"⭐",t:"نجم اللعبة",n:R.nameOf(best[0]),d:`جاب ${best[1]} ${best[1]>2&&best[1]<11?"خانات":"خانة"}`}])}${R.again()}`},
+    return`${Look.win({t:`فاز ${TN[s.last]}`,pod:[0,1].map(i=>({n:TN[i],v:s.wins[i],c:COL[i]}))})}${bd(false)}${R.awards([best&&{i:"⭐",t:"نجم اللعبة",n:R.nameOf(best[0]),d:`جاب ${best[1]} ${best[1]>2&&best[1]<11?"خانات":"خانة"}`}])}${R.again()}`},
   submit(f,R){const i=R.$("inA"),t=i&&i.value.trim();if(!t)return;R.L.drafts={};i.value="";R.send({k:"ans",n:R.st.n,t})},
   click(d,b,R){const s=R.st;
     if(d.c==="pick")R.send({k:"pick",i:+d.i,n:s.n});

@@ -41,7 +41,7 @@
 
   // ===== الفلتر الأشد: بس في اللعب مع ناس عشوائيين =====
   const INS=["غبي","غبيه","اغبياء","غبيين","سافل","سافله","نذل","نذله","خسيس","خسيسه","وسخ","وسخه","قذر","قذره","تافه","تافهه","متخلف","متخلفه","منحط","واطي","زق","زقه","كلزق","كلتبن","عبيط","بهيمه","بهايم","حيوانه","كسم","كسمها",
-    "kalb","kalba","klb","7mar","7imar","hmar","himar","ghabi","ghbi","8abi","7ayawan","7aywan","hayawan","teez","tiz","6eez","kos","kuss","kosomk","kosomak","ksomk","kosomik","zebi","zbi","sharmoota","sharmota","sharmuta","sharmouta","4armoo6a","gahba","qahba","q7ba","ga7ba","9a7ba","manyak","manyook","mnyok","khawal","a7a","5ara","khara","idiot","stupid","moron","retard","dumbass"].map(fold);
+    "kalb","kalba","klb","7mar","7imar","hmar","himar","ghabi","ghbi","8abi","7ayawan","7aywan","hayawan","teez","tiz","6eez","kos","kuss","kosomk","kosomak","ksomk","kosomik","zebi","zbi","sharmoota","sharmota","sharmuta","sharmouta","4armoo6a","gahba","qahba","q7ba","ga7ba","9a7ba","manyak","manyook","mnyok","khawal","a7a","khara","idiot","stupid","moron","retard","dumbass"].map(fold);
   // أسماء حيوانات: عادية كجواب أو كلمة باللعب، وتنمنع كاسم لاعب أو لو انقالت لأحد («يا حمار»، «انت كلب»)
   const ANI=["كلب","كلبه","كلاب","حمار","حماره","حمير","حيوان","خنزير","خنزيره","خنازير","تيس","بقره","ثور","قرد","قرده","جحش","dog","donkey","pig","monkey"].map(fold);
   const CALL=new Set(["يا","انت","انتي","انته","انتا","انتو","انتم","انتوا","ولد","ابن","بنت","وجه","ya","enta","inta","ent","enti","you","u","ur"].map(fold));
@@ -54,6 +54,7 @@
     const re=new RegExp("^(?:ال|يا|و)?"+parts.join("[\\u0621-\\u064A]?")+"$");return MANY.find(m=>re.test(m))||null}
   function hit(w,call,name){
     const v=strip(fold(w));if(!v[0])return false;
+    if(/^[^\p{L}\p{N}]*5ara[^\p{L}\p{N}]*$/iu.test(w))return true; // قبل fold، لأنه يقلب 5 إلى s ويمسك اسم Sara
     if(v.some(f=>INSF.has(f)))return true;
     if(v.some(f=>ANIF.has(f))&&(name||call||/^يا/.test(v[0])))return true;
     const m=masked(w);return!!m}

@@ -1,0 +1,113 @@
+/* الشكل الموحد لكل الألعاب، بنفس مستوى تحدي 1v1. الشرح والقواعد في shared/LOOK.md، والحركة والقطع في shared/look.js.
+   ينضاف بعد fx.css وبعد ستايل اللعبة، وقبل theme.css لو اللعبة لها ثيم خاص */
+
+/* أرقام واضحة لكل الخطوط اللي نستخدمها: نفس أرقام 1v1، تنركب فوق أرقام الخط الأصلي بدون ما نغيّر شي في الألعاب */
+@font-face{font-family:Num;src:url(digits.woff2?v=2e8eac7b) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+25,U+2B-2E,U+30-3A,U+76,U+D7;ascent-override:82%;descent-override:20%;line-gap-override:0%}
+/* الوزن هنا لازم يطابق وزن الخط الأصلي بالضبط، وإلا المتصفح ياخذ واحد ويترك الثاني */
+@font-face{font-family:Lalezar;src:url(digits-p.woff2?v=390b4c5d) format("woff2");font-weight:400;font-display:block;unicode-range:U+25,U+2B-2E,U+30-3A,U+D7;ascent-override:82%;descent-override:20%;line-gap-override:0%}
+@font-face{font-family:Rakkas;src:url(digits-p.woff2?v=390b4c5d) format("woff2");font-weight:400;font-display:block;unicode-range:U+25,U+2B-2E,U+30-3A,U+D7;ascent-override:82%;descent-override:20%;line-gap-override:0%}
+@font-face{font-family:"El Messiri";src:url(digits-p.woff2?v=390b4c5d) format("woff2");font-weight:500;font-display:block;unicode-range:U+25,U+2B-2E,U+30-3A,U+D7}
+@font-face{font-family:"El Messiri";src:url(digits-p.woff2?v=390b4c5d) format("woff2");font-weight:600;font-display:block;unicode-range:U+25,U+2B-2E,U+30-3A,U+D7}
+@font-face{font-family:"El Messiri";src:url(digits-p.woff2?v=390b4c5d) format("woff2");font-weight:700;font-display:block;unicode-range:U+25,U+2B-2E,U+30-3A,U+D7}
+/* الموقع غامق دايم، بالوضعين (قرار نواف). الحدود والظلال كريمي مثل بطاقات الصفحة الرئيسية */
+:root{color-scheme:dark}
+
+
+:where(:root){--ol:#f7efe2;--hc:#2f6fe2;--go:var(--acc,var(--red,#e2462f));--go2:color-mix(in srgb,var(--go) 74%,#000);--got:#fff;--yel:#ffc93c;--gof:Lalezar,Tajawal,sans-serif;--gow:400}
+#app.fx-in>*{animation:none}
+.num{font-family:Num,Lalezar,Tajawal,sans-serif;font-weight:800;line-height:1;direction:ltr;unicode-bidi:isolate;display:inline-block}
+.out-t{color:#fff;text-shadow:0 5px 0 #1d1a16,3px 0 0 #1d1a16,-3px 0 0 #1d1a16,0 -3px 0 #1d1a16,2px 2px 0 #1d1a16,-2px 2px 0 #1d1a16,2px -2px 0 #1d1a16,-2px -2px 0 #1d1a16}
+.lk-art{display:block;height:auto;pointer-events:none;-webkit-user-select:none;user-select:none}
+.lk-say{display:block;width:min(46%,170px);margin:-6px auto 4px}
+.lk-say.s{width:112px}
+
+/* ---------- الساحة: خلفية ملوّنة بأشعة، من طرف الشاشة لطرفها ---------- */
+.lk-stage{position:relative;margin:10px calc(50% - 50vw) 16px;overflow:hidden;isolation:isolate;background:var(--c,var(--hc));color:#fff;border-block:4px solid #1d1a16;text-align:center}
+.lk-stage::before{content:"";position:absolute;z-index:-2;left:50%;top:60%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.13) 0 9deg,transparent 9deg 18deg)}
+/* بطاقة بأشعة للحظات المهمة: الدور السري، مين كان، دورك */
+.lk-rays{position:relative;isolation:isolate;overflow:hidden;background:var(--c,var(--hc));color:#fff;text-align:center}
+.out.lk-rays{--c:var(--red,#e2462f)}
+.lk-rays::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:1400px;height:1400px;margin:-700px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.13) 0 9deg,transparent 9deg 18deg)}
+.lk-rays .mute,.lk-rays p{color:#fff;opacity:1;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.55)}
+.lk-rays .lk-f{width:92px;height:92px;margin:0 auto 6px}
+/* داخل بطاقة أو عمود أضيق من الشاشة: مربع عادي بدل عرض الشاشة كله */
+.card .lk-stage,.stage .lk-stage{margin:0 0 14px;border:4px solid #1d1a16;border-radius:22px}
+.lk-stage .in{position:relative;max-width:560px;margin:0 auto;padding:0 14px}
+/* الصفحة الرئيسية: الاسم يمين والشخصية يسار */
+.lk-hero .in{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:236px;padding:0 12px 0 0}
+.lk-hero h1{font-size:clamp(46px,15.5vw,84px);line-height:1.02;padding:8px 0;text-align:center}
+.lk-hero h1.m{font-size:clamp(40px,12.6vw,68px)}.lk-hero h1.l{font-size:clamp(34px,10.8vw,60px)}
+.lk-hero .lk-art{width:min(56vw,280px);align-self:end;justify-self:center;margin:12px 0 -8px -6px}
+/* مشهد اللعبة على عرض الشاشة، والاسم على طرفه من تحت */
+.lk-hero.sc{overflow:visible;border-bottom:0;margin-bottom:8px;overflow-x:clip}.lk-hero.sc::before{content:none}
+.lk-sc{display:block;width:100%;height:clamp(230px,64vw,380px);object-fit:cover;object-position:50% 50%;border-bottom:4px solid #1d1a16}
+.lk-hero.sc .in{display:block;min-height:0;padding:0 8px;margin-top:-.62em;font-size:clamp(46px,15.5vw,84px)}
+.lk-hero.sc h1{padding:0;transform:skewX(-6deg);color:var(--yel)}
+@media(min-width:900px){.lk-hero.sc{margin-inline:0;border:4px solid #1d1a16;border-radius:26px;overflow:visible}.lk-sc{border-radius:20px}}
+.lk-lead{text-align:center;font-weight:700;margin:2px 4px 12px;text-wrap:balance}
+/* نسخة بدون ساحة ملوّنة، لما تكون خلفية الصفحة نفسها مشهد (عمارة، مخيم، استوديو) */
+.lk-hero.bare{background:none;border:0;overflow:visible;overflow-x:clip}.lk-hero.bare::before{width:min(86vw,420px);height:min(86vw,420px);margin:0;left:-6%;top:auto;bottom:-22%;background:radial-gradient(closest-side,rgba(255,220,140,.5),transparent);animation:none}
+/* الفايز */
+.lk-win h1,.lk-win .t{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(38px,11.5vw,60px);line-height:1.12;margin:0;padding:20px 0 4px;color:var(--yel);overflow-wrap:anywhere}
+.lk-win .s{display:inline-block;background:#1d1a16;color:#fff;border-radius:99px;padding:4px 18px;font-weight:800;font-size:16px;margin:6px 0 0}
+.lk-win>.in>.lk-art{width:min(62%,250px);margin:6px auto -10px}
+/* منصة النتيجة: أعمدة تطلع بطول النقاط */
+.lk-pod{display:flex;justify-content:center;align-items:flex-end;gap:10px;max-width:420px;margin:12px auto 0;direction:rtl}
+.lk-pod>div{flex:1 1 0;max-width:136px;text-align:center}
+.lk-pod .lk-f{width:62px;height:62px;margin:0 auto -8px;position:relative;z-index:1}
+.lk-pod .one .lk-f{width:82px;height:82px}
+.lk-pod .bar,.lk-pod .bar:first-child{display:block;width:auto;margin:0;height:var(--h);min-height:74px;background:var(--b,#1f4fb0);border:3px solid #1d1a16;border-bottom:0;border-radius:18px 18px 0 0;box-shadow:inset 0 8px 0 rgba(255,255,255,.22);transform-origin:50% 100%;color:#fff;padding:18px 6px 0}
+.lk-pod .bar .num{font-size:36px;color:#fff;width:auto}.lk-pod .bar span.n{display:block;height:auto;background:none;border-radius:0;font-weight:800;font-size:15px;line-height:1.35;margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lk-f{display:block;flex:none;border-radius:50%;border:3px solid #1d1a16;background:#fff url(look-art/faces.webp?v=4) calc(var(--x)*100%/3) calc(var(--y)*100%/3)/400% 400%}
+
+/* وجوه اللعيبة في القوائم: كل لاعب له شخصية، والرقم أو ✓ شارة صغيرة عليها */
+.list .av.lk-av{position:relative;width:46px;height:46px;border-radius:50%;border:3px solid #1d1a16;background:#fff url(look-art/faces.webp?v=4) calc(var(--x)*100%/3) calc(var(--y)*100%/3)/400% 400%;overflow:visible}
+.lk-av.tm{border-width:4px;border-color:var(--tc);box-shadow:0 0 0 2px #1d1a16}
+.lk-av i{position:absolute;bottom:-6px;left:-6px;min-width:22px;height:22px;padding:0 4px;border-radius:99px;background:#1d1a16;color:#fff;border:2px solid #fff;font:800 13px/18px Num,Tajawal,sans-serif;text-align:center}
+.lk-av.on i{background:#1f8f52}
+
+/* ---------- القطع الأساسية ---------- */
+.lk .card{border:3px solid var(--ol);border-radius:24px;box-shadow:0 6px 0 var(--ol)}
+.lk button{border:3px solid var(--ol);border-radius:18px;--d:5px;box-shadow:0 var(--d) 0 var(--ol);touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:transform .07s ease-out,box-shadow .07s ease-out,background-color .15s,color .15s}
+.lk button:active:not(:disabled){transform:translateY(calc(var(--d) - 1px));box-shadow:0 1px 0 var(--ol)}
+.lk button:focus-visible,.lk input:focus-visible,.lk textarea:focus-visible{outline:4px solid #7b5cff;outline-offset:2px}
+.lk .go{background:var(--go);color:var(--got);font:400 25px/1.45 Lalezar,Tajawal,sans-serif;font-family:var(--gof);font-weight:var(--gow);min-height:64px;--d:7px;box-shadow:inset 0 -6px 0 var(--go2),0 var(--d) 0 var(--ol);border-radius:20px}
+.lk .go:active:not(:disabled){box-shadow:inset 0 -3px 0 var(--go2),0 1px 0 var(--ol)}
+.lk .go:disabled{opacity:.55}
+.lk .go,.lk .wide{margin-top:14px}
+.lk .sw,.lk .sw:active:not(:disabled){box-shadow:none;transform:none;border-radius:99px;border-width:2.5px}
+.lk .bell{border-radius:50%;border-width:5px;--d:12px;box-shadow:inset 0 -12px 0 var(--go2),inset 0 10px 0 rgba(255,255,255,.28),0 var(--d) 0 var(--ol)}
+.lk .bell:active:not(:disabled){box-shadow:inset 0 -4px 0 var(--go2),0 1px 0 var(--ol)}
+.lk .link,.lk .link:active:not(:disabled),.lk .fx-bar button,.lk .fx-bar button:active:not(:disabled){box-shadow:none}
+.lk .link{border:0;background:none;color:inherit}
+.lk .x,.lk .seg button,.lk .chips button{border-width:2.5px;--d:3px;border-radius:14px}
+.lk input,.lk textarea{border:3px solid var(--ol);border-radius:18px;min-height:58px}
+.lk .guess input{border:0}
+.lk .fx-bar button{border-width:2px;border-radius:999px}
+.lk .tag{border-color:var(--ol);border-width:2.5px;font-weight:800}
+.lk .ban[style],.lk .msg{border:3px solid var(--ol);border-radius:18px}
+.lk .bz{border-radius:50%;--d:12px;box-shadow:inset 0 -12px 0 rgba(0,0,0,.25),0 var(--d) 0 var(--ol)}
+.lk .tmrt{font-family:Num,Lalezar,sans-serif;font-weight:800;font-size:28px;background:#1d1a16;color:#fff;border-radius:99px;padding:5px 16px 4px;line-height:1.15;text-align:center}
+.lk .toast{border-radius:18px;font-weight:800}
+
+/* البطاقة المهمة بلون اللعبة: كود الغرفة والسؤال */
+:where(.nt){--key:color-mix(in srgb,var(--hc) 74%,#140c22)}
+.nt .card:has(>.code),.nt .card.qcard,.nt .qcard,.nt .card.q{background:var(--key);color:#fff}
+.nt .card:has(>.code) .code{color:var(--code,var(--yel))}
+.nt .card:has(>.code) .mute,.nt .qcard .mute,.nt .card.q .mute{color:#fff;opacity:.86}
+
+/* العداد: رقم أبيض على أسود، ويحمر وينبض آخر الثواني */
+.lk .timer{font-family:Num,Lalezar,sans-serif;font-weight:800;background:#1d1a16;color:#fff;border-radius:99px;padding:5px 16px 4px;line-height:1.15;min-width:2.5em}
+.lk .timer.low{background:#e2462f;color:#fff}
+.lk .tbar,.lk .tmr:not(.big){height:16px;border:3px solid var(--ol);border-radius:99px;overflow:hidden;background:var(--card)}
+.lk .tbar i,.lk .tmr i{border-radius:0 99px 99px 0;box-shadow:inset 0 4px 0 rgba(255,255,255,.35)}
+.lk .pts{font-family:NumP,Lalezar,sans-serif;font-weight:800}
+
+@media(max-width:380px){.lk .list li{flex-wrap:wrap}.lk .list li{gap:6px}.lk .list .nm{min-width:3.6em}.list .av.lk-av{width:40px;height:40px}.lk .list .x{padding:4px 6px;font-size:12px;min-width:0}}
+.lk .qr-b{font-family:Tajawal,sans-serif}
+@media(max-width:350px){.lk-hero .in{min-height:200px}}
+@media(prefers-reduced-motion:no-preference){
+  .lk-stage::before,.lk-rays::before{animation:lkRays 90s linear infinite}@keyframes lkRays{to{transform:rotate(1turn)}}
+  .lk-bob{animation:lkBob 2.6s ease-in-out infinite}@keyframes lkBob{50%{transform:translateY(-7px)}}
+  .timer.low{animation:lkHot 1s ease-out infinite}@keyframes lkHot{0%{transform:scale(1.18)}45%{transform:none}}
+}

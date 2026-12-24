@@ -1,0 +1,120 @@
+/* المافيا: «عمارة آخر الليل». كل لاعب شباك مضوي، والصبح جريدة. الصور في art/ */
+:root{--ol:#050407}
+:root{--hc:#a51d28;--gof:var(--ui);--gow:700;--bg:#151a33;--card:#221f42;--ink:#fff6e3;--mute:#b9b5d6;--red:#d92b36;--red2:#ff7078;--line:#48426f;--soft:#312c58;--gold:#ffcf5c;--ok:#6fd3a0;
+  --wall:#4a3048;--frame:#2b2036;--ledge:#7d5674;--dark:#1d2140;--ui:"El Messiri",Tajawal,sans-serif;--print:Amiri,"El Messiri",serif}
+body{background:var(--bg);font-family:var(--ui);font-weight:500;line-height:1.6}
+body::before{opacity:1;background:linear-gradient(#151a3399,#151a338c 55%,#151a33bf),url(art/bg_night.webp) 50% 100%/cover no-repeat;-webkit-mask-image:none;mask-image:none}
+body[data-ph=vote]::before{background-image:linear-gradient(#151a33d0,#151a3399 45%,#151a33d9),url(art/bg_day.webp)}
+body[data-ph=morning]::before,body[data-ph=verdict]::before{background:#cfc6b1}
+h1,h2,.big{font-family:var(--ui);font-weight:700;line-height:1.3}
+h1{font-size:clamp(60px,20vw,88px);color:var(--gold);text-shadow:0 4px 0 #2b2036;line-height:1.2}
+h2{font-size:25px}
+button,input{font-family:var(--ui);font-weight:700}
+.card{border-width:0;border-radius:6px;background:#221f42f2;padding:18px}
+button{border-radius:6px;border-color:var(--line)}
+input{border-radius:6px}
+.go{background:var(--red);border-color:var(--red);font-size:21px;min-height:58px;box-shadow:0 5px 0 #7d1119}
+.go:active{transform:translateY(4px);box-shadow:0 1px 0 #7d1119}
+.go:disabled{background:#4b4770;border-color:#4b4770;box-shadow:none;opacity:1;color:#c9c5e2}
+.tag{border-radius:4px;background:#221f42e6;font-family:var(--ui)}
+.tag.r{background:var(--red)}
+.code{font-family:var(--ui);font-weight:700;letter-spacing:.06em}
+.step output{font-family:var(--ui);font-weight:700}
+.you{border-radius:3px;flex:none;margin:0;vertical-align:0}
+.toast{border-radius:6px}
+.link{background:none;border:0;box-shadow:none}
+body[data-ph=home] .hero{padding:34vh 0 12px}
+body[data-ph=home] .hero .mute{color:var(--ink);font-size:17px}
+body[data-ph=home] #app>.wide:not(.link){background:#221f42f2}
+
+/* صور الأدوار */
+.face{flex:none;width:60px;height:80px;object-fit:cover;object-position:50% 15%;border-radius:4px;background:var(--dark)}
+.row .face{width:46px;height:60px}.row .t small{line-height:1.45}
+.cast li{align-items:flex-start;gap:14px;padding:12px 0}
+.cast .t{flex:1}.cast b,.row b{display:block;font-size:18px}.cast .mute{line-height:1.5}
+.t-m{color:var(--red2)}.t-j{color:var(--gold)}
+
+/* العمارة */
+.bld{margin:46px 0 18px;position:relative;background:var(--wall);padding:20px 16px 18px;border-top:12px solid var(--ledge);
+  background-image:linear-gradient(90deg,#0003,transparent 12% 88%,#0003);box-shadow:0 14px 0 #0f1330}
+.bld .roof{position:absolute;bottom:100%;margin-bottom:12px;inset-inline:0;width:100%;height:48px}
+.wins{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 16px}
+.many .wins{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px}
+.win{position:relative;display:flex;flex-direction:column;min-height:0;padding:0;border:0;border-radius:0;background:var(--frame);color:#fff6e3;text-align:center;box-shadow:0 6px 0 var(--ledge)}
+.glass{display:block;position:relative;aspect-ratio:1.16;margin:6px 6px 0;overflow:hidden;background:var(--dark)}
+.glass::before{content:"";position:absolute;inset:0;background:#ffcf5c url(../shared/look-art/faces.webp?v=4) calc(var(--x)*100%/3) calc((var(--y) + .069)*31.87%)/400% auto}
+.glass::after{content:"";position:absolute;inset:0;box-shadow:inset 0 0 0 1px #0004,inset 0 7px 10px -4px #0008}
+.glass img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.known .glass::after{display:none}
+.sill{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:2px 6px;font-size:16px;line-height:1.3}
+.sill .nm{flex:0 1 auto;font-weight:700}
+.who{display:block;font-size:14px;font-weight:700;padding:0 4px 6px;line-height:1.3;color:#d9d3f0}
+.known.m{background:#a51d28;box-shadow:0 6px 0 #6d0f18}.known.j{background:#8a5a00;box-shadow:0 6px 0 #5b3b00}.known.t{background:#24604a;box-shadow:0 6px 0 #153c2e}
+.known .who{color:#fff}
+.off .glass::before{opacity:0}.off .nm{color:#a9a4c8;text-decoration:line-through}
+.dim .glass::before{filter:brightness(.55)}
+.mk{position:absolute;top:0;inset-inline-start:0;width:32px;height:32px;display:grid;place-items:center;background:var(--ok);color:#10261b;font-weight:700;font-size:18px;line-height:1}
+.x-mk{background:var(--frame);color:var(--red2)}
+.win .x{margin:0 6px 6px;min-height:40px;font-size:14px;background:none;border-color:#7d5674}
+button.win{cursor:pointer;font-size:inherit;transition:transform .12s}
+button.win.on{outline:5px solid #ff3b47;outline-offset:3px;z-index:1}
+button.win.on .sill{background:var(--red)}
+button.win small{display:block;font-size:13px;line-height:1.35;padding:2px 4px 6px;color:var(--gold)}
+button.win:active{transform:scale(.97)}
+.skip{background:#221f42f2}.skip.on{background:var(--red);border-color:var(--red)}
+.chips{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:0 0 14px;padding:0}
+.chips li{background:#221f42e6;color:var(--mute);border-radius:4px;padding:3px 12px;font-weight:600}
+.chips .on{background:var(--ok);color:#10261b}
+.nite{text-align:center;margin:20px 0 6px}.nite .big{font-size:42px;margin:0}.nite .mute{color:var(--ink);margin:0}
+.task{margin:18px 0}.task h2,.task .mute{text-align:center;margin-inline:auto}.task .go,.task .bld+.go{margin-top:22px}
+
+/* كشف الدور */
+.reveal{padding:0;overflow:hidden;position:relative;border-radius:6px}
+.reveal.mteam{background:#5a0f18}.reveal.tteam{background:#16402f}.reveal.jteam{background:#5b3b00}
+.por{display:block;width:100%;height:auto;aspect-ratio:1/1.08;object-fit:cover;object-position:50% 20%}
+.cap{padding:12px 18px 16px}.cap p{margin:4px 0}.cap .mute{color:#ffffffc4}
+.reveal .cap .big{font-size:clamp(44px,14vw,60px);line-height:1.25}
+.door{min-height:min(72vh,560px);align-items:end;background:#151a33 url(art/door.webp) 50% 60%/cover}
+.door>div{width:100%;padding:70px 18px 20px;background:linear-gradient(transparent,#0e1128e6 45%)}
+.door .mute{color:#e6e1f7;margin:4px 0}
+
+/* الجريدة */
+body[data-ph=morning],body[data-ph=verdict]{background:#cfc6b1;--ink:#1b1714;--mute:#4e4536;--card:#e9e1cf;--line:#1b1714;--soft:#ddd3bc;--red2:#a81722;--ok:#1c6b46;--gold:#7a5200;color-scheme:light}
+[data-ph=morning] .card,[data-ph=verdict] .card{background:#e9e1cf;border:1.5px solid #1b1714;border-radius:0}
+[data-ph=morning] .tag,[data-ph=verdict] .tag{background:#e9e1cf;border-color:#1b1714;border-radius:0}
+[data-ph=morning] .tag.r,[data-ph=verdict] .tag.r{background:#a81722}
+[data-ph=morning] .you,[data-ph=verdict] .you{background:#ffcf5c;color:#241a00}
+[data-ph=morning] .bld .mk:not(.x-mk),[data-ph=morning] .who{color:#fff6e3}
+[data-ph=morning] .x-mk{color:#ff7078}
+.paper{position:relative;background:#e9e1cf;color:#1b1714;margin:14px 0;padding:14px 16px 18px;font-family:var(--print);box-shadow:0 3px 0 #a89d84,0 6px 0 #e9e1cf,0 9px 0 #a89d84}
+.mast{text-align:center;border-bottom:3px double #1b1714;margin-bottom:10px}
+.ti{font:700 clamp(38px,12.5vw,58px)/1.25 var(--print)}
+.ln{display:flex;justify-content:space-between;border-top:1.5px solid #1b1714;font:700 14px/2 var(--print)}
+.hl{font:700 clamp(30px,9.5vw,46px)/1.3 var(--print);text-align:center;margin:0 0 10px;overflow-wrap:anywhere}
+.shot{display:block;width:100%;height:auto}
+.paper .shot{border:1.5px solid #1b1714;mix-blend-mode:multiply}
+.news{font:400 20px/1.7 var(--print);margin-top:12px}.paper>p{font-size:20px;text-align:center}
+.paper .wide{border-radius:0;background:transparent;border:1.5px solid #1b1714}
+.stamp{width:max-content;margin:4px auto 0;border:4px solid;padding:2px 20px;font:700 30px/1.5 var(--ui);color:#16573a;transform:rotate(-4deg)}
+.stamp.m{color:#a81722}.stamp.j{color:#7a5200}
+[data-ph=verdict] .bar span{border-radius:0;background:#8f866f}[data-ph=verdict] .bar span.hit{background:#a81722}
+
+/* النهاية */
+.fin{padding:0;overflow:hidden;text-align:center}.fin .big{font-size:clamp(34px,10vw,48px);padding:14px 14px 0}.fin p{padding:0 14px 16px;margin:0}
+.fin.mteam{background:#6d0f18}.fin.tteam{background:#16573a}.fin.jteam{background:#6b4500}
+
+@media(prefers-reduced-motion:no-preference){
+  .died .glass::before{opacity:0;animation:mfOut 1.9s steps(1) both .5s}
+  .bld .win:nth-child(3n+2):not(.off):not(.known) .glass::before{animation:mfHum 7s steps(1) infinite}
+  .bld .win.died .glass::before{animation:mfOut 1.9s steps(1) both .5s}
+  .stamp{animation:mfStamp .35s cubic-bezier(.3,1.4,.5,1) .5s both}
+}
+@keyframes mfOut{0%,22%,38%,70%{opacity:1}14%,30%,58%,82%,100%{opacity:0}}
+@keyframes mfHum{0%,93%,97%,100%{opacity:1}94%,98%{opacity:.72}}
+@keyframes mfStamp{from{opacity:0;transform:rotate(-4deg) scale(2)}to{opacity:1;transform:rotate(-4deg)}}
+body[data-ph=home]::before,body[data-ph=create]::before,body[data-ph=join]::before{background-image:linear-gradient(#151a3300 30%,#151a3399 62%,#151a33d9),url(art/bg_night.webp)}
+@media(max-width:360px){.row .face{display:none}.step{gap:2px}}
+
+/* الشكل الموحد داخل الثيم */
+body[data-ph=home] .lk-hero{margin-top:15vh}.lk-hero h1{color:var(--gold)}.lk-hero .lk-art{filter:drop-shadow(0 0 1px #fff8) drop-shadow(0 0 18px #ffcf5c66)}
+.lk button.win{border:0;border-radius:0;box-shadow:0 6px 0 var(--ledge);transform:none}.lk .win .x{border-color:#7d5674}

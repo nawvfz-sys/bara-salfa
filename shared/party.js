@@ -18,36 +18,45 @@
      الألعاب الفردية: الأول +5، الثاني +3، الثالث +2، وكل من سجّل شي +1 (المتعادلين ياخذون نفس النقاط)
      ألعاب الفرق: الفريق الفايز +3 والتعادل +1 للكل، وأحسن لاعب بالفريق (لو اللعبة تحسب للأفراد) +1 للوحة الأفراد */
 (function(){
-  const NS="party/v1/";
+  const NS=/\.workers\.dev$/.test(location.hostname)?"party/v9/":"party/v1/"; // رابط التجربة له غرفه
   const Q=new URLSearchParams(location.search);
   const BROKERS=Q.get("pbroker")?Q.get("pbroker").split(","):Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
   const GAMES=[
     {id:"bara",i:"🕵️",n:"الدخيل",d:"الكل يعرف السالفة إلا واحد",min:3,k:"bs",c:"#ffc93c",t:"#1d1a16"},
     {id:"top10",i:"🔟",n:"توب 10",d:"خمّنوا القائمة",min:2,k:"t10",c:"#24c2a8",t:"#14201e"},
-    {id:"mafia",nopts:1,i:"🎩",n:"المافيا",d:"مين القاتل؟",min:5,k:"mf",c:"#1d1724",t:"#f6efe4"},
+    {id:"mafia",nopts:1,i:"🎩",n:"المافيا",d:"مين القاتل؟",min:4,k:"mf",c:"#1d1724",t:"#f6efe4"},
     {id:"qool",i:"🤐",n:"قول بس لا تقول",d:"وصّف بدون الكلمات الممنوعة",min:4,k:"qb",c:"#7b5cff",t:"#fff"},
     {id:"wala",i:"🎭",n:"مثّلها",d:"مثّل وفريقك يخمّن",min:4,k:"wk",c:"#ff8a3d",t:"#2a1608"},
     {id:"jaras",i:"🔔",n:"الجرس",d:"أسرع واحد يضرب الجرس",min:2,k:"jr",c:"#4b7bff",t:"#fff"},
-    {id:"tabiqhum",i:"🤝",n:"طابقهم",d:"جاوب مثلهم",min:3,k:"mw",c:"#5fd068",t:"#10231a"},
+    {id:"tabiqhum",i:"🤝",n:"طابق أو اختلف",d:"جاوب مثلهم",min:3,k:"mw",c:"#5fd068",t:"#10231a"},
     {id:"ghadr",nopts:1,i:"🌙",n:"ليلة الغدر",d:"اكشفوا الخونة",min:5,k:"lg",c:"#7a1f3d",t:"#fff3e6"},
     {id:"sitmiya",i:"❓",n:"سؤال وجواب",d:"لوحة أسئلة بالدور",min:4,k:"b6",c:"#6cc9f2",t:"#0d2433"},
     {id:"talmiha",i:"💡",n:"كود نيمز",d:"لمّح لفريقك بكلمة",min:4,k:"sh",c:"#f2c14e",t:"#2a1d05"},
     {id:"saar",i:"🏷️",n:"خمّن السعر",d:"الأقرب للسعر يكسب",min:2,k:"pr",c:"#0f4d38",t:"#fff"},
     {id:"laffiq",i:"🤥",n:"لفّقها",d:"لفّق جواب واخدعهم",min:3,k:"lf",c:"#d6225f",t:"#fff"},
-    {id:"sabbaq",i:"⚡",n:"السبّاق",d:"الأسرع ياخذ أكثر",min:2,k:"sq",c:"#a3e635",t:"#1a2407"},
+    {id:"sabbaq",i:"⚡",n:"أسرع إجابة",d:"الأسرع ياخذ أكثر",min:2,k:"sq",c:"#a3e635",t:"#1a2407"},
     {id:"kilma",i:"📝",n:"كلمة وحدة",d:"لمّح بكلمة محد كتبها",min:3,k:"kw",c:"#f4a261",t:"#2b1a06"},
+    {id:"mazad",i:"🔨",n:"مزاد الكلمات",d:"زاود عن خويك",min:2,k:"mz",c:"#173a8a",t:"#fff"},
+    {id:"talmih",i:"🔦",n:"التلميحات",d:"اعرفه من أول تلميح",min:2,k:"tl",c:"#2f8fe2",t:"#071a2c"},
+    {id:"jawib",i:"🔮",n:"جاوب عنه",d:"تعرف خويك زين؟",min:3,k:"jw",c:"#e0348b",t:"#fff"},
+    {id:"qaddir",i:"📏",n:"قدّرها",d:"الأقرب ياخذ أكثر",min:2,k:"qd",c:"#f7b04a",t:"#2b1503"},
+    {id:"daqqiq",i:"🔎",n:"دقّق",d:"احفظ الصورة وجاوب",min:2,k:"dq",c:"#5b2fb8",t:"#fff"},
     {id:"darb",i:"🐝",n:"خلية الحروف",d:"وصّلوا دربكم حرف حرف",min:2,k:"db",c:"#4338ca",t:"#fff"},
   ];
   const byId=id=>GAMES.find(g=>g.id===id);
-  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb"];
+  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad"];
+  // ألعاب فيها الطورين: كل واحد لحاله أو فريقين (shared/rounds.js)
+  const BOTH=["sabbaq","kilma","jawib","qaddir","talmih","daqqiq"],vsNow=(id,G)=>BOTH.includes(id)&&!!G.set&&G.set.mode==="teams";
   const SOLO_PTS=[5,3,2];
 
   /* نتيجة اللعبة من حالة مضيفها: {kind:"solo",s:{pid:نقاط}} أو {kind:"team",t:[أ,ب],star:{pid:نقاط}} */
   function resultOf(id,G){
     if(!G||!G.players)return null;
     const obj=o=>{const r={};for(const k in o||{})if(typeof o[k]==="number")r[k]=o[k];return r};
+    if(id==="mazad"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(G.ps)};
+    if(BOTH.includes(id))return{kind:"solo",s:obj(G.scores)};
     switch(id){
-      case"bara":case"tabiqhum":case"saar":case"laffiq":case"sabbaq":case"kilma":return{kind:"solo",s:obj(G.scores)};
+      case"bara":case"tabiqhum":case"saar":case"laffiq":return{kind:"solo",s:obj(G.scores)};
             case"qool":case"wala":return{kind:"team",t:[+(G.scores||[])[0]||0,+(G.scores||[])[1]||0]};
       case"talmiha":return{kind:"team",t:[+(G.wins||[])[0]||0,+(G.wins||[])[1]||0]};
       case"sitmiya":return{kind:"team",t:[+(G.scores||{})[0]||0,+(G.scores||{})[1]||0]};
@@ -76,7 +85,7 @@
     const ph=G.phase;
     switch(id){
       case"bara":return ph==="lobby"||ph==="reveal";
-      case"tabiqhum":case"saar":case"laffiq":case"sabbaq":case"kilma":case"darb":return ph==="lobby"||ph==="done";
+      case"tabiqhum":case"saar":case"laffiq":case"darb":case"mazad":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
       case"talmiha":return ph!=="play";
       case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
       case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}
@@ -308,7 +317,7 @@
     fix(G,id){
       try{
         if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();const L=H.league;if(!L||!L.on||!L.locked)return;
-        const teamGame=TEAM_GAMES.includes(id)||id==="top10"&&G.set&&G.set.teams;
+        const teamGame=TEAM_GAMES.includes(id)||vsNow(id,G)||id==="top10"&&G.set&&G.set.teams;
         if(teamGame&&G.players){
           if(G.set&&G.set.teams>2)G.set.teams=2;
           G.players.forEach(x=>{if(x.team===-1&&(id==="top10"||id==="jaras"||id==="sitmiya"))return;const t=L.teams[x.pid];if(t===0||t===1)x.team=t});
@@ -337,13 +346,13 @@
   /* ---------- شريط الجَمعة فوق صفحة اللعبة ---------- */
   function bar(){
     const css=document.createElement("style");
-    css.textContent=`.pt-bar{position:relative;z-index:8;display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 16px 0;font:700 14px Tajawal,system-ui,sans-serif}
-.pt-bar .pt-tag{display:inline-flex;align-items:center;gap:6px;color:#f7f2ff;background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,79,163,.55);border-radius:999px;padding:3px 12px 3px 10px;box-shadow:0 4px 14px rgba(10,0,30,.35)}
+    css.textContent=`.pt-bar{position:relative;z-index:8;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;max-width:560px;margin:0 auto;padding:max(8px,env(safe-area-inset-top)) 16px 0;font:700 14px Tajawal,system-ui,sans-serif}
+.pt-bar .pt-tag{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:#f7f2ff;background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,79,163,.55);border-radius:999px;padding:3px 12px 3px 10px;box-shadow:0 4px 14px rgba(10,0,30,.35)}
 .pt-bar .pt-tag b{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:18px;letter-spacing:.08em;direction:ltr;color:#ffb3d9}
 .pt-bar button{font:800 14.5px Tajawal,sans-serif;min-height:38px;padding:4px 14px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff8cc6,#ff4fa3 45%,#e0206f);color:#fff;box-shadow:0 3px 0 #7a0f3d,0 6px 14px rgba(255,79,163,.3);cursor:pointer}
 .pt-bar button.sure{background:linear-gradient(180deg,#ffe07a,#ffcf4a 45%,#f59e0b);color:#3a2000;box-shadow:0 3px 0 #8a5200}
 .pt-bar .pt-solo{background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,255,255,.25);box-shadow:0 3px 0 #0c051e}
-.pt-bar .pt-team{display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:2px 12px;font-size:13.5px}`;
+.pt-bar .pt-team{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:2px 12px;font-size:13.5px}`;
     document.head.append(css);
     document.querySelectorAll(".pt-bar").forEach(x=>x.remove()); // المضيف تغيّر: نرسم الشريط من جديد
     const d=document.createElement("div");d.className="pt-bar";
