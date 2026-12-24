@@ -81,7 +81,7 @@ function start(G){
     timer(){if(!st.end)return"";const ms=R.left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" data-tm>${Math.ceil(ms/1000)}</span></div><div class="tmr"><i data-tb style="width:${ms/(st.dur*1000)*100}%"></i></div>`},
     // مين أرسل ومين باقي
     prog(){return`<div class="prog">${st.inr.map(p=>`<span class="${st.done[p]?"ok":""}">${st.done[p]?"✓ ":""}${esc(nameOf(p))}</span>`).join("")}</div>`},
-    scores(title){const s=st,ids=[...new Set([...s.players.map(x=>x.pid),...Object.keys(s.scores||{})])],rows=ids.map(p=>[p,(s.scores||{})[p]||0]).sort((a,b)=>b[1]-a[1]);
+    scores(title){const s=st,ids=[...new Set([...s.players.map(x=>x.pid),...Object.keys(s.scores||{})])].filter(p=>p!==s.pr||s.scores&&s.scores[p]),rows=ids.map(p=>[p,(s.scores||{})[p]||0]).sort((a,b)=>b[1]-a[1]);
       return`<div class="card"><h2>${title||"الترتيب"}</h2><ul class="list">${rows.map(([p,v])=>`<li><span class="av">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span>${s.phase!=="done"&&s.delta&&s.delta[p]?R.plus(s.delta[p]):""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`},
     winners(){const s=st,rows=Object.entries(s.scores||{}).filter(([p])=>nameOf(p)).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0;return{top,w:top>0?rows.filter(r=>r[1]===top).map(r=>nameOf(r[0])):[]}},
     winCard(){const{top,w}=R.winners(),s=st,j=w.length>1?w.slice(0,-1).map(esc).join("، ")+" و"+esc(w[w.length-1]):esc(w[0]||"");
@@ -183,7 +183,7 @@ function start(G){
     const s=String(Math.ceil(ms/1000));if(el.textContent!==s){el.textContent=s;if(+s<=5&&+s>0&&R.inRound&&R.sent===undefined)window.FX&&FX.sound("tap")}
     const b=app.querySelector("[data-tb]");if(b)b.style.width=ms/(st.dur*1000)*100+"%";
     // كتب وما أرسل: نرسله عنه قبل يخلص الوقت بلحظة
-    if(ms<900&&ms>0&&L.auto!==st.key){L.auto=st.key;const f=app.querySelector("form[data-auto]"),i=f&&f.querySelector("input");if(i&&i.value.trim())f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))}}
+    if(ms<900&&ms>0&&L.auto!==st.end){L.auto=st.end;const f=app.querySelector("form[data-auto]"),i=f&&f.querySelector("input");if(i&&i.value.trim())f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))}}
 
   /* ---------- نقل الغرفة ---------- */
   setInterval(()=>{if(isHost&&H&&view==="room"&&H.phase!=="ended"&&!hold)pub("hb",{sid:H.sid,h:me.pid})},T.beat);
