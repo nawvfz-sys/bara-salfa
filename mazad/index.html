@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=42b1b558">
+<link rel="stylesheet" href="../shared/stage.css?v=0ef3acae">
 <style>
 :root{--vio:#a8243a;--viod:#6e1122;--ol:#360510;--sb:#42091a;--vt:#ffd8de;--rgb:168,36,58}
 .hz h1{font-size:clamp(52px,16vw,84px)}.stg.low h1{font-size:clamp(38px,11.5vw,54px)}
@@ -33,7 +33,7 @@
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=2858b3c4"></script>
-<script src="../shared/fx.js?v=47b15b3b"></script>
+<script src="../shared/fx.js?v=d793180b"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">مزاد الكلمات</h1><p class="mute c">جاري التحميل…</p></main>
@@ -43,9 +43,9 @@
 <script src="../shared/party.js?v=2253cdfc"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
-<script src="../shared/room.js?v=e978d958"></script>
+<script src="../shared/room.js?v=f10513a2"></script>
 <script src="../shared/rounds.js?v=2bef03fc"></script>
-<script src="../shared/stage.js?v=655ce2b8"></script>
+<script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=38cf8b7e"></script>
 <script>
 {
@@ -95,6 +95,7 @@ const RR=Room.start({
     round(H,R);R.note("طلع لاعب من المزاد، ونعيد الجولة بموضوع جديد")},
   settings:(s,R)=>Z.modes("kind",s.set.kind,[["mate","زاود عن خويك","devil"],["team","المزاد العادي","gavel"]])+`<p class="mute mid" style="margin:0 0 10px">${mate(s)?"أنت تزايد، وخويك اللي يجاوب وهو ما يدري عن الموضوع":"الفريق يتشاور ويزايد، ويختار مين يجاوب عنه"}</p>`
     +Z.row("عدد المزادات",Z.stp("n",s.set.n,[4,6,8,10,14]))+Z.row("وقت الجواب",Z.stp("dur",s.set.dur,[30,45,60,90],"ث"))+Z.row("وقت المزايدة",Z.stp("bt",s.set.bt,[15,30,45],"ث")),
+  few:s=>mate(s)?"تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق":"",
   block:s=>[0,1].some(t=>U.mem(s,t).length<need(s))?(mate(s)?"كل فريق يحتاج لاعبين على الأقل: واحد يزايد وخويه يجاوب":"كل فريق يحتاج لاعب على الأقل"):"",
   lobby:(s,R)=>U.split(s,R),
   begin(H,R){H.ts=[0,0];H.ps={};H.tb=0;H.total=H.set.n;H.round=1;H.ci=R.rnd(9);H.st0=R.rnd(2);H.stat={bad:{},top:null,big:null};round(H,R)},
@@ -105,6 +106,8 @@ const RR=Room.start({
     if(H.phase==="go")return 1;if(H.phase==="perf")return v===0?0:undefined},
   act(H,a,R){if(U.teamAct(H,a))return true;
     if(a.k==="me"&&H.phase==="who"&&a.key===H.key&&tm(H,a.pid)===H.bid.t){H.perf=a.pid;R.open("go",20,[a.pid]);return true}
+    // الحكم بس (من الفريق الثاني) يعدّل حكمه لو غلط، حتى المضيف ما يقدر
+    if(a.k==="flip"&&H.phase==="reveal"&&a.key===H.key&&a.pid===H.jd&&!!a.ok!==!!H.res){score(H,a.ok?1:0);return true}
     if(a.k==="cnt"&&H.phase==="perf"&&a.key===H.key&&a.pid===H.jd){H.cnt=Math.max(0,H.cnt+(a.d>0?1:-1));if(H.cnt>=H.bid.n)end(H,R,1);return true}},
   close(H,R){
     if(H.phase==="bid"){const p=H.bd[H.bt];let v=R.S.a[p];if(v===undefined)v=H.bid?0:1; // سكت: ينسحب، أو يفتح بواحد
@@ -128,14 +131,14 @@ const RR=Room.start({
       const top=x?card(x):Z.stg(`${Z.img("devil","dvl")}<div class="big gt gd">${s.pf&&s.pf.includes(me)?"الموضوع سر 🤫":"مزاد سري 🤫"}</div><p>${s.pf&&s.pf.includes(me)?`${nm(s.bd[t])} يزايد عليك الحين، وأنت ما تدري على وش!`:"بس المزايدين يشوفون الموضوع"}</p>`,"mid");
       return hud+top+Z.tb(s,R)+lad+
       (mine?`<div class="card rise"><p class="mid b" style="margin:0">${mt?`كم يقدر ${nm(s.pf[t])} يجيب؟`:"كم نقدر نجيب؟"}</p><div class="bidr"><button data-c="dn" aria-label="أنقص">−</button><b class="num">${val}</b><button data-c="up" aria-label="أكثر">+</button></div><button class="go" data-c="bid">${s.bid?"أزاود بـ":"أفتح المزاد بـ"} ${val}</button>${s.bid?`<button class="wide" data-c="pass">${mt?"بس، خل خويه يثبتها 😏":"بس، خلهم يثبتونها 😏"}</button>`:""}</div>`
-      :`<div class="sent dots">${bd?`ننتظر ${nm(cur)} يزاود أو ينسحب`:t===s.bt&&!mt?`تشاوروا، و${nm(cur)} يزاود عنكم`:`الدور على ${nm(cur)}`}</div>`)+(mt?pr():"")+tools({force:mine?"":"كمّلوا بدون ما ننتظره"})}
+      :`<div class="sent dots">${bd?`ننتظر ${nm(cur)} يزاود أو ينسحب`:t===s.bt&&!mt?`تشاوروا، و${nm(cur)} يزاود عنكم`:`الدور على ${nm(cur)}`}</div>`)+(mt?pr():"")+tools({force:mine||s.bt!==t?"":"كمّلوا بدون ما ننتظره"})}
     if(s.phase==="who")return hud+card(s.x)+Z.stg(`${Z.img("gavel","gav")}<p>انباع! أخذ المزاد ${T(s.bid.t)} بـ</p><div class="cntr gt">${s.bid.n}</div>`,"mid")+Z.tb(s,R)+(t===s.bid.t?`<p class="mid b">مين يجاوب عنكم؟</p><button class="plus1" data-c="me">أنا لها! 💪</button>`:`<div class="sent dots">يختارون مين يجاوب</div>`)+tools();
     if(s.phase==="go")return hud+Z.stg(`<div>${Z.mk(s,s.perf,"dvl")}${s.perf===me?`<p>${mt?`${nm(s.bd[t])} قال إنك تقدر تجيب`:"لازم تجيب"}</p><div class="cntr gt">${s.bid.n}</div>${mt?"<p>من وش؟ بتعرف لما تضغط 😈</p>":""}`:`<p>الدور على</p><div class="big gt gd">${nm(s.perf)}</div><p>لازم يجيب</p><div class="cntr gt">${s.bid.n}</div>`}</div>`,"mid")+Z.tb(s,R)+(s.perf===me?`<button class="go" data-c="rdy">جاهز، ${mt?"ورّني الموضوع":"ابدأ الوقت"}</button>`:`<p class="mute mid">${t===s.bid.t?"شجّعوه، بس لا تغششونه!":"جهزوا العد، ولا تعدون الغلط والمكرر"}</p>`)+tools();
     if(s.phase==="perf"){const n=s.bid.n,j=s.jd===me;
       return hud+card(s.x)+Z.tb(s,R)+Z.stg(`<p>${s.perf===me?"قلها بصوت عالي!":`${nm(s.perf)} يجاوب`}</p><div class="cntr gt" dir="ltr">${s.cnt}/${n}</div>`,"mid")+
       (j?`<button class="plus1" data-c="inc">+1 صح</button><button class="wide" data-c="dec" ${s.cnt?"":"disabled"}>نقّص واحد</button><p class="mute mid">أنت الحكم: كل جواب صح ومو مكرر اضغط +1</p>`:s.perf===me?`<button class="wide" data-c="give">استسلم 🏳️</button><p class="mute mid">${nm(s.jd)} يعد لك</p>`:`<p class="mute mid">${nm(s.jd)} يعد${t===s.bid.t?"، ولا تغششون!":""}</p>`)+tools()}
     if(s.phase==="reveal"){const last=s.tb||s.round>=s.total,ok=s.res,B=s.bd[s.bid.t];
-      return hud+Z.stg(`${ok?Z.img("coins","dvl"):Z.img(mt?"devil":"gavel","dvl")}<div class="big gt gd">${ok?"جابها! 🎉":mt?"انكب خويه! 😂":"ما جابها! 😂"}</div><p>${mt?(ok?`${nm(B)} عارف خويه ${nm(s.perf)} زين`:`${nm(B)} قال إن ${nm(s.perf)} يجيب ${s.bid.n}، وجاب ${s.cnt}`):`${nm(s.perf)} جاب ${s.cnt} من ${s.bid.n}`}${s.gave?" واستسلم 🏳️":""}</p><p><span class="pill">${U.plus(1)} ${U.TN[s.win]}</span></p>`,"mid")+card(s.x)+R.next(last?"النتيجة":"الجولة الجاية")+(R.isHost?`<button class="wide" data-c="flip">${ok?"لا، ما جابها. عدّل الحكم":"لا، جابها. عدّل الحكم"}</button>`:"")}
+      return hud+Z.stg(`${ok?Z.img("coins","dvl"):Z.img(mt?"devil":"gavel","dvl")}<div class="big gt gd">${ok?"جابها! 🎉":mt?"انكب خويه! 😂":"ما جابها! 😂"}</div><p>${mt?(ok?`${nm(B)} عارف خويه ${nm(s.perf)} زين`:`${nm(B)} قال إن ${nm(s.perf)} يجيب ${s.bid.n}، وجاب ${s.cnt}`):`${nm(s.perf)} جاب ${s.cnt} من ${s.bid.n}`}${s.gave?" واستسلم 🏳️":""}</p><p><span class="pill">${U.plus(1)} ${U.TN[s.win]}</span></p>`,"mid")+card(s.x)+R.next(last?"النتيجة":"الجولة الجاية")+(s.jd===me?`<button class="wide" data-c="flip">${ok?"لا، ما جابها. عدّل الحكم":"لا، جابها. عدّل الحكم"}</button>`:"")}
     if(s.phase==="tie")return Z.ui.tie(s,R)+R.next("ابدأ جولة الحسم","يبدأ جولة الحسم");
     const g=s.stat||{},bad=Object.entries(g.bad||{}).sort((a,b)=>b[1]-a[1])[0];
     return Z.ui.finale(s,R)+R.awards([bad&&{i:"😂",t:"أكثر واحد نكب خويه",n:R.nameOf(bad[0]),d:U.cnt(bad[1],["مرة وحدة","مرتين","مرات","مرة"])},g.top&&{i:"🧠",t:"أكثر أجوبة",n:R.nameOf(g.top.p),d:`${g.top.n} · ${g.top.x}`},g.big&&{i:"🔨",t:"أكبر مزاد ناجح",n:R.nameOf(g.big.p),d:"بـ "+g.big.n}])+R.again()+U.board(s,R)},
@@ -150,7 +153,7 @@ const RR=Room.start({
     if(d.c==="give"){if(b.dataset.s)R.submit(0);else{b.dataset.s=1;b.textContent="متأكد؟ اضغط مرة ثانية"}}
     if(d.c==="me")R.send({k:"me",key:s.key});
     if(d.c==="inc"||d.c==="dec"){R.send({k:"cnt",key:s.key,d:d.c==="inc"?1:-1});window.FX&&FX.sound("tap")}
-    if(d.c==="flip"&&R.isHost&&R.H.phase==="reveal"){score(R.H,!R.H.res);R.commit()}},
+    if(d.c==="flip")R.send({k:"flip",key:s.key,ok:s.res?0:1})},
   mute:s=>["bid","go","perf"].includes(s.phase)?"الشات يفتح بعد الجولة":""
 });
 Z.bind(RR);

@@ -75,3 +75,4 @@
 input{border-color:var(--line)}form.card{background:color-mix(in srgb,var(--vio) 22%,var(--card))}
 .hudt,.huds div,.rows .rw{box-shadow:0 4px 0 var(--line)}
 .bz{object-fit:contain}
+.slots em{display:table;margin:2px auto 0}

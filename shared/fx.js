@@ -156,7 +156,7 @@ FX.change=(view,st,prev,host)=>{
   const ph=view==="room"&&st?st.phase:null;
   if(ph&&PH[ph])FX.sound(PH[ph]);else FX.sound("whoosh");
   if(ph&&!host)FX.buzz(ph==="vote"||ph==="night"?[60,50,60]:50);
-  if(ph&&WIN[ph])setTimeout(()=>FX.confetti(),250);
+  if(ph&&WIN[ph])setTimeout(()=>{document.querySelector("[data-nowin]")||FX.confetti()},250);
 };
 
 /* شريط "كل الألعاب" وزر الصوت في الصفحة الرئيسية لكل لعبة */

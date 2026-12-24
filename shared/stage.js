@@ -7,6 +7,7 @@
      cd                              صورة العد (ثلاث منها تشتغل وحدة ورا وحدة)، وbar الصورة اللي على شريط الوقت
      q, fem                          اسم الدور: «سؤال»، وfem:1 لو مؤنث مثل «صورة»
      cup, win, wins                  صورة الفوز، و«بطل كذا» و«أبطال كذا»
+     nSub                            (اختياري) (s) سطر تحت العدد
      mid                             (اختياري) إعدادات خاصة (s,R) بين طريقة اللعب والعدد
    })
    Z.bind(Rounds.start({ui:Z.ui,…})) أو حول Room.start عشان العد وشريط الوقت يتحركون، والباقي أدوات: Z.img, Z.mk, Z.stg, Z.stp, Z.seg… */
@@ -40,7 +41,7 @@ const ui={
   waiting:(s,R)=>stg(`<p class="t1">${o.ready(R.esc(R.nameOf(R.me.pid)))}</p><p class="dots">ننتظر ${R.esc(R.nameOf(s.host))} يبدأ</p>${mk(s,R.me.pid,"me press")}`,"","270px"),
   grid:(s,R)=>`<div class="card"><h2>${o.players} (${s.players.length})</h2><div class="slots">${s.players.map((x,i)=>`<div class="${x.pid===R.me.pid?"me":""}">${mk(s,x.pid,"press",`style="animation-delay:-${i*.27}s"`)}<strong>${x.pid===s.host?"👑 ":""}${R.esc(x.name)}${x.pid===R.me.pid?"<em>أنت</em>":""}</strong>${R.isHost&&x.pid!==R.me.pid?`<span class="hb"><button data-give="${R.esc(x.pid)}" aria-label="سلّم الغرفة لـ${R.esc(x.name)}">سلّمه</button><button data-kick="${R.esc(x.pid)}" aria-label="طلّع ${R.esc(x.name)}">طلّع</button></span>`:""}</div>`).join("")}</div></div>`,
   settings(s,R,p){const st=s.set;
-    return modes("mode",st.mode,SOLO)+(o.mid?o.mid(s,R):"")+row(o.nName||"عدد الأسئلة",stp("n",st.n,p.nDef[1]))+row(o.durName||"وقت الجواب",stp("dur",st.dur,p.dDef[1],"ث"))
+    return modes("mode",st.mode,SOLO)+(o.mid?o.mid(s,R):"")+row(o.nName||"عدد الأسئلة",stp("n",st.n,p.nDef[1]),o.nSub?o.nSub(s):"")+row(o.durName||"وقت الجواب",stp("dur",st.dur,p.dDef[1],"ث"))
       +(o.diff?col("الصعوبة",R.seg("diff",[[0,"منوّع"],[1,"سهل"],[2,"وسط"],[3,"صعب"]])):"")
       +row(`${o.q} الذهب`,sw("gold",st.gold,o.q+" الذهب"),`${o.q} ${o.fem?"مفاجئة نقاطها":"مفاجئ نقاطه"} دبل`)
       +(o.cats?`<details class="more"><summary>الفئات: ${p.catN} ▾</summary>${p.chips()}</details>`:"")},
@@ -52,7 +53,7 @@ const ui={
     if(o.teams||U.teams(s)){const[a,b]=s.ts,w=a===b?null:a>b?0:1,l=w==null?s.players.map(x=>x.pid):U.mem(s,w);
       return stg(hd(w==null?"وصلتوا مع بعض":o.wins,w==null?"تعادل!":`فاز ${U.TN[w]}!`)+img(o.cup,"cup")+`<div class="tw">${l.slice(0,4).map(p=>`<div>${mk(s,p)}<p>${e(R.nameOf(p))}</p></div>`).join("")}</div>`,"fin")+U.tug(s,R)}
     const rows=Object.entries(s.scores||{}).filter(([p,v])=>v>0&&R.nameOf(p)).sort((x,y)=>y[1]-x[1]);
-    if(!rows.length)return stg(hd("هالمرة","محد سجّل!")+off("cup"),"fin");
+    if(!rows.length)return`<div data-nowin>${stg(hd("هالمرة","محد سجّل!")+off("cup"),"fin")}</div>`;
     const top=rows.filter(r=>r[1]===rows[0][1]),place=v=>rows.filter(r=>r[1]>v).length+1,p3=rows.slice(0,3),H=[0,140,120,106],C=["","#ffd23f","#d9dde6","#eda768"];
     return stg(hd(top.length>1?o.wins:o.win,top.length>2?"كلكم أبطال":top.map(r=>e(R.nameOf(r[0]))).join(" و"))+img(o.cup,"cup")+`<div class="pz">${[p3[1],p3[0],p3[2]].filter(Boolean).map(([p,v])=>{const n=Math.min(3,place(v));return`<div>${mk(s,p)}<div class="bk" style="--h:${H[n]}px;--c:${C[n]}"><b class="num">${place(v)}</b><span>${e(R.nameOf(p))}</span><small>${U.fmt(v)}</small></div></div>`}).join("")}</div>`,"fin")},
   move(s,app){const A=window.Arena,G=A.G;if(!A.on)return;const q=x=>A.all(app,x);

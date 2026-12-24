@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=42b1b558">
+<link rel="stylesheet" href="../shared/stage.css?v=0ef3acae">
 <style>
 :root{--vio:#c2216e;--viod:#861048;--ol:#3d0620;--sb:#4a0a2c;--vt:#ffd9ea;--rgb:194,33,110}
 /* خيمة العرّاف: الكرة السحرية تعرف وش بيختار */
@@ -25,7 +25,7 @@
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=2858b3c4"></script>
-<script src="../shared/fx.js?v=47b15b3b"></script>
+<script src="../shared/fx.js?v=d793180b"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">جاوب عنه</h1><p class="mute c">جاري التحميل…</p></main>
@@ -35,22 +35,24 @@
 <script src="../shared/party.js?v=2253cdfc"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
-<script src="../shared/room.js?v=e978d958"></script>
+<script src="../shared/room.js?v=f10513a2"></script>
 <script src="../shared/rounds.js?v=2bef03fc"></script>
-<script src="../shared/stage.js?v=655ce2b8"></script>
+<script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=adc7511e"></script>
 <script>
 {
 const D=window.JW_DATA,e=(R,p)=>R.esc(R.nameOf(p));
 const opts=(s,R,o)=>`<div class="ops">${s.qq.c.map((c,i)=>`<button class="o o${i} ${o.sel===i?"sel":o.did?"dim":""} ${o.good===i?"good":o.good!==undefined?"dim":""}" data-c="${o.c||"a"}" data-i="${i}" ${o.can?"":"disabled"}><span>${R.esc(c)}</span>${o.more?o.more(i):""}</button>`).join("")}</div>`;
-const Z=Stage({name:"جاوب عنه",tagl:"واحد يختار بالسر، والباقين يقرون أفكاره. كم تعرف ربعك؟",players:"قرّاء الأفكار",ready:n=>`كرتك السحرية جاهزة يا ${n}`,cd:"m_pink",bar:"m_yellow",q:"سؤال",cup:"/cup",win:"أحسن قارئ أفكار",wins:"أحسن قرّاء أفكار"});
+const Z=Stage({name:"جاوب عنه",tagl:"واحد يختار بالسر، والباقين يقرون أفكاره. كم تعرف ربعك؟",players:"قرّاء الأفكار",ready:n=>`كرتك السحرية جاهزة يا ${n}`,cd:"m_pink",bar:"m_yellow",q:"سؤال",nSub:s=>{const n=fair(s);return n===s.set.n?"":`بتلعبون ${n}، عشان الدور يجي الكل بالتساوي`},cup:"/cup",win:"أحسن قارئ أفكار",wins:"أحسن قرّاء أفكار"});
+// كل لاعب يجيه الدور بنفس العدد، فنقرّب عدد الأسئلة لأقرب عدد يقسم عليهم. وفي الفرق عدد زوجي
+const fair=s=>{const k=Rounds.teams(s)?2:Math.max(1,s.players.length);return Math.max(1,Math.round(s.set.n/k))*k};
 Z.bind(Rounds.start({ui:Z.ui,
   id:"jawib",key:"jw",name:"جاوب عنه",min:3,max:20,tag:"كم تعرف ربعك؟ توقّع وش بيختار صاحب الدور",minTeam:2,tie:0,mid:"pick",
   n:[10,[5,8,10,15,20]],dur:[30,[15,20,30,45]],
   rules:Z.how([["tarot","يختار بالسر","كل سؤال له صاحب دور، يختار جوابه بصدق وبدون ما يعلّم أحد."],
     ["ball","اقرأ أفكاره","الباقين يتوقعون وش اختار. التوقع الصح بنقطة، وصاحب الدور ياخذ نقطة عن كل واحد عرفه."],
     ["/team","لحالك أو فريقين","في الفرق الكل يتوقع، وكل توقع صح نقطة لفريقه، وصاحب الدور يتبدل بين الفريقين."]]),
-  begin(H){H.used={}},
+  begin(H){H.used={};H.total=fair(H)},
   prep(H,R){
     const on=H.players.map(x=>x.pid).filter(p=>!(H.off||[]).includes(p)),all=on.length>1?on:H.players.map(x=>x.pid);let c=all;
     if(Rounds.teams(H)){const t=(H.round+(H.tb||0))%2,m=all.filter(p=>Rounds.tOf(H,p)===t);if(m.length)c=m}
