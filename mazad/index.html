@@ -66,7 +66,7 @@ const need=H=>mate(H)?2:1;
 // مين يزايد ومين يجاوب: يتبدلون كل جولة، والمزايد ما يجاوب إلا لو كان فريقه لاعب واحد
 function crew(H){H.ci++;H.bd=[0,1].map(t=>{const l=on(H,t);return l[H.ci%l.length]});
   H.pf=mate(H)?[0,1].map(t=>{const l=on(H,t).filter(p=>p!==H.bd[t]),m=l.length?l:U.mem(H,t).filter(p=>p!==H.bd[t]);return m[H.ci%m.length]}):null}
-function topic(H,R){Object.assign(H,{bid:null,hist:[],perf:null,cnt:0,res:null,win:null,td:[0,0],delta:{},gave:0});
+function topic(H,R){Object.assign(H,{bid:null,hist:[],perf:null,cnt:0,res:null,win:null,td:[0,0],delta:{},gave:0,fl:0});
   R.S.x=D[R.pick("q",D.map((_,i)=>i))];H.x=mate(H)?null:R.S.x;H.bt=(H.round+(H.tb||0)+H.st0)%2;R.show("cd");H.goAt=Date.now()+(mate(H)?4500:3200)}
 function round(H,R){crew(H);topic(H,R)}
 const askBid=(H,R)=>R.open("bid",H.set.bt,[H.bd[H.bt]]);
@@ -116,7 +116,7 @@ const RR=Room.start({
   act(H,a,R){if(U.teamAct(H,a))return true;
     if(a.k==="me"&&H.phase==="who"&&a.key===H.key&&tm(H,a.pid)===H.bid.t){H.perf=a.pid;R.open("go",20,[a.pid]);return true}
     // الحكم بس (من الفريق الثاني) يعدّل حكمه لو غلط، حتى المضيف ما يقدر
-    if(a.k==="flip"&&H.phase==="reveal"&&a.key===H.key&&a.pid===H.jd&&!!a.ok!==!!H.res){score(H,a.ok?1:0);return true}
+    if(a.k==="flip"&&H.phase==="reveal"&&a.key===H.key&&a.pid===H.jd&&!!a.ok!==!!H.res){score(H,a.ok?1:0);H.fl=1;return true}
     if(a.k==="cnt"&&H.phase==="perf"&&a.key===H.key&&a.pid===H.jd){H.cnt=Math.max(0,H.cnt+(a.d>0?1:-1));if(H.cnt>=H.bid.n)end(H,R,1);return true}},
   close(H,R){
     if(H.phase==="bid"){const p=H.bd[H.bt];let v=R.S.a[p];if(v===undefined)v=H.bid?0:1; // سكت: ينسحب، أو يفتح بواحد
@@ -147,7 +147,7 @@ const RR=Room.start({
       return hud+card(s.x)+Z.tb(s,R)+Z.stg(`<p>${s.perf===me?"قلها بصوت عالي!":`${nm(s.perf)} يجاوب`}</p><div class="cntr gt" dir="ltr">${s.cnt}/${n}</div>`,"mid")+
       (j?`<button class="plus1" data-c="inc">+1 صح</button><button class="wide" data-c="dec" ${s.cnt?"":"disabled"}>نقّص واحد</button><p class="mute mid">أنت الحكم: كل جواب صح ومو مكرر اضغط +1</p>`:s.perf===me?`<button class="wide" data-c="give">استسلم 🏳️</button><p class="mute mid">${nm(s.jd)} يعد لك</p>`:`<p class="mute mid">${nm(s.jd)} يعد${t===s.bid.t?"، ولا تغششون!":""}</p>`)+tools()}
     if(s.phase==="reveal"){const last=s.tb||s.round>=s.total,ok=s.res,B=s.bd[s.bid.t];
-      return hud+Z.stg(`${ok?Z.img("coins","dvl"):Z.img(mt?"devil":"gavel","dvl")}<div class="big gt gd">${ok?"جابها! 🎉":mt?"انكب خويه! 😂":"ما جابها! 😂"}</div><p>${mt?(ok?`${nm(B)} عارف خويه ${nm(s.perf)} زين`:`${nm(B)} قال إن ${nm(s.perf)} يجيب ${s.bid.n}، وجاب ${s.cnt}`):`${nm(s.perf)} جاب ${s.cnt} من ${s.bid.n}`}${s.gave?" واستسلم 🏳️":""}</p><p><span class="pill">${U.plus(1)} ${U.TN[s.win]}</span></p>`,"mid")+card(s.x)+R.next(last?"النتيجة":"الجولة الجاية")+(s.jd===me?`<button class="wide" data-c="flip">${ok?"لا، ما جابها. عدّل الحكم":"لا، جابها. عدّل الحكم"}</button>`:"")}
+      return hud+Z.stg(`${ok?Z.img("coins","dvl"):Z.img(mt?"devil":"gavel","dvl")}<div class="big gt gd">${ok?"جابها! 🎉":mt?"انكب خويه! 😂":"ما جابها! 😂"}</div><p>${mt?(ok?`${nm(B)} عارف خويه ${nm(s.perf)} زين`:`${nm(B)} قال إن ${nm(s.perf)} يجيب ${s.bid.n}، ${s.fl?"والحكم قال ما كمّلها":`وجاب ${s.cnt}`}`):s.fl?`الحكم عدّل: ${nm(s.perf)} ${ok?"جاب":"ما جاب"} الـ${s.bid.n}`:`${nm(s.perf)} جاب ${s.cnt} من ${s.bid.n}`}${s.gave?" واستسلم 🏳️":""}</p><p><span class="pill">${U.plus(1)} ${U.TN[s.win]}</span></p>`,"mid")+card(s.x)+R.next(last?"النتيجة":"الجولة الجاية")+(s.jd===me?`<button class="wide" data-c="flip">${ok?"لا، ما جابها. عدّل الحكم":"لا، جابها. عدّل الحكم"}</button>`:"")}
     if(s.phase==="tie")return Z.ui.tie(s,R)+R.next("ابدأ جولة الحسم","يبدأ جولة الحسم");
     const g=s.stat||{},bad=Object.entries(g.bad||{}).sort((a,b)=>b[1]-a[1])[0];
     return Z.ui.finale(s,R)+R.awards([bad&&{i:"😂",t:"أكثر واحد نكب خويه",n:R.nameOf(bad[0]),d:U.cnt(bad[1],["مرة وحدة","مرتين","مرات","مرة"])},g.top&&{i:"🧠",t:"أكثر أجوبة",n:R.nameOf(g.top.p),d:`${g.top.n} · ${g.top.x}`},g.big&&{i:"🔨",t:"أكبر مزاد ناجح",n:R.nameOf(g.big.p),d:"بـ "+g.big.n}])+R.again()+U.board(s,R)},

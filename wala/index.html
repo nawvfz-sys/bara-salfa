@@ -788,14 +788,14 @@ function role(){if(!st||(st.phase!=="play"&&st.phase!=="ready"))return null;if(s
 const tn=t=>"فريق "+TEAMS[t].n;
 const tchip=t=>`<span style="color:${TEAMS[t].c};font-weight:800">${tn(t)}</span>`;
 
-function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
-<li>المضيف يسوي غرفة، والباقين يدخلون بالكود من جوالاتهم، وتنقسمون فريقين.</li>
+function rulesHtml(){const one=view==="room"&&st&&st.one;return`<ol style="padding-inline-start:20px;margin:6px 0">
+<li>${one?"اكتبوا أسماءكم وانقسموا فريقين. كل دور الجوال يروح للي عليه الدور.":"المضيف يسوي غرفة، والباقين يدخلون بالكود من جوالاتهم، وتنقسمون فريقين."}</li>
 <li>كل دور، واحد من الفريق <b>يمثّل</b> اللي طالع على جواله، وفريقه يخمّن بصوت عالي قبل ما يخلص الوقت.</li>
 <li>الممثل <b>ولا كلمة</b>: لا يتكلم ولا يهمس ولا يحرّك شفايفه بالحروف، ولا يأشر على شي بالمكان.</li>
 <li>مسموح يأشر بأصابعه عدد الكلمات ورقم الكلمة اللي يمثّلها، و«تشبه» بشد أذنه.</li>
-<li>الفريق الثاني يشوف نفس البطاقة. لو الممثل تكلّم يضغطون <b>«تكلّم!»</b> وينخصم من فريقه نقطة.</li>
+<li>${one?"واحد من الفريق الثاني يمسك الجوال جنب الممثل ويراقبه. لو تكلّم اضغطوا <b>«تكلّم»</b> وينخصم من فريقه نقطة.":"الفريق الثاني يشوف نفس البطاقة. لو الممثل تكلّم يضغطون <b>«تكلّم!»</b> وينخصم من فريقه نقطة."}</li>
 <li>كل وحدة صح بنقطة. التخطّي ما يخصم، بس تضيع البطاقة.</li>
-<li>لو البطاقة تكررت أو مرت عليكم قبل، المضيف يضغط <b>🔄 غيّر البطاقة لأنها مكررة</b> وتجي غيرها، وما تنحسب تخطّي ولا تنقص من عدد التخطّي.</li>
+<li>لو البطاقة تكررت أو مرت عليكم قبل، ${one?"اضغطوا":"المضيف يضغط"} <b>🔄 غيّر البطاقة لأنها مكررة</b> وتجي غيرها، وما تنحسب تخطّي ولا تنقص من عدد التخطّي.</li>
 <li>الفرق تتناوب والممثل يتغير كل مرة. أول فريق يوصل الهدف يفوز.</li></ol>`}
 
 function vHome(){const last=ls.get("wk_last",null),hs=ls.get("wk_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
@@ -855,7 +855,7 @@ function vReady(){const s=st,r=role(),dn=esc(nameOf(s.desc));return`${header()}$
 ${stage(`${Look.say()}${roleTag()}
 <p class="next">الدور على فريق ${TEAMS[s.team].n}</p>
 <div class="big star">${s.one?"عطوا الجوال لـ "+dn:r==="desc"?"أنت تمثّل!":dn+" يمثّل"}</div>
-${r==="desc"?`<p>قف قدام فريقك وخبّ الجوال عنهم. اضغط ابدأ وشوف البطاقة، ومثّلها بدون ولا كلمة.</p><button class="go" id="bGo2">ابدأ ${ar(s.set.t)} ثانية</button>`
+${r==="desc"?`<p>قف قدام فريقك وخبّ الجوال عنهم. اضغط ابدأ وشوف البطاقة، ومثّلها بدون ولا كلمة.${s.one?" وواحد من الفريق الثاني يمسك لك الجوال ويراقبك.":""}</p><button class="go" id="bGo2">ابدأ ${ar(s.set.t)} ثانية</button>`
  :r==="guess"?`<p>جهّزوا نفسكم وطالعوا ${dn}، وقولوا كل شي يجي في بالكم بصوت عالي.</p>`
  :`<p>بتطلع لك نفس البطاقة. لو ${dn} تكلّم أو همس اضغط «تكلّم!».</p>`}
 ${r!=="desc"?`<p class="mute dots">ننتظر ${dn} يبدأ</p>${isHost?`<button class="wide link" id="bGoH">ابدأ بداله</button>`:""}`:""}`,"shut")}${CROWD}
@@ -878,7 +878,7 @@ function vPlay(){const s=st,r=role(),sent=L.pend&&L.pend.cn===s.cn;
   if(r==="desc"){const noSkip=s.set.skips>=0&&s.skipsUsed>=s.set.skips;
     body=`${stage(`${roleTag()}<div class="placard">${cardHtml()}</div>`,evCls())}
 <div class="acts"><button class="bOk" data-a="ok" ${sent?"disabled":""}>صح ✓</button><button class="bSkip" data-a="skip" ${sent||noSkip?"disabled":""}>تخطّى${s.set.skips>0?` (${ar(Math.max(0,s.set.skips-s.skipsUsed))})`:""}</button>
-<button class="bTaboo" data-a="flag" ${sent?"disabled":""}>تكلّمت 🤐</button></div>`;
+<button class="bTaboo" data-a="flag" ${sent?"disabled":""}>${s.one?"تكلّم":"تكلّمت"} 🤐</button></div>`;
   }else if(r==="watch"){
     body=`${stage(`${roleTag()}<div class="placard">${cardHtml()}</div>`,evCls())}
 <button class="flag" data-a="flag" ${sent?"disabled":""}>تكلّم! 🤐</button>`;

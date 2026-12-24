@@ -1071,13 +1071,13 @@ function role(){if(!st||(st.phase!=="play"&&st.phase!=="ready"))return null;if(s
 const tn=t=>"فريق "+TEAMS[t].n;
 const tchip=t=>`<span style="color:${TEAMS[t].c};font-weight:800">${tn(t)}</span>`;
 
-function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
-<li>المضيف يسوي غرفة، والباقين يدخلون بالكود من جوالاتهم، وتنقسمون فريقين.</li>
+function rulesHtml(){const one=view==="room"&&st&&st.one;return`<ol style="padding-inline-start:20px;margin:6px 0">
+<li>${one?"اكتبوا أسماءكم وانقسموا فريقين. كل دور الجوال يروح للي عليه الدور.":"المضيف يسوي غرفة، والباقين يدخلون بالكود من جوالاتهم، وتنقسمون فريقين."}</li>
 <li>كل دور، واحد من الفريق <b>يوصف</b> الكلمة اللي على جواله، وفريقه يخمّنها قبل ما يخلص الوقت.</li>
 <li>ممنوع يقول الكلمة نفسها أو الكلمات الممنوعة اللي تحتها، ولا يأشر ولا يقول «تبدأ بحرف كذا».</li>
-<li>الفريق الثاني يشوف نفس البطاقة على جواله. لو سمع كلمة ممنوعة يضغط <b>«قالها!»</b> وينخصم من الفريق نقطة.</li>
+<li>${one?"واحد من الفريق الثاني يوقف ورا الواصف ويشوف البطاقة. لو سمع كلمة ممنوعة، اضغطوا <b>«قال كلمة ممنوعة»</b> وينخصم من الفريق نقطة.":"الفريق الثاني يشوف نفس البطاقة على جواله. لو سمع كلمة ممنوعة يضغط <b>«قالها!»</b> وينخصم من الفريق نقطة."}</li>
 <li>كل كلمة صح بنقطة. التخطّي ما يخصم، بس يضيع الكلمة.</li>
-<li>لو الكلمة تكررت أو مرت عليكم قبل، المضيف يضغط <b>🔄 غيّر الكلمة لأنها مكررة</b> وتجي غيرها، وما تنحسب تخطّي ولا تنقص من عدد التخطّي.</li>
+<li>لو الكلمة تكررت أو مرت عليكم قبل، ${one?"اضغطوا":"المضيف يضغط"} <b>🔄 غيّر الكلمة لأنها مكررة</b> وتجي غيرها، وما تنحسب تخطّي ولا تنقص من عدد التخطّي.</li>
 <li>الفرق تتناوب، والواصف يتغير كل مرة. أول فريق يوصل الهدف يفوز.</li></ol>`}
 
 function vHome(){const last=ls.get("qb_last",null),hs=ls.get("qb_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
@@ -1137,7 +1137,7 @@ function vReady(){const s=st,r=role(),dn=esc(nameOf(s.desc));return`${header()}$
 <div class="studio pop">${air(0)}${Look.say()}${roleTag()}
 <p class="mute" style="margin:0">الدور على ${tchip(s.team)}</p>
 <div class="big">${s.one?"عطوا الجوال لـ "+dn:r==="desc"?"أنت توصف!":dn+" يوصف"}</div>
-${r==="desc"?`<p>${s.mm?"بتطلع لك كلمة، اكتب لفريقك وصف لها وهم يكتبون تخميناتهم. الكلمات الممنوعة ما تنرسل.":"امسك جوالك بحيث فريقك ما يشوفه، واضغط ابدأ لما تكون جاهز."}</p><button class="go" id="bGo2">ابدأ ${ar(s.set.t)} ثانية</button>`
+${r==="desc"?`<p>${s.mm?"بتطلع لك كلمة، اكتب لفريقك وصف لها وهم يكتبون تخميناتهم. الكلمات الممنوعة ما تنرسل.":s.one?"امسك الجوال بحيث فريقك ما يشوفه، وواحد من الفريق الثاني يوقف وراك يراقب الكلمات الممنوعة.":"امسك جوالك بحيث فريقك ما يشوفه، واضغط ابدأ لما تكون جاهز."}</p><button class="go" id="bGo2">ابدأ ${ar(s.set.t)} ثانية</button>`
  :r==="guess"?`<p>جهّزوا نفسكم، ${dn} ${s.mm?"بيكتب لكم وصف، واكتبوا تخمينكم بسرعة":"بيوصف لكم الكلمة"}.</p>`
  :`<p>${s.mm?`بتشوف البطاقة ووصف ${dn}، والكلمات الممنوعة تنمنع تلقائي.`:`بتطلع لك نفس البطاقة. لو ${dn} قال كلمة ممنوعة اضغط «قالها!».`}</p>`}
 ${s.mm?`<p class="mute">يبدأ تلقائي بعد <b id="mmcd"></b> ثانية</p>`:""}
@@ -1170,7 +1170,7 @@ function vPlay(){const s=st,r=role(),sent=L.pend&&L.pend.cn===s.cn;if(s.mm)retur
   if(r==="desc"){const noSkip=s.set.skips>=0&&s.skipsUsed>=s.set.skips;
     body=`${roleTag()}<div class="scr">${cardHtml()}${bars()}</div>${WAVE}
 <div class="acts"><button class="bOk" data-a="ok" ${sent?"disabled":""}>صح ✓</button><button class="bSkip" data-a="skip" ${sent||noSkip?"disabled":""}>تخطّى${s.set.skips>0?` (${ar(Math.max(0,s.set.skips-s.skipsUsed))})`:""}</button>
-<button class="bTaboo" data-a="flag" ${sent?"disabled":""}>قلت كلمة ممنوعة 🚫</button></div>`;
+<button class="bTaboo" data-a="flag" ${sent?"disabled":""}>${s.one?"قال":"قلت"} كلمة ممنوعة 🚫</button></div>`;
   }else if(r==="watch"){
     body=`${roleTag()}<div class="scr">${cardHtml()}${bars()}</div>${WAVE}
 <button class="flag" data-a="flag" ${sent?"disabled":""}>قالها! 🚫</button>`;
