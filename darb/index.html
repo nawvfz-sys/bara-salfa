@@ -421,8 +421,8 @@ Room.start({
   view(s,R){
     const me=R.me.pid,t=tm(s,me),c=s.cur,b=c&&qOf(c),e=R.esc,nm=p=>e(R.nameOf(p)),host=R.isHost;
     const teams=`<div class="tb2">${[0,1].map(k=>`<div class="t t${k} ${(["pick"].includes(s.phase)?s.turn===k:["buzz","steal"].includes(s.phase)&&c.bt===k)?"on":""}"><b>${TN[k]}${t===k?" (فريقك)":""}</b><small>${DIR[k]}</small><div class="win">${"★".repeat(s.wins[k])}${"☆".repeat(Math.max(0,s.set.win-s.wins[k]))}</div></div>`).join("")}</div>`;
-    const bd=can=>board(s,can,R),qc=ans=>`<div class="card q pop"><span class="let">${c.l}</span><div class="big">${e(b.q)}</div>${ans?`<div class="big" style="color:var(--ok);margin-top:8px">${e(b.a)}</div>`:`<p class="mute" style="margin:6px 0 0">الجواب يبدأ بحرف <b>${c.l}</b> (بدون ال التعريف)</p>`}</div>`;
-    const tr=c&&c.tries.length?`<p class="mid">${c.tries.map(x=>`<span style="color:${COL[x.b]};font-weight:800">${x.p?nm(x.p):TN[x.b]}</span>: ${x.t?`«${e(x.t)}» ${x.ok?"✅":"❌"}`:"راح وقته ⏰"}`).join("<br>")}</p>`:"";
+    const bd=can=>board(s,can,R),qc=ans=>`<div class="card q pop"><span class="let">${c.l}</span><div class="big">${e(b.q)}</div>${ans?`<div class="big" style="color:#8df0ac;margin-top:8px">${e(b.a)}</div>`:`<p class="mute" style="margin:6px 0 0">الجواب يبدأ بحرف <b>${c.l}</b> (بدون ال التعريف)</p>`}</div>`;
+    const tr=c&&c.tries.length?`<p class="mid">${c.tries.map(x=>`<span style="color:${["#ff8f7a","#6fc8ff"][x.b]};font-weight:800">${x.p?nm(x.p):TN[x.b]}</span>: ${x.t?`«${e(x.t)}» ${x.ok?"✅":"❌"}`:"راح وقته ⏰"}`).join("<br>")}</p>`:"";
     if(s.phase==="pick"){const m=t===s.turn;return`${teams}<div class="ban" style="background:${COL[s.turn]}">${m?"دور فريقك، اختاروا حرف 👇":`${TN[s.turn]} يختار حرف`}</div>${bd(m)}${R.timer()}`}
     if(s.phase==="ask")return`${teams}${qc()}${R.timer()}${t==null?"":`<button class="bz" data-c="buzz">اضغط!</button>`}${R.hostTools()}`;
     if(s.phase==="buzz"||s.phase==="steal"){const m=s.phase==="buzz"?c.by===me:t===c.bt;
