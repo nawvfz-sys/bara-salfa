@@ -278,7 +278,7 @@ ${o.isHost?`<p class="mute" style="font-size:15px">أنت القائد وجاه�
     return`../${g}/?mmgo=${code}&nm=${encodeURIComponent(name||"")}${host?"&mmh=1":""}${b?"&broker="+encodeURIComponent(b):""}`;
   }
   let nvGone=0;
-  function nextGo(g,code,name,host){if(nvGone)return;nvGone=1;location.href=nextUrl(g,code,name,host)}
+  function nextGo(g,code,name,host){if(nvGone)return;nvGone=1;window.Chat&&Chat.carry(g,code);location.href=nextUrl(g,code,name,host)}
   // o={s, me, isHost, nameOf, ms, cur, name}  (اللاعب يروح للعبة الجاية من هنا بعد ما يروح القائد)
   function nextHtml(o){
     const s=o.s,nv=s.nv,ids=s.players.map(x=>x.pid),n=ids.length,mine=nv.v[o.me];
