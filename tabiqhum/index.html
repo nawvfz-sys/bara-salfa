@@ -102,7 +102,7 @@ label{font-weight:700;display:block;margin-top:8px}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=f73b5cf8">
-<link rel="stylesheet" href="theme.css?v=54b907d6">
+<link rel="stylesheet" href="theme.css?v=61dac2db">
 <script src="../shared/fx.js?v=3d3a673e"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=9d4a2149" data-g="tabiqhum"></script>
@@ -112,7 +112,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=746a1a54"></script>
+<script src="../shared/party.js?v=f57554d1"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/match.js?v=30d1be94"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
@@ -276,7 +276,7 @@ function hostAct(a){
     const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name){H.now=Date.now();return pub("state",H,true)}ex.name=name}
-    else{if(H.players.length>=20)return;H.players.push({pid:p,name});H.teams[p]=smallTeam()}
+    else{if(H.players.length>=20)return;H.players.push({pid:p,name});if(!(H.teams[p]>=0&&H.teams[p]<H.nt))H.teams[p]=smallTeam()} // اللي طلع ورجع يبقى في فريقه
     H.names[p]=name;return commit();
   }
   if(a.k==="ans"){
@@ -449,7 +449,7 @@ const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"ل�
 const pointsHtml=`<p style="margin:4px 0"><b>طابق</b>: تبي جوابك نفس جوابهم.</p><ul style="padding-inline-start:20px;margin:4px 0"><li>فردي: <b>+1</b> عن كل واحد جاوب مثلك، و<b>+1</b> زيادة لأكبر مجموعة إذا ما فيه تعادل.</li><li>فرق: كل لاعب طابق زميل له في الفريق = <b>+1</b> لفريقه، وإذا الفريق كله جاوب نفس الجواب <b>+1</b> زيادة.</li></ul>
 <p style="margin:10px 0 4px"><b>اختلف</b>: تبي جوابك غير عن الكل.</p><ul style="padding-inline-start:20px;margin:4px 0"><li>فردي: إذا محد جاوب مثلك <b>+2</b>، وإذا طابقت أحد <b>0</b>.</li><li>فرق: كل لاعب جوابه ما طابق أحد = <b>+1</b> لفريقه. وإذا تطابق اثنين من نفس الفريق، الفريق كله ياخذ <b>0</b> في هالسؤال.</li></ul><p style="margin:10px 0 4px">لو فريق أصغر من الثاني، نقاطه تنحسب بنسبة عدده عشان تكون عادلة.</p>`;
 function vHome(){const last=ls.get("mw_last",null),hs=ls.get("mw_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
-<div class="hero"><h1>طابق أو اختلف</h1>${Look.art("tabiqhum","lk-bob")}${machine("ثلاثة بصف",`<div class="rrow">${["🍒","🍒","🍋"].map(x=>reel(x)).join("")}</div>`,"pop")}<p class="mute">سؤال واحد، وكل واحد يكتب جوابه بالسر. مرة تبي تطابقهم، ومرة تبي تختلف عنهم!</p></div>
+<div class="hero"><h1>طابق أو اختلف</h1>${Look.art("tabiqhum","lk-bob")}<p class="mute">سؤال واحد، وكل واحد يكتب جوابه بالسر. مرة تبي تطابقهم، ومرة تبي تختلف عنهم!</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}

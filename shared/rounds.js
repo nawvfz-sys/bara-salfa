@@ -5,6 +5,7 @@
      data          {cats:[[id,إيموجي,اسم]],q:[[فئة,صعوبة,…]]} لو فيها فئات، وتضيف خيارات الفئات والصعوبة لحالها
      noAll:[id]    فئات ما تطلع إلا لو اختاروها
      n,dur         [القيمة الأولى, الخيارات]
+     late:1        زر «كمّلوا بدون الباقين» للمضيف: بعد ثلث الوقت لو أكثرهم جاوبوا، وبعد ثلثينه لو نصهم
      cap:1         بالفرق: قائد كل فريق يرسل عنهم، ويتبدل كل جولة
      minTeam       أقل عدد بكل فريق
      tie:0         بدون جولات حسم للأفراد
@@ -86,6 +87,7 @@ function start(G){
       else{const l=pr(H).map(x=>x.pid),m=Math.max(0,...l.map(p=>H.scores[p]||0)),w=l.filter(p=>(H.scores[p]||0)===m);if(m>0&&w.length>1){H.who=w;H.tb=(H.tb||0)+1;return R.show("tie")}}}
     R.show("done")}
   const again=(H,R,t)=>{if(["cd","play","reveal"].includes(H.phase)||H.phase===H.mid){ask(H,R);R.note(t)}};
+  const late=(s,R)=>{const n=(s.inr||[]).filter(p=>s.done[p]).length;return!!(G.late&&R.isHost&&s.phase==="play"&&n*2>=s.inr.length&&n<s.inr.length&&R.left()<s.dur*1000/3*(n*2>s.inr.length?2:1))};
   const L={k:""},mute=G.mute||(s=>s.phase==="play"?"الشات يفتح بعد كشف الجواب":"");
 
   const RR=Room.start({
@@ -142,7 +144,7 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
         const did=R.sent!==undefined||s.done[me],n=s.inr.filter(p=>s.done[p]).length,cap=G.cap&&tm;
         const wait=s.pr===me?"أنت تقدّم":cap&&t!=null&&s.cap[t]!==me&&!s.done[s.cap[t]]?`تشاوروا، و${e(R.nameOf(s.cap[t]))} يرسل جوابكم`:s.who&&!tm&&!s.who.includes(me)?"جولة حسم بين المتعادلين، تفرّج 🍿":!R.inRound?G.sit&&G.sit(s,R)||(cap?"وصل جواب فريقكم ✓":"بتدخل معهم السؤال الجاي"):"";
         const inp=G.in(s,R,{did,can:R.inRound&&!did});
-        return hud()+G.q(s,R)+(X.timer||UI.timer)(s,R)+inp+`<div class="sent">${did&&R.inRound?`${G.sentT||"وصل جوابك ✓"} `:wait?wait+" ":""}<span class="mute">أرسل ${n} من ${s.inr.length}</span></div>${s.inr.length<=10?`<div class="done8">${s.inr.map(p=>`<span class="${s.done[p]?"y":""}">${s.done[p]?"✓ ":""}${e(R.nameOf(p))}</span>`).join("")}</div>`:""}`+tools({force:s.pr===me?"اكشف الجواب الحين":""})}
+        return hud()+G.q(s,R)+(X.timer||UI.timer)(s,R)+inp+`<div class="sent">${did&&R.inRound?`${G.sentT||"وصل جوابك ✓"} `:wait?wait+" ":""}<span class="mute">أرسل ${n} من ${s.inr.length}</span></div>${s.inr.length<=10?`<div class="done8">${s.inr.map(p=>`<span class="${s.done[p]?"y":""}">${s.done[p]?"✓ ":""}${e(R.nameOf(p))}</span>`).join("")}</div>`:""}`+tools({force:s.pr===me?"اكشف الجواب الحين":late(s,R)?"كمّلوا بدون الباقين":""})}
       if(s.phase==="reveal"){
         const last=s.tb||s.round>=s.total,d=s.delta[me],v=tm&&t!=null?s.td[t]:d,played=s.inr.includes(me)||d!==undefined||tm&&t!=null&&!s.pr;
         const rb=!played?"":bst("rb "+(v>0?"ok":"no"),G.result&&G.result(s,R,v)||`<div class="big out">${v>0?plus(v):tm?"0":s.miss&&s.miss[me]?"ما جاوبت ⏰":"غلط"}</div>${tm?`<p>${v>0?"لفريقك":"فريقك ما أخذ نقاط"}</p>`:""}`);
@@ -170,6 +172,7 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
   setInterval(()=>{const el=document.querySelector("[data-cd]"),s=RR&&RR.st;
     if(el&&s){const n=String(Math.min(3,Math.max(1,Math.ceil((s.goAt-(Date.now()+(RR.isHost?0:RR.L.off)))/1000)))),k=s.goAt+n;if(el.textContent!==n)el.textContent=n;if(cd!==k){cd=k;window.FX&&FX.sound("tap");if(A.on)A.G.fromTo(el,{scale:1.7},{scale:1,duration:.45,ease:"back.out(2)",clearProps:"transform"})}}
     const b=document.querySelector(".tbar");if(b&&RR)b.classList.toggle("hot",RR.left()<5500);
+    if(s&&G.late&&s.phase==="play"&&late(s,RR)&&!document.querySelector('[data-h="force"]'))RR.render();
     G.tick&&s&&G.tick(s,RR)},120);
   Object.assign(H0,{pool,isGold});
   return RR;
