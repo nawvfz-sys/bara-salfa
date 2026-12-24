@@ -47,7 +47,7 @@
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=f73b5cf8">
-<script src="../shared/fx.js?v=d793180b"></script>
+<script src="../shared/fx.js?v=3d3a673e"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=9d4a2149" data-g="darb"></script>
 </head>
@@ -59,7 +59,7 @@
 <script src="../shared/party.js?v=939174b9"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
-<script src="../shared/room.js?v=bb2aa795"></script>
+<script src="../shared/room.js?v=7257031a"></script>
 <script>
 {
 // #الحرف، وبعده: السؤال | الجواب | كتابات ثانية تنقبل
@@ -426,7 +426,7 @@ Room.start({
     if(s.phase==="pick"){const m=t===s.turn;return`${teams}<div class="ban" style="background:${COL[s.turn]}">${m?"دور فريقك، اختاروا حرف 👇":`${TN[s.turn]} يختار حرف`}</div>${bd(m)}${R.timer()}`}
     if(s.phase==="ask")return`${teams}${qc()}${R.timer()}${t==null?"":`<button class="bz" data-c="buzz">اضغط!</button>`}${R.hostTools()}`;
     if(s.phase==="buzz"||s.phase==="steal"){const m=s.phase==="buzz"?c.by===me:t===c.bt;
-      return`${teams}<div class="ban" style="background:${COL[c.bt]}">${s.phase==="buzz"?(m?"جاوب بسرعة!":`🔔 ${nm(c.by)} ضرب الجرس`):m?"الفرصة لفريقك! أول واحد يرسل يحسب":`الفرصة الحين للفريق ${TN[c.bt]}`}</div>${qc()}${R.timer()}${tr}${m?`<form class="card"><input id="inA" data-keep="a${s.n}${s.phase}" maxlength="30" autocomplete="off" enterkeyhint="send" placeholder="يبدأ بحرف ${c.l}" aria-label="جوابك"><button class="go" type="submit">أرسل</button></form>`:`<p class="mute dots mid">ننتظر الجواب</p>`}`}
+      return`${teams}<div class="ban" style="background:${COL[c.bt]}">${s.phase==="buzz"?(m?"جاوب بسرعة!":`🔔 ${nm(c.by)} ضرب الجرس`):m?"الفرصة لفريقك! أول واحد يرسل يحسب":`الفرصة الحين للفريق ${TN[c.bt]}`}</div>${qc()}${R.timer()}${tr}${m?`<form class="card" data-auto><input id="inA" data-keep="a${s.n}${s.phase}" maxlength="30" autocomplete="off" enterkeyhint="send" placeholder="يبدأ بحرف ${c.l}" aria-label="جوابك"><button class="go" type="submit">أرسل</button></form>`:`<p class="mute dots mid">ننتظر الجواب</p>`}`}
     if(s.phase==="res"){const bad=c.tries.map((x,i)=>({...x,i})).filter(x=>x.t&&!x.ok);
       return`${teams}<div class="ban pop" style="background:${c.w==null?"#475569":COL[c.w]}">${c.w==null?"محد عرفها، الخانة باقية":`الخانة للفريق ${TN[c.w]}${c.wp?`، كفو ${nm(c.wp)}`:""}`}</div>${qc(true)}${tr}${host&&c.w==null?bad.map(x=>`<button class="wide" data-c="right" data-i="${x.i}">جواب ${nm(x.p)} «${e(x.t)}» صح، احسبوه</button>`).join(""):""}${bd(false)}${host?`<button class="wide" data-h="next">كمّل</button>`:""}`}
     if(s.phase==="rend")return`${teams}<div class="ban pop" style="background:${COL[s.last]};font-size:26px">الفريق ${TN[s.last]} كمّل دربه! 🎉</div>${bd(false)}${R.next("الجولة الجاية","يبدأ الجولة الجاية")}`;
