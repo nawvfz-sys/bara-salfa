@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#141118">
 <title>التلميحات</title>
 <meta name="description" content="لعبة تلميحات للجلسات: 5 تلميحات تطلع ورا بعض، واللي يجاوب بدري ياخذ نقاط أكثر. فردي أو فريقين.">
-<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="التلميحات · ألعاب الاستراحة">
 <meta property="og:description" content="لعبة تلميحات للجلسات: 5 تلميحات تطلع ورا بعض، واللي يجاوب بدري ياخذ نقاط أكثر. فردي أو فريقين.">
 <meta property="og:url" content="https://playestraha.com/talmih/">
-<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -37,30 +37,33 @@
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=2858b3c4"></script>
-<script src="../shared/fx.js?v=3d3a673e"></script>
+<script src="../shared/fx.js?v=aded90b5"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">التلميحات</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/party.js?v=a8e2a4c8"></script>
 <script src="../shared/live.js?v=773769a0"></script>
-<script src="../shared/chat.js?v=14ce5149"></script>
+<script src="../shared/chat.js?v=f1e77332"></script>
 <script src="../shared/room.js?v=7257031a"></script>
-<script src="../shared/rounds.js?v=ecf52b49"></script>
+<script src="../shared/rounds.js?v=b1268607"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
-<script src="data.js?v=55404579"></script>
+<script src="data.js?v=b115c2df"></script>
 <script>
 {
 const D=window.TL_DATA,CAT=Object.fromEntries(D.cats.map(c=>[c[0],c]));
 const shown=(H,ms)=>Math.max(1,Math.min(5,1+Math.floor(ms/(H.set.dur*1000))));
 const el=(s,R)=>s.dur*1000-R.left();
-const ok=(t,acc)=>acc.some(a=>Room.same(t,a)||Room.norm(t)===Room.norm(a));
+// الألقاب والكلمات الزايدة قبل الاسم وبعده ما تغلّط الجواب: «سيدنا يعقوب عليه السلام» = «يعقوب»
+const T0=/^(سيدنا|نبي الله|النبي|الصحابي|الخليفة|الكابتن|كابتن|اللاعب|لاعب|الشاعر|الشيخ|حلى|أكلة|اكلة|دولة|مدينة|حيوان|لعبة)\s+(?=\S)/,T1=/\s+(عليه السلام|عليها السلام|رضي الله عنه|رضي الله عنها|رحمه الله|صلى الله عليه وسلم)$/;
+const bare=t=>{t=String(t||"").replace(/\s+/g," ").trim();for(let o="";o!==t;){o=t;t=t.replace(T0,"").replace(T1,"")}return t};
+const ok1=(t,acc)=>acc.some(a=>Room.same(t,a)||Room.norm(t)===Room.norm(a)),ok=(t,acc)=>ok1(t,acc)||ok1(bare(t),acc)||ok1(bare(t),acc.map(bare));
 const Z=Stage({name:"التلميحات",tagl:"5 ظروف مختومة، وكل ظرف فيه تلميح. افهمها قبل الكل",players:"المحققين",ready:n=>`القضية تنتظرك يا ${n}`,cd:"env",bar:"glass",q:"قضية",fem:1,cup:"/cup",win:"أذكى محقق",wins:"أذكى المحققين",nName:"عدد القضايا",durName:"وقت كل تلميح",cats:1,
   cdNote:(s,R)=>Rounds.teams(s)&&s.cap?`<p>القائد يرسل عن فريقه: ${s.cap.filter(Boolean).map(p=>R.esc(R.nameOf(p))).join(" و")}</p>`:""});
 Z.bind(Rounds.start({ui:Z.ui,
-  id:"talmih",key:"tl",name:"التلميحات",tag:"تلميح ورا تلميح. جاوب بدري وخذ نقاط أكثر، بس لك محاولة وحدة!",data:D,noDiff:1,cap:1,
+  id:"talmih",key:"tl",name:"التلميحات",tag:"تلميح ورا تلميح. جاوب بدري وخذ نقاط أكثر، بس لك محاولة وحدة!",data:D,noDiff:1,cap:1,late:.3,
   n:[10,[5,8,10,15,20]],dur:[10,[7,10,15,20]],durName:"وقت كل تلميح",time:H=>H.set.dur*6,
   rules:Z.how([["open","كل ظرف فيه تلميح","الجواب مخفي، والظروف الخمسة تنفتح ورا بعض، من الصعب للسهل."],
     ["glass","لك محاولة وحدة","بعد أول ظرف الصح بـ5 نقاط، وبعد الخامس بنقطة. فاختر وقتك!"],

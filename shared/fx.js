@@ -79,7 +79,7 @@ const recAttr=(n,v)=>/^(data-|aria-label|title$|alt$|value$|placeholder$|content
 // موقعنا: المسار بس. غيره: اسم الموقع بس، لأن كود الغرفة يكون في رابط السيرفر والواتساب
 function recUrl(u){try{const x=new URL(u,location.href);return x.host===location.host?x.origin+x.pathname:x.origin}catch(e){return"*"}}
 const recOpts={maskAllInputs:true,maskTextSelector:"*",maskTextFn:recText,maskAttributeFn:recAttr,maskAllElementAttributes:false,
-  blockSelector:".ch-p,.qr-ov,.qr-img",recordHeaders:false,recordBody:false,captureCanvas:{recordCanvas:false},captureJsonLd:false,
+  blockSelector:".ch-p,.ch-pop,.qr-ov,.qr-img",recordHeaders:false,recordBody:false,captureCanvas:{recordCanvas:false},captureJsonLd:false,
   maskCapturedNetworkRequestFn:q=>{q.name=recUrl(q.name);return q}};
 function phLoad(){
   if(!PHKEY)return;
@@ -122,6 +122,7 @@ function tone(f,d,type,vol,when,to){
     o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
 }
 const S={
+  msg(){tone(988,.08,"sine",.08);tone(1480,.16,"sine",.08,.08)},
   tap(){tone(620,.06,"triangle",.035)},
   whoosh(){tone(260,.22,"sine",.05,0,780)},
   go(){tone(523,.12,"triangle",.06);tone(784,.18,"triangle",.06,.1)},

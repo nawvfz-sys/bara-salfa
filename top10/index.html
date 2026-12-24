@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#140c33">
 <title>توب 10</title>
 <meta name="description" content="لعبة توب 10 للجلسات: غرفة بكود واحد، وكل واحد يخمّن من جواله.">
-<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="توب 10 · ألعاب الاستراحة">
 <meta property="og:description" content="لعبة توب 10 للجلسات: غرفة بكود واحد، وكل واحد يخمّن من جواله.">
 <meta property="og:url" content="https://playestraha.com/top10/">
-<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -142,22 +142,21 @@ ol li{margin:4px 0}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.96);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=f73b5cf8">
-<script src="../shared/fx.js?v=3d3a673e"></script>
-<script src="../shared/pay.js?v=42b33d46"></script>
+<link rel="stylesheet" href="../shared/look.css?v=20baee37">
+<script src="../shared/fx.js?v=aded90b5"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/look.js?v=9d4a2149" data-g="top10"></script>
+<script src="../shared/look.js?v=2724df43" data-g="top10"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>توب 10</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/party.js?v=a8e2a4c8"></script>
 <script src="../shared/live.js?v=773769a0"></script>
-<script src="../shared/match.js?v=30d1be94"></script>
-<script src="../shared/duel.js?v=968cf791"></script>
-<script src="../shared/chat.js?v=14ce5149"></script>
+<script src="../shared/match.js?v=97e29522"></script>
+<script src="../shared/duel.js?v=374981b9"></script>
+<script src="../shared/chat.js?v=f1e77332"></script>
 <script>
 {
 // ===== القوائم =====
@@ -301,10 +300,18 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let p=Array.from
 const normCache=new Map();
 function normItems(li){if(!normCache.has(li))normCache.set(li,LISTS[li].items.map(it=>it.g?it.mem.map(m=>[...new Set(m.map(norm).filter(Boolean))]):[[...new Set(it.al.map(norm).filter(Boolean))]]));return normCache.get(li)}
 function findItem(text,li,found){
-  const r=findItem1(text,li,found);if(r&&r.d===0)return r;
+  const r=findItem1(text,li,found);if(r&&r.d===0)return!r.avail&&generic(text,li,found,r)||r;
   // «مصري/مصرى» تنقبل لـ«مصر»: نجرب بدون ي النسبة لو ما لقينا تطابق تام
   const t=String(text||"").trim().replace(/[يى]$/,"");if(t===String(text||"").trim()||norm(t).length<3)return r;
   const r2=findItem1(t,li,found);return r2&&r2.d===0&&(!r||r.d>0)?r2:r;
+}
+// كلمة عامة مثل «تمساح» انحسبت لـ«تمساح النيل»: لو باقي تمساح ثاني مخفي، تنحسب له
+function generic(text,li,found,r){
+  const items=LISTS[li].items,g=norm(text);if(items[r.i].g||norm(items[r.i].al[0])===g)return null;
+  // الكلمة العامة تنحسب مرة وحدة، وما تكفي لو الفرق بينهم رقم («بلايستيشن» وفيه 2 و4 و5)
+  if(Object.values(found||{}).some(f=>f.w===g))return null;
+  const i=items.findIndex((it,j)=>!it.g&&(found||{})[j]==null&&it.al.some(a=>{const w=a.trim().split(/\s+/);return w.length>1&&norm(w[0])===g&&!/^[\d٠-٩]+$/.test(w[1])}));
+  return i<0?null:{i,d:0,c:undefined,avail:true};
 }
 function findItem1(text,li,found){
   // نرجع أقرب إجابة متاحة، وإذا الأقرب انقالت قبل نرجعها عشان تنحسب تكرار
@@ -381,7 +388,9 @@ function afterState(){
   // الضيف كمان يتذكر القوائم اللي مرت عليه، عشان لو سوى غرفة بعدين ما تتكرر عليه
   const seen=!isHost&&st.round&&LISTS[st.li];if(seen&&!used.includes(seen.q)){used.push(seen.q);ls.set("t10_used",used)}
   // نتيجة تخميني
-  if(st.log)for(const e of st.log){if(e.n&&L.pend[e.n]){delete L.pend[e.n];L.mine={...e,r:st.round,at:Date.now()}}}
+  if(st.log)for(const e of st.log){if(e.n&&L.pend[e.n]){delete L.pend[e.n];L.mine={...e,r:st.round,at:Date.now()};
+    // السباق: الغلط يوقف صاحبه 3 ثواني، عشان ما يكتب أي شي بسرعة
+    if(!e.ok&&!e.dup&&st.set.mode==="race"){L.cool=Date.now()+3000;[1000,2000,3050].forEach(t=>setTimeout(()=>{if(view==="room"&&st&&st.phase==="play"&&$("gForm"))updPlay()},t))}}}
   if(st.phase!=="play")L.pend={};
   // إبراز الجديد
   const r=st.round;if(L.lastFound.r!==r)L.lastFound={r,keys:new Set(Object.keys(st.found||{})),first:true};
@@ -448,7 +457,7 @@ function hostAct(a){
     seenN.add(a.n);
     const res=findItem(g,H.li,H.found);
     if(res&&res.avail){
-      H.found[res.i]={p,k,c:res.c,ap:H.one?null:p};const pts=res.i+1;H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.one)addP(p,pts);
+      H.found[res.i]={p,k,c:res.c,ap:H.one?null:p,w:norm(g)};const pts=res.i+1;H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.one)addP(p,pts);
       H.log.push({p,k,g:gs,n:a.n,ok:1,i:res.i,c:res.c});
       if(Object.keys(H.found).length>=10)endRound();else if(turns)advance();
     }else if(res){
@@ -624,7 +633,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>تطلع لكم قائمة توب 10، مثل «أكثر 10 دول سكانًا»، وكل واحد يكتب تخمينه من جواله.</li>
 <li>الإجابة الصح تنكشف عند الكل، ونقاطها نفس رقمها: رقم 10 يعطيك <b>10 نقاط</b>، ورقم 1 يعطيك نقطة.</li>
 <li><b>بالدور:</b> كل فريق (أو لاعب) ياخذ تخمين واحد بدوره. الغلط أو خلصان الوقت يحسب عليه ✗، وثلاث ✗ يطلع من الجولة.</li>
-<li><b>سباق:</b> الكل يكتب بنفس الوقت، وأول واحد يجيب الإجابة ياخذ نقاطها.</li>
+<li><b>سباق:</b> الكل يكتب بنفس الوقت، وأول واحد يجيب الإجابة ياخذ نقاطها. الغلط يوقفك 3 ثواني.</li>
 <li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح.</li><li>ما عجبتكم القائمة؟ المضيف يضغط «🔄 غيّر القائمة لأنها مكررة» وتطلع قائمة ثانية على طول، وما تنحسب جولة ولا تنحسب نقاطها، والقائمة اللي تخطيتوها ما ترجع لكم بنفس اللعبة.</li><li><b>المضيف حكم:</b> لو اختاره المضيف، ما يلعب مع أي فريق، وتطلع عنده القائمة كاملة. اللعيبة يقولون إجاباتهم بصوت عالي (أو يكتبونها)، والمضيف يضغط الإجابة الصح عشان تنكشف عند الكل وتنحسب للفريق.</li><li>قبل ما تبدون، المضيف يختار مين بيلعب (شباب أو بنات، والبنات بدون قوائم الكورة) وكم جولة.</li></ol>`}
 
 function vHome(){const last=ls.get("t10_last",null),hs=ls.get("t10_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
@@ -673,17 +682,19 @@ function playersCard(){const s=st;const row=x=>`<li><span class="av" style="back
 
 function scoreCard(title){const s=st;const keys=new Set(Object.keys(s.scores));if(s.set.teams)TEAMS.slice(0,s.set.teams).forEach((_,i)=>keys.add("t"+i));else playing(s).forEach(x=>keys.add(x.pid));
  const rows=[...keys].filter(k=>s.set.teams?(k[0]==="t"&&k.length<=2&&+k[1]<s.set.teams):!(k[0]==="t"&&k.length<=2)).map(k=>[k,s.scores[k]||0]).sort((a,b)=>b[1]-a[1]);if(!rows.length)return"";
- const mk=myKey();return`<div class="card"><h2>${title||"النقاط"}</h2><ul class="list">${rows.map(([k,v],i)=>`<li><span class="av" style="background:${keyColor(k)};color:#fff">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(keyName(k))}${k===mk?'<span class="you">'+(s.set.teams?"فريقك":"أنت")+'</span>':""}</span>${s.delta&&s.delta[k]?`<span class="plus">+${s.delta[k]}</span>`:""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`}
+ const mk=myKey();return`<div class="card"><h2>${title||"النقاط"}</h2><ul class="list">${rows.map(([k,v],i)=>`<li><span class="av" style="background:${keyColor(k)};color:#fff">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(keyName(k))}${k===mk?'<span class="you">'+(s.set.teams?"فريقك":"أنت")+'</span>':""}</span>${s.delta&&s.delta[k]?`<span class="plus">+${s.delta[k]}</span>`:""}${s.phase==="play"&&s.set.mode==="turns"&&k!==s.order[s.cur]?strikesHtml(k):""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`}
 
 function playerBoard(title){const s=st,ps=s.ps||{};const rows=playing(s).map(x=>[x.pid,ps[x.pid]||0]);for(const p in ps)if(!rows.some(r=>r[0]===p))rows.push([p,ps[p]]);rows.sort((a,b)=>b[1]-a[1]);if(!rows.length||!s.round)return"";
  const medal=["🥇","🥈","🥉"];return`<div class="card"><h2>${title}</h2><ul class="list">${rows.map(([p,v])=>{const rank=rows.findIndex(r=>r[1]===v);return`<li><span class="av" style="background:${s.set.teams?TEAMS[s.players.find(x=>x.pid===p)?.team]?.c||"#777":keyColor(p)};color:#fff">${rank<3&&v>0?medal[rank]:rank+1}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span>${s.pd&&s.pd[p]?`<span class="plus">+${s.pd[p]}</span>`:""}<span class="pts">${v}</span></li>`}).join("")}</ul></div>`}
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">${st&&st.one?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
+// وش ناقصهم قبل يبدون؟
+function needMsg(s){const l=playing(s);if(l.length<2)return s.set.judge?"تحتاجون لاعبين اثنين على الأقل غير الحكم":"تحتاجون لاعبين اثنين على الأقل";return s.set.teams&&new Set(l.map(x=>x.team)).size<2?"وزّعوا اللاعبين على فريقين على الأقل":""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-recvAt))})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;if(s.one)return`${header()}
 <div class="card"><h2>📺 شاشة وحدة</h2><p>اعرض شاشة جوالك على التلفزيون. القائمة تطلع مخفية للكل، والفرق تتناوب: الفريق اللي عليه الدور يقول تخمينه، وأنت تكتبه. الصح ينكشف على الشاشة، والغلط يحسب ✗.</p></div>
 <button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}${s.round?scoreCard():""}${hostEnd()}`;return`${header()}${mmNote()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 ${teamPicker()}${playersCard()}${s.round?scoreCard():""}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
@@ -710,7 +721,8 @@ function updPlay(){
   $("pTurn").innerHTML=t;$("pTurn").dataset.total=total;
   // الإدخال
   const ok=canGuess(),inp=$("gIn"),btn=$("gBtn");$("gForm").style.display=isJ(s,me.pid)&&!s.one?"none":"";
-  if(inp.disabled===ok){inp.disabled=!ok;btn.disabled=!ok}
+  if(inp.disabled===ok)inp.disabled=!ok;
+  const cool=turns?0:Math.max(0,Math.ceil(((L.cool||0)-Date.now())/1000));btn.disabled=!ok||cool>0;btn.textContent=cool?"انتظر "+cool:"خمّن";
   inp.placeholder=s.one?EN(`اكتب اللي قاله ${keyName(s.order[s.cur])}`):ok?"اكتب تخمينك":(mk&&(s.strikes[mk]||0)>=STRIKES?"طلعت من هالجولة، تابع معهم":turns?"انتظر دورك":"…");
   // رسالة آخر تخمين
   let m="";const last=[...s.log].reverse().find(e=>!e.to||turns);const mine=L.mine&&L.mine.r===s.round&&Date.now()-L.mine.at<6000?L.mine:null;const lj=[...s.log].reverse()[0];
@@ -719,7 +731,7 @@ function updPlay(){
     if(e.jd&&!e.ok)m=`<div class="msg no pop">الحكم: غلط على ${who} ✗</div>`;
     else if(e.to)m=`<div class="msg no pop">خلص وقت ${who} ✗</div>`;
     else if(e.ok)m=`<div class="msg ok pop">${who}: «${esc(disp(s.li,e.i,e))}» صح! رقم ${e.i+1} (+${e.i+1})</div>`;
-    else if(e.dup)m=`<div class="msg dup pop">${who}: «${esc(e.g)}» ${e.full?"صح، بس خاناتها انملت بغيرها. جرب غيرها":"انقالت قبل، جرب غيرها"}</div>`;
+    else if(e.dup)m=`<div class="msg dup pop">${who}: «${esc(e.g)}» ${e.full?"صح، بس خاناتها انملت بغيرها. جرب غيرها":"انقالت قبل، حدد أكثر أو جرب غيرها"}</div>`;
     else m=`<div class="msg no pop">${who}: «${esc(e.g)}» مو في القائمة ✗</div>`;
   }else if(Object.keys(L.pend).length)m=`<div class="msg info dots">نرسل تخمينك</div>`;
   else if(s.swapR&&s.swapR===s.round)m=`<div class="msg info pop">🔄 المضيف غيّر القائمة لأنها مكررة، ما تنحسب جولة</div>`;
@@ -730,7 +742,7 @@ function updPlay(){
   $("pHost").innerHTML=isHost&&!s.mm?hostPlayTools():"";
   const wrong=s.log.map((e,j)=>({...e,j})).filter(e=>!e.ok&&!e.dup&&!e.to).slice(-8).reverse();
   $("pLog").innerHTML=wrong.length?`<div class="card"><h2 style="font-size:22px">تخمينات غلط</h2><ul class="log">${wrong.map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(st.one?keyName(e.k):nameOf(e.p))}</b><span>«${esc(e.g)}»</span>${canFix()?`<button class="x" data-fix="${e.j}">احسبها صح</button>`:""}</li>`).join("")}</ul></div>`:"";
-  $("pScore").innerHTML=scoreCard()+(s.set.mode==="turns"?`<div class="card"><h2 style="font-size:22px">الأخطاء</h2><ul class="list">${s.order.map(k=>`<li><i class="dot" style="background:${keyColor(k)}"></i><span class="nm">${esc(keyName(k))}</span>${strikesHtml(k)}</li>`).join("")}</ul></div>`:"")+hostEnd();
+  $("pScore").innerHTML=scoreCard()+hostEnd();
   tick();
 }
 function boardHtml(){const s=st,done=s.phase!=="play";return Array.from({length:10},(_,i)=>{const f=s.found[i];
@@ -802,7 +814,7 @@ function enterAsPlayer(c){window.FX&&FX.track&&FX.track("توب ١٠ · لاعب
 app.addEventListener("submit",e=>{e.preventDefault();
   if(e.target.id==="fCreate"){const n=$("inName").value.trim().slice(0,18);if(!n)return;me.name=n;ls.set("t10_me",me);newHost(n);enterAsHost()}
   if(e.target.id==="fJoin"){const c=$("inCode").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,""),n=$("inName").value.trim().slice(0,18);if(c.length!==5){L.err="الكود 5 أرقام";return render()}if(!n)return;me.name=n;ls.set("t10_me",me);enterAsPlayer(c)}
-  if(e.target.id==="gForm"){const inp=$("gIn"),g=inp.value.trim().slice(0,40);if(!g||!canGuess())return;inp.value="";
+  if(e.target.id==="gForm"){const inp=$("gIn"),g=inp.value.trim().slice(0,40);if(!g||!canGuess()||st.set.mode==="race"&&Date.now()<(L.cool||0))return;inp.value="";
     const n=uid();L.pend[n]={g,r:st.round,t:Date.now(),tries:1};L.mine=null;send({k:"guess",r:st.round,g,n});if(!isHost)updPlay();
     if(st.set.mode==="race")inp.focus()}
 });
@@ -867,5 +879,6 @@ window.__t10={LISTS,norm,findItem};
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.one,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
+<script src="../shared/pay.js?v=42b33d46"></script>
 </body>
 </html>

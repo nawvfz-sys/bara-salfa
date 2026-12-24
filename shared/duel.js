@@ -9,7 +9,7 @@
      act   (من الخصم) hello | leave | again | claim (القائد انقطع والخصم أخذ الفوز)
      hb    نبضة كل 4 ثواني من الاثنين، عشان نعرف لو أحد انقطع
      full  الغرفة اكتملت
-     chat  الشات */
+     chat  الشات، نفسه في صفحة التحدي وصفحة اللعبة */
 (function(){
   // رابط التجربة له غرف لحاله، عشان ما يلقى لاعبين من الموقع الأساسي بنسخة ثانية
   const NS=/\.workers\.dev$/.test(location.hostname)?"duel/test4/":"duel/v2/";
@@ -116,7 +116,7 @@
 
   function onMsg(sub,m){
     if(sub==="hb"){if(m&&m.p===me.pid)echoAt=Date.now();if(m&&opp()&&m.p===opp().pid){oppAt=Date.now();if(isHost&&H&&H.phase==="final")pubState()}return}
-    if(sub==="chat")return m&&window.Chat&&HUB&&Chat.recv(m);
+    if(sub==="chat")return m&&window.Chat&&Chat.recv(m);
     if(sub==="full")return!isHost&&m&&m.p===me.pid&&!inIt()?miss():undefined;
     if(sub==="act"){if(isHost&&m&&typeof m.pid==="string")hostAct(m);return}
     if(sub!=="state"||isHost)return;

@@ -70,5 +70,5 @@ button{border:0;border-radius:14px;box-shadow:0 5px 0 #0004}button:active{transf
 .jack{padding-bottom:38px}.crown{line-height:1.7;font-family:Tajawal,sans-serif}
 
 /* الشكل الموحد داخل الثيم */
-.hero .lk-art{width:min(66vw,270px);margin:0 auto -30px;position:relative;z-index:2}
+.hero .lk-art{width:min(66vw,270px);margin:0 auto 6px;position:relative;z-index:2}
 .reels .nm .lk-f{width:30px;height:30px;border-width:2px;margin:0 auto 2px}.lk-win .coins{z-index:-1}

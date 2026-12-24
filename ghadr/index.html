@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#1b1838">
 <title>ليلة الغدر</title>
 <meta name="description" content="ليلة الغدر: لعبة جماعية بينكم خونة. كل صبح دليل، وكل ليلة غدر. غرفة بكود أو جوال واحد للكل.">
-<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="ليلة الغدر · ألعاب الاستراحة">
 <meta property="og:description" content="ليلة الغدر: لعبة جماعية بينكم خونة. كل صبح دليل، وكل ليلة غدر. غرفة بكود أو جوال واحد للكل.">
 <meta property="og:url" content="https://playestraha.com/ghadr/">
-<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -102,18 +102,18 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=f73b5cf8">
+<link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=1e8de262">
-<script src="../shared/fx.js?v=3d3a673e"></script>
+<script src="../shared/fx.js?v=aded90b5"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/look.js?v=9d4a2149" data-g="ghadr"></script>
+<script src="../shared/look.js?v=2724df43" data-g="ghadr"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>ليلة الغدر</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/party.js?v=a8e2a4c8"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script>
 {
@@ -281,15 +281,17 @@ function endGame(w){
 function startNight(){H.night++;H.phase="night";H.done={};H._s.picks={};H._s.tent={};H._s.tentR={};H.news=null;H.verdict=null;H.rev=null;H.talkEnd=0}
 function makeClue(){
   const R=H._s.roles,A=shuffle(aliveIn()),isM=p=>team(R[p])==="m",T=A.filter(isM),G=A.filter(p=>!isM(p));
-  const opts=[];
-  if(T.length&&A.length>=5)opts.push("three");
-  if(A.length>=4)opts.push("pair");
+  // خاين واحد باقي: «مو من نفس الفريق» تحصره في اثنين، فما نقولها. ودايم يبقى 3 مشتبه فيهم على الأقل
+  const opts=[],one=T.length===1;
+  if(T.length&&A.length>=4)opts.push("three");
+  if(A.length>=5)opts.push("pair");
   if(A.length>=6)opts.push("count");
   if(!opts.length)return null;
   const k=opts[rnd(opts.length)];
   if(k==="three"){const t=T[rnd(T.length)],rest=shuffle(A.filter(p=>p!==t)).slice(0,2);return{k,ps:shuffle([t,...rest])}}
-  if(k==="pair"){const ps=A.slice(0,2);return{k,ps,v:isM(ps[0])===isM(ps[1])?1:0}}
-  const ps=A.slice(0,4);return{k,ps,v:ps.filter(isM).length};
+  if(k==="pair"){if(one)return{k,ps:G.slice(0,2),v:1};const ps=A.slice(0,2);return{k,ps,v:isM(ps[0])===isM(ps[1])?1:0}}
+  const ps=A.slice(0,4);if(one&&A.length<7&&!ps.some(isM))ps[rnd(4)]=T[0];
+  return{k,ps,v:ps.filter(isM).length};
 }
 function toMorning(){
   const w=checkWin();if(w){endGame(w);H.phase="morning";return}
@@ -320,7 +322,7 @@ function resolveNight(){
     else dead.push({pid:tgt,how:"kill"});
   }
   dead.forEach(d=>{H.alive[d.pid]=0;if(H.cfg.reveal)d.role=R[d.pid]});
-  H.news={night:H.night,dead,quiet:saved||recruited?1:0,saved,mixed:!!H.cfg.recruit};
+  H.news={night:H.night,dead,quiet:saved||recruited?1:0,saved,mixed:!!H.cfg.recruit&&H.night>=2};
   const av=dead.find(d=>R[d.pid]==="avenger");
   if(av&&aliveIn().length>0){startRevenge(av.pid,"morning");return}
   toMorning();
@@ -557,7 +559,7 @@ function nightTask(P){
   }else if(r==="seer"){
     html+=`<h2>مين تحقق معه الليلة؟</h2>${pickGrid("check",others,sel.check)}`;ready=!!sel.check;
   }else{
-    html+=`<h2>مين أكثر واحد تشك فيه؟</h2><p class="mute">هذا ما يأثر على شي، بس عشان الكل يضغط بجواله ومحد يلاحظ مين عنده دور.</p>${pickGrid("sus",others,sel.sus)}`;ready=!!sel.sus;
+    html+=`<h2>مين أكثر واحد تشك فيه؟</h2><p class="mute">هذا ما يأثر على شي، بس عشان الكل يضغط ومحد يلاحظ مين عنده دور.</p>${pickGrid("sus",others,sel.sus)}`;ready=!!sel.sus;
   }
   return html+`<button class="go" id="bNight" ${ready?"":"disabled"}>${doing(sel)}</button>`;
 }

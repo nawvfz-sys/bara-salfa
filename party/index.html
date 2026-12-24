@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#12082a">
 <title>الجَمعة</title>
 <meta name="description" content="كود واحد للسهرة كلها: الشلة تدخل مرة وحدة، والمضيف يختار اللعبة والكل ينتقل لها مع بعض.">
-<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="الجَمعة · ألعاب الاستراحة">
 <meta property="og:description" content="كود واحد للسهرة كلها: الشلة تدخل مرة وحدة، والمضيف يختار اللعبة والكل ينتقل لها مع بعض.">
 <meta property="og:url" content="https://playestraha.com/party/">
-<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -227,20 +227,45 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
 </style>
 <link rel="stylesheet" href="../shared/cards.css?v=b752df63">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=3d3a673e"></script>
+<script src="../shared/fx.js?v=aded90b5"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>الجَمعة</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.PARTY_LOBBY=1</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/party.js?v=a8e2a4c8"></script>
 <script>
 {
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cntG=n=>n===1?"لعبة وحدة محسوبة":n===2?"لعبتين محسوبتين":AR(n)+(n>2&&n<11?" ألعاب":" لعبة")+" محسوبة";
 let view="home",err="",joinCode="",joinT=null,toastT;
+// ممكن الكود يكون كود غرفة لعبة عادية مو جَمعة. ندوّره في كل الألعاب، ولو لقيناه نفتحها على طول.
+// السيرفرات العامة عندها نسخة من كل غرفة، واتصال واحد فيها يكفي لكل الألعاب
+const GNS={bara:"barasalfa/v2/",ghadr:"ghadr/v1/",jaras:"jaras/v1/",mafia:"mafiasa/v1/",qool:"qoolbas/v1/",saar:"saar/v1/",sitmiya:"sitmiya/v1/",tabiqhum:"mawja/v1/",talmiha:"shifra/v1/",top10:"top10sa/v1/",wala:"walakalma/v1/"};
+["daqqiq","darb","jawib","kilma","laffiq","mazad","qaddir","sabbaq","talmih"].forEach(g=>GNS[g]=g+(/\.workers\.dev$/.test(location.hostname)?"/v9/":"/v1/"));
+let gameF=null;
+function findGame(c){
+  if(gameF){if(gameF.c===c)return;gameF.end()}
+  const Q=new URLSearchParams(location.search),b=Q.get("broker"),cl=[],hit={};let t=null;
+  const f=gameF={c,end(){clearTimeout(t);clearTimeout(f.z);cl.forEach(x=>{try{x.end(true)}catch(e){}});if(gameF===f)gameF=null}};
+  f.z=setTimeout(f.end,9000);
+  for(const url of b?[b]:["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"]){
+    let m;try{m=mqtt.connect(url,{clientId:"pf_"+Math.random().toString(36).slice(2,10),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30})}catch(e){continue}
+    cl.push(m);m.on("error",()=>{});
+    m.on("connect",()=>m.subscribe(Object.values(GNS).map(n=>n+c+"/state"),{qos:1}));
+    m.on("message",(tp,p)=>{let s;try{s=JSON.parse(p.toString()||"null")}catch(e){return}
+      const g=Object.keys(GNS).find(k=>GNS[k]+c+"/state"===String(tp));
+      if(!g||!s||!s.phase||s.phase==="ended"||s.mm||s.now&&Date.now()-s.now>6*36e5)return;
+      if(!(g in hit)||(s.now||0)>hit[g])hit[g]=s.now||0;
+      // ننتظر شوي: لو فيه جَمعة بنفس الكود فهي الأولى
+      clearTimeout(t);t=setTimeout(()=>{if(Party.state||!(view==="join"||view==="room"&&Party.code===c))return f.end();
+        const to=Object.keys(hit).sort((x,y)=>hit[y]-hit[x])[0];f.end();clearTimeout(joinT);if(view==="room")Party.leave();
+        location.replace("../"+to+"/"+location.search+"#"+c)},1200)});
+  }
+}
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=t;clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
 const AR=n=>String(n);
 const AVC=["#ff5a8a","#9b5cff","#2fb8d8","#f5a524","#34c27a","#ff7a45","#5b7cff","#d65cff"];
@@ -309,12 +334,12 @@ function vs(s,{edit=false,members=true}={}){const L=s.league,lead=L.locked?(L.t[
 const NOPTS=`<p class="warn" style="margin-bottom:0">🎩 <b>ليش ما تطلع المافيا وليلة الغدر؟</b> لأن ما فيها نقاط لكل لاعب: الفوز فيها لجهة كاملة، والأدوار سرية وعشوائية فما تمشي مع فرقكم. تقدرون تلعبونها في جَمعة بدون نتيجة تراكمية.</p>`;
 const RULES=`<details class="rules"><summary>كيف تنحسب النقاط؟</summary>
 <p>النقاط حسب ترتيبكم في كل لعبة، مو حسب نقاط اللعبة نفسها، عشان ما تغطي لعبة على الثانية.</p>
-<div class="pt"><b>+5</b><span>الأول في الألعاب الفردية (+3 الثاني، +2 الثالث، و+1 لكل من سجّل)</span><b>+3</b><span>الفريق الفايز في ألعاب الفرق، و+1 لكل فريق لو تعادلوا</span><b>+1</b><span>أحسن لاعب في الجرس وخلية الحروف وتوب 10 بفرق، تنضاف للوحة الأفراد</span></div>
-<p>لو لعبتوها بفرق تروح النقاط للفريق، ولو كل واحد لحاله تروح لصاحبها. النتيجة تنحسب لما المضيف يرجعكم للجَمعة.</p>${NOPTS}</details>`;
+<div class="pt"><b>+5</b><span>الأول في الألعاب الفردية (+3 الثاني، +2 الثالث، و+1 لكل من سجّل)</span><b>+3</b><span>الفريق الفايز في ألعاب الفرق، و+1 لكل فريق لو تعادلوا</span><b>+1</b><span>أحسن لاعب في ألعاب الفرق اللي تعدّ نقاط كل لاعب، تنضاف للوحة الأفراد</span></div>
+<p>لو لعبتوها بفرق تروح النقاط للفريق، ولو كل واحد لحاله تروح لصاحبها. النتيجة تنحسب لما المضيف يرجعكم للجَمعة. ولو رجعتوا قبل ما تخلص اللعبة، يختار المضيف: تنحسب بنص النقاط أو ما تنحسب. والتعادل في لعبة ما خلصت ما ينحسب.</p>${NOPTS}</details>`;
 function lastGame(s){const L=s.league,e=L.log[L.log.length-1];if(!e)return"";
   const ts=[0,1].filter(t=>e.t[t]).map(t=>`<span>${esc(L.tn[t])} +${AR(e.t[t])}</span>`);
   const ps=Object.entries(e.p).sort((a,b)=>b[1]-a[1]).map(([pid,v])=>`<span>${esc(nameOf(s,pid))} +${AR(v)}</span>`);
-  return`<div class="lastg">آخر لعبة، ${esc(gName(e.g))}: ${[...ts,...ps].join("")||"ما أحد سجّل"}</div>`}
+  return`<div class="lastg">آخر لعبة، ${esc(gName(e.g))}${e.h?" (نص النقاط)":""}: ${[...ts,...ps].join("")||"ما أحد سجّل"}</div>`}
 let mvOpen=false;
 document.addEventListener("toggle",e=>{if(e.target.id==="dMv")mvOpen=e.target.open},true);
 function leagueCard(s,host){
@@ -328,19 +353,21 @@ ${vs(s,{edit:true})}
 ${NOPTS.replace('style="margin-bottom:0"','')}<p class="warn">⚠️ بعد التثبيت اللاعبين ما يغيّرون فرقهم. اللي يدخل بعدين ينحط في الفريق الأصغر، وتقدر تنقل أحد لو نقص فريق.</p>
 ${err?`<p class="err">${esc(err)}</p>`:""}<button class="go gold" id="bLgLock">ثبّت الفرق</button>${RULES}</div>`;
   }
-  return`<div class="card pop"><div class="top"><h2>🏆 النتيجة</h2><span class="mute">${AR(L.log.length)} ${L.log.length===1?"لعبة محسوبة":"ألعاب محسوبة"}</span></div>${vs(s)}${host?`<details class="rules" id="dMv"${mvOpen?" open":""}><summary>🔁 انقل لاعب (لو نقص فريق)</summary><p>اضغط على الاسم ينتقل للفريق الثاني. النقاط اللي انحسبت ما تتغير.</p><div class="chipz">${s.players.map(x=>`<button data-mv="${esc(x.pid)}" data-to="${1-L.teams[x.pid]}" aria-label="انقل ${esc(x.name)} للفريق الثاني"><span class="dot" style="background:${tcol(s,x.pid)}"></span> ${esc(x.name)}</button>`).join("")}</div></details>`:""}
+  return`<div class="card pop"><div class="top"><h2>🏆 النتيجة</h2><span class="mute">${cntG(L.log.length)}</span></div>${vs(s)}${host?`<details class="rules" id="dMv"${mvOpen?" open":""}><summary>🔁 انقل لاعب (لو نقص فريق)</summary><p>اضغط على الاسم ينتقل للفريق الثاني. النقاط اللي انحسبت ما تتغير.</p><div class="chipz">${s.players.map(x=>`<button data-mv="${esc(x.pid)}" data-to="${1-L.teams[x.pid]}" aria-label="انقل ${esc(x.name)} للفريق الثاني"><span class="dot" style="background:${tcol(s,x.pid)}"></span> ${esc(x.name)}</button>`).join("")}</div></details>`:""}
 <h3>الأفراد</h3>${board(s)}${lastGame(s)}${RULES}${host?`<button class="go gold" id="bFinal" style="margin-top:14px">🏁 اعرض النتيجة النهائية</button>`:""}</div>`;
 }
 function finalView(s,host){
   const L=s.league,w=L.t[0]===L.t[1]?-1:L.t[0]>L.t[1]?0:1,rk=ranked(s).filter(r=>r[1]>0);
-  const best=rk.length?rk[0][1]:0,stars=rk.filter(r=>r[1]===best).map(r=>esc(nameOf(s,r[0])));
+  const best=rk.length?rk[0][1]:0,stars=rk.filter(r=>r[1]===best).map(r=>esc(nameOf(s,r[0]))),
+    // كل الألعاب انلعبت فردي: الفريقين 0، فالفوز للي جمع نقاط أكثر
+    solo=!L.t[0]&&!L.t[1]&&stars.length>0;
   const pod=(i,cls)=>{const r=rk[i];if(!r)return`<div class="pod ${cls}"></div>`;const nm=nameOf(s,r[0]);
     return`<div class="pod ${cls}"><div class="av" style="--c:${tcol(s,r[0])}">${esc(nm.slice(0,1))}</div><div class="nmx">${esc(nm)}</div><div class="blk">${AR(r[1])}<small>نقطة</small></div></div>`};
-  return`<div class="fin pop">${TROPHY}<p class="mute" style="margin:4px 0 0">النتيجة النهائية</p><h1>${w<0?"تعادل الفريقين!":"فاز "+esc(L.tn[w])}</h1></div>
-<div class="card">${vs(s)}</div>
+  return`<div class="fin pop">${TROPHY}<p class="mute" style="margin:4px 0 0">النتيجة النهائية</p><h1>${solo?stars.length>1?"تعادلوا "+stars.join(" و"):"فاز "+stars[0]:w<0?"تعادل الفريقين!":"فاز "+esc(L.tn[w])}</h1></div>
+${solo?"":`<div class="card">${vs(s)}</div>`}
 ${rk.length?`<div class="card"><h2 style="text-align:center">${stars.length>1?"نجوم السهرة":"نجم السهرة"} 🌟</h2><p style="text-align:center;font-weight:800;font-size:19px;margin:0">${stars.join(" و")}</p>
 <div class="podium">${pod(1,"r2")}${pod(0,"r1")}${pod(2,"r3")}</div></div>`:""}
-<div class="card"><h2>كل الشلة</h2>${board(s)}<p class="mute" style="margin:10px 0 0">لعبتوا ${AR(L.log.length)} ${L.log.length===1?"لعبة محسوبة":"ألعاب محسوبة"}</p></div>
+<div class="card"><h2>كل الشلة</h2>${board(s)}<p class="mute" style="margin:10px 0 0">لعبتوا ${cntG(L.log.length)}</p></div>
 ${host?`<button class="go" id="bFinalBack">كمّلوا اللعب</button><button class="wide" id="bLeave">قفل الجَمعة</button>`:`<p class="mute" style="text-align:center">المضيف يقرر تكملون ولا تخلصون</p><div style="text-align:center"><button class="link" id="bLeave">اطلع</button></div>`}`;
 }
 // مربعات الألعاب نفسها اللي في الصفحة الرئيسية: نجيبها من هناك عشان يكون الشكل واحد
@@ -390,8 +417,8 @@ ${s.played&&s.played.length?`<div class="played">${s.played.map(id=>`<span>${esc
 
 Party.on(()=>{if(view==="room"){clearTimeout(joinT);err="";const a=document.activeElement;if(a&&a.dataset&&a.dataset.tn!=null)return;render()}});
 
-function enterRoom(){view="room";err="";render();clearTimeout(joinT);
-  joinT=setTimeout(()=>{if(view==="room"&&!Party.state){err="ما لقينا جَمعة بهالكود. تأكد منه أو اطلب من المضيف يرسله مرة ثانية.";render()}},10000);
+function enterRoom(){view="room";err="";render();clearTimeout(joinT);if(!Party.isHost&&!Party.state)findGame(Party.code);
+  joinT=setTimeout(()=>{if(view==="room"&&!Party.state){err="ما لقينا جَمعة ولا غرفة لعبة بهالكود. تأكد منه أو اطلب من المضيف يرسله مرة ثانية.";render()}},10000);
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
   if(location.hash.replace(/\D/g,"")!==Party.code)history.replaceState(null,"",location.pathname+location.search+"#"+Party.code);
 }
@@ -446,7 +473,7 @@ if(typeof mqtt!=="undefined"&&window.Party){
   if(h.length===5){
     const hs=(()=>{try{return JSON.parse(localStorage.getItem("pt_host")||"null")}catch(e){return null}})();
     if(hs&&hs.code===h&&hs.host===Party.me.pid||Party.me.name){Party.resume(h);enterRoom()}
-    else{joinCode=h;go("join")}
+    else{joinCode=h;go("join");findGame(h)}
   }else if(Party.resume())enterRoom();
   else if(location.hash==="#new")go("create"); // زر «سوّ جَمعة» في الصفحة الرئيسية
   else render();
