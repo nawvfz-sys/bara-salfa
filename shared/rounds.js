@@ -47,7 +47,7 @@ const UI={num,fmt,bst,art,teams,tOf,mem,small,deal,tag,plus,cnt,TN,
   teamAct(H,a){if(a.k!=="team"||H.phase!=="lobby")return false;const x=H.players.find(y=>y.pid===(a.pid===H.host?a.p:a.pid));if(!x)return false;x.team=a.t?1:0;return true},
   teamClick(d,R){if(d.c==="shuf"&&R.isHost){deal(R.H,R);R.commit();return true}
     if(d.c==="mv"){const t=tOf(R.st,d.team);R.send({k:"team",p:d.team,t:t?0:1});return true}},
-  board(s,R){const ps=s.ps||{};return`<div class="card"><h2>نقاط اللاعبين</h2><ul class="list">${s.players.map(x=>[x,ps[x.pid]||0]).sort((a,b)=>b[1]-a[1]).map(([x,v],i)=>`<li><span class="av">${i+1}</span><span class="nm">${R.esc(x.name)}${x.pid===R.me.pid?'<span class="you">أنت</span>':""}</span>${x.team===0||x.team===1?tag(x.team):""}<span class="pts">${fmt(v)}</span></li>`).join("")}</ul></div>`},
+  board(s,R){const ps=s.ps||{};return`<div class="card"><h2>نقاط اللاعبين</h2><ul class="list">${s.players.filter(x=>x.pid!==s.pr).map(x=>[x,ps[x.pid]||0]).sort((a,b)=>b[1]-a[1]).map(([x,v],i)=>`<li><span class="av">${i+1}</span><span class="nm">${R.esc(x.name)}${x.pid===R.me.pid?'<span class="you">أنت</span>':""}</span>${x.team===0||x.team===1?tag(x.team):""}<span class="pts">${fmt(v)}</span></li>`).join("")}</ul></div>`},
   // نهاية اللعبة: منصة للأفراد، أو الفريق الفايز
   finale(s,R,G,img){
     const e=R.esc;
