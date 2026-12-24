@@ -150,7 +150,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=f57554d1"></script>
+<script src="../shared/party.js?v=a8e2a4c8"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/match.js?v=30d1be94"></script>
 <script src="../shared/duel.js?v=968cf791"></script>
@@ -1938,7 +1938,7 @@ function spare(cat,l){
 function startGame(){
   fixTeams();
   const ts=H.tv?Array.from({length:H.set.teams},(_,i)=>i):[...new Set(H.players.filter(x=>x.team>=0).map(x=>x.team))].sort();
-  if(ts.length<2)return toast("تحتاجون فريقين فيهم لاعبين على الأقل");
+  if(ts.length<2)return toast("تحتاجون فريقين، وكل فريق فيه لاعب واحد على الأقل");
   window.FX&&FX.track(GAME+" · بدأ اللعب",H.code+"-"+(H.game+1));
   const left=id=>VAL.reduce((n,_,l)=>n+CAT[id].q[lvOf(l)].filter(q=>!used.includes(q)).length,0);
   const ids=H.set.pick.filter(id=>CAT[id]).slice(0,H.set.cats);
@@ -2156,9 +2156,11 @@ ${isHost?`<button class="wide" id="bShuf">وزّع الفرق عشوائي</butt
 
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">${st&&st.tv?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
+// وش ناقصهم قبل يبدون؟
+function needMsg(s){return new Set(s.players.filter(x=>x.team>=0).map(x=>x.team)).size<2?"تحتاجون فريقين، وكل فريق فيه لاعب واحد على الأقل":""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st;return`${header()}
 ${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p style="margin-bottom:0">اعرض الشاشة على التلفزيون، وقسّموا نفسكم فرق، واختاروا الفئات.</p></div><button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-<button class="go" id="bStart">ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 ${teamPicker()}${playersCard()}${isHost&&!s.tv?settingsCard():""}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
@@ -2212,7 +2214,9 @@ ${lastMsg()}${s.last?repHtml(s.last.q,s.last.l):""}
 ${s.mm?"":isHost?`<button class="go" id="bStart">لوحة جديدة بنفس الإعدادات</button><button class="wide" id="bLobby">غيّر الفئات والإعدادات</button>${undo?`<button class="wide" id="bUndo">↩ غلطت بالحكم، رجّعني</button>`:""}`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ لوحة جديدة</p>`}
 ${boardHtml(false)}${hostEnd()}`}
 
-function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت اللعبة</div><p class="mute">شكرا على اللعب</p></div><button class="go" data-go="home">الرئيسية</button>`}
+function endScore(){const s=st;if(!s||s.mm||!(s.order||[]).length||!s.game)return"";const rows=s.order.map(t=>[t,(s.scores||{})[t]||0]).sort((a,b)=>b[1]-a[1]),w=rows.filter(r=>r[1]===rows[0][1]);
+ return`<div class="card"><h2>${w.length>1?"تعادل!":"فاز "+esc(tName(w[0][0]))+" 🏆"}</h2><ul class="list">${rows.map(([t,v])=>`<li><span class="av" style="background:${tCol(t)}">${AR(rows.findIndex(r=>r[1]===v)+1)}</span><span class="nm">${esc(tName(t))}</span><span class="pts" dir="ltr">${AR(v)}</span></li>`).join("")}</ul></div>`}
+function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت اللعبة</div><p class="mute">شكرا على اللعب</p></div>${endScore()}<button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;

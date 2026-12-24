@@ -49,11 +49,11 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=f57554d1"></script>
+<script src="../shared/party.js?v=a8e2a4c8"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script src="../shared/room.js?v=7257031a"></script>
-<script src="../shared/rounds.js?v=3ffb8014"></script>
+<script src="../shared/rounds.js?v=b1268607"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=38cf8b7e"></script>
 <script>
@@ -108,7 +108,7 @@ const RR=Room.start({
   block:s=>[0,1].some(t=>U.mem(s,t).length<need(s))?(mate(s)?"كل فريق يحتاج لاعبين على الأقل: واحد يزايد وخويه يجاوب":"كل فريق يحتاج لاعب على الأقل"):"",
   lobby:(s,R)=>U.split(s,R),
   begin(H,R){H.ts=[0,0];H.ps={};H.tb=0;H.total=H.set.n;H.round=1;H.ci=R.rnd(9);H.st0=R.rnd(2);H.stat={bad:{},top:null,big:null};round(H,R)},
-  swap(H,R){if(!["cd","bid","who","go","perf"].includes(H.phase))return false;topic(H,R);R.note("🔄 المضيف غيّر الموضوع لأنه مكرر")},
+  swap(H,R){if(!["cd","bid","who","go","perf"].includes(H.phase)||!canSw(H,R))return false;topic(H,R);R.note("🔄 المضيف غيّر الموضوع لأنه مكرر")},
   every(H,R){if(H.phase==="cd"&&Date.now()>=H.goAt){askBid(H,R);return true}},
   sub(H,p,v){
     if(H.phase==="bid"){if(v===0)return H.bid?0:undefined;return Number.isInteger(v)&&v>(H.bid?H.bid.n:0)&&v<=MAX?v:undefined}
@@ -145,13 +145,14 @@ const RR=Room.start({
     if(s.phase==="go")return hud+Z.stg(`<div>${Z.mk(s,s.perf,"dvl")}${s.perf===me?`<p>${mt?`${nm(s.bd[t])} قال إنك تقدر تجيب`:"لازم تجيب"}</p><div class="cntr gt">${s.bid.n}</div>${mt?"<p>من وش؟ بتعرف لما تضغط 😈</p>":""}`:`<p>الدور على</p><div class="big gt gd">${nm(s.perf)}</div><p>لازم يجيب</p><div class="cntr gt">${s.bid.n}</div>`}</div>`,"mid")+Z.tb(s,R)+(s.perf===me?`<button class="go" data-c="rdy">جاهز، ${mt?"ورّني الموضوع":"ابدأ الوقت"}</button>`:`<p class="mute mid">${t===s.bid.t?"شجّعوه، بس لا تغششونه!":"جهزوا العد، ولا تعدون الغلط والمكرر"}</p>`)+tools();
     if(s.phase==="perf"){const n=s.bid.n,j=s.jd===me;
       return hud+card(s.x)+Z.tb(s,R)+Z.stg(`<p>${s.perf===me?"قلها بصوت عالي!":`${nm(s.perf)} يجاوب`}</p><div class="cntr gt" dir="ltr">${s.cnt}/${n}</div>`,"mid")+
-      (j?`<button class="plus1" data-c="inc">+1 صح</button><button class="wide" data-c="dec" ${s.cnt?"":"disabled"}>نقّص واحد</button><p class="mute mid">أنت الحكم: كل جواب صح ومو مكرر اضغط +1</p>`:s.perf===me?`<button class="wide" data-c="give">استسلم 🏳️</button><p class="mute mid">${nm(s.jd)} يعد لك</p>`:`<p class="mute mid">${nm(s.jd)} يعد${t===s.bid.t?"، ولا تغششون!":""}</p>`)+tools()}
+      (j?`<button class="plus1" data-c="inc">+1 صح</button><button class="wide" data-c="dec" ${s.cnt?"":"disabled"}>نقّص واحد</button><p class="mute mid">أنت الحكم: كل جواب صح ومو مكرر اضغط +1</p>`:s.perf===me?`<button class="wide" data-c="give">استسلم 🏳️</button><p class="mute mid">${nm(s.jd)} يعد لك</p>`:`<p class="mute mid">${nm(s.jd)} يعد${t===s.bid.t?"، ولا تغششون!":""}</p>`)+(canSw(s,R)?tools():"")}
     if(s.phase==="reveal"){const last=s.tb||s.round>=s.total,ok=s.res,B=s.bd[s.bid.t];
       return hud+Z.stg(`${ok?Z.img("coins","dvl"):Z.img(mt?"devil":"gavel","dvl")}<div class="big gt gd">${ok?"جابها! 🎉":mt?"انكب خويه! 😂":"ما جابها! 😂"}</div><p>${mt?(ok?`${nm(B)} عارف خويه ${nm(s.perf)} زين`:`${nm(B)} قال إن ${nm(s.perf)} يجيب ${s.bid.n}، ${s.fl?"والحكم قال ما كمّلها":`وجاب ${s.cnt}`}`):s.fl?`الحكم عدّل: ${nm(s.perf)} ${ok?"جاب":"ما جاب"} الـ${s.bid.n}`:`${nm(s.perf)} جاب ${s.cnt} من ${s.bid.n}`}${s.gave?" واستسلم 🏳️":""}</p><p><span class="pill">${U.plus(1)} ${U.TN[s.win]}</span></p>`,"mid")+card(s.x)+R.next(last?"النتيجة":"الجولة الجاية")+(s.jd===me?`<button class="wide" data-c="flip">${ok?"لا، ما جابها. عدّل الحكم":"لا، جابها. عدّل الحكم"}</button>`:"")}
     if(s.phase==="tie")return Z.ui.tie(s,R)+R.next("ابدأ جولة الحسم","يبدأ جولة الحسم");
     const g=s.stat||{},bad=Object.entries(g.bad||{}).sort((a,b)=>b[1]-a[1])[0];
     return Z.ui.finale(s,R)+R.awards([bad&&{i:"😂",t:"أكثر واحد نكب خويه",n:R.nameOf(bad[0]),d:U.cnt(bad[1],["مرة وحدة","مرتين","مرات","مرة"])},g.top&&{i:"🧠",t:"أكثر أجوبة",n:R.nameOf(g.top.p),d:`${g.top.n} · ${g.top.x}`},g.big&&{i:"🔨",t:"أكبر مزاد ناجح",n:R.nameOf(g.big.p),d:"بـ "+g.big.n}])+R.again()+U.board(s,R)},
-  after(s,R){const A=Arena,app=R.$("app"),k=s.phase+s.round+(s.key||"")+(s.goAt||"");if(app._k===k)return;const old=app._k;app._k=k;if(!old)return;
+  after(s,R){if(s.phase==="perf"&&R.isHost&&canSw(s,R)){clearTimeout(swT);swT=setTimeout(()=>R.st&&R.st.phase==="perf"&&R.render(),R.left()-(s.dur*1000-SW)+80)}
+    const A=Arena,app=R.$("app"),k=s.phase+s.round+(s.key||"")+(s.goAt||"");if(app._k===k)return;const old=app._k;app._k=k;if(!old)return;
     Z.ui.move(s,app);if(["bid","perf"].includes(s.phase)){A.pop(A.all(app,".qq"),{scale:.8,duration:.35});A.rise(A.all(app,".rise"))}
     if(["who","go","reveal","done"].includes(s.phase))A.pop(A.all(app,".stg .big,.stg .cntr,.gav"),{duration:.5});
     if(s.phase==="reveal")window.FX&&FX.sound(s.win===tm(s,R.me.pid)?"good":"bad");
@@ -165,6 +166,8 @@ const RR=Room.start({
     if(d.c==="flip")R.send({k:"flip",key:s.key,ok:s.res?0:1})},
   mute:s=>["bid","go","perf"].includes(s.phase)?"الشات يفتح بعد الجولة":""
 });
+// وقت الإثبات: الموضوع يتغيّر بس في أول 10 ثواني وقبل أي جواب، عشان المضيف ما يهرب من مزاد خسران
+const SW=10000,canSw=(s,R)=>s.phase!=="perf"||!s.cnt&&R.left()>s.dur*1000-SW;let swT;
 Z.bind(RR);
 let cd="";
 setInterval(()=>{const el=document.querySelector("[data-cd]"),s=RR&&RR.st;if(!el||!s||s.phase!=="cd")return;const n=String(Math.min(3,Math.max(1,Math.ceil((s.goAt-(Date.now()+(RR.isHost?0:RR.L.off)))/1000)))),k=s.goAt+n;

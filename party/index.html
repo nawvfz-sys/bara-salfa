@@ -234,12 +234,13 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.PARTY_LOBBY=1</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=f57554d1"></script>
+<script src="../shared/party.js?v=a8e2a4c8"></script>
 <script>
 {
 const app=document.getElementById("app");
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cntG=n=>n===1?"لعبة وحدة محسوبة":n===2?"لعبتين محسوبتين":AR(n)+(n>2&&n<11?" ألعاب":" لعبة")+" محسوبة";
 let view="home",err="",joinCode="",joinT=null,toastT;
 // ممكن الكود يكون كود غرفة لعبة عادية مو جَمعة. ندوّره في كل الألعاب، ولو لقيناه نفتحها على طول.
 // السيرفرات العامة عندها نسخة من كل غرفة، واتصال واحد فيها يكفي لكل الألعاب
@@ -333,8 +334,8 @@ function vs(s,{edit=false,members=true}={}){const L=s.league,lead=L.locked?(L.t[
 const NOPTS=`<p class="warn" style="margin-bottom:0">🎩 <b>ليش ما تطلع المافيا وليلة الغدر؟</b> لأن ما فيها نقاط لكل لاعب: الفوز فيها لجهة كاملة، والأدوار سرية وعشوائية فما تمشي مع فرقكم. تقدرون تلعبونها في جَمعة بدون نتيجة تراكمية.</p>`;
 const RULES=`<details class="rules"><summary>كيف تنحسب النقاط؟</summary>
 <p>النقاط حسب ترتيبكم في كل لعبة، مو حسب نقاط اللعبة نفسها، عشان ما تغطي لعبة على الثانية.</p>
-<div class="pt"><b>+5</b><span>الأول في الألعاب الفردية (+3 الثاني، +2 الثالث، و+1 لكل من سجّل)</span><b>+3</b><span>الفريق الفايز في ألعاب الفرق، و+1 لكل فريق لو تعادلوا</span><b>+1</b><span>أحسن لاعب في الجرس وخلية الحروف وتوب 10 بفرق، تنضاف للوحة الأفراد</span></div>
-<p>لو لعبتوها بفرق تروح النقاط للفريق، ولو كل واحد لحاله تروح لصاحبها. النتيجة تنحسب لما المضيف يرجعكم للجَمعة. ولو رجعتوا قبل ما تخلص اللعبة، يختار المضيف: تنحسب بنص النقاط أو ما تنحسب.</p>${NOPTS}</details>`;
+<div class="pt"><b>+5</b><span>الأول في الألعاب الفردية (+3 الثاني، +2 الثالث، و+1 لكل من سجّل)</span><b>+3</b><span>الفريق الفايز في ألعاب الفرق، و+1 لكل فريق لو تعادلوا</span><b>+1</b><span>أحسن لاعب في ألعاب الفرق اللي تعدّ نقاط كل لاعب، تنضاف للوحة الأفراد</span></div>
+<p>لو لعبتوها بفرق تروح النقاط للفريق، ولو كل واحد لحاله تروح لصاحبها. النتيجة تنحسب لما المضيف يرجعكم للجَمعة. ولو رجعتوا قبل ما تخلص اللعبة، يختار المضيف: تنحسب بنص النقاط أو ما تنحسب. والتعادل في لعبة ما خلصت ما ينحسب.</p>${NOPTS}</details>`;
 function lastGame(s){const L=s.league,e=L.log[L.log.length-1];if(!e)return"";
   const ts=[0,1].filter(t=>e.t[t]).map(t=>`<span>${esc(L.tn[t])} +${AR(e.t[t])}</span>`);
   const ps=Object.entries(e.p).sort((a,b)=>b[1]-a[1]).map(([pid,v])=>`<span>${esc(nameOf(s,pid))} +${AR(v)}</span>`);
@@ -352,7 +353,7 @@ ${vs(s,{edit:true})}
 ${NOPTS.replace('style="margin-bottom:0"','')}<p class="warn">⚠️ بعد التثبيت اللاعبين ما يغيّرون فرقهم. اللي يدخل بعدين ينحط في الفريق الأصغر، وتقدر تنقل أحد لو نقص فريق.</p>
 ${err?`<p class="err">${esc(err)}</p>`:""}<button class="go gold" id="bLgLock">ثبّت الفرق</button>${RULES}</div>`;
   }
-  return`<div class="card pop"><div class="top"><h2>🏆 النتيجة</h2><span class="mute">${AR(L.log.length)} ${L.log.length===1?"لعبة محسوبة":"ألعاب محسوبة"}</span></div>${vs(s)}${host?`<details class="rules" id="dMv"${mvOpen?" open":""}><summary>🔁 انقل لاعب (لو نقص فريق)</summary><p>اضغط على الاسم ينتقل للفريق الثاني. النقاط اللي انحسبت ما تتغير.</p><div class="chipz">${s.players.map(x=>`<button data-mv="${esc(x.pid)}" data-to="${1-L.teams[x.pid]}" aria-label="انقل ${esc(x.name)} للفريق الثاني"><span class="dot" style="background:${tcol(s,x.pid)}"></span> ${esc(x.name)}</button>`).join("")}</div></details>`:""}
+  return`<div class="card pop"><div class="top"><h2>🏆 النتيجة</h2><span class="mute">${cntG(L.log.length)}</span></div>${vs(s)}${host?`<details class="rules" id="dMv"${mvOpen?" open":""}><summary>🔁 انقل لاعب (لو نقص فريق)</summary><p>اضغط على الاسم ينتقل للفريق الثاني. النقاط اللي انحسبت ما تتغير.</p><div class="chipz">${s.players.map(x=>`<button data-mv="${esc(x.pid)}" data-to="${1-L.teams[x.pid]}" aria-label="انقل ${esc(x.name)} للفريق الثاني"><span class="dot" style="background:${tcol(s,x.pid)}"></span> ${esc(x.name)}</button>`).join("")}</div></details>`:""}
 <h3>الأفراد</h3>${board(s)}${lastGame(s)}${RULES}${host?`<button class="go gold" id="bFinal" style="margin-top:14px">🏁 اعرض النتيجة النهائية</button>`:""}</div>`;
 }
 function finalView(s,host){
@@ -366,7 +367,7 @@ function finalView(s,host){
 ${solo?"":`<div class="card">${vs(s)}</div>`}
 ${rk.length?`<div class="card"><h2 style="text-align:center">${stars.length>1?"نجوم السهرة":"نجم السهرة"} 🌟</h2><p style="text-align:center;font-weight:800;font-size:19px;margin:0">${stars.join(" و")}</p>
 <div class="podium">${pod(1,"r2")}${pod(0,"r1")}${pod(2,"r3")}</div></div>`:""}
-<div class="card"><h2>كل الشلة</h2>${board(s)}<p class="mute" style="margin:10px 0 0">لعبتوا ${AR(L.log.length)} ${L.log.length===1?"لعبة محسوبة":"ألعاب محسوبة"}</p></div>
+<div class="card"><h2>كل الشلة</h2>${board(s)}<p class="mute" style="margin:10px 0 0">لعبتوا ${cntG(L.log.length)}</p></div>
 ${host?`<button class="go" id="bFinalBack">كمّلوا اللعب</button><button class="wide" id="bLeave">قفل الجَمعة</button>`:`<p class="mute" style="text-align:center">المضيف يقرر تكملون ولا تخلصون</p><div style="text-align:center"><button class="link" id="bLeave">اطلع</button></div>`}`;
 }
 // مربعات الألعاب نفسها اللي في الصفحة الرئيسية: نجيبها من هناك عشان يكون الشكل واحد

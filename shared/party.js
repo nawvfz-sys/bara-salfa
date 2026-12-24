@@ -67,10 +67,10 @@
     return null;
   }
   // نحوّل النتيجة لنقاط الجَمعة. يرجع null لو ما أحد سجّل شي
-  // half = اللعبة ما خلصت: نص النقاط، وأقلها نقطة
+  // half = اللعبة ما خلصت: نص النقاط. التعادل ونقطة أحسن لاعب ما تنحسب
   function awardsOf(r,half){
     if(!r)return null;
-    if(half){const a=awardsOf(r);if(!a)return null;const h=v=>v?Math.max(1,Math.floor(v/2)):0;for(const k in a.p)a.p[k]=h(a.p[k]);a.t=a.t.map(h);return a}
+    if(half){const a=awardsOf(r);if(!a)return null;if(r.kind!=="solo")return a.t[0]===a.t[1]?null:{p:{},t:a.t.map(v=>v?1:0)};for(const k in a.p){a.p[k]=Math.floor(a.p[k]/2);if(!a.p[k])delete a.p[k]}return a}
     if(r.kind==="solo"){
       const rows=Object.entries(r.s).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);if(!rows.length)return null;
       const p={};let rank=0;rows.forEach(([pid,v],i)=>{if(i&&v<rows[i-1][1])rank=i;p[pid]=rank<3?SOLO_PTS[rank]:1});
@@ -212,7 +212,7 @@
   }
 
   // اللعبة ما خلصت وفيها نقاط: نسأل المضيف قبل ما تنحسب بالنتيجة التراكمية
-  const undecided=()=>{const r=pending();return r&&r.fin===false&&awardsOf(r.r)?r:null};
+  const undecided=()=>{const r=pending();return r&&r.fin===false&&awardsOf(r.r,true)?r:null};
   let askEl=null;
   function settle(then){
     const r=undecided();if(!r){applyPending();return then()}
