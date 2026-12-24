@@ -145,7 +145,7 @@ ol li{margin:4px 0}
 <link rel="stylesheet" href="../shared/look.css?v=1ff16865">
 <script src="../shared/fx.js?v=d793180b"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/look.js?v=80d86d7f" data-g="top10"></script>
+<script src="../shared/look.js?v=7bd04f5c" data-g="top10"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>توب 10</h1><p class="mute">جاري التحميل…</p></div></main>
@@ -704,7 +704,7 @@ setInterval(tick,250);
 function winnerHtml(){const s=st,rows=Object.entries(s.scores).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0,w=rows.filter(r=>r[1]===top).map(r=>keyName(r[0]));
   return Look.win({t:!w.length?"ما أحد جاب نقاط":w.length>1?"تعادل!":"فاز "+esc(w[0]),s:w.length>1?esc(w.join(" و ")):s.set.rounds+" جولات",pod:rows.length?rows.map(r=>({n:keyName(r[0]),v:r[1],c:s.set.teams?keyColor(r[0]):""})):0,art:w.length?"":"top10"})}
 function vDone(){const s=st,n=Object.keys(s.found).length,over=gameOver(s);return`${header()}${over?winnerHtml():""}${mmNote()}
-<div class="card qcard pop"><span class="badge">انكشف ${n} من 10</span><div class="q">${esc(lst().q)}</div><p class="src">${esc(lst().s)}</p></div>
+<div class="card qcard pop"${n||over?"":" data-nowin"}><span class="badge">انكشف ${n} من 10</span><div class="q">${esc(lst().q)}</div><p class="src">${esc(lst().s)}</p></div>
 <ul class="board">${boardHtml()}</ul>
 ${isHost&&!s.mm?hostPlayTools():""}
 ${(()=>{const wrong=s.log.map((e,j)=>({...e,j})).filter(e=>!e.ok&&!e.dup&&!e.to);return wrong.length&&isHost&&!s.mm?`<details class="card"><summary>تخمينات غلط (${wrong.length})، لو فيه وحدة صح احسبها</summary><ul class="log">${wrong.reverse().map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(st.one?keyName(e.k):nameOf(e.p))}</b><span>«${esc(e.g)}»</span><button class="x" data-fix="${e.j}">احسبها صح</button></li>`).join("")}</ul></details>`:""})()}

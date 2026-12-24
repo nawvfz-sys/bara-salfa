@@ -19,7 +19,7 @@
     const bare=/bare/.test(o.cls||""),pic=bare?art(o.art||GAME,"lk-bob"):`<img class="lk-sc" src="${new URL("card-art/"+(o.art||GAME)+".webp",me.src).href}?v=${V}" width="1200" height="800" alt="" draggable="false">`;
     return`<div class="lk-stage lk-hero ${bare?"":"sc "}${o.cls||""}" ${o.c?`style="--c:${o.c}"`:""}>${bare?"":pic}<div class="in"><h1 class="out-t ${k}">${t}</h1>${bare?pic:""}</div></div>${o.lead?`<p class="lk-lead">${o.lead}</p>`:""}`};
   // شاشة الفوز: t العنوان، s سطر تحته، c لون، pod الأعمدة
-  const win=o=>`<div class="lk-stage lk-win" ${o.c?`style="--c:${o.c}"`:""}>${o.x||""}<div class="in"><h2 class="t out-t">${o.t}</h2>${o.s?`<p class="s">${o.s}</p>`:""}${art(o.art||GAME+"_win","lk-bob")}${o.pod?podium(o.pod):""}</div></div>`;
+  const win=o=>`<div class="lk-stage lk-win" ${o.art===GAME?"data-nowin ":""}${o.c?`style="--c:${o.c}"`:""}>${o.x||""}<div class="in"><h2 class="t out-t">${o.t}</h2>${o.s?`<p class="s">${o.s}</p>`:""}${art(o.art||GAME+"_win","lk-bob")}${o.pod?podium(o.pod):""}</div></div>`;
 
   /* ---------- وجوه اللعيبة ---------- */
   const N=16,h=s=>{let x=7;for(const c of String(s))x=(x*31+c.codePointAt(0))>>>0;return x};
