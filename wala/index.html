@@ -3,13 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ff8a3d">
+<meta name="theme-color" content="#6d0a16">
 <title>مثّلها</title>
 <meta name="description" content="لعبة مثّلها للجلسات: مثّل الكلمة لفريقك بدون ولا كلمة. مسلسلات، السعودية، ثقافة، أمثال.">
-<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ألعاب الاستراحة">
+<meta property="og:title" content="مثّلها · ألعاب الاستراحة">
+<meta property="og:description" content="لعبة مثّلها للجلسات: مثّل الكلمة لفريقك بدون ولا كلمة. مسلسلات، السعودية، ثقافة، أمثال.">
+<meta property="og:url" content="https://playestraha.com/wala/">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Rakkas&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ff8a3d,#1f1209);--card:light-dark(#fff,#2e1d12);--ink:light-dark(#2a1608,#fbeee2);--mute:light-dark(#6b3f1f,#c9ad97);--acc:#d7263d;--ok:#1f9d55;--line:light-dark(#2a1608,#fbeee2);--soft:light-dark(#fff0e3,#3d2817);--gold:#ffc93c;--t0:#e2462f;--t1:#2f6fe2}
 *{box-sizing:border-box;min-width:0}
@@ -99,16 +108,20 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}.shake{animation:sh .45s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=312f9929"></script>
+<link rel="stylesheet" href="../shared/look.css?v=f73b5cf8">
+<link rel="stylesheet" href="theme.css?v=497923e2">
+<script src="../shared/fx.js?v=d793180b"></script>
 <script src="../shared/pay.js?v=42b33d46"></script>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/look.js?v=9d4a2149" data-g="wala"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>مثّلها</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f676c152"></script>
-<script src="../shared/party.js?v=35f05af0"></script>
-<script src="../shared/live.js?v=dccd171f"></script>
+<script src="../rooms/client.js?v=2cd85277"></script>
+<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/live.js?v=773769a0"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -767,7 +780,10 @@ function handLeave(){ls.del("wk_host");ls.del("wk_last");setTimeout(disconnect,7
 // ===== الواجهة =====
 let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
-const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><circle cx="92" cy="78" r="58" fill="#fff"/><path d="M62 66q8-8 16 0M106 66q8-8 16 0" fill="none"/><path d="M70 104h44" fill="none"/><rect x="83" y="76" width="18" height="52" rx="9" fill="#ffc93c"/><rect x="150" y="18" width="62" height="46" rx="12" fill="#d7263d"/><path d="M164 32l34 18M198 32l-34 18" stroke="#fff"/></g></svg>`;
+// خشبة المسرح: الستارة تنفتح مع كل دور وتنسكر على كل كلمة صح
+const VAL=`<div class="val" aria-hidden="true"></div>`;
+const stage=(inner,cls="")=>`<section class="stage ${cls}">${VAL}<i class="cur r" aria-hidden="true"></i><i class="cur l" aria-hidden="true"></i><i class="beam" aria-hidden="true"></i><div class="floor">${inner}</div></section>`;
+const CROWD=`<svg class="crowd" viewBox="0 0 360 74" preserveAspectRatio="xMidYMax slice" aria-hidden="true">${Array.from({length:11},(_,i)=>`<g class="fan" style="--d:${i%4}" transform="translate(${i*36} ${i%3*7})"><path d="M-22 90c0-34 44-34 44 0Z"/><circle cy="44" r="15"/><path class="hands" d="M-17 62l12-34M17 62L5 28" stroke-width="8" stroke-linecap="round"/></g>`).join("")}</svg>`;
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 function role(){if(!st||(st.phase!=="play"&&st.phase!=="ready"))return null;if(st.one)return"desc";if(st.desc===me.pid)return"desc";const t=teamOf(st,me.pid);if(t<0)return"watch";return t===st.team?"guess":"watch"}
 const tn=t=>"فريق "+TEAMS[t].n;
@@ -784,7 +800,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>الفرق تتناوب والممثل يتغير كل مرة. أول فريق يوصل الهدف يفوز.</li></ol>`}
 
 function vHome(){const last=ls.get("wk_last",null),hs=ls.get("wk_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
-<div class="hero pop">${logo}<h1>مثّلها</h1><p class="mute">فريقك يخمّن، وأنت بالحركات بس!</p></div>
+<div class="hero">${stage(`<h1>مثّلها</h1>${Look.art("wala","lk-bob")}`)}${CROWD}<p class="lk-lead">فريقك يخمّن، وأنت بالحركات بس!</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 <button class="wide" id="bOne">📱 جوال واحد للكل، بدون نت</button>
@@ -828,7 +844,7 @@ function hostEnd(){return isHost?`<button class="wide link" id="bEnd">${st&&st.o
 
 function vLobby(){const s=st;return`${header()}
 ${isHost&&s.one?`<div class="card"><h2>📱 جوال واحد</h2><p>اكتبوا أسماءكم تحت وكل واحد يختار فريقه (لاعبين اثنين على الأقل بكل فريق). كل دور الجوال يطلع لكم مين عليه الدور، وتعطونه الجوال.</p></div>${oneAdd()}<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 ${teamPicker()}${playersCard()}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
@@ -837,13 +853,13 @@ function roleTag(){const r=role(),s=st;if(!r)return"";
   return`<div class="role" style="background:${m[1]}">${m[0]}</div>`}
 
 function vReady(){const s=st,r=role(),dn=esc(nameOf(s.desc));return`${header()}${scoreBar()}
-<div class="card wait pop">${roleTag()}
-<p class="mute" style="margin:0">الدور على ${tchip(s.team)}</p>
-<div class="big" style="font-size:40px;margin:6px 0">${s.one?"عطوا الجوال لـ "+dn:r==="desc"?"أنت تمثّل!":dn+" يمثّل"}</div>
+${stage(`${Look.say()}${roleTag()}
+<p class="next">الدور على فريق ${TEAMS[s.team].n}</p>
+<div class="big star">${s.one?"عطوا الجوال لـ "+dn:r==="desc"?"أنت تمثّل!":dn+" يمثّل"}</div>
 ${r==="desc"?`<p>قف قدام فريقك وخبّ الجوال عنهم. اضغط ابدأ وشوف البطاقة، ومثّلها بدون ولا كلمة.</p><button class="go" id="bGo2">ابدأ ${ar(s.set.t)} ثانية</button>`
  :r==="guess"?`<p>جهّزوا نفسكم وطالعوا ${dn}، وقولوا كل شي يجي في بالكم بصوت عالي.</p>`
  :`<p>بتطلع لك نفس البطاقة. لو ${dn} تكلّم أو همس اضغط «تكلّم!».</p>`}
-${r!=="desc"?`<p class="mute dots">ننتظر ${dn} يبدأ</p>${isHost?`<button class="wide link" id="bGoH">ابدأ بداله</button>`:""}`:""}</div>
+${r!=="desc"?`<p class="mute dots">ننتظر ${dn} يبدأ</p>${isHost?`<button class="wide link" id="bGoH">ابدأ بداله</button>`:""}`:""}`,"shut")}${CROWD}
 ${hostEnd()}`}
 
 function lastMsg(){const s=st,e=s.ev;if(!e||(e.t==="swap"?e.turn!==s.turn:!s.res.length))return"";
@@ -854,35 +870,38 @@ function lastMsg(){const s=st,e=s.ev;if(!e||(e.t==="swap"?e.turn!==s.turn:!s.res
   return""}
 function counts(){const s=st,c={ok:0,skip:0,taboo:0};s.res.forEach(r=>{if(c[r.r]!=null)c[r.r]++});return`<div class="cnt"><span>✓ ${ar(c.ok)}</span><span>تخطّي ${ar(c.skip)}</span><span>🤐 ${ar(c.taboo)}</span></div>`}
 function cardHtml(){const c=CARDS[st.card];if(!c)return"";const n=words(c.w);return`<span class="ctag">${CATI[c.c]} ${CATL[c.c]}</span><div class="word${c.w.length>18?" long":""}">${esc(c.w)}</div><p class="hint">${n>1?(n===2?"كلمتين":ar(n)+(n>10?" كلمة":" كلمات"))+" · ":""}مثّلها بدون ولا كلمة 🤐</p>`}
+// أول رسمة بعد نتيجة جديدة بس: الستارة تنزل وترفع
+function evCls(){const e=st.ev,k=st.turn+"."+st.cn;const fresh=L.evk&&L.evk!==k&&L.evk.split(".")[0]===String(st.turn)&&e;L.evk=k;return fresh?"swish "+e.t:""}
 function timerHtml(){return`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">يمثّل لـ${tchip(st.team)}</div><div class="big" style="font-size:26px">${esc(nameOf(st.desc))}</div></div><div class="timer" id="tm"></div></div><div class="tbar"><i id="tb"></i></div>`}
 
 function vPlay(){const s=st,r=role(),sent=L.pend&&L.pend.cn===s.cn;
   let body="";
   if(r==="desc"){const noSkip=s.set.skips>=0&&s.skipsUsed>=s.set.skips;
-    body=`<div class="card pop" style="padding:14px">${roleTag()}${cardHtml()}
+    body=`${stage(`${roleTag()}<div class="placard">${cardHtml()}</div>`,evCls())}
 <div class="acts"><button class="bOk" data-a="ok" ${sent?"disabled":""}>صح ✓</button><button class="bSkip" data-a="skip" ${sent||noSkip?"disabled":""}>تخطّى${s.set.skips>0?` (${ar(Math.max(0,s.set.skips-s.skipsUsed))})`:""}</button>
-<button class="bTaboo" data-a="flag" ${sent?"disabled":""}>تكلّمت 🤐</button></div></div>`;
+<button class="bTaboo" data-a="flag" ${sent?"disabled":""}>تكلّمت 🤐</button></div>`;
   }else if(r==="watch"){
-    body=`<div class="card pop" style="padding:14px">${roleTag()}${cardHtml()}
-<button class="flag" data-a="flag" ${sent?"disabled":""}>تكلّم! 🤐</button></div>`;
+    body=`${stage(`${roleTag()}<div class="placard">${cardHtml()}</div>`,evCls())}
+<button class="flag" data-a="flag" ${sent?"disabled":""}>تكلّم! 🤐</button>`;
   }else{
-    const cc=CARDS[s.card];body=`<div class="card wait">${roleTag()}${cc?`<span class="ctag">${CATI[cc.c]} ${CATL[cc.c]}</span>`:""}<div class="big" style="font-size:34px;margin-top:6px">خمّنوا!</div><p class="mute">${esc(nameOf(s.desc))} يمثّل لكم الحين</p>${counts()}</div>`;
+    const cc=CARDS[s.card];body=`${stage(`${roleTag()}${cc?`<span class="ctag">${CATI[cc.c]} ${CATL[cc.c]}</span>`:""}<div class="big" style="font-size:34px;margin-top:6px">خمّنوا!</div><p class="mute">${esc(nameOf(s.desc))} يمثّل لكم الحين</p>${counts()}`,evCls())}`;
   }
-  return`${header()}${scoreBar()}<div class="card" style="padding:12px 14px">${timerHtml()}</div>${lastMsg()}${body}
+  return`${header()}${scoreBar()}<div class="card clock">${timerHtml()}</div>${body}${lastMsg()}${CROWD}
 ${r!=="guess"?counts():""}
 ${isHost?`<button class="wide" id="bSwapC">🔄 غيّر البطاقة لأنها مكررة</button><button class="wide link" id="bStop">أنهِ الدور الحين</button>`:""}${hostEnd()}`}
 
 function winner(){const s=st;if(!s.set.target||s.turn%2)return-1;const[a,b]=s.scores;if(Math.max(a,b)<s.set.target||a===b)return-1;return a>b?0:1}
 const RL={ok:"صح +1",skip:"تخطّي",taboo:"تكلّم −1",time:"ما لحق"};
 function vDone(){const s=st,w=winner(),c={ok:0,taboo:0};s.res.forEach(r=>{if(c[r.r]!=null)c[r.r]++});const net=c.ok-c.taboo;return`${header()}
-${w>=0?`<div class="card win pop"><div class="big" style="font-size:40px">🏆 فاز ${tn(w)}!</div><p style="margin:4px 0 0">${ar(s.scores[w])} مقابل ${ar(s.scores[1-w])}</p></div>`:!s.mm&&s.set.target&&s.turn%2===0&&s.scores[0]===s.scores[1]&&s.scores[0]>=s.set.target?`<div class="card win pop"><div class="big" style="font-size:36px">🤝 تعادل!</div><p style="margin:4px 0 0">وصلتوا الهدف مع بعض، نكمّل لين فريق يتقدم</p></div>`:""}
-${scoreBar()}
-<div class="card pop"><h2>خلص دور ${esc(nameOf(s.desc))}</h2><p>${tchip(s.team)} ${net>=0?"جاب":"خسر"} <b>${ar(Math.abs(net))}</b> ${Math.abs(net)===1?"نقطة":"نقاط"} في هالدور.</p>
+${w>=0?Look.win({t:`فاز ${tn(w)}!`,pod:[0,1].map(t=>({n:tn(t),v:s.scores[t],c:TEAMS[t].c}))}):!s.mm&&s.set.target&&s.turn%2===0&&s.scores[0]===s.scores[1]&&s.scores[0]>=s.set.target?`<div class="card win pop"><div class="big">تعادل!</div><p style="margin:4px 0 0">وصلتوا الهدف مع بعض، نكمّل لين فريق يتقدم</p></div>`:""}
+${w>=0?"":scoreBar()}
+${stage(`<div class="plaque"><p>${net>0?"صفّقوا لـ":"خلص دور "}${esc(nameOf(s.desc))}</p><div class="big tot" dir="ltr">${net>0?"+":net<0?"−":""}${ar(Math.abs(net))}</div><p>${net>=0?"نقاط هالدور لفريق":"انخصمت من فريق"} ${TEAMS[s.team].n}</p></div>`,"shut"+(net>0?" clap":""))}${CROWD}
+<div class="card pop"><h2>وش انلعب</h2>
 ${s.res.length?`<ul class="res">${s.res.map((r,j)=>`<li><span class="w">${esc(CARDS[r.i].w)}</span>${isHost?`<button class="r ${r.r}" data-cyc="${j}">${RL[r.r]}</button>`:`<span class="r ${r.r}">${RL[r.r]}</span>`}</li>`).join("")}</ul>${isHost?'<p class="mute" style="margin-top:8px">لو فيه شي انحسب غلط، اضغط عليه وغيّره.</p>':""}`:'<p class="mute">ما انلعبت ولا بطاقة.</p>'}</div>
 ${isHost?`<button class="go" id="bStart">${w>=0?"كمّلوا اللعب":"التالي"}</button>${w>=0?`<button class="wide" id="bReset">لعبة جديدة، صفّر النقاط</button>`:""}<details class="card" id="dSet"${L.setOpen?" open":""}><summary>غيّر الإعدادات أو الفرق</summary>${settingsCard().replace(/^\s*<div class="card">/,"<div>")}</details>`
  :`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يضغط التالي</p>`}
 ${teamPicker()}${playersCard()}${st.one?oneAdd():""}${hostEnd()}`}
-function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreBar():""}<button class="go" data-go="home">الرئيسية</button>`}
+function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreBar():""}<button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
@@ -898,6 +917,7 @@ const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
 let lastKey="";
 function render(){
   const k=view+"|"+(st?st.phase+st.turn:"");
+  document.body.dataset.ph=view==="room"&&st?st.phase:view;
   app.innerHTML=VIEWS[view]();tick();
   if(k!==lastKey){window.FX&&FX.change(view,st,lastKey,typeof isHost!=="undefined"&&isHost);lastKey=k;scrollTo(0,0)}
 }

@@ -1,0 +1,72 @@
+/* قول بس لا تقول: «على الهواء». شاشة مذيع بيضا، شريط رقابة على الممنوع، ولوحة حمرا بالوقت */
+:root{--ol:#1d1a16}
+:root{--hc:#0f7a72;--go:var(--gold);--got:#062425;--gof:var(--ui);--gow:800;color-scheme:light;--bg:#0b3b3c;--card:#f4fbf3;--ink:#0b2627;--mute:#3f6163;--acc:#e31b23;--ok:#138a4b;--line:#062425;--soft:#d5ebe2;--gold:#ffc93c;--t0:#d8342b;--t1:#2563c9;--ui:Alexandria,Tajawal,sans-serif}
+body{background:var(--bg);color:#fff;font-family:var(--ui);font-size:16px;line-height:1.7}
+body::before{opacity:1;-webkit-mask-image:none;mask-image:none;background:radial-gradient(70% 45% at 50% 0,#1c6d68,transparent),repeating-linear-gradient(90deg,#0000 0 46px,#0002 46px 50px)}
+h1,h2,.big,.word,.pts,.timer,.code,.flag{font-family:var(--ui)!important;font-weight:800;line-height:1.35}
+h1{font-size:clamp(38px,11.5vw,56px)}h2{font-size:21px}
+button,input{font-family:var(--ui)}
+.card{color:var(--ink);border:0;border-radius:14px;box-shadow:0 0 0 5px var(--line)}
+.link{color:#fff}.card .link{color:var(--ink)}
+#app>.mute,.hero .mute,.studio .mute,#app>form .mute{color:#c5e4dc}
+button{border:0;border-radius:12px;box-shadow:0 4px 0 #0006;color:var(--ink);background:#f4fbf3}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+.card button:not(.go){background:var(--soft)}
+.go,.card .go{background:var(--gold);color:#062425;font-weight:800;min-height:60px;font-size:20px}
+.link,.card .link{background:none!important;box-shadow:none}
+.tag{background:#062425;color:#d5ebe2;border-color:#ffffff40}
+.card .tag{background:var(--soft);color:var(--ink)}
+.cats button.on,.seg button.on,.card .cats button.on,.card .seg button.on{background:#0b3b3c;color:#fff}
+.teams button,.card .teams button{color:#fff}.teams button[data-team="0"],.teams button[data-addp="0"]{background:var(--t0)!important}.teams button[data-team="1"],.teams button[data-addp="1"]{background:var(--t1)!important}
+.teams button.on{outline-color:#062425}
+input{color:#062425;background:#fff;border-width:2px}#app>form label{color:#fff}
+.code{color:var(--acc)}.you{line-height:1.7;display:inline-block}
+.err{color:#ffc93c}.card .err{color:var(--acc)}
+.sb div{border:0;border-radius:10px;box-shadow:0 0 0 3px var(--line)}.sb div.now{outline:0;box-shadow:0 0 0 3px var(--line),0 0 0 7px var(--gold)}.sb .pts{font-size:34px}.sb .mine{z-index:2;top:-13px}
+
+.air{display:flex;align-items:center;justify-content:center;gap:14px;width:max-content;max-width:100%;margin:0 auto;background:#173f40;color:#7fa9a6;border:4px solid #062425;border-radius:12px;padding:6px 22px;font-weight:800;font-size:24px;line-height:1.5}
+.air.on{background:#e31b23;color:#fff;border-color:#fff;box-shadow:0 0 34px #ff2d2d88}
+.onair{margin:16px 0 14px;text-align:center}
+.timer{font-size:34px;min-width:2.1em;line-height:1.3;font-variant-numeric:tabular-nums}.air .timer.low{color:#ffe14d}
+.host{margin:8px 0 6px;font-size:16px;color:#d5ebe2}.host span[style]{color:#fff!important}
+.tbar{background:#062425}.tbar i{background:#fff}.tbar i.low{background:#ff5a5f}
+.studio{text-align:center;padding:26px 14px 18px;margin:14px 0;background:#0f4a4a;border-radius:16px;box-shadow:0 0 0 5px var(--line)}
+.studio .big{font-size:clamp(32px,9.5vw,42px);margin:6px 0}.studio span[style]{color:#ffc93c!important}
+.mic{display:block;width:92px;height:auto;margin:16px auto 10px}
+.role{border-radius:8px;box-shadow:0 0 0 3px var(--line);margin:4px auto 12px}
+.scr{position:relative;overflow:hidden;background:#f8fff6;color:#062425;border:7px solid #062425;border-radius:18px;padding:16px 14px;text-align:center;margin-bottom:0}
+.scr .word{font-size:clamp(38px,12.5vw,56px);margin:0 0 6px}
+.banhd{color:#a5121a;font-size:16px;margin:0 0 6px}
+.ban{background:none;border:0;padding:0;display:grid;gap:7px}
+.ban li{position:relative;background:#0b0b0b;color:#fff;font-size:19px;font-weight:700;padding:5px 46px;line-height:1.55;text-align:center}
+.ban li::after{content:"";position:absolute;inset-block:0;left:0;width:34px;background:repeating-linear-gradient(135deg,#e31b23 0 7px,#0b0b0b 7px 14px)}
+.listen .mic{width:78px;margin-top:4px}.listen .big{font-size:42px}.scr .mute{color:#3f6163;font-size:16px}
+.cnt span{border-color:#d5ebe2;color:#fff}.scr .cnt span{border-color:#062425;color:#062425}
+.wave{display:flex;align-items:center;justify-content:space-between;gap:3px;height:46px;margin:12px 4px}
+.wave i{flex:1;height:var(--h);background:#57d3bf;border-radius:3px}
+.bars{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:linear-gradient(90deg,#e8e8e8 0 14.3%,#e6df1a 0 28.6%,#1adbe0 0 42.9%,#1bc72c 0 57.2%,#d51ad0 0 71.5%,#dd1f1f 0 85.8%,#1f2ddd 0);visibility:hidden}
+.bars b{background:#0b0b0b;color:#fff;font-size:42px;font-weight:800;width:100%;text-align:center;padding:10px 0;line-height:1.5}
+.brk{background:#062425;color:#fff}.brk p{margin:0;font-weight:700;font-size:18px}.tot{font-size:80px;line-height:1.25!important;color:var(--gold)}
+.win .big{font-size:36px}
+.msg{border-radius:10px;margin:12px 0 4px}
+.flag,.bTaboo{border-radius:12px}
+.hero{padding-top:14px}.hero h1{color:#fff}
+@media(prefers-reduced-motion:no-preference){
+  .wave i{animation:qbW .7s ease-in-out infinite alternate;animation-delay:calc(var(--d)*-90ms)}
+  .air.on{animation:qbAir 2.4s ease-in-out infinite}
+  .bars{animation:qbBars .9s step-end both}
+  #app.fx-in .scr:not(.brk) .word{animation:qbUp .35s ease-out both}
+}
+@media(prefers-reduced-motion:reduce){.bars{animation:qbBars .9s step-end both}}
+@keyframes qbW{from{transform:scaleY(.3)}to{transform:scaleY(1)}}
+@keyframes qbAir{50%{box-shadow:0 0 12px #ff2d2d55}}
+@keyframes qbBars{0%{visibility:visible}100%{visibility:hidden}}
+@keyframes qbUp{from{transform:translateY(60%);opacity:0}to{transform:none;opacity:1}}
+.pts{direction:ltr;unicode-bidi:isolate}
+.hero .mic{width:104px;margin:14px auto 6px}
+.card .res button.r.ok{background:var(--ok);color:#fff}.card .res button.r.skip{background:var(--gold);color:#2a1608}.card .res button.r.taboo{background:var(--acc);color:#fff}
+.top .tag{font-size:13.5px;padding-inline:10px}
+
+/* الشكل الموحد داخل الثيم */
+.airtop{margin-top:14px}.lk-hero h1{font-family:var(--ui);font-size:clamp(34px,10.4vw,54px)!important}.lk-hero.bare::before{background:radial-gradient(closest-side,#57d3bf88,transparent)}
+.lk .card{box-shadow:0 6px 0 var(--ol)}

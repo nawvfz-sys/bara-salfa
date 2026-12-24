@@ -2,8 +2,9 @@
    ينضاف بعد mqtt.min.js. الألعاب تكتب في BROKERS الرابط "route:hosted"، وهذا الملف يختار
    لكل غرفة سيرفر واحد من HOSTED حسب كود الغرفة. كل اللي بنفس الكود يروحون لنفس السيرفر،
    والسيرفرات العامة المجانية (emqx وhivemq) تبقى شغالة جنبه كاحتياط مثل قبل.
-   المجانية تاخذ الغرف أول، والاحتياط (overflow) بس لما المجانية تتعبى أو توقف أو تخلص حصتها:
-   Ably أول (مجاني بس ٥٠٠ جهاز بالشهر، وبعدها يضيّق علينا)، وبعده Cloudflare المدفوع.
+   Cloudflare ياخذ كل الغرف، والباقين احتياط (overflow) بس لو وقف أو وصل حد الصرف.
+   ليش مو المجانية أول: ضغط يوم ونص تعدّى حصة Supabase الشهرية 3 مرات، ووصل Ably 80% من حد الساعة.
+   وCloudflare بعد إصلاح السبات (#37) يكلف شبه ولا شي على نفس الضغط: الرسايل الطالعة مجانية.
    لو السيرفر المختار ما اشتغل ٢٥ ثانية ننتقل للي بعده، والسيرفر اللي فشل نتخطاه نص ساعة.
    ولو رد علينا بالرفض (كلمة سر غلط، حساب موقوف) ننتقل على طول بدون انتظار.
 
@@ -14,16 +15,15 @@
                مكتبة @ably/pubsub-device ورقم ثابت لكل جهاز (clientId)
      supabase  Supabase Realtime (رابط المشروع + المفتاح العام)
    off = موقّف: ما ياخذ غرف. لا تحذف سطره، لأن الجوالات تحفظ السيرفرات برقم ترتيبها.
-         EMQX موقّف لأنه يرفض كلمة السر. بعد ما تتغير من حسابه احذف off وشغّل stamp.js.
    w = الوزن: كم نصيبه من الغرف مقارنة بالباقين.
    للتجربة: ?via=2 يجبر الغرفة تروح للسيرفر رقم ٢ في القائمة (من صفر). */
 (function(){
   if(!window.mqtt)return;
   const HOSTED=[
-    {type:"mqtt",off:true,w:1,url:"wss://f6f08efc.aka.eu-central-1.emqxsl.com:8084/mqtt",username:"games-public",password:"Wd75F7LNxvG7kzXEKiUx"},
+    {type:"mqtt",overflow:true,url:"wss://f6f08efc.aka.eu-central-1.emqxsl.com:8084/mqtt",username:"games-public",password:"Wd75F7LNxvG7kzXEKiUx"},
     {type:"ably",overflow:true,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
-    {type:"supabase",w:1,url:"https://cirieczntnmvjmordpju.supabase.co",key:"sb_publishable_wssKFXtLhxEzHE64b5vjpQ_gAHyLrPq"},
-    {type:"cf",overflow:true},  // Cloudflare مدفوع: ما ياخذ غرف إلا لما المجانية تتعبى أو توقف
+    {type:"supabase",overflow:true,url:"https://cirieczntnmvjmordpju.supabase.co",key:"sb_publishable_wssKFXtLhxEzHE64b5vjpQ_gAHyLrPq"},
+    {type:"cf",w:1},
   ];
   const SWITCH_MS=25000;
   const M=window.mqtt,orig=M.connect.bind(M);
@@ -41,7 +41,7 @@
   const BAD_KEY="net_bad",BAD_MS=30*60e3;
   const badList=()=>{try{const b=JSON.parse(localStorage.getItem(BAD_KEY)||"{}"),now=Date.now();for(const k in b)if(now-b[k]>BAD_MS)delete b[k];return b}catch(e){return{}}};
   const markBad=i=>{try{const b=badList();b[i]=Date.now();localStorage.setItem(BAD_KEY,JSON.stringify(b))}catch(e){}};
-  // المجانية أول، وبينها نوزع حسب كود الغرفة. الاحتياط (overflow) آخر شي
+  // الأساسية أول، وبينها نوزع حسب كود الغرفة. الاحتياط (overflow) آخر شي
   function order(room){
     const via=new URLSearchParams(location.search).get("via");
     if(via!==null&&HOSTED[+via])return[+via];
@@ -120,7 +120,7 @@
         hb=setInterval(()=>sendRaw({topic:"phoenix",event:"heartbeat",payload:{},ref:String(++ref)}),25000)};
       ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}
         if(m.topic!==topic)return;
-        if(m.event==="phx_reply"&&m.ref==="1"){if(m.payload&&m.payload.status==="ok"){fails=0;h.open()}else try{ws.close()}catch(x){}}
+        if(m.event==="phx_reply"&&m.ref==="1"){if(m.payload&&m.payload.status==="ok"){fails=0;h.open()}else{const p=m.payload||{},w=p.response||{};h.refuse({code:p.status,message:w.reason});try{ws.close()}catch(x){}}}
         else if(m.event==="broadcast"&&m.payload)h.msg(m.payload.payload);
         else if(m.event==="phx_error"||m.event==="phx_close")try{ws.close()}catch(x){}};
       ws.onclose=()=>{clearInterval(hb);h.close();fails++;if(!closed)tmr=setTimeout(open,Math.min(60000,2500*Math.pow(2,Math.min(fails,5)))*(0.5+Math.random()/2))};
@@ -151,7 +151,7 @@
     }).catch(()=>{});
     // لو Ably رفض بسبب الحد (خلصت الرسائل أو كثرت) نعتبره واقف عشان الغرفة تنتقل
     const limited=e=>e&&(e.statusCode===429||(e.code>=42900&&e.code<43000)||e.code===40112||e.code===40170);
-    return{send:o=>{if(ch)ch.publish("m",o).catch(e=>{if(limited(e)){try{rt.close()}catch(x){}h.close()}})},close(){closed=true;try{rt&&rt.close()}catch(e){}}};
+    return{send:o=>{if(ch)ch.publish("m",o).catch(e=>{if(limited(e)){try{rt.close()}catch(x){}h.close();h.refuse(e)}})},close(){closed=true;try{rt&&rt.close()}catch(e){}}};
   }
 
   function make(p,opt){

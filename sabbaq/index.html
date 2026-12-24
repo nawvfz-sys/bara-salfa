@@ -3,46 +3,44 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#4d7c0f">
-<title>السبّاق</title>
-<meta name="description" content="لعبة أسئلة سريعة للجلسات: سؤال وأربع خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. وتقدرون تكتبون أسئلتكم.">
-<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<meta name="theme-color" content="#141118">
+<title>أسرع إجابة</title>
+<meta name="description" content="لعبة أسئلة سريعة للجلسات: سؤال وأربع خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. فردي أو فريقين، وتقدرون تكتبون أسئلتكم.">
+<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ألعاب الاستراحة">
+<meta property="og:title" content="أسرع إجابة · ألعاب الاستراحة">
+<meta property="og:description" content="لعبة أسئلة سريعة للجلسات: سؤال وأربع خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. فردي أو فريقين، وتقدرون تكتبون أسئلتكم.">
+<meta property="og:url" content="https://playestraha.com/sabbaq/">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#d9f99d,#12180a);--card:light-dark(#fff,#232c17);--ink:light-dark(#1a2407,#f1fadf);--mute:light-dark(#4d6021,#b3c78d);--line:light-dark(#1a2407,#d6ebaa);--acc:#4d7c0f;--ok:#15803d}
-.q{text-align:center;padding:22px 16px}
-.q .big{font-size:clamp(25px,7vw,36px);line-height:1.4}
-.x2{display:inline-block;background:#facc15;color:#1a2407;border-radius:999px;font-weight:800;font-size:14px;padding:2px 12px;margin-bottom:8px}
-.cs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
-.c{--c:#b91c1c;position:relative;min-height:112px;background:var(--c);color:#fff;border:0;border-radius:18px;box-shadow:0 6px 0 color-mix(in srgb,var(--c) 62%,#000);font-size:20px;line-height:1.35;padding:34px 10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:center;word-break:break-word;text-align:center}
-.c:disabled{opacity:1}
-.c svg{position:absolute;top:10px;inset-inline-start:12px;width:22px;height:22px;fill:#fff}
-.c1{--c:#1d4ed8}.c2{--c:#a14a00}.c3{--c:#6d28d9}
-.c.dim{opacity:.38}.c.sel{outline:5px solid var(--ink);outline-offset:3px}
-.c .cnt{font:22px/1 Lalezar,sans-serif;margin-top:6px;background:rgba(0,0,0,.28);border-radius:999px;padding:5px 14px 3px}
-.c.good::after{content:"✓";position:absolute;top:4px;inset-inline-end:12px;font:800 26px Tajawal}
-.res{text-align:center;color:#fff;border-color:transparent}.res .big{font-size:46px}
-.res.y{background:#15803d}.res.n{background:#7f1d1d}
-.ring{font:110px/1 Lalezar,sans-serif;text-align:center;margin:10px 0}
-.ed input{min-height:48px;font-size:17px}
-.ed input.ok{border-color:#15803d}
-.mq{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:2px dashed color-mix(in srgb,var(--line) 25%,transparent)}.mq span{flex:1;font-weight:700}
-</style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=312f9929"></script>
+<link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
+<link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
+<link rel="stylesheet" href="../shared/stage.css?v=0ef3acae">
+<link rel="stylesheet" href="theme.css?v=1dd959d6">
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/arena.js?v=2858b3c4"></script>
+<script src="../shared/fx.js?v=d793180b"></script>
 </head>
 <body>
-<main id="app"><div class="hero"><h1>السبّاق</h1><p class="mute">جاري التحميل…</p></div></main>
+<main id="app"><h1 class="c">أسرع إجابة</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f676c152"></script>
-<script src="../shared/party.js?v=35f05af0"></script>
-<script src="../shared/live.js?v=dccd171f"></script>
+<script src="../rooms/client.js?v=2cd85277"></script>
+<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
-<script src="../shared/room.js?v=256c07d2"></script>
+<script src="../shared/room.js?v=bb2aa795"></script>
+<script src="../shared/rounds.js?v=2bef03fc"></script>
+<script src="../shared/stage.js?v=952d6d8b"></script>
+<script src="data.js?v=58ca5574"></script>
 <script>
 {
 // السؤال | الصح | ثلاث خيارات غلط
@@ -234,72 +232,74 @@ const N4=BANK.length;
 رسب أينشتاين في الرياضيات في المدرسة|خطأ|كان متفوق فيها
 تمثال الأوسكار مصنوع من الذهب الخالص|خطأ|برونز مطلي بالذهب
 `.trim().split("\n").forEach(l=>{const [q,a,why]=l.split("|");BANK.push({q,tf:a==="صح"?0:1,why})});
-const SH=['<path d="M12 2l10 19H2z"/>','<path d="M12 1l11 11-11 11L1 12z"/>','<circle cx="12" cy="12" r="10.5"/>','<rect x="2" y="2" width="20" height="20" rx="2"/>'].map(p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`);
-const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#1a2407" stroke-width="6" stroke-linejoin="round"><rect x="20" y="14" width="84" height="56" rx="14" fill="#dc2626"/><rect x="116" y="14" width="84" height="56" rx="14" fill="#2563eb"/><rect x="20" y="82" width="84" height="56" rx="14" fill="#f59e0b"/><rect x="116" y="82" width="84" height="56" rx="14" fill="#7c3aed"/></g><path d="M118 34L84 84h22l-8 38 38-52h-24z" fill="#fff" stroke="#1a2407" stroke-width="6" stroke-linejoin="round"/></svg>`;
-const READ=3500; // نقرأ السؤال قبل تطلع الخيارات
+// بنك الفئات (data.js) ينضاف بعد أسئلتنا
+const N0=BANK.length,D=window.SQ_DATA;
+D.q.forEach(q=>BANK.push({q:q[2],c:q.slice(3,7),k:q[0],d:q[1]}));
+const SH=["أ","ب","ج","د"];
 let my=[];try{my=JSON.parse(localStorage.getItem("sq_mine"))||[]}catch(e){}
 const save=()=>{try{localStorage.setItem("sq_mine",JSON.stringify(my))}catch(e){}};
-const mineOn=H=>H.set.src==="mine";
-// اللي يقدّم (H.pr) يبقى نفسه طول اللعبة. لو انتقلت الغرفة، المضيف الجديد يكمل لعب عادي
-const players=H=>H.players.map(x=>x.pid).filter(p=>p!==H.pr);
-const dbl=s=>s.round===s.total&&s.total>1;
+const mineOn=H=>H.set.src==="mine",sec=ms=>(ms/1000).toFixed(1);
 let shown="",t0=0;
-function ask(H,R){
-  let q;if(mineOn(H)){const m=R.S.mine||[],f=m.map((_,i)=>i).filter(i=>!R.S.used.includes(i));if(!f.length)return false;const i=f[0];R.S.used.push(i);q=m[i]}
-  else{const a=BANK.map((_,i)=>i);q=BANK[R.pick("q",H.set.src==="tf"?a.slice(N4):a)]}
-  H.ok=-1;H.votes=null;H.delta={};H.why="";R.S.why=q.why||"";
-  if(q.tf!==undefined){R.S.ok=q.tf;H.qq={q:q.q,c:["صح","خطأ"],tf:1}}
-  else{const o=R.shuffle([0,1,2,3]);R.S.ok=o.indexOf(0);H.qq={q:q.q,c:o.map(i=>q.c[i])}}
-  R.show("ready");H.go=READ;H.goAt=Date.now()+READ}
-Room.start({
-  id:"sabbaq",key:"sq",name:"السبّاق",min:2,max:40,logo,tag:"سؤال وخيارات على كل جوال. الجواب الصح ياخذ نقاط، والأسرع ياخذ أكثر.",
-  rules:`<ol><li>يطلع السؤال للكل بنفس اللحظة، وبعده 4 خيارات، أو صح وخطأ.</li><li>الصح ياخذ لين <b>1000</b> نقطة، وكل ما تأخرت تنقص لين 500.</li><li>الغلط ما ياخذ شي، وآخر سؤال نقاطه دبل.</li><li>تقدرون تلعبون بأسئلتنا، أو <b>تكتبون أسئلتكم</b> عن الشلة والعايلة وتنحفظ بجوالك.</li></ol>`,
-  head:s=>`السؤال ${s.round} من ${s.total}`,
-  took(H){H.my=my.length},
-  init(H){H.set={n:10,dur:20,src:"bank",hp:1};H.my=my.length},
-  cfg(H,k,v){if(k==="src"){H.set.src=v;H.set.hp=v==="mine"?0:1;H.my=my.length;return true}},
-  settings:(s,R)=>`<label>الأسئلة</label>${R.seg("src",[["bank","أسئلة الموقع"],["tf","صح أو خطأ"],["mine","أسئلتي أنا"]])}
-${s.set.src==="mine"?`<div data-ed>${editor(R)}</div>`:`<label>عدد الأسئلة</label>${R.seg("n",[[7,"7"],[10,"10"],[15,"15"],[20,"20"]])}`}
-<label>وقت الجواب</label>${R.seg("dur",[[10,"10 ث"],[20,"20 ث"],[30,"30 ث"]])}
-<label>المضيف</label>${R.seg("hp",[[1,"يلعب معهم"],[0,"يقدّم بس"]])}`,
-  block:s=>mineLeft(s)||(s.players.length-(s.set.hp?0:1)<2?"المضيف يقدّم بس، فتحتاجون لاعبين اثنين غيره":""),
-  begin(H,R){H.total=mineOn(H)?my.length:H.set.n;H.round=1;H.stat={ok:{},ms:{}};H.pr=H.set.hp?null:H.host;R.S.used=[];R.S.mine=mineOn(H)?my.slice():null; // مع السر، عشان ما تضيع لو انتقلت الغرفة
-    ask(H,R)},
-  swap(H,R){if(!["ready","play"].includes(H.phase))return false;
-    if(ask(H,R)===false){R.toast("ما بقى أسئلة ثانية من أسئلتك");return false}
-    if(mineOn(H))H.total=Math.min(H.total,H.round+R.S.mine.length-R.S.used.length);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
-  every(H,R){if(H.phase==="ready"&&Date.now()>=H.goAt){R.open("play",H.set.dur,players(H));return true}},
-  sub(H,p,v,R){if(H.phase!=="play"||!v||!(v.i>=0&&v.i<H.qq.c.length)||H.done[p])return R.S.a[p];
-    // الوقت من جوال اللاعب نفسه عشان بطء النت ما يظلمه، وما يصير أقل من المعقول
-    const el=Date.now()-(H.end-H.dur*1000);return{i:+v.i,ms:Math.round(Math.max(Math.min(+v.ms||0,el,H.dur*1000),el-3000,150))}},
-  close(H,R){
-    if(H.phase!=="play")return;const a=R.S.a,d={},T=H.dur*1000,k=dbl(H)?2:1;H.ok=R.S.ok;H.why=R.S.why||"";H.votes={};
-    for(const p of H.inr){d[p]=0;const v=a[p];if(!v)continue;H.votes[p]=v.i;
-      if(v.i===H.ok){d[p]=Math.round((1-v.ms/T/2)*1000)*k;H.stat.ok[p]=(H.stat.ok[p]||0)+1;H.stat.ms[p]=(H.stat.ms[p]||0)+v.ms}}
-    const r=Object.keys(d).filter(p=>d[p]).sort((x,y)=>a[x].ms-a[y].ms);H.fast=r[0]?{p:r[0],ms:a[r[0]].ms}:null;R.add(d);R.show("reveal")},
-  next(H,R){if(H.phase!=="reveal")return;if(H.round>=H.total)return R.show("done");H.round++;if(ask(H,R)===false)R.show("done")},
-  view(s,R){
-    const me=R.me.pid,q=`<div class="card q pop">${dbl(s)?'<span class="x2">آخر سؤال، النقاط دبل ×2</span>':""}${s.qq.tf?`<p class="mute" style="margin:0">صح أو خطأ؟</p>`:""}<div class="big">${R.esc(s.qq.q)}</div>${s.phase==="reveal"&&s.why?`<p style="margin:8px 0 0">${R.esc(s.why)}</p>`:""}</div>`,host=s.pr===me;
-    if(s.phase==="ready")return`${q}<div class="ring pop">👀</div><p class="mid"><b>جهّز إصبعك…</b></p>${R.hostTools()}`;
-    if(s.phase==="play"){
-      if(shown!==s.key){shown=s.key;t0=performance.now()}
-      const v=R.sent,did=v!==undefined||s.done[me],can=R.inRound&&!did;
-      return`${q}${R.timer()}<div class="cs">${s.qq.c.map((c,i)=>`<button class="c c${s.qq.tf?1-i:i} ${v&&v.i===i?"sel":did?"dim":""}" data-c="a" data-i="${i}" ${can?"":"disabled"}>${s.qq.tf?"":SH[i]}${R.esc(c)}</button>`).join("")}</div><p class="mid"><b>${did?"وصل جوابك ✓ ":host?"أنت تقدّم ":!R.inRound?"بتدخل معهم السؤال الجاي ":""}</b><span class="mute">جاوب ${s.inr.filter(p=>s.done[p]).length} من ${s.inr.length}</span></p>${R.hostTools({force:"اكشف الجواب الحين"})}`}
-    if(s.phase==="reveal"){
-      const cnt=i=>Object.values(s.votes).filter(v=>v===i).length,v=s.votes[me],d=s.delta[me],ps=s.inr.includes(me)||d!==undefined,last=s.round>=s.total,rank=Object.values(s.scores).filter(x=>x>(s.scores[me]||0)).length+1;
-      return`${q}${ps?`<div class="card res pop ${d?"y":"n"}"><div class="big">${d?`<bdi dir="ltr">+${d}</bdi>`:v===undefined?"راح الوقت ⏰":"غلط"}</div><p style="margin:0">ترتيبك ${rank}</p></div>`:""}
-<div class="cs">${s.qq.c.map((c,i)=>`<button class="c c${s.qq.tf?1-i:i} ${i===s.ok?"good":"dim"} ${v===i?"sel":""}" disabled>${s.qq.tf?"":SH[i]}${R.esc(c)}<span class="cnt">${cnt(i)}</span></button>`).join("")}</div>
-${s.fast?`<p class="mid">⚡ الأسرع: <b>${R.esc(R.nameOf(s.fast.p))}</b> في <bdi dir="ltr">${(s.fast.ms/1000).toFixed(1)}</bdi> ث</p>`:`<p class="mid"><b>محد عرفها!</b></p>`}${R.next(last?"النتيجة النهائية":"السؤال الجاي")}${R.scores()}`}
-    const ok=Object.entries(s.stat.ok).sort((a,b)=>b[1]-a[1]),av=ok.map(([p,n])=>[p,s.stat.ms[p]/n]).sort((a,b)=>a[1]-b[1])[0];
-    return`${R.winCard()}${R.awards([ok[0]&&{i:"🎯",t:"الأكثر دقة",n:R.nameOf(ok[0][0]),d:`${ok[0][1]} صح من ${s.total}`},av&&{i:"⚡",t:"أسرع إصبع",n:R.nameOf(av[0]),d:`بمعدل ${(av[1]/1000).toFixed(1)} ثانية`}])}${R.again()}${R.scores("النتيجة النهائية")}`},
+const btns=(s,R,f)=>`<div class="ops ${s.qq.tf?"tf":""}">${s.qq.c.map((c,i)=>`<button class="o o${s.qq.tf?1-i:i} ${f.cls(i)}" data-c="a" data-i="${i}" ${f.can?"":"disabled"}>${s.qq.tf?"":`<i>${SH[i]}</i>`}<span>${R.esc(c)}</span>${f.more?f.more(i):""}</button>`).join("")}</div>`;
+const Z=Stage({name:"أسرع إجابة",tagl:"سؤال وأربع خيارات. جاوب صح، وقبل الكل",heroH:"min(68vw,400px)",players:"المتسابقين",ready:n=>`زرّك جاهز، ${n}`,cd:"bolt",bar:"bolt",q:"سؤال",cup:"cup",win:"بطل أسرع إجابة",wins:"أبطال أسرع إجابة"}),{img,mk}=Z;
+const ui=Object.assign({},Z.ui,{
+  settings(s,R,o){const st=s.set,mine=mineOn(s);
+    return Z.modes("mode",st.mode,Z.SOLO)+Z.col("الأسئلة",R.seg("src",[["bank","منوّعة"],["tf","صح أو خطأ"],["mine","أسئلتي أنا"]])+(mine&&R.isHost?editor(R):""))
+      +(mine?"":Z.row("عدد الأسئلة",Z.stp("n",st.n,o.nDef[1])))+Z.row("وقت الجواب",Z.stp("dur",st.dur,o.dDef[1],"ث"))
+      +(st.src==="bank"?Z.col("الصعوبة",R.seg("diff",[[0,"منوّع"],[1,"سهل"],[2,"وسط"],[3,"صعب"]])):"")
+      +Z.row("سؤال الذهب",Z.sw("gold",st.gold,"سؤال الذهب"),"سؤال مفاجئ نقاطه دبل")
+      +Z.row("المضيف يلعب معهم",Z.sw("hp",st.hp,"المضيف يلعب معهم",mine),mine?"ما يقدر، لأنه يعرف الأجوبة":st.hp?"":"يقدّم الأسئلة بس")
+      +(st.src==="bank"?`<details class="more"><summary>الفئات: ${o.catN} ▾</summary>${o.chips()}</details>`:"")},
+  timer(s,R){const T=s.dur*1000,ms=R.left(),v=R.sent,el=v?v.ms:T-ms;
+    return`<div class="worth"><span>⏱️ <b class="num" data-tm>${Math.ceil(ms/1000)}</b></span><span class="p">${v?`جاوبت بعد <b class="num">${sec(v.ms)}</b> ث`:`الصح الحين بـ <b class="num" data-pts>${worth(s,el)}</b>`}</span></div><div class="pw ${ms<5500?"hot":""}" data-t="${v?v.ms:""}" style="--p:${(1-el/T).toFixed(3)}"><i></i>${img("bolt")}</div>`}
+});
+const worth=(s,el)=>Math.max(500,Math.round((1-Math.max(0,el)/(s.dur*1000)/2)*1000))*(Rounds.isGold(s)?2:1);
+Z.bind(Rounds.start({ui,
+  id:"sabbaq",key:"sq",name:"أسرع إجابة",min:2,max:40,tag:"سؤال وخيارات على كل جوال. الصح ياخذ نقاط، والأسرع ياخذ أكثر",data:D,
+  n:[12,[5,8,12,15,20,30]],dur:[20,[10,15,20,30]],set:{src:"bank",hp:1},
+  rules:Z.how([["clock","الأسرع ياخذ أكثر","السؤال يطلع للكل بنفس اللحظة. الصح ياخذ لين 1000 نقطة، وتنقص لين 500 كل ما تأخرت."],["star","سؤال الذهب","سؤال واحد مفاجئ، نقاطه دبل."],["/team","لحالك أو فريقين","نقاط الفريق متوسط لاعبيه. ولو تعادلتوا، سؤال حسم."]])+`<p class="mute" style="margin:14px 0 0">وتقدرون تكتبون أسئلتكم عن الشلة، وتنحفظ بجوالك.</p>`,
+  init(H){H.my=my.length},took(H){H.my=my.length;if(H.pr)H.set.hp=0},
+  cfg(H,k,v){if(k==="hp"&&mineOn(H))v=0;if(k==="hp"||k==="src"){H.set[k]=v;if(k==="src")H.set.hp=v==="mine"?0:1;H.set.vsHost=H.set.hp?0:1;H.my=my.length;return true}},
+  block:s=>mineOn(s)&&(s.my||0)<3?"اكتب 3 أسئلة على الأقل":s.players.length-(s.set.hp?0:1)<2?"المضيف يقدّم بس، فتحتاجون لاعبين اثنين غيره":"",
+  begin(H,R){if(mineOn(H))H.total=my.length;H.stat={ok:{},ms:{}};H.pr=H.set.hp?null:H.host;R.S.used=[];R.S.mine=mineOn(H)?my.slice():null},
+  canSwap(H,R){if(!mineOn(H)||R.S.mine.length-R.S.used.length>H.total-H.round)return true;
+    if(H.round<H.total&&R.S.used.length<R.S.mine.length){H.total--;return true}R.toast("ما بقى أسئلة ثانية من أسئلتك");return false},
+  prep(H,R){let q;const all=[...BANK.keys()];
+    if(mineOn(H)){const f=(R.S.mine||[]).map((_,i)=>i).filter(i=>!R.S.used.includes(i));
+      if(f.length){R.S.used.push(f[0]);q=R.S.mine[f[0]]}else q=BANK[R.pick("q",all.slice(N0))]} // خلصت أسئلته وتعادلوا: الحسم من أسئلتنا
+    else if(H.set.src==="tf")q=BANK[R.pick("q",all.slice(N4,N0))];
+    else{const wide=!H.set.cats.length&&!H.set.diff;q=BANK[R.pick("q",[...(wide?all.slice(0,N0):[]),...Rounds.pool(H).map(i=>i+N0)])]}
+    R.S.why=q.why||"";
+    if(q.tf!==undefined){R.S.x=q.tf;H.qq={q:q.q,c:["صح","خطأ"],tf:1}}
+    else{const o=R.shuffle([0,1,2,3]),c=q.k&&D.cats.find(z=>z[0]===q.k);R.S.x=o.indexOf(0);H.qq={q:q.q,c:o.map(i=>q.c[i]),k:c?c[1]+" "+c[2]:""}}},
+  // الوقت من جوال اللاعب نفسه عشان بطء النت ما يظلمه، وما يصير أقل من المعقول
+  valid(H,p,v,R){if(!v||!(v.i>=0&&v.i<H.qq.c.length)||H.done[p])return R.S.a[p];const e=Date.now()-(H.end-H.dur*1000);return{i:+v.i,ms:Math.round(Math.max(Math.min(+v.ms||0,e,H.dur*1000),e-3000,150))}},
+  score(H,R,a){const x=R.S.x,p={},T=H.dur*1000,n=H.qq.c.map(()=>0),l=[];H.miss={};
+    for(const q of H.inr){p[q]=0;const v=a[q];if(!v){H.miss[q]=1;continue}n[v.i]++;const y=v.i===x;if(y){p[q]=Math.round((1-v.ms/T/2)*1000);H.stat.ok[q]=(H.stat.ok[q]||0)+1;H.stat.ms[q]=(H.stat.ms[q]||0)+v.ms}l.push({p:q,ms:v.ms,y:y?1:0,i:v.i})}
+    l.sort((m,k)=>k.y-m.y||m.ms-k.ms);H.rv={x,n,l,why:R.S.why||""};
+    if(!Rounds.teams(H))return{p};
+    return{p,t:[0,1].map(t=>{const m=H.inr.filter(q=>Rounds.tOf(H,q)===t&&(a[q]||!(H.off||[]).includes(q)));return m.length?Math.round(m.reduce((s,q)=>s+p[q],0)/m.length):0})}},
+  q:(s,R)=>`<div class="qq ${Rounds.isGold(s)?"g2":""}">${Rounds.isGold(s)?`<span class="x2">سؤال الذهب ×2</span>`:""}${s.qq.tf?`<span class="cat">صح أو خطأ؟</span>`:s.qq.k?`<span class="cat">${s.qq.k}</span>`:""}<span>${R.esc(s.qq.q)}</span>${s.phase==="reveal"&&s.rv.why?`<small>${R.esc(s.rv.why)}</small>`:""}</div>`,
+  in(s,R,o){if(shown!==s.key){shown=s.key;t0=performance.now()}const v=R.sent;if(v&&s.qq.c[v.i]!==undefined)return`<div class="card did"><div class="big">تم! ✓</div><b class="a ${s.qq.tf?"ch"+(1-v.i):"c"+v.i}">${s.qq.tf?"":SH[v.i]+". "}${R.esc(s.qq.c[v.i])}</b></div>`;return btns(s,R,{can:o.can,cls:()=>o.did?"dim":""})},
+  result:(s,R,v)=>{const m=s.rv.l.find(x=>x.p===R.me.pid),k=s.rv.l.filter(x=>x.y).findIndex(x=>x.p===R.me.pid);return Rounds.teams(s)?`<div class="big out">${Rounds.plus(v)}</div><p>لفريقك${m&&m.y?`، وجوابك صح في ${sec(m.ms)} ث`:""}</p>`:v>0?`<div class="big out">${Rounds.plus(v)}</div><p>${k===0?"أسرع واحد! ⚡":`جاوبت في ${sec(m.ms)} ث`}</p>`:""},
+  rev(s,R){const v=(s.rv.l.find(x=>x.p===R.me.pid)||{}).i,g=s.rv.l.filter(x=>x.y);
+    return btns(s,R,{cls:i=>(i===s.rv.x?"good":"dim")+(v===i?" sel":""),more:i=>`<span class="cnt">${s.rv.n[i]}</span>`})+
+    order(s,R)},
+  awards(s,R){const k=Object.entries(s.stat.ok).sort((a,b)=>b[1]-a[1]),v=k.map(([p,n])=>[p,s.stat.ms[p]/n]).sort((a,b)=>a[1]-b[1])[0];
+    return[k[0]&&{i:"🎯",t:"الأكثر دقة",n:R.nameOf(k[0][0]),d:Rounds.cnt(k[0][1],["جواب واحد صح","جوابين صح","أجوبة صح","جواب صح"])},v&&{i:"⚡",t:"أسرع إصبع",n:R.nameOf(v[0]),d:`بمعدل ${sec(v[1])} ثانية`}]},
   submit(f,R){if(f.dataset.f!=="mq")return;const g=i=>R.$("mq"+i).value.replace(/\s+/g," ").trim(),q=g(0),c=[1,2,3,4].map(g);
     if(!q||c.some(x=>!x))return R.toast("اكتب السؤال و4 خيارات");if(new Set(c.map(Room.norm)).size<4)return R.toast("فيه خيارين مثل بعض");
     if(my.length>=50)return R.toast("وصلت 50 سؤال، احذف بعضها");my.push({q,c});save();[0,1,2,3,4].forEach(i=>{R.$("mq"+i).value=""});R.L.drafts={};if(R.H){R.H.my=my.length;R.commit()}R.toast("انحفظ السؤال ✓");const i=R.$("mq0");i&&i.focus()},
+  tick(s,R){
+    const r=s.phase==="play"&&document.querySelector(".pw");if(!r)return;const T=s.dur*1000,ms=R.left(),v=r.dataset.t,el=v?+v:T-ms,p=document.querySelector("[data-pts]");
+    r.classList.toggle("hot",ms<5500);r.style.setProperty("--p",Math.max(0,1-el/T).toFixed(3));if(p)p.textContent=worth(s,el)},
   click(d,b,R){if(d.c==="a")R.submit({i:+d.i,ms:Math.round(performance.now()-t0)});
-    if(d.c==="del"){my.splice(+d.i,1);save();if(R.H){R.H.my=my.length;R.commit()}}},
-  mute:s=>s.phase==="play"?"الشات يفتح بعد كشف الجواب":""
-});
-function mineLeft(s){return s.set.src==="mine"&&(s.my||0)<3?"اكتب 3 أسئلة على الأقل":""}
+    if(d.c==="del"){my.splice(+d.i,1);save();if(R.H){R.H.my=my.length;R.commit()}}}
+}));
+// كل واحد جاوب له صاعقة: الصح توصل للزر، وكل ما كان أسرع كانت أطول. والغلط زره ينطفي
+function order(s,R){const l=s.rv.l,ok=l.filter(x=>x.y),m0=ok.length?ok[0].ms:0,d=Math.max(1500,ok.length?ok[ok.length-1].ms-m0:0),show=l.slice(0,8),me=l.find(x=>x.p===R.me.pid);if(me&&!show.includes(me))show.push(me);
+  if(!l.length)return`<p class="mid b">محد جاوب!</p>`;
+  return(ok.length?`<div class="fst">${img("bolt")}<span>الأسرع: <b>${R.esc(R.nameOf(ok[0].p))}</b> في ${sec(ok[0].ms)} ث</span></div>`:`<p class="mid b">محد عرفها!</p>`)+`<div class="race">${show.map((x,i)=>`<div class="ln ${x.p===R.me.pid?"me":""} ${x.y&&!i?"f":""}">${x.y?mk(s,x.p):Z.off()}<span>${R.esc(R.nameOf(x.p))}<small>${sec(x.ms)} ث</small></span><div class="tr">${x.y?`<i style="--p:${(1-.62*(x.ms-m0)/d).toFixed(3)}">${img("bolt","hit")}</i>`:""}</div><em class="${x.y?"":"z"}">${x.y?"+"+(s.delta[x.p]||0):"✗"}</em></div>`).join("")}</div>`}
 function editor(R){return`<label>أسئلتك (${my.length})</label>${my.map((x,i)=>`<div class="mq"><span>${i+1}. ${R.esc(x.q)}</span><button type="button" class="x" data-c="del" data-i="${i}" aria-label="احذف السؤال ${i+1}">احذف</button></div>`).join("")}
 <form data-f="mq" class="ed"><label for="mq0">سؤال جديد</label><input id="mq0" data-keep="mq0" maxlength="120" autocomplete="off" placeholder="مثلا: مين أكثر واحد يتأخر؟"><input id="mq1" data-keep="mq1" class="ok" maxlength="50" autocomplete="off" placeholder="✓ الجواب الصح" aria-label="الجواب الصح">${[2,3,4].map(i=>`<input id="mq${i}" data-keep="mq${i}" maxlength="50" autocomplete="off" placeholder="خيار غلط" aria-label="خيار غلط ${i-1}">`).join("")}<button class="wide" type="submit">➕ أضف السؤال</button></form>`}
 }

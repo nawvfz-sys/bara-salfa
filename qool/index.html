@@ -3,13 +3,22 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#7b5cff">
+<meta name="theme-color" content="#0b3b3c">
 <title>قول بس لا تقول</title>
 <meta name="description" content="لعبة قول بس لا تقول للجلسات: وصّف الكلمة لفريقك بدون ما تقول الكلمات الممنوعة.">
-<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ألعاب الاستراحة">
+<meta property="og:title" content="قول بس لا تقول · ألعاب الاستراحة">
+<meta property="og:description" content="لعبة قول بس لا تقول للجلسات: وصّف الكلمة لفريقك بدون ما تقول الكلمات الممنوعة.">
+<meta property="og:url" content="https://playestraha.com/qool/">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#7b5cff,#17122e);--card:light-dark(#fff,#241d42);--ink:light-dark(#1a1433,#f1edff);--mute:light-dark(#4d4470,#b3a9d9);--acc:#ff4d6d;--ok:#1f9d55;--line:light-dark(#1a1433,#f1edff);--soft:light-dark(#efeaff,#2f2756);--gold:#ffc93c;--t0:#e2462f;--t1:#2f6fe2}
 *{box-sizing:border-box;min-width:0}
@@ -98,17 +107,21 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 .mmg{display:flex;flex-wrap:wrap;gap:6px}.mmg span{background:var(--line);border-radius:10px;padding:4px 10px;font-weight:700}.mmg i{font-style:normal;font-size:13px;opacity:.7}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=312f9929"></script>
+<link rel="stylesheet" href="../shared/look.css?v=f73b5cf8">
+<link rel="stylesheet" href="theme.css?v=598418a6">
+<script src="../shared/fx.js?v=d793180b"></script>
 <script src="../shared/pay.js?v=42b33d46"></script>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/look.js?v=9d4a2149" data-g="qool"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>قول بس لا تقول</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f676c152"></script>
-<script src="../shared/party.js?v=35f05af0"></script>
-<script src="../shared/live.js?v=dccd171f"></script>
-<script src="../shared/match.js?v=26b05ee1"></script>
+<script src="../rooms/client.js?v=2cd85277"></script>
+<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/live.js?v=773769a0"></script>
+<script src="../shared/match.js?v=30d1be94"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script>
 {
@@ -1048,7 +1061,12 @@ function mmBal(){for(let k=0;k<4;k++){const a=teamPlayers(H,0),b=teamPlayers(H,1
 // ===== الواجهة =====
 let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
-const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#1a1433" stroke-width="6" stroke-linejoin="round"><path d="M18 22h120a14 14 0 0 1 14 14v52a14 14 0 0 1-14 14H70l-28 24v-24H18A14 14 0 0 1 4 88V36a14 14 0 0 1 14-14z" fill="#fff"/><circle cx="160" cy="92" r="48" fill="#ff4d6d"/></g><path d="M126 92h68" stroke="#fff" stroke-width="12" stroke-linecap="round"/><g fill="#1a1433"><circle cx="46" cy="62" r="8"/><circle cx="78" cy="62" r="8"/><circle cx="110" cy="62" r="8"/></g></svg>`;
+// على الهواء: الواصف مذيع يقرا من الشاشة، والكلمات الممنوعة عليها شريط الرقابة
+const WAVE=`<div class="wave" aria-hidden="true">${Array.from({length:33},(_,i)=>`<i style="--h:${[34,70,48,92,58,80,40,64][i*5%8]}%;--d:${i*7%10}"></i>`).join("")}</div>`;
+const air=(on,inner="")=>`<div class="air ${on?"on":""}"><span>${on?"على الهواء":"استعداد"}</span>${inner}</div>`;
+const MIC=`<svg class="mic" viewBox="0 0 120 170" aria-hidden="true"><path d="M22 66v18a38 38 0 0 0 76 0V66M60 122v30M30 158h60" fill="none" stroke="#062425" stroke-width="10" stroke-linecap="round"/><rect x="36" y="6" width="48" height="96" rx="24" fill="#ffc93c"/><path d="M36 32h48M36 48h48M36 64h48" stroke="#062425" stroke-width="5"/><path d="M36 76h48v2a24 24 0 0 1-48 0Z" fill="#ff2d2d"/></svg>`;
+// قال كلمة ممنوعة: ينقطع البث بألوان التلفزيون ثانية وحدة
+function bars(){const e=st.ev,k=e?e.n:0,fresh=L.barn!=null&&k!==L.barn&&e&&e.t==="taboo";L.barn=k;return fresh?`<div class="bars" aria-hidden="true"><b>طييييط</b></div>`:""}
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 function role(){if(!st||(st.phase!=="play"&&st.phase!=="ready"))return null;if(st.one)return"desc";if(st.desc===me.pid)return"desc";const t=teamOf(st,me.pid);if(t<0)return"watch";return t===st.team?"guess":"watch"}
 const tn=t=>"فريق "+TEAMS[t].n;
@@ -1064,7 +1082,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>الفرق تتناوب، والواصف يتغير كل مرة. أول فريق يوصل الهدف يفوز.</li></ol>`}
 
 function vHome(){const last=ls.get("qb_last",null),hs=ls.get("qb_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
-<div class="hero pop">${logo}<h1>قول بس لا تقول</h1><p class="mute">وصّف الكلمة لفريقك، بس لا تقول الكلمات الممنوعة!</p></div>
+<div class="airtop">${air(1)}</div>${Look.hero("قول بس لا تقول",{cls:"bare",lead:"وصّف الكلمة لفريقك، بس لا تقول الكلمات الممنوعة!"})}${WAVE}
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 <button class="wide" id="bOne">📱 جوال واحد للكل، بدون نت</button>
@@ -1108,7 +1126,7 @@ function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bE
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st;return`${header()}
 ${isHost&&s.one?`<div class="card"><h2>📱 جوال واحد</h2><p>اكتبوا أسماءكم تحت وكل واحد يختار فريقه (لاعبين اثنين على الأقل بكل فريق). كل دور الجوال يطلع لكم مين عليه الدور، وتعطونه الجوال.</p></div>${oneAdd()}<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait"><div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 ${teamPicker()}${playersCard()}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
@@ -1117,9 +1135,9 @@ function roleTag(){const r=role(),s=st;if(!r)return"";
   return`<div class="role" style="background:${m[1]}">${m[0]}</div>`}
 
 function vReady(){const s=st,r=role(),dn=esc(nameOf(s.desc));return`${header()}${scoreBar()}
-<div class="card wait pop">${roleTag()}
+<div class="studio pop">${air(0)}${Look.say()}${roleTag()}
 <p class="mute" style="margin:0">الدور على ${tchip(s.team)}</p>
-<div class="big" style="font-size:40px;margin:6px 0">${s.one?"عطوا الجوال لـ "+dn:r==="desc"?"أنت توصف!":dn+" يوصف"}</div>
+<div class="big">${s.one?"عطوا الجوال لـ "+dn:r==="desc"?"أنت توصف!":dn+" يوصف"}</div>
 ${r==="desc"?`<p>${s.mm?"بتطلع لك كلمة، اكتب لفريقك وصف لها وهم يكتبون تخميناتهم. الكلمات الممنوعة ما تنرسل.":"امسك جوالك بحيث فريقك ما يشوفه، واضغط ابدأ لما تكون جاهز."}</p><button class="go" id="bGo2">ابدأ ${ar(s.set.t)} ثانية</button>`
  :r==="guess"?`<p>جهّزوا نفسكم، ${dn} ${s.mm?"بيكتب لكم وصف، واكتبوا تخمينكم بسرعة":"بيوصف لكم الكلمة"}.</p>`
  :`<p>${s.mm?`بتشوف البطاقة ووصف ${dn}، والكلمات الممنوعة تنمنع تلقائي.`:`بتطلع لك نفس البطاقة. لو ${dn} قال كلمة ممنوعة اضغط «قالها!».`}</p>`}
@@ -1134,47 +1152,48 @@ function lastMsg(){const s=st,e=s.ev;if(!e||(e.t==="swap"?e.turn!==s.turn:!s.res
   if(e.t==="skip")return`<div class="msg sk pop">تخطّى${role()==="guess"?"":" «"+esc(CARDS[e.i].w)+"»"}</div>`;
   return""}
 function counts(){const s=st,c={ok:0,skip:0,taboo:0};s.res.forEach(r=>{if(c[r.r]!=null)c[r.r]++});return`<div class="cnt"><span>✓ ${ar(c.ok)}</span><span>تخطّي ${ar(c.skip)}</span><span>🚫 ${ar(c.taboo)}</span></div>`}
-function cardHtml(){const c=CARDS[st.card];if(!c)return"";return`<div class="word">${esc(c.w)}</div><p class="banhd">لا تقول:</p><ul class="ban">${c.f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
-function timerHtml(){return`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">يوصف ${tchip(st.team)}</div><div class="big" style="font-size:26px">${esc(nameOf(st.desc))}</div></div><div class="timer" id="tm"></div></div><div class="tbar"><i id="tb"></i></div>`}
+function cardHtml(){const c=CARDS[st.card];if(!c)return"";return`<div class="word">${esc(c.w)}</div><p class="banhd">لا تقول</p><ul class="ban">${c.f.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`}
+function timerHtml(){return`${air(1,`<div class="timer" id="tm"></div>`)}<p class="host">يوصف <b>${esc(nameOf(st.desc))}</b> من ${tchip(st.team)}</p><div class="tbar"><i id="tb"></i></div>`}
 
 function vPlayMM(){const s=st,r=role(),sent=L.pend&&L.pend.cn===s.cn,cl=s.cl||[],gl=s.gl||[];
   const clues=`<div class="card mmcl"><h2>وصف ${esc(nameOf(s.desc))}</h2>${cl.length?`<ul class="mmc">${cl.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:`<p class="mute dots" style="margin:0">ننتظر أول وصف</p>`}</div>`;
   const gs=gl.length?`<div class="card" style="padding:10px 14px"><p class="mute" style="margin:0 0 4px">تخمينات غلط</p><div class="mmg">${gl.map(g=>`<span>${esc(g.t)} <i>${esc(nameOf(g.p))}</i></span>`).join("")}</div></div>`:"";
   let body;
   if(r==="desc"){const blk=s.blk&&s.blk.cn===s.cn?`<div class="msg no shake">🚫 «${esc(s.blk.w)}» ممنوعة، ما انرسل وصفك. اكتب غيره</div>`:"";
-    body=`<div class="card pop" style="padding:14px">${roleTag()}${cardHtml()}</div>${blk}
+    body=`${roleTag()}<div class="scr">${cardHtml()}</div>${blk}
 <form id="fClue" class="card mmf"><input id="inClue" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="اكتب وصف للكلمة"><button class="go" type="submit">أرسل</button></form>
 ${clues}${gs}<div class="acts"><button class="bSkip" data-a="skip" ${sent?"disabled":""}>تخطّى الكلمة</button></div>`}
   else if(r==="guess")body=`${roleTag()}${clues}<form id="fGs" class="card mmf"><input id="inGs" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="وش الكلمة؟"><button class="go" type="submit">خمّن</button></form>${gs}`;
-  else body=`<div class="card pop" style="padding:14px">${roleTag()}${cardHtml()}<p class="mute" style="margin:6px 0 0">الكلمات الممنوعة تنمنع تلقائي، أنتم بس تتفرجون.</p></div>${clues}${gs}`;
-  return`${header()}${scoreBar()}<div class="card" style="padding:12px 14px">${timerHtml()}</div>${lastMsg()}${body}${counts()}${hostEnd()}`}
+  else body=`${roleTag()}<div class="scr">${cardHtml()}</div><div class="card pop"><p class="mute" style="margin:6px 0 0">الكلمات الممنوعة تنمنع تلقائي، أنتم بس تتفرجون.</p></div>${clues}${gs}`;
+  return`${header()}${scoreBar()}<div class="onair">${timerHtml()}</div>${lastMsg()}${body}${counts()}${hostEnd()}`}
 function vPlay(){const s=st,r=role(),sent=L.pend&&L.pend.cn===s.cn;if(s.mm)return vPlayMM();
   let body="";
   if(r==="desc"){const noSkip=s.set.skips>=0&&s.skipsUsed>=s.set.skips;
-    body=`<div class="card pop" style="padding:14px">${roleTag()}${cardHtml()}
+    body=`${roleTag()}<div class="scr">${cardHtml()}${bars()}</div>${WAVE}
 <div class="acts"><button class="bOk" data-a="ok" ${sent?"disabled":""}>صح ✓</button><button class="bSkip" data-a="skip" ${sent||noSkip?"disabled":""}>تخطّى${s.set.skips>0?` (${ar(Math.max(0,s.set.skips-s.skipsUsed))})`:""}</button>
-<button class="bTaboo" data-a="flag" ${sent?"disabled":""}>قلت كلمة ممنوعة 🚫</button></div></div>`;
+<button class="bTaboo" data-a="flag" ${sent?"disabled":""}>قلت كلمة ممنوعة 🚫</button></div>`;
   }else if(r==="watch"){
-    body=`<div class="card pop" style="padding:14px">${roleTag()}${cardHtml()}
-<button class="flag" data-a="flag" ${sent?"disabled":""}>قالها! 🚫</button></div>`;
+    body=`${roleTag()}<div class="scr">${cardHtml()}${bars()}</div>${WAVE}
+<button class="flag" data-a="flag" ${sent?"disabled":""}>قالها! 🚫</button>`;
   }else{
-    body=`<div class="card wait">${roleTag()}<div class="big" style="font-size:34px">خمّنوا!</div><p class="mute">${esc(nameOf(s.desc))} يوصف لكم الحين</p>${counts()}</div>`;
+    body=`${roleTag()}<div class="scr listen">${bars()}${Look.say()}<div class="big">خمّنوا!</div><p class="mute">${esc(nameOf(s.desc))} يوصف لكم الحين</p>${counts()}</div>${WAVE}`;
   }
-  return`${header()}${scoreBar()}<div class="card" style="padding:12px 14px">${timerHtml()}</div>${lastMsg()}${body}
+  return`${header()}${scoreBar()}<div class="onair">${timerHtml()}</div>${body}${lastMsg()}
 ${r!=="guess"?counts():""}
 ${isHost?`<button class="wide" id="bSwapC">🔄 غيّر الكلمة لأنها مكررة</button><button class="wide link" id="bStop">أنهِ الدور الحين</button>`:""}${hostEnd()}`}
 
 function winner(){const s=st;if(s.mm)return s.fin?(s.scores[0]>s.scores[1]?0:s.scores[1]>s.scores[0]?1:-2):-1;if(!s.set.target||s.turn%2)return-1;const[a,b]=s.scores;if(Math.max(a,b)<s.set.target||a===b)return-1;return a>b?0:1}
 const RL={ok:"صح +1",skip:"تخطّي",taboo:"ممنوعة −1",time:"ما لحق"};
 function vDone(){const s=st,w=winner(),c={ok:0,taboo:0};s.res.forEach(r=>{if(c[r.r]!=null)c[r.r]++});const net=c.ok-c.taboo;return`${header()}
-${w>=0?`<div class="card win pop"><div class="big" style="font-size:40px">🏆 فاز ${tn(w)}!</div><p style="margin:4px 0 0">${ar(s.scores[w])} مقابل ${ar(s.scores[1-w])}</p></div>`:w===-2?`<div class="card win pop"><div class="big" style="font-size:40px">🤝 تعادل!</div><p style="margin:4px 0 0">${ar(s.scores[0])} مقابل ${ar(s.scores[1])}</p></div>`:!s.mm&&s.set.target&&s.turn%2===0&&s.scores[0]===s.scores[1]&&s.scores[0]>=s.set.target?`<div class="card win pop"><div class="big" style="font-size:36px">🤝 تعادل!</div><p style="margin:4px 0 0">وصلتوا الهدف مع بعض، نكمّل لين فريق يتقدم</p></div>`:""}
-${scoreBar()}
-<div class="card pop"><h2>خلص دور ${esc(nameOf(s.desc))}</h2><p>${tchip(s.team)} ${net>=0?"جاب":"خسر"} <b>${ar(Math.abs(net))}</b> ${Math.abs(net)===1?"نقطة":"نقاط"} في هالدور.</p>
+${w>=0||w===-2?Look.win({t:w<0?"تعادل!":`فاز ${tn(w)}!`,pod:[0,1].map(t=>({n:tn(t),v:s.scores[t],c:TEAMS[t].c}))}):!s.mm&&s.set.target&&s.turn%2===0&&s.scores[0]===s.scores[1]&&s.scores[0]>=s.set.target?`<div class="card win pop"><div class="big">تعادل!</div><p style="margin:4px 0 0">وصلتوا الهدف مع بعض، نكمّل لين فريق يتقدم</p></div>`:""}
+${w>=0||w===-2?"":scoreBar()}
+<div class="scr brk pop"><p>فاصل ونواصل</p><div class="big tot" dir="ltr">${net>0?"+":net<0?"−":""}${ar(Math.abs(net))}</div><p>دور ${esc(nameOf(s.desc))}، ${tn(s.team)}</p></div>
+<div class="card pop"><h2>وش انقال على الهواء</h2>
 ${s.res.length?`<ul class="res">${s.res.map((r,j)=>`<li><span class="w">${esc(CARDS[r.i].w)}</span>${isHost&&!s.mm?`<button class="r ${r.r}" data-cyc="${j}">${RL[r.r]}</button>`:`<span class="r ${r.r}">${RL[r.r]}</span>`}</li>`).join("")}</ul>${isHost&&!s.mm?'<p class="mute" style="margin-top:8px">لو فيه شي انحسب غلط، اضغط عليه وغيّره.</p>':""}`:'<p class="mute">ما انلعبت ولا بطاقة.</p>'}</div>
 ${s.mm?(s.fin?"":`<p class="mute" style="text-align:center">الدور الجاي بعد <b id="mmcd"></b> ثانية</p>`):isHost?`<button class="go" id="bStart">${w>=0?"كمّلوا اللعب":"التالي"}</button>${w>=0?`<button class="wide" id="bReset">لعبة جديدة، صفّر النقاط</button>`:""}<details class="card" id="dSet"${L.setOpen?" open":""}><summary>غيّر الإعدادات أو الفرق</summary>${settingsCard().replace(/^\s*<div class="card">/,"<div>")}</details>`
  :`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يضغط التالي</p>`}
 ${s.mm?"":teamPicker()}${playersCard()}${st.one?oneAdd():""}${hostEnd()}`}
-function vEnded(){return`<div class="card wait"><div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreBar():""}<button class="go" data-go="home">الرئيسية</button>`}
+function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreBar():""}<button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
@@ -1194,6 +1213,7 @@ function render(){
   // نحافظ على اللي ينكتب بخانة الوصف أو التخمين لما توصل حالة جديدة
   const fe=document.activeElement,fid=fe&&(fe.id==="inClue"||fe.id==="inGs")?fe.id:null,keep={};
   if(st&&st.cn===L.kcn)["inClue","inGs"].forEach(i=>{const el=$(i);if(el)keep[i]=el.value});L.kcn=st&&st.cn;
+  document.body.dataset.ph=view==="room"&&st?st.phase:view;
   app.innerHTML=VIEWS[view]();tick();
   for(const i in keep){const el=$(i);if(el)el.value=keep[i]}
   if(fid){const el=$(fid);if(el){el.focus();try{el.setSelectionRange(el.value.length,el.value.length)}catch(e){}}}

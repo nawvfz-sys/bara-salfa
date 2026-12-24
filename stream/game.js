@@ -41,12 +41,14 @@ function pool(g){const off=set.off[g]||[],ok=c=>!off.includes(String(c));
   if(g==="mazad")return MAZAD.filter(c=>ok(c.n)).map(c=>c.n);
   if(g==="saar")return D.saar.qs.filter(q=>ok(q[3])).map(q=>q[0]);
   if(g==="top10")return D.top10.lists.map(l=>l.q);
-  return D.jaras.cats.filter(c=>ok(c.id)).flatMap(c=>[...c.q[2],...c.q[3]]);
+  return D.jaras.cats.filter(c=>ok(c.id)).flatMap(c=>[...c.q[1],...c.q[2]]);
 }
 // ما يتكرر سؤال لين تخلص كلها، ومحفوظ في جهاز الستريمر
 function pick(g){
   const all=pool(g),u=new Set(used[g]||[]);let p=all.filter(x=>!u.has(x));
   if(!p.length){used[g]=(used[g]||[]).filter(x=>!all.includes(x));p=all.filter(x=>!S||x!==S.q);if(!p.length)p=all;toast("خلصت الأسئلة كلها، بدينا من جديد")}
+  // الجرس: 30% سهل و70% متوسط، مثل اللعبة نفسها
+  if(g==="jaras"){const lv=Math.random()<.3?1:2,z=p.filter(x=>D.jaras.qb[x].lv===lv);if(z.length)p=z}
   const q=p[rnd(p.length)];(used[g]=used[g]||[]).push(q);return q;
 }
 const qSaar=()=>D.saar.qs.find(q=>q[0]===S.q),qTop=()=>D.top10.lists.findIndex(l=>l.q===S.q),qMz=()=>MAZAD.find(c=>c.n===S.q);
@@ -79,7 +81,7 @@ function ask(){
   S.q=pick(S.g);S.ph="q";S.nx=0;S.gs={};S.found={};S.win=null;S.rank=[];S.cnt=0;
   S.end=Date.now()+(set.dur[S.g]||GAMES[S.g].dur)*1000;paint();
 }
-function finish(){S.ph="end";S.end=S.nx=0;paint();fx("win");window.FX&&setTimeout(()=>FX.confetti(),250)}
+function finish(){S.ph="end";S.end=S.nx=0;paint();fx("win");if(window.FX&&(Object.values(S.sc).some(v=>v>0)||S.g==="mazad"&&set.ko&&alive().length===1))setTimeout(()=>FX.confetti(),250)}
 function reveal(){
   if(S.ph!=="q")return;S.ph="show";S.end=0;
   if(S.g==="saar")scoreSaar();
@@ -223,13 +225,13 @@ const timer=tot=>{S.tot=tot;const ms=Math.max(0,S.end-Date.now());return`<div cl
 const tryBox=()=>demo?`<form class="card try" id="fTry"><p class="mute">🧪 جرّب كأنك الشات: غيّر الاسم عشان تصير مشاهد ثاني</p><input id="tN" maxlength="20" aria-label="اسم المشاهد" value="${esc(tn)}" autocomplete="off"><input id="tX" maxlength="200" aria-label="الرسالة" placeholder="اكتب رسالة الشات" autocomplete="off"><button type="submit">أرسل</button></form>`:"";
 let tn="تركي";
 
-function vSetup(){return`<div class="setup"><div class="c"><h1>مع الشات</h1><p>افتح الصفحة في بثك، والمشاهدين يلعبون من الشات. ما يحتاجون يدخلون أي موقع.</p></div>
+function vSetup(){return`<div class="setup">${Look.hero("مع الشات",{lead:"افتح الصفحة في بثك، والمشاهدين يلعبون من الشات. ما يحتاجون يدخلون أي موقع."})}
 <form class="card" id="fNet"><h2>اسم قناتك</h2><p class="mute">عبّ وحدة منهم، أو الثنتين لو تبث على المنصتين. ما نطلب كلمة سر ولا تسجيل دخول.</p>
 <div class="two"><div><label for="iT">Twitch</label><input id="iT" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="twitch.tv/…" value="${esc(set.tw)}"></div><div><label for="iK">Kick</label><input id="iK" dir="ltr" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="kick.com/…" value="${esc(set.kk)}"></div></div>
 ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go wide" type="submit">اربط الشات</button><button class="link wide" type="button" id="bDemo">جرّب بدون بث</button></form></div>`}
 function vPick(){return`<div class="row sp"><button class="link" id="bOut">غيّر القناة</button><div class="row">${chips()}</div></div>
 <div class="c"><h1>وش نلعب؟</h1></div>${err?`<p class="err c" role="alert">${esc(err)}</p>`:""}
-<div class="picks">${Object.entries(GAMES).map(([k,g])=>`<button class="pick" data-g="${k}" style="--c:${g.c};--t:${g.t}" ${loading?"disabled":""}><span aria-hidden="true">${g.i}</span><b>${g.n}</b>${g.d}</button>`).join("")}</div>
+<div class="picks">${Object.entries(GAMES).map(([k,g])=>`<button class="pick" data-g="${k}" style="--c:${g.c};--t:${g.t}" ${loading?"disabled":""}>${k==="mazad"?`<span aria-hidden="true">${g.i}</span>`:Look.art(k)}<b>${g.n}</b>${g.d}</button>`).join("")}</div>
 <div class="card"><h3>تأكد إن الشات يوصل</h3><div id="seen" style="min-height:84px">${seenHtml()}</div></div>${tryBox()}`}
 function vOpts(){const g=L_g,G=GAMES[g],cs=catsOf(g),off=set.off[g]||[];return`<div class="setup"><button class="link" id="bPick">كل الألعاب</button><div class="card"><h2>${G.i} ${G.n}</h2>
 ${g==="mazad"?`<ol style="padding-inline-start:22px;margin:8px 0"><li>المشاهدين يكتبون <b>دخول</b>.</li><li>أي واحد يتحدى الثاني: <b>أتحدى تركي</b>، أو برقمه: <b>أتحدى 7</b>.</li><li>تطلع فئة، ويزايدون بالأرقام على كم كلمة يقدرون يجيبون.</li><li>اللي يبي خصمه يثبتها يكتب <b>ثبتها</b>.</li><li>صاحب أعلى رقم يكتب كلماته قبل ينتهي الوقت. لو كمّلها فاز، ولو ما كمّلها فاز خصمه.</li></ol>
@@ -265,8 +267,8 @@ function pMazad(){const c=S.q&&qMz(),d=S.duel,cat=c?`<div class="q">${c.e} ${esc
   const rest=c.items.map(a=>a[0]).filter(a=>!S.got.includes(a)).slice(0,14);
   return`${cat}<div class="huge new" style="font-size:clamp(44px,8vw,92px)">${d.ok?"ثبّتها! 🎉":"ما ثبّتها 💥"}</div><p class="how">${N(d.by)} جاب ${got()} من ${d.bid}</p><p class="how">الفايز <mark>${N(d.w)}</mark>${set.ko?` · طلع ${N(other(d.w))}`:""}</p>${cells}${rest.length?`<p class="c mute" style="margin-top:12px">كان ينفع بعد: ${rest.map(esc).join("، ")}</p>`:""}`}
 function pEnd(){const r=Object.entries(S.sc).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
-  if(S.g==="mazad"&&set.ko){const w=alive()[0];return`<div class="q">بطل المزاد</div><div class="huge gold new" style="font-size:clamp(48px,9vw,110px)">${w?N(w.u):"محد"} 🏆</div>`}
-  const w=r.filter(x=>x[1]===r[0][1]);return`<div class="q">${w.length>1?"تعادل!":"الفايز"}</div><div class="huge gold new" style="font-size:clamp(44px,8vw,100px)">${w.length?w.slice(0,3).map(x=>N(x[0])).join(" و")+" 🏆":"محد سجّل"}</div>${r.length?`<p class="how">${r[0][1]} نقطة</p>`:""}`}
+  if(S.g==="mazad"&&set.ko&&alive().length===1)return Look.win({t:N(alive()[0].u),s:"بطل المزاد"});
+  const w=r.filter(x=>x[1]===r[0][1]);return Look.win({t:!w.length?"محد سجّل":w.length>1?"تعادل!":"فاز "+N(w[0][0]),s:w.length>1?w.slice(0,3).map(x=>N(x[0])).join(" و"):"",pod:r.length?r.map(([u,v])=>({n:nameOf(u),v})):0,art:w.length?"":"stream"})}
 function ctl(){const p=S.ph,g=S.g;
   if(p==="end")return`<button class="go" id="bAgain">لعبة جديدة</button><button id="bGames">كل الألعاب</button>`;
   let h="";
@@ -290,7 +292,7 @@ function render(){
   app.innerHTML={setup:vSetup,pick:vPick,opts:vOpts,game:vGame}[view]();
   if(x&&$("tX"))$("tX").value=x;const cs=document.querySelector(".cats");if(cs)cs.scrollTop=cy;
   if(k){const e=$(k.id);if(e){e.focus({preventScroll:true});try{e.setSelectionRange(k.s,k.e)}catch(_){}}}
-  const nk=view+(S?S.ph:"");if(nk!==key){key=nk;if(!demo)scrollTo(0,0)}
+  const nk=view+(S?S.ph:"");if(nk!==key){key=nk;Look.enter(app);if(!demo)scrollTo(0,0)}
 }
 function paint(){save();render()}
 

@@ -6,12 +6,21 @@
 <meta name="theme-color" content="#0b3a3f">
 <title>مع الشات</title>
 <meta name="description" content="ألعاب للستريمر مع شات البث: المزاد، توب 10، خمّن السعر، والجرس. المشاهدين يلعبون من شات Twitch أو Kick بدون ما يدخلون أي موقع.">
-<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png">
+<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ألعاب الاستراحة">
+<meta property="og:title" content="مع الشات · ألعاب الاستراحة">
+<meta property="og:description" content="ألعاب للستريمر مع شات البث: المزاد، توب 10، خمّن السعر، والجرس. المشاهدين يلعبون من شات Twitch أو Kick بدون ما يدخلون أي موقع.">
+<meta property="og:url" content="https://playestraha.com/stream/">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0b3a3f;--card:#11494f;--deep:#072a2e;--ink:#fff6e3;--mute:#a9cfcb;--line:#04191b;--gold:#ffc93c;--red:#ff5a4d;--ok:#5fd068}
+:root{--hc:#7a3cff;color-scheme:dark;--bg:#0b3a3f;--card:#11494f;--deep:#072a2e;--ink:#fff6e3;--mute:#a9cfcb;--line:#04191b;--gold:#ffc93c;--red:#ff5a4d;--ok:#5fd068}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.5 Tajawal,system-ui,sans-serif;min-height:100vh;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 main{max-width:1280px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 18px max(40px,env(safe-area-inset-bottom))}
@@ -42,6 +51,7 @@ label{font-weight:800;display:block;margin-top:8px}
 .st i{width:11px;height:11px;border-radius:50%;background:#e8a93a}.st.on i{background:var(--ok)}.st.bad i{background:var(--red)}
 .picks{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));margin:14px 0}
 .pick{text-align:start;padding:16px;border-radius:22px;background:var(--c);color:var(--t);box-shadow:5px 5px 0 var(--line);display:block;font-weight:500;line-height:1.4}
+.pick{display:flex;flex-direction:column}.pick .lk-art{width:150px;margin:-34px auto 6px}.picks{padding-top:26px}
 .pick b{display:block;font:400 36px/1.1 Lalezar,sans-serif}.pick span{font-size:46px;line-height:1.1;display:block}
 /* شاشة اللعب: المسرح والترتيب جنبه */
 .stage{display:grid;gap:16px;align-items:start}@media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) 300px}}
@@ -80,13 +90,16 @@ label{font-weight:800;display:block;margin-top:8px}
 @media(max-width:560px){.try{grid-template-columns:1fr auto}#tN{grid-column:1/-1}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=312f9929"></script>
+<link rel="stylesheet" href="../shared/look.css?v=f73b5cf8">
+<script src="../shared/fx.js?v=d793180b"></script>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/look.js?v=9d4a2149" data-g="stream"></script>
 </head>
 <body>
 <main id="app"><div class="c"><h1>مع الشات</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="../shared/match.js?v=26b05ee1"></script>
+<script src="../shared/match.js?v=30d1be94"></script>
 <script src="../shared/streamchat.js?v=80c9ef79"></script>
 <script src="lists.js?v=bf22a6bb"></script>
-<script src="game.js?v=d5981e8d"></script>
+<script src="game.js?v=0f720ba1"></script>
 </body>
 </html>
