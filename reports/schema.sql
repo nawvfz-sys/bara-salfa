@@ -16,3 +16,5 @@ CREATE TABLE IF NOT EXISTS duel_log (
   mid TEXT, game TEXT, games INTEGER, at TEXT NOT NULL,
   PRIMARY KEY (id, ev, device)
 ) WITHOUT ROWID;
+-- لوقت الانتظار المتوقع: آخر الغرف بدون ما نقرأ الجدول كله
+CREATE INDEX IF NOT EXISTS duel_log_ev_at ON duel_log (ev, at);

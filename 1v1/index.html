@@ -45,7 +45,7 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 .wt{position:relative;width:210px;height:210px;margin:18px auto 0;display:grid;place-content:center;text-align:center}
 .wt svg{position:absolute;inset:0;transform:rotate(-90deg) scaleY(-1)}.wt circle{fill:none;stroke-width:15}.wt .t{stroke:var(--soft)}.wt .p{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 .wt b{font-size:62px}.wt small{font-weight:800;color:var(--mute)}
-.exp{text-align:center;font:400 24px/1.3 var(--head);margin:14px 0 2px}.exp .num{color:light-dark(#c13420,#ff9a86);font-size:1.15em}
+.exp{min-height:1.5em;text-align:center;font:400 24px/1.3 var(--head);margin:14px 0 2px}.exp .num{color:light-dark(#c13420,#ff9a86);font-size:1.15em}
 .time{font-family:Num,sans-serif;font-weight:800;font-size:92px;line-height:1;text-align:center;margin:22px 0 4px}
 .fin .stage{padding:26px 16px 0;text-align:center}.fin h1{font-size:clamp(40px,12vw,58px)}.fin .cols{margin-top:4px}.fin .s{display:inline-block;background:#1d1a16;border-radius:99px;padding:3px 18px 4px;font-weight:800;font-size:16px;margin:6px 0 0}
 .cup{position:absolute;left:50%;bottom:0;width:120px;margin-left:-60px;z-index:2}
@@ -68,7 +68,7 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script>
 {
-const AR=window.Arena,WAIT=66; // WAIT: الوقت المتوقع للانتظار بالثواني، يطلع للي أنشأ غرفة
+const AR=window.Arena;
 const app=document.getElementById("app"),$=id=>document.getElementById(id),D=window.Duel,esc=D.esc;
 let view="home",quitMsg="",err="",again=false,lastKey="",t0=0,toastT;
 const TITLE=document.title;
@@ -105,6 +105,17 @@ D.on({
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.title=TITLE});
 
+/* ---------- الوقت المتوقع للانتظار ----------
+   من سيرفرنا (reports/worker.js)، محسوب من آخر الغرف الفعلية. ينقرأ أول ما تفتح الصفحة ويتحدث كل 30 ثانية وقت الانتظار.
+   est: null ما وصل رقم (ما نطلّع شي) | {s:ثواني} | {s:null} أغلب اللي قبله ما لقوا أحد */
+const LONG=300;let est=null,estAt=0;
+async function loadEst(){estAt=Date.now();
+  try{const r=await fetch("https://rooms.playestraha.com/report");if(!r.ok)return;const j=await r.json();est=j.n>=20?{s:j.wait}:null;tick()}catch(e){}}
+// نقرّب الرقم: لأقرب 5 ثواني، وبعد دقيقة ونص بالدقايق
+function estText(){const s=est.s;if(s==null||s>LONG)return`أكثر من ${AR.num(5)} دقايق`;
+  if(s<=90){const x=Math.max(5,Math.round(s/5)*5);return`${AR.num(x)} ${x<=10?"ثواني":"ثانية"}`}
+  const m=Math.round(s/60);return m===2?"دقيقتين":`${AR.num(m)} دقايق`}
+
 /* ---------- الشاشات ---------- */
 const quit=t=>`<button class="link" id="bQuit" data-hard="${t?1:""}">${t||"إلغاء"}</button>`;
 const cd=()=>Match.cd(D.left());
@@ -123,7 +134,7 @@ ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go" type="
 function vWait(){return`${AR.stage(`<div class="ping"></div><div class="ping b2"></div>${both("red","blue","shade")}<span class="tagn r">${esc(D.me.name)}</span><span class="tagn l dots">خصمك</span>`,"230px")}
 <h2 class="c" style="margin-top:16px">ننتظر خصمك</h2>
 <div class="wt"><svg viewBox="0 0 210 210" aria-hidden="true"><circle class="t" cx="105" cy="105" r="94"/><circle class="p" id="wp" cx="105" cy="105" r="94" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><b class="num" id="el">0:00</b><small>لك تنتظر</small></div>
-<p class="exp" id="ex">الوقت المتوقع: ${AR.num(WAIT)} ثانية</p><p class="mute c">خلّ الصفحة مفتوحة، ونعطيك صوت أول ما يدخل.</p>
+<p class="exp" id="ex"></p><p class="mute c">خلّ الصفحة مفتوحة، ونعطيك صوت أول ما يدخل.</p>
 ${quit("ألغِ الغرفة").replace('data-hard="1"','data-hard=""')}
 <div class="card"><h2>غرف ثانية تنتظر</h2><div id="rooms">${roomsHtml()}</div></div>`}
 
@@ -167,7 +178,10 @@ function render(force){
     lastKey=k;scrollTo(0,0)}
   tick();
 }
-function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0");$("wp").style.strokeDashoffset=100-Math.min(1,x/WAIT)*100;if(x>WAIT)$("ex").textContent="طوّلت شوي، خلّك معنا"}}
+function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
+  const w=est?est.s==null?LONG:Math.min(LONG,est.s):0;$("wp").style.strokeDashoffset=w?100-Math.min(1,x/w)*100:100;
+  const h=!est?"":x>Math.max(5,w)?"طوّلت شوي، خلّك معنا":"الوقت المتوقع: "+estText(),ex=$("ex");if(ex.dataset.h!==h){ex.dataset.h=h;ex.innerHTML=h}
+  if(Date.now()-estAt>30000&&!document.hidden)loadEst()}}
 setInterval(tick,1000);
 
 app.addEventListener("submit",e=>{e.preventDefault();if(named())create()});
@@ -183,6 +197,7 @@ Chat.attach({pub:m=>D.pub("chat",m),me:()=>({pid:D.me.pid,name:D.me.name}),team:
   active:()=>!!D.state&&D.inIt()&&!!D.opp()&&!D.state.left,room:()=>D.code||"",g:"1v1",people:()=>D.state?D.state.players.map(x=>x.pid):null});
 D.resume();
 render();
+loadEst();
 }
 </script>
 </body>

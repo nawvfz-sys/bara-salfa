@@ -4,9 +4,31 @@
    d: easy = أسهل من نقاطه، hard = أصعب من نقاطه.
      {"k":"player","g":"saar","u":"جهاز المبلّغ","t":"جهاز اللاعب","n":"اسمه","w":"talk|name|spam|info","m":["آخر رسايله"],"r":"كود الغرفة"}
      {"k":"duel","u":"رقم الجهاز","v":[{"id":"رقم البحث أو التحدي","e":"search|room|close|tap|miss|found|pair|start|r1|r2|r3|done|quit|gone|test","s":"h|g","ago":ملي ثانية,"m":"رقم التحدي","g":"أول لعبة","n":عدد الألعاب}]}
-   كل جهاز له بلاغ واحد لكل سؤال، ولو بلّغ مرة ثانية يتحدث. ما فيه قراءة من هنا: القراءة من قاعدة D1 مباشرة. */
-const cors = (o) => ({ "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "POST", "Vary": "Origin" });
+   كل جهاز له بلاغ واحد لكل سؤال، ولو بلّغ مرة ثانية يتحدث. ما فيه قراءة للبلاغات من هنا: القراءة من قاعدة D1 مباشرة.
+   GET /report يرجّع {"wait":ثواني|null,"n":عدد الغرف}: وقت الانتظار المتوقع في 1v1. */
+const cors = (o) => ({ "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST", "Vary": "Origin" });
 const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
+
+/* وقت الانتظار المتوقع في 1v1 = الوقت اللي يلقى فيه نص اللاعبين خصم، من آخر 60 غرفة عرفنا نهايتها خلال 24 ساعة.
+   اللي ألغى غرفته قبل يدخل أحد ما نعرف كم كان بينتظر، فينحسب «انتظر على الأقل كذا» (Kaplan-Meier).
+   لو حسبنا اللي لقوا خصم بس، يطلع الوقت أقصر من الحقيقة، لأن أكثر من نص الغرف تنلغى.
+   null = أقل من نصهم لقى خصم. أقل من 20 غرفة: ما نعطي رقم (n بس). */
+const WAIT_SQL = `SELECT r.at a,
+  (SELECT MIN(at) FROM duel_log WHERE id = r.id || '-1' AND ev = 'pair') p,
+  (SELECT MIN(at) FROM duel_log WHERE id = r.id AND ev = 'close') c
+  FROM (SELECT id, at FROM duel_log WHERE ev = 'room' AND at > ? ORDER BY at DESC LIMIT 90) r ORDER BY r.at DESC`;
+export function expectedWait(rows) {
+  const x = rows.filter((r) => r.p || r.c).slice(0, 60)
+    .map((r) => ({ s: Math.max(0, (Date.parse(r.p || r.c) - Date.parse(r.a)) / 1000), hit: !!r.p }))
+    .sort((a, b) => a.s - b.s || b.hit - a.hit);
+  let left = x.length, still = 1;
+  if (left >= 20) for (const r of x) {
+    if (r.hit && (still *= 1 - 1 / left) <= 0.5) return { wait: Math.max(1, Math.round(r.s)), n: x.length };
+    left--;
+  }
+  return { wait: null, n: x.length };
+}
+let waitMem = null, waitAt = 0; // نتيجة وحدة للكل كل 20 ثانية، عشان ما نقرأ القاعدة مع كل لاعب
 
 export default {
   async fetch(req, env) {
@@ -15,6 +37,13 @@ export default {
     const res = (s, t) => new Response(t, { status: s, headers: cors(origin) });
     if (new URL(req.url).pathname !== "/report") return res(404, "not_found");
     if (req.method === "OPTIONS") return res(204, null);
+    if (req.method === "GET") {
+      if (!waitMem || Date.now() - waitAt > 20000) {
+        const { results } = await env.DB.prepare(WAIT_SQL).bind(new Date(Date.now() - 864e5).toISOString()).all();
+        waitMem = expectedWait(results); waitAt = Date.now();
+      }
+      return new Response(JSON.stringify(waitMem), { headers: { ...cors(origin), "content-type": "application/json", "Cache-Control": "no-store" } });
+    }
     if (req.method !== "POST") return res(405, "post_only");
     const body = await req.text();
     if (body.length > 4000) return res(413, "too_big");
