@@ -123,7 +123,7 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
     act(H,a,R){if(UI.teamAct(H,a))return true;return G.act&&G.act(H,a,R)},
     close(H,R){
       if(H.phase===H.mid){if(G.ended(H,R)==="ask")ask(H,R);else open(H,R);return}
-      if(H.phase!=="play")return;apply(H,R);R.show("reveal")},
+      if(H.phase!=="play")return;H.miss={};(H.inr||[]).forEach(p=>{if(!H.done[p])H.miss[p]=1});apply(H,R);R.show("reveal")},
     next(H,R){
       if(H.phase==="tie")return void ask(H,R);
       if(H.phase!=="reveal")return;

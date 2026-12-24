@@ -317,6 +317,9 @@
     fix(G,id){
       try{
         if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();const L=H.league;if(!L||!L.on||!L.locked)return;
+        // الفرق مثبتة: اللعبة اللي فيها الطورين تبدأ على «فريقين»، والمضيف يقدر يغيّرها
+        if(BOTH.includes(id)&&G.set&&!G.vsDef){G.vsDef=1;const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
+          if(Math.min(...c)>=(id==="jawib"||id==="kilma"?2:1))G.set.mode="teams"}
         const teamGame=TEAM_GAMES.includes(id)||vsNow(id,G)||id==="top10"&&G.set&&G.set.teams;
         if(teamGame&&G.players){
           if(G.set&&G.set.teams>2)G.set.teams=2;

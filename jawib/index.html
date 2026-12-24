@@ -41,11 +41,11 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/party.js?v=746a1a54"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
 <script src="../shared/room.js?v=7257031a"></script>
-<script src="../shared/rounds.js?v=ecf52b49"></script>
+<script src="../shared/rounds.js?v=d2394f25"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=adc7511e"></script>
 <script>
@@ -67,10 +67,10 @@ Z.bind(Rounds.start({ui:Z.ui,
     if(Rounds.teams(H)){const t=(H.round+(H.tb||0))%2,m=all.filter(p=>Rounds.tOf(H,p)===t);if(m.length)c=m}
     // اللي جاه الدور أقل مرات أول
     const lo=Math.min(...c.map(p=>H.used[p]||0)),l=c.filter(p=>(H.used[p]||0)===lo),keep=H.qq&&H.qq.r===H.round+"."+(H.tb||0)&&all.includes(H.qq.p)&&!H.skip;
-    const p=keep?H.qq.p:l[R.rnd(l.length)];if(!keep)H.used[p]=(H.used[p]||0)+1;H.skip=0;
+    const p=keep?H.qq.p:l[R.rnd(l.length)];if(!keep)H.used[p]=(H.used[p]||0)+1;if(!H.skip)H.sk="";H.skip=0;
     const q=D[R.pick("q",D.map((_,i)=>i))];H.qq={p,q:q[0],c:R.shuffle(q.slice(1)),r:H.round+"."+(H.tb||0)}},
   before(H,R){R.open("pick",30,[H.qq.p]);return true},
-  ended(H,R){const v=R.S.a[H.qq.p];if(!v){H.skip=1;R.note(R.nameOf(H.qq.p)+" ما اختار، ننتقل لغيره");return"ask"}R.S.x=v.i},
+  ended(H,R){const v=R.S.a[H.qq.p];if(!v){H.skip=1;H.sk=R.nameOf(H.qq.p);R.note(R.nameOf(H.qq.p)+" ما اختار، ننتقل لغيره");return"ask"}R.S.x=v.i},
   who:(H,l)=>l.filter(p=>p!==H.qq.p),
   left(H,p,R,again){if(H.qq&&p===H.qq.p&&H.phase!=="reveal"){H.skip=1;again("صاحب الدور طلع، ننتقل لغيره")}},
   valid:(H,p,v)=>v&&v.i>=0&&v.i<4&&!(H.done[p])?{i:+v.i}:undefined,
@@ -78,10 +78,10 @@ Z.bind(Rounds.start({ui:Z.ui,
     if(!Rounds.teams(H)){p[H.qq.p]=n;H.known=H.known||{}}H.rv={x,by,n};return{p}},
   q:(s,R)=>`<div class="qq ${Rounds.isGold(s)?"g2":""}">${Rounds.isGold(s)?`<span class="x2">سؤال الذهب ×2</span>`:""}<span class="cat">السؤال عن ${e(R,s.qq.p)}</span><span>${R.esc(s.qq.q)}</span></div>`,
   phase(s,R){const m=s.qq.p===R.me.pid;
-    return this.q(s,R)+Z.tb(s,R)+(m?`<p class="mid b">اختر جوابك بصدق، والباقين بيتوقعونه 🤫</p>${opts(s,R,{can:R.sent===undefined,sel:R.sent&&R.sent.i})}`:Z.stg(`<p class="t1">ركّز في أفكاره</p><div class="big gt gd">${e(R,s.qq.p)} يختار</div><div class="orb">${Z.img("ball")}${Z.img("hand","hnd l")}${Z.img("hand","hnd r")}</div><p class="dots">استعد تتوقع وش بيقول</p>`,"mid pick"))},
+    return(s.sk?`<p class="mid b">${R.esc(s.sk)} ما اختار في الوقت، فانتقل السؤال ${m?"لك":"لـ"+e(R,s.qq.p)}</p>`:"")+this.q(s,R)+Z.tb(s,R)+(m?`<p class="mid b">اختر جوابك بصدق، والباقين بيتوقعونه 🤫</p>${opts(s,R,{can:R.sent===undefined,sel:R.sent&&R.sent.i})}`:Z.stg(`<p class="t1">ركّز في أفكاره</p><div class="big gt gd">${e(R,s.qq.p)} يختار</div><div class="orb">${Z.img("ball")}${Z.img("hand","hnd l")}${Z.img("hand","hnd r")}</div><p class="dots">استعد تتوقع وش بيقول</p>`,"mid pick"))},
   in:(s,R,o)=>s.qq.p===R.me.pid?`<p class="mid b">جوابك وصل. لا تعطيهم تلميح 😏</p>`:`<div class="who">${Z.mk(s,s.qq.p)}<span>وش اختار ${e(R,s.qq.p)}؟</span></div>${opts(s,R,{can:o.can,did:o.did||!R.inRound,sel:R.sent&&R.sent.i})}`,
   sit:(s,R)=>s.qq.p===R.me.pid?"يتوقعون عنك الحين":"",
-  result:(s,R,v)=>s.qq.p===R.me.pid&&!Rounds.teams(s)?`<div class="big out">${v>0?Rounds.plus(v):"محد يعرفك! 😅"}</div>${v>0?`<p>${s.rv.n} يعرفونك</p>`:""}`:v>0&&!Rounds.teams(s)?`<div class="big out">${Rounds.plus(v)}</div><p>تعرفه زين!</p>`:"",
+  result:(s,R,v)=>s.qq.p===R.me.pid&&!Rounds.teams(s)?`<div class="big out">${v>0?Rounds.plus(v):"محد يعرفك! 😅"}</div>${v>0?`<p>${s.rv.n===1?"واحد يعرفك":s.rv.n===2?"اثنين يعرفونك":s.rv.n+" يعرفونك"}</p>`:""}`:v>0&&!Rounds.teams(s)?`<div class="big out">${Rounds.plus(v)}</div><p>تعرفه زين!</p>`:"",
   rev:(s,R)=>`<div class="who">${Z.mk(s,s.qq.p)}<span>اختار «${R.esc(s.qq.c[s.rv.x])}»</span></div>`+opts(s,R,{good:s.rv.x,sel:undefined,more:i=>s.rv.by[i].length?`<span class="whos">${s.rv.by[i].map(p=>`<span>${Z.mk(s,p)}${e(R,p)}</span>`).join("")}</span>`:""})+`<p class="mid b">${s.rv.n?`${s.rv.n} من ${s.inr.length} عرفوا ${e(R,s.qq.p)}`:`محد عرف ${e(R,s.qq.p)}! 😂`}</p>`,
   awards(s,R){const t=Object.entries(s.stat).sort((a,b)=>b[1]-a[1])[0];return[t&&{i:"🔮",t:"أكثر واحد يعرفكم",n:R.nameOf(t[0]),d:Rounds.cnt(t[1],["توقع واحد صح","توقعين صح","توقعات صح","توقع صح"])}]},
   click(d,b,R){if(d.c==="a")R.submit({i:+d.i})},
