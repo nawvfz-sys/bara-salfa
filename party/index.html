@@ -234,7 +234,7 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.PARTY_LOBBY=1</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/party.js?v=746a1a54"></script>
 <script>
 {
 const app=document.getElementById("app");
@@ -333,11 +333,13 @@ ${err?`<p class="err">${esc(err)}</p>`:""}<button class="go gold" id="bLgLock">�
 }
 function finalView(s,host){
   const L=s.league,w=L.t[0]===L.t[1]?-1:L.t[0]>L.t[1]?0:1,rk=ranked(s).filter(r=>r[1]>0);
-  const best=rk.length?rk[0][1]:0,stars=rk.filter(r=>r[1]===best).map(r=>esc(nameOf(s,r[0])));
+  const best=rk.length?rk[0][1]:0,stars=rk.filter(r=>r[1]===best).map(r=>esc(nameOf(s,r[0]))),
+    // كل الألعاب انلعبت فردي: الفريقين 0، فالفوز للي جمع نقاط أكثر
+    solo=!L.t[0]&&!L.t[1]&&stars.length>0;
   const pod=(i,cls)=>{const r=rk[i];if(!r)return`<div class="pod ${cls}"></div>`;const nm=nameOf(s,r[0]);
     return`<div class="pod ${cls}"><div class="av" style="--c:${tcol(s,r[0])}">${esc(nm.slice(0,1))}</div><div class="nmx">${esc(nm)}</div><div class="blk">${AR(r[1])}<small>نقطة</small></div></div>`};
-  return`<div class="fin pop">${TROPHY}<p class="mute" style="margin:4px 0 0">النتيجة النهائية</p><h1>${w<0?"تعادل الفريقين!":"فاز "+esc(L.tn[w])}</h1></div>
-<div class="card">${vs(s)}</div>
+  return`<div class="fin pop">${TROPHY}<p class="mute" style="margin:4px 0 0">النتيجة النهائية</p><h1>${solo?stars.length>1?"تعادلوا "+stars.join(" و"):"فاز "+stars[0]:w<0?"تعادل الفريقين!":"فاز "+esc(L.tn[w])}</h1></div>
+${solo?"":`<div class="card">${vs(s)}</div>`}
 ${rk.length?`<div class="card"><h2 style="text-align:center">${stars.length>1?"نجوم السهرة":"نجم السهرة"} 🌟</h2><p style="text-align:center;font-weight:800;font-size:19px;margin:0">${stars.join(" و")}</p>
 <div class="podium">${pod(1,"r2")}${pod(0,"r1")}${pod(2,"r3")}</div></div>`:""}
 <div class="card"><h2>كل الشلة</h2>${board(s)}<p class="mute" style="margin:10px 0 0">لعبتوا ${AR(L.log.length)} ${L.log.length===1?"لعبة محسوبة":"ألعاب محسوبة"}</p></div>

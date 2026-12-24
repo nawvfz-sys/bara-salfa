@@ -119,7 +119,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/party.js?v=746a1a54"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script>
 {
@@ -898,7 +898,7 @@ ${stage(`<div class="plaque"><p>${net>0?"صفّقوا لـ":"خلص دور "}${e
 <div class="card pop"><h2>وش انلعب</h2>
 ${s.res.length?`<ul class="res">${s.res.map((r,j)=>`<li><span class="w">${esc(CARDS[r.i].w)}</span>${isHost?`<button class="r ${r.r}" data-cyc="${j}">${RL[r.r]}</button>`:`<span class="r ${r.r}">${RL[r.r]}</span>`}</li>`).join("")}</ul>${isHost?'<p class="mute" style="margin-top:8px">لو فيه شي انحسب غلط، اضغط عليه وغيّره.</p>':""}`:'<p class="mute">ما انلعبت ولا بطاقة.</p>'}</div>
 ${isHost?`<button class="go" id="bStart">${w>=0?"كمّلوا اللعب":"التالي"}</button>${w>=0?`<button class="wide" id="bReset">لعبة جديدة، صفّر النقاط</button>`:""}<details class="card" id="dSet"${L.setOpen?" open":""}><summary>غيّر الإعدادات أو الفرق</summary>${settingsCard().replace(/^\s*<div class="card">/,"<div>")}</details>`
- :`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يضغط التالي</p>`}
+ :`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${w>=0?"يكمّل اللعب أو يبدأ لعبة جديدة":"يضغط التالي"}</p>`}
 ${teamPicker()}${playersCard()}${st.one?oneAdd():""}${hostEnd()}`}
 function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreBar():""}<button class="go" data-go="home">الرئيسية</button>`}
 

@@ -113,7 +113,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/party.js?v=746a1a54"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script>
 {
@@ -281,15 +281,17 @@ function endGame(w){
 function startNight(){H.night++;H.phase="night";H.done={};H._s.picks={};H._s.tent={};H._s.tentR={};H.news=null;H.verdict=null;H.rev=null;H.talkEnd=0}
 function makeClue(){
   const R=H._s.roles,A=shuffle(aliveIn()),isM=p=>team(R[p])==="m",T=A.filter(isM),G=A.filter(p=>!isM(p));
-  const opts=[];
-  if(T.length&&A.length>=5)opts.push("three");
-  if(A.length>=4)opts.push("pair");
+  // خاين واحد باقي: «مو من نفس الفريق» تحصره في اثنين، فما نقولها. ودايم يبقى 3 مشتبه فيهم على الأقل
+  const opts=[],one=T.length===1;
+  if(T.length&&A.length>=4)opts.push("three");
+  if(A.length>=5)opts.push("pair");
   if(A.length>=6)opts.push("count");
   if(!opts.length)return null;
   const k=opts[rnd(opts.length)];
   if(k==="three"){const t=T[rnd(T.length)],rest=shuffle(A.filter(p=>p!==t)).slice(0,2);return{k,ps:shuffle([t,...rest])}}
-  if(k==="pair"){const ps=A.slice(0,2);return{k,ps,v:isM(ps[0])===isM(ps[1])?1:0}}
-  const ps=A.slice(0,4);return{k,ps,v:ps.filter(isM).length};
+  if(k==="pair"){if(one)return{k,ps:G.slice(0,2),v:1};const ps=A.slice(0,2);return{k,ps,v:isM(ps[0])===isM(ps[1])?1:0}}
+  const ps=A.slice(0,4);if(one&&A.length<7&&!ps.some(isM))ps[rnd(4)]=T[0];
+  return{k,ps,v:ps.filter(isM).length};
 }
 function toMorning(){
   const w=checkWin();if(w){endGame(w);H.phase="morning";return}

@@ -152,7 +152,7 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/party.js?v=746a1a54"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/match.js?v=30d1be94"></script>
 <script src="../shared/duel.js?v=968cf791"></script>
@@ -300,10 +300,16 @@ function lev(a,b){if(a===b)return 0;const m=a.length,n=b.length;let p=Array.from
 const normCache=new Map();
 function normItems(li){if(!normCache.has(li))normCache.set(li,LISTS[li].items.map(it=>it.g?it.mem.map(m=>[...new Set(m.map(norm).filter(Boolean))]):[[...new Set(it.al.map(norm).filter(Boolean))]]));return normCache.get(li)}
 function findItem(text,li,found){
-  const r=findItem1(text,li,found);if(r&&r.d===0)return r;
+  const r=findItem1(text,li,found);if(r&&r.d===0)return!r.avail&&generic(text,li,found,r)||r;
   // «مصري/مصرى» تنقبل لـ«مصر»: نجرب بدون ي النسبة لو ما لقينا تطابق تام
   const t=String(text||"").trim().replace(/[يى]$/,"");if(t===String(text||"").trim()||norm(t).length<3)return r;
   const r2=findItem1(t,li,found);return r2&&r2.d===0&&(!r||r.d>0)?r2:r;
+}
+// كلمة عامة مثل «تمساح» انحسبت لـ«تمساح النيل»: لو باقي تمساح ثاني مخفي، تنحسب له
+function generic(text,li,found,r){
+  const items=LISTS[li].items,g=norm(text);if(items[r.i].g||norm(items[r.i].al[0])===g)return null;
+  const i=items.findIndex((it,j)=>!it.g&&(found||{})[j]==null&&it.al.some(a=>{const w=a.trim().split(/\s+/);return w.length>1&&norm(w[0])===g}));
+  return i<0?null:{i,d:0,c:undefined,avail:true};
 }
 function findItem1(text,li,found){
   // نرجع أقرب إجابة متاحة، وإذا الأقرب انقالت قبل نرجعها عشان تنحسب تكرار
@@ -380,7 +386,9 @@ function afterState(){
   // الضيف كمان يتذكر القوائم اللي مرت عليه، عشان لو سوى غرفة بعدين ما تتكرر عليه
   const seen=!isHost&&st.round&&LISTS[st.li];if(seen&&!used.includes(seen.q)){used.push(seen.q);ls.set("t10_used",used)}
   // نتيجة تخميني
-  if(st.log)for(const e of st.log){if(e.n&&L.pend[e.n]){delete L.pend[e.n];L.mine={...e,r:st.round,at:Date.now()}}}
+  if(st.log)for(const e of st.log){if(e.n&&L.pend[e.n]){delete L.pend[e.n];L.mine={...e,r:st.round,at:Date.now()};
+    // السباق: الغلط يوقف صاحبه 3 ثواني، عشان ما يكتب أي شي بسرعة
+    if(!e.ok&&!e.dup&&st.set.mode==="race"){L.cool=Date.now()+3000;[1000,2000,3050].forEach(t=>setTimeout(()=>{if(view==="room"&&st&&st.phase==="play"&&$("gForm"))updPlay()},t))}}}
   if(st.phase!=="play")L.pend={};
   // إبراز الجديد
   const r=st.round;if(L.lastFound.r!==r)L.lastFound={r,keys:new Set(Object.keys(st.found||{})),first:true};
@@ -623,7 +631,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>تطلع لكم قائمة توب 10، مثل «أكثر 10 دول سكانًا»، وكل واحد يكتب تخمينه من جواله.</li>
 <li>الإجابة الصح تنكشف عند الكل، ونقاطها نفس رقمها: رقم 10 يعطيك <b>10 نقاط</b>، ورقم 1 يعطيك نقطة.</li>
 <li><b>بالدور:</b> كل فريق (أو لاعب) ياخذ تخمين واحد بدوره. الغلط أو خلصان الوقت يحسب عليه ✗، وثلاث ✗ يطلع من الجولة.</li>
-<li><b>سباق:</b> الكل يكتب بنفس الوقت، وأول واحد يجيب الإجابة ياخذ نقاطها.</li>
+<li><b>سباق:</b> الكل يكتب بنفس الوقت، وأول واحد يجيب الإجابة ياخذ نقاطها. الغلط يوقفك 3 ثواني.</li>
 <li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح.</li><li>ما عجبتكم القائمة؟ المضيف يضغط «🔄 غيّر القائمة لأنها مكررة» وتطلع قائمة ثانية على طول، وما تنحسب جولة ولا تنحسب نقاطها، والقائمة اللي تخطيتوها ما ترجع لكم بنفس اللعبة.</li><li><b>المضيف حكم:</b> لو اختاره المضيف، ما يلعب مع أي فريق، وتطلع عنده القائمة كاملة. اللعيبة يقولون إجاباتهم بصوت عالي (أو يكتبونها)، والمضيف يضغط الإجابة الصح عشان تنكشف عند الكل وتنحسب للفريق.</li><li>قبل ما تبدون، المضيف يختار مين بيلعب (شباب أو بنات، والبنات بدون قوائم الكورة) وكم جولة.</li></ol>`}
 
 function vHome(){const last=ls.get("t10_last",null),hs=ls.get("t10_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
@@ -709,7 +717,8 @@ function updPlay(){
   $("pTurn").innerHTML=t;$("pTurn").dataset.total=total;
   // الإدخال
   const ok=canGuess(),inp=$("gIn"),btn=$("gBtn");$("gForm").style.display=isJ(s,me.pid)&&!s.one?"none":"";
-  if(inp.disabled===ok){inp.disabled=!ok;btn.disabled=!ok}
+  if(inp.disabled===ok)inp.disabled=!ok;
+  const cool=turns?0:Math.max(0,Math.ceil(((L.cool||0)-Date.now())/1000));btn.disabled=!ok||cool>0;btn.textContent=cool?"انتظر "+cool:"خمّن";
   inp.placeholder=s.one?EN(`اكتب اللي قاله ${keyName(s.order[s.cur])}`):ok?"اكتب تخمينك":(mk&&(s.strikes[mk]||0)>=STRIKES?"طلعت من هالجولة، تابع معهم":turns?"انتظر دورك":"…");
   // رسالة آخر تخمين
   let m="";const last=[...s.log].reverse().find(e=>!e.to||turns);const mine=L.mine&&L.mine.r===s.round&&Date.now()-L.mine.at<6000?L.mine:null;const lj=[...s.log].reverse()[0];
@@ -801,7 +810,7 @@ function enterAsPlayer(c){window.FX&&FX.track&&FX.track("توب ١٠ · لاعب
 app.addEventListener("submit",e=>{e.preventDefault();
   if(e.target.id==="fCreate"){const n=$("inName").value.trim().slice(0,18);if(!n)return;me.name=n;ls.set("t10_me",me);newHost(n);enterAsHost()}
   if(e.target.id==="fJoin"){const c=$("inCode").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,""),n=$("inName").value.trim().slice(0,18);if(c.length!==5){L.err="الكود 5 أرقام";return render()}if(!n)return;me.name=n;ls.set("t10_me",me);enterAsPlayer(c)}
-  if(e.target.id==="gForm"){const inp=$("gIn"),g=inp.value.trim().slice(0,40);if(!g||!canGuess())return;inp.value="";
+  if(e.target.id==="gForm"){const inp=$("gIn"),g=inp.value.trim().slice(0,40);if(!g||!canGuess()||st.set.mode==="race"&&Date.now()<(L.cool||0))return;inp.value="";
     const n=uid();L.pend[n]={g,r:st.round,t:Date.now(),tries:1};L.mine=null;send({k:"guess",r:st.round,g,n});if(!isHost)updPlay();
     if(st.set.mode==="race")inp.focus()}
 });

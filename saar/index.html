@@ -162,7 +162,7 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/party.js?v=746a1a54"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/match.js?v=30d1be94"></script>
 <script src="../shared/duel.js?v=968cf791"></script>
@@ -1469,7 +1469,10 @@ function qCard(){const s=st,q=QS[s.q];return`<div class="qcard pop"><span class=
 function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="card tcard" style="padding:12px 16px"><div class="turn"><span>الوقت</span><span class="timer" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tbar"><i id="tmrb" style="width:${ms/(s.dur*1000)*100}%"></i></div></div>`}
 
 // الهوست يلعب معهم، فما يقدر يقفل السؤال على غيره: الكشف يدوي بس لو ما فيه وقت وأغلبهم خمّنوا
-const canForce=s=>!s.end&&s.inRound.filter(p=>s.done[p]).length*2>s.inRound.length;
+// ولو تأخر أحد 45 ثانية يقدر يكمّل بدونه
+function canForce(s){if(s.end)return false;const n=s.inRound.filter(p=>s.done[p]).length,k=s.sid+":"+s.round+":"+s.q;
+  if(L.fk!==k){L.fk=k;L.ft=Date.now();clearTimeout(L.fT);L.fT=setTimeout(()=>{if(view==="room"&&st&&st.phase==="answer")render()},45200)}
+  return n*2>s.inRound.length||n>0&&Date.now()-L.ft>=45e3}
 function vAnswer(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.done[p]).length;
 if(!inr)return`${header()}${noteHtml()}${qCard()}<div class="card wait"><p class="mute dots">يخمّنون الحين، بتدخل معهم السؤال الجاي</p></div>${playersCard(p=>s.done[p])}`;
 const sent=L.ansSent[r],editing=sent==null||L.edit[r];return`${header()}${noteHtml()}${qCard()}${timer()}
@@ -1477,7 +1480,7 @@ ${editing?`<form id="fAns" class="card"><label for="inAns" style="margin:0;text-
 :`<div class="card mine pop"><p class="mute" style="margin:0">تخمينك</p><div class="big">${fmt(sent)} <small>ريال</small></div>${s.done[me.pid]?`<p class="mute" style="margin:2px 0 0">✓ وصل</p>`:`<p class="mute dots" style="margin:2px 0 0">يوصل</p>`}<button class="link" id="bEdit">غيّر تخمينك</button></div>`}
 <div class="card cnt"><span class="mute">خمّن</span><b>${ar(n)}</b><span class="mute">من ${ar(s.inRound.length)}</span></div>
 ${playersCard(p=>s.done[p])}
-${s.mm?hostEnd():isHost?`${canForce(s)?`<button class="wide" id="bForce">اكشف السعر الحين</button>`:""}<button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر<small style="display:block;font-size:14px;font-weight:600">يجي منتج ثاني بنفس رقم السؤال، وما تتغير النقاط</small></button>`:""}`}
+${s.mm?hostEnd():isHost?`${canForce(s)?`<button class="wide" id="bForce">كمّلوا بدون الباقين</button>`:""}<button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر<small style="display:block;font-size:14px;font-weight:600">يجي منتج ثاني بنفس رقم السؤال، وما تتغير النقاط</small></button>`:""}`}
 
 function rankHtml(){const s=st,none=s.inRound.filter(p=>s.ans[p]==null),price=QS[s.q][2];
   if(!s.rank.length)return`<div class="card wait"><p class="mute" style="margin:0">محد خمّن هالمرة</p></div>`;

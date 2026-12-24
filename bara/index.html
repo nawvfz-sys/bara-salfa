@@ -94,7 +94,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
+<script src="../shared/party.js?v=746a1a54"></script>
 <script src="../shared/live.js?v=773769a0"></script>
 <script src="../shared/match.js?v=30d1be94"></script>
 <script src="../shared/chat.js?v=14ce5149"></script>
@@ -236,7 +236,7 @@ function removeP(p){
 function startRound(c){
 window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب",H.code);
   const [cc,w]=pickWord(c);c=cc;
-  H.round++;H.cat=c;H.word=w;H.inRound=H.players.map(x=>x.pid);H.out=H.inRound[rnd(H.inRound.length)];
+  H.round++;H.cat=c;H.word=w;H.inRound=H.players.map(x=>x.pid);H.out=H.inRound[rnd(H.inRound.length)];H.starter=H.inRound[rnd(H.inRound.length)];
   H.ready={};H.votes={};H.clues={};H.guess=null;H.options=[];H.delta={};H.caught=null;H.phase="roles";commit();
 }
 // الكلمة مكررة: كلمة ثانية من نفس الفئة على طول، ونفس الدخيل ونفس رقم الجولة
@@ -482,10 +482,11 @@ function roleCard(){const s=st,isOut=s.out===me.pid;return isOut?`
 
 function vRoles(){if(st.mm)return mmRoles();const s=st,inr=s.inRound.includes(me.pid),r=s.round,n=s.inRound.filter(p=>s.ready[p]).length;
 if(!inr)return`${header()}<div class="card wait"><div class="big" style="font-size:32px">الجولة بادية</div><p class="mute">بتدخل معهم من الجولة الجاية</p></div>${playersCard()}`;
-const ready=!!s.ready[me.pid]||L.readySent[r];return`${header()}
+const ready=!!s.ready[me.pid]||L.readySent[r],sp=s.inRound.includes(s.starter)?s.starter:s.inRound[0];return`${header()}
 ${s.wsw===r?`<div class="card wait pop"><b>🔄 المضيف غيّر الكلمة لأنها مكررة</b><p class="mute">شوف دورك مرة ثانية</p></div>`:""}
 ${L.seen[r]==="show"?roleCard():`<div class="card reveal lk-rays" id="tapShow"><div><div class="big out-t">${L.seen[r]?"اضغط وشوف دورك مرة ثانية":"اضغط وشوف دورك"}</div><p class="mute">تأكد ما أحد يشوف شاشتك</p></div></div>`}
 ${ready?`<div class="card wait"><b>جاهز ✓</b><p class="mute dots">ننتظر الباقين (${n} من ${s.inRound.length})</p></div>`:`<button class="go" id="bReady" ${L.seen[r]?"":"disabled"}>جاهز للتصويت</button><p class="mute" style="text-align:center">سولفوا جولتين، وبعدها كل واحد يضغط جاهز</p>`}
+${sp?`<div class="card" style="text-align:center;padding:12px 16px">يبدأ الكلام: <b>${sp===me.pid?"أنت":esc(nameOf(sp))}</b></div>`:""}
 <h2>مين جاهز</h2>${playersCard(p=>s.ready[p])}
 ${isHost?`${s.mm?"":`<button class="wide" id="bSwapW">🔄 غيّر الكلمة لأنها مكررة</button>`}<button class="wide link" id="bForce">كمّل للتصويت بدون اللي ما جهزوا</button>`:""}`}
 
