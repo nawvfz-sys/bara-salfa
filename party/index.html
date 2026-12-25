@@ -178,7 +178,7 @@ label{font-weight:700;display:block;margin-top:12px;color:var(--mute);font-size:
 .tm input{background:rgba(0,0,0,.22);border:1.5px solid rgba(255,255,255,.35);color:#fff;min-height:44px;font:400 21px Lalezar,sans-serif;text-align:center;margin:0 0 8px;padding:4px 8px}
 .tm input:focus{border-color:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.25)}
 .chipz{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:40px}
-.chipz button{min-height:38px;padding:2px 12px;font-size:15px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#1d1140;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+.chipz button{max-width:100%;overflow-wrap:anywhere;min-height:38px;padding:2px 12px;font-size:15px;border:0;border-radius:999px;background:rgba(255,255,255,.92);color:#1d1140;box-shadow:0 3px 0 rgba(0,0,0,.25)}
 .chipz button::after{content:"⇄";margin-inline-start:6px;opacity:.5}
 .chipz .empty{font-size:13px;opacity:.8;align-self:center}
 .row2{display:flex;gap:8px;margin-top:10px}.row2 button{flex:1}
@@ -350,7 +350,7 @@ function leagueCard(s,host){
     return`<div class="card pop"><h2>🏆 قسّموا الفرق</h2><p class="mute" style="margin-top:0">اضغط على أي اسم ينتقل للفريق الثاني، واكتب اسم كل فريق فوق.</p>
 ${vs(s,{edit:true})}
 <div class="row2"><button id="bLgShuf">🔀 خلط عشوائي</button><button id="bLgOff">إلغاء</button></div>
-${NOPTS.replace('style="margin-bottom:0"','')}<p class="warn">⚠️ بعد التثبيت اللاعبين ما يغيّرون فرقهم. اللي يدخل بعدين ينحط في الفريق الأصغر، وتقدر تنقل أحد لو نقص فريق.</p>
+<p class="warn">⚠️ بعد التثبيت اللاعبين ما يغيّرون فرقهم. اللي يدخل بعدين ينحط في الفريق الأصغر، وتقدر تنقل أحد لو نقص فريق.</p>
 ${err?`<p class="err">${esc(err)}</p>`:""}<button class="go gold" id="bLgLock">ثبّت الفرق</button>${RULES}</div>`;
   }
   return`<div class="card pop"><div class="top"><h2>🏆 النتيجة</h2><span class="mute">${cntG(L.log.length)}</span></div>${vs(s)}${host?`<details class="rules" id="dMv"${mvOpen?" open":""}><summary>🔁 انقل لاعب (لو نقص فريق)</summary><p>اضغط على الاسم ينتقل للفريق الثاني. النقاط اللي انحسبت ما تتغير.</p><div class="chipz">${s.players.map(x=>`<button data-mv="${esc(x.pid)}" data-to="${1-L.teams[x.pid]}" aria-label="انقل ${esc(x.name)} للفريق الثاني"><span class="dot" style="background:${tcol(s,x.pid)}"></span> ${esc(x.name)}</button>`).join("")}</div></details>`:""}
@@ -368,7 +368,7 @@ ${solo?"":`<div class="card">${vs(s)}</div>`}
 ${rk.length?`<div class="card"><h2 style="text-align:center">${stars.length>1?"نجوم السهرة":"نجم السهرة"} 🌟</h2><p style="text-align:center;font-weight:800;font-size:19px;margin:0">${stars.join(" و")}</p>
 <div class="podium">${pod(1,"r2")}${pod(0,"r1")}${pod(2,"r3")}</div></div>`:""}
 <div class="card"><h2>كل الشلة</h2>${board(s)}<p class="mute" style="margin:10px 0 0">لعبتوا ${cntG(L.log.length)}</p></div>
-${host?`<button class="go" id="bFinalBack">كمّلوا اللعب</button><button class="wide" id="bLeave">قفل الجَمعة</button>`:`<p class="mute" style="text-align:center">المضيف يقرر تكملون ولا تخلصون</p><div style="text-align:center"><button class="link" id="bLeave">اطلع</button></div>`}`;
+${host?`<button class="go" id="bFinalBack">كمّلوا اللعب</button><button class="wide" id="bLeave">أنهِ الجَمعة</button>`:s.phase==="ended"?"":`<p class="mute" style="text-align:center">المضيف يقرر تكملون ولا تخلصون</p><div style="text-align:center"><button class="link" id="bLeave">اطلع</button></div>`}`;
 }
 // مربعات الألعاب نفسها اللي في الصفحة الرئيسية: نجيبها من هناك عشان يكون الشكل واحد
 const CARDS={};const PLAY=`<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>`;
@@ -382,13 +382,13 @@ let finalShown=null;
 function room(s){
   const me=Party.me;
   if(!s)return`<div class="top">${back}</div><div class="card inn pop"><div class="ring">🔎</div><div class="big">ندوّر الجَمعة <span dir="ltr">${esc(Party.code)}</span></div><p class="mute dots">لحظات</p>${err?`<p class="err">${esc(err)}</p>`:""}<button class="link" id="bLeave">رجوع</button></div>`;
-  if(s.phase==="ended")return`<div class="card inn pop"><div class="ring">👋</div><div class="big">انتهت الجَمعة</div><p class="mute">المضيف قفلها. شكراً على السهرة 🎉</p><button class="go" id="bHome">تمام</button></div>`;
+  if(s.phase==="ended")return`${s.league&&s.league.locked&&s.league.log.length?finalView(s,null):""}<div class="card inn pop"><div class="ring">👋</div><div class="big">انتهت الجَمعة</div><p class="mute">المضيف أنهاها. شكراً على السهرة 🎉</p><button class="go" id="bHome">تمام</button></div>`;
   const host=Party.isHost,n=s.players.length;
   if(s.phase==="final"&&s.league){if(finalShown!==s.sid+s.seq){finalShown=s.sid+s.seq;setTimeout(()=>{window.FX&&FX.confetti&&(s.league.t[0]||s.league.t[1]||ranked(s).some(r=>r[1]>0))&&FX.confetti(220);FX.sound&&FX.sound("win")},60)}return finalView(s,host)}
   const L=s.league,lgWait=L&&L.on&&!L.locked;
   const link=location.origin+location.pathname+"#"+s.code;
   const faces=`<div class="faces">${s.players.slice(0,7).map(p=>`<span style="--c:${tcol(s,p.pid)}">${esc((p.name||"؟").slice(0,1))}</span>`).join("")}<b>${AR(n)} ${n===1?"لاعب":n===2?"لاعبين":n<=10?"لاعبين":"لاعب"}</b></div>`;
-  let h=`<div class="top">${back}${host&&s.players.length>1?`<button class="link" id="bGiveOut">سلّمها واطلع</button>`:""}<button class="link" id="bLeave">${host?"قفل الجَمعة":"اطلع"}</button></div>`;
+  let h=`<div class="top">${back}${host&&s.players.length>1?`<button class="link" id="bGiveOut">سلّمها واطلع</button>`:""}<button class="link" id="bLeave">${host?"أنهِ الجَمعة":"اطلع"}</button></div>`;
   // لعبة شغالة أو تنفتح وهو هنا في الجَمعة
   const live=(s.phase==="game"||s.phase==="starting")&&s.game?Party.GAMES.find(g=>g.id===s.game):null;
   if(live){
@@ -439,7 +439,9 @@ app.addEventListener("click",e=>{
   if(id==="bBack")return go("home");
   if(id==="bHome"){Party.leave();history.replaceState(null,"",location.pathname+location.search);return go("home")}
   if(id==="bLeave"){
-    if(Party.isHost&&!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="قفل الجَمعة"}},3500);return}
+    // فيه نقاط وما شافوا النتيجة: نعرضها للكل أول، وبعدها ينهيها
+    const ps=Party.state;if(Party.isHost&&ps&&ps.phase!=="final"&&ps.league&&ps.league.locked&&ps.league.log.length){toast("هذي نتيجة السهرة 🏆");return Party.final(true)}
+    if(Party.isHost&&!b.dataset.sure){b.dataset.sure=1;b.textContent="بتنتهي عند الكل، متأكد؟";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="أنهِ الجَمعة"}},3500);return}
     Party.leave();history.replaceState(null,"",location.pathname+location.search);return go("home")}
   if(b.dataset.g){app.querySelectorAll(".games button").forEach(x=>x.disabled=true);b.classList.add("busy");const pp=b.querySelector("p");if(pp)pp.textContent="تنفتح عند الكل…";return Party.pick(b.dataset.g)}
   if(b.dataset.kick){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="طلّعه"}},4000);return}return Party.kick(b.dataset.kick)}

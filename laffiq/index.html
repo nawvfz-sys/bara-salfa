@@ -55,7 +55,7 @@
 <script src="../shared/party.js?v=59af949c"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=71c01e60"></script>
+<script src="../shared/room.js?v=cf397005"></script>
 <script>
 {
 // الجملة فيها ____ مكان الجواب | الجواب الحقيقي | كتابات ثانية تنقبل | كذبات جاهزة لو اللعيبة قليلين
@@ -141,6 +141,8 @@ Room.start({
   head:s=>`الجولة ${s.round} من ${s.set.total}`,
   init(H){H.set={total:7,tw:60,tv:30}},
   settings:(s,R)=>`<label>عدد الجولات</label>${R.seg("total",[[5,"5"],[7,"7"],[10,"10"]])}<label>وقت الكتابة</label>${R.seg("tw",[[45,"45 ث"],[60,"دقيقة"],[90,"90 ث"],[0,"بدون"]])}`,
+  enough:H=>H.players.length>2,redo:ask,
+  left(H,p,R){if(!["lobby","done"].includes(H.phase)&&H.players.length<3)R.few()},
   begin(H,R){H.round=1;H.stat={r:{},f:{}};ask(H,R)},
   swap(H,R){if(H.phase!=="write")return false;ask(H,R);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
   act(H,a,R){if(a.k==="knew"&&H.phase==="write"&&a.key===H.key&&!R.S.knew[a.pid]){R.S.knew[a.pid]=1;return true}},
@@ -181,7 +183,7 @@ Room.start({
       return`${q(b.a)}${o.map((m,i)=>`<div class="rv ${m.tr?"tr":"lie"}" style="animation-delay:${i*.25}s"><div class="t">${m.tr?"✅ ":""}${R.esc(m.t)}</div><div class="by">${m.tr?"الحقيقة":m.by.length?"كذبة "+m.by.map(p=>R.esc(R.nameOf(p))).join(" و"):"كذبة من الموقع"}</div>${m.v.length||m.tr&&s.knew.length?`<div class="vt">${m.tr?s.knew.map(p=>`<span>🎯 ${R.esc(R.nameOf(p))} كتبها من البداية</span>`).join(""):""}${m.v.map(p=>`<span>${m.tr?"👏":"🤦"} ${R.esc(R.nameOf(p))}</span>`).join("")}</div>`:`<div class="by">محد صدقها</div>`}</div>`).join("")}
 ${R.isPlayer?`<p class="mid" style="font-size:20px"><b>نقاطك هالجولة: <bdi dir="ltr">+${d||0}</bdi></b></p>`:""}${R.next(last?"النتيجة النهائية":"الجولة الجاية")}${R.scores()}`}
     const best=(o,i,t,u)=>{const e=Object.entries(o||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!e.length)return null;const w=e.filter(x=>x[1]===e[0][1]);return{i,t,n:w.map(x=>R.nameOf(x[0])).join(" و"),d:u(e[0][1])}};
-    return`${R.winCard()}${R.awards([best(s.stat.f,"🤥","أكبر ملفّق",n=>`انخدعوا فيه ${n===1?"مرة":n===2?"مرتين":n+(n<11?" مرات":" مرة")}`),best(s.stat.r,"🔎","كاشف الكذب",n=>`عرف الحقيقة ${n===1?"مرة":n===2?"مرتين":n+(n<11?" مرات":" مرة")}`)])}${R.again()}${R.scores("النتيجة النهائية")}`},
+    return`${R.winCard()}${R.awards([best(s.stat.f,"🤥","أكبر ملفّق",n=>`خدعهم ${n===1?"مرة":n===2?"مرتين":n+(n<11?" مرات":" مرة")}`),best(s.stat.r,"🔎","كاشف الكذب",n=>`عرف الحقيقة ${n===1?"مرة":n===2?"مرتين":n+(n<11?" مرات":" مرة")}`)])}${R.again()}${R.scores("النتيجة النهائية")}`},
   submit(f,R){const s=R.st,i=R.$("inA"),t=i.value.replace(/\s+/g," ").trim();if(!t){i.focus();return}
     if(truthy(BANK[s.q],t)){i.value="";R.L.drafts={};if(knew===s.key)return R.toast("هذا الجواب الحقيقي! اكتب كذبة غيره");knew=s.key;mine={k:s.key,t:"",r:s.round,g:s.gid};R.send({k:"knew",key:s.key});window.FX&&FX.sound("win");return R.render()}
     mine={k:s.key,t,r:s.round,g:s.gid};R.ls.set("lf_mine",mine);edit="";R.submit(t)},

@@ -546,7 +546,7 @@ function resCard(){const s=st,inr=s.inRound.includes(me.pid),diff=s.rt==="diff";
       :(s.bonus?.[t]?"الفريق كله جاوب نفس الجواب! وعليها +1 زيادة":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم طابقوا بعض`:"محد طابق زميله في الفريق");
     return`<div class="card res pop ${v>0?"jack":""}" style="border-color:${TEAMS[t].c}">${v>0?COINS:""}<p class="mute" style="margin:0">${tName(t)}</p><div class="big">${plus(v)}</div><p style="margin:0">${msg}</p></div>`}
   if(!inr)return"";const d=s.delta[me.pid]||0,g=s.groups.find(g=>g.p.includes(me.pid)),o=g?g.p.length-1:0;
-  const msg=!g?"ما جاوبت":diff?(o?`طابقت ${ar(o)} ${o===1?"لاعب":"لاعبين"}، خسرتها`:"محد جاوب مثلك، أحسنت!"):(o?`وافقك ${ar(o)} ${o===1?"لاعب":"لاعبين"}`:"محد جاوب مثلك");
+  const msg=!g?"ما جاوبت":diff?(o?`${o===1?"طابقت لاعب واحد":o===2?"طابقت لاعبين":`طابقت ${ar(o)} ${o<11?"لاعبين":"لاعب"}`}، خسرتها`:"محد جاوب مثلك، أحسنت!"):(o?o===1?"وافقك لاعب واحد":o===2?"وافقك لاعبين":`وافقك ${ar(o)} ${o<11?"لاعبين":"لاعب"}`:"محد جاوب مثلك");
   return`<div class="card res pop ${d>0?"jack":""}">${d>0?COINS:""}<h2>${d>0?(diff?"اختلفت!":"تطابق!"):"ما ضبطت"}</h2><div class="big">${plus(d)}</div><p>${msg}</p></div>`}
 
 function vReveal(){const s=st,last=s.round>=s.total;return`${header()}${qCard()}
