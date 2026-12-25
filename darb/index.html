@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
+<link rel="stylesheet" href="../shared/room.css?v=6e1b15bf">
 <style>
 :root{--hc:#5546e8;color-scheme:light dark;--bg:light-dark(#eceeff,#0e1130);--card:light-dark(#fff,#1c2152);--ink:light-dark(#141a4a,#eceeff);--mute:light-dark(#4b5390,#b0b6ea);--line:light-dark(#141a4a,#c3c8ff);--acc:#4338ca;--ok:#15803d;--a:#e2462f;--b:#0891b2}
 .bd{width:100%;height:auto;display:block;margin:10px 0;touch-action:manipulation}
@@ -57,11 +57,11 @@
 <main id="app"><div class="hero"><h1>خلية الحروف</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=a498d0a8"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
 <script src="../shared/party.js?v=59af949c"></script>
-<script src="../shared/live.js?v=ca0b6d92"></script>
+<script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=73792a36"></script>
+<script src="../shared/room.js?v=cf397005"></script>
 <script>
 {
 // #الحرف، وبعده: السؤال | الجواب | كتابات ثانية تنقبل
@@ -1500,6 +1500,8 @@ Room.start({
   lobby:(s,R)=>`<div class="card"><div class="top"><h2>الفرق</h2>${R.isHost?`<button class="x" id="bShuf" data-c="shuf">🔀 وزّع</button>`:""}</div><div class="lt">${[0,1].map(t=>`<div style="background:${COL[t]}"><b>${TN[t]}</b><br><small>${DIR[t]}</small>${s.players.filter(x=>x.team===t).map(x=>`<button data-c="mv" data-team="${R.esc(x.pid)}" ${R.isHost||x.pid===R.me.pid?"":"disabled"} aria-label="انقل ${R.esc(x.name)} للفريق الثاني">${R.esc(x.name)}${R.isHost||x.pid===R.me.pid?" ⇄":""}</button>`).join("")}</div>`).join("")}</div></div>`,
   block:s=>[0,1].every(t=>s.players.some(x=>x.team===t))?"":"لازم كل فريق فيه لاعب على الأقل",
   begin(H,R){H.wins=[0,0];H.ps={};H.round=1;H.n=0;H.turn=R.rnd(2);round(H,R)},
+  enough:H=>[0,1].every(t=>H.players.some(x=>x.team===t)),
+  redo(H,R,w){if(w==="rend")ph(H,R,"rend");else if(w==="res")after(H,R);else if(H.cur)ask(H,R,H.cur.i);else ph(H,R,"pick",25)},
   sub(){},close(){},
   swap(H,R){if(H.phase!=="ask")return false;const c=H.cur;ask(H,R,c.i);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
   act(H,a,R){const p=a.pid,t=tm(H,p),c=H.cur;
@@ -1510,11 +1512,11 @@ Room.start({
       const w1=v.trim().split(/\s+/);if([b.a,...b.alt].some(x=>Room.near(x,v)||w1.length===2&&!/\s/.test(x)&&Room.near(x,w1[0]))){c.tries.push({p,t:v,b:t,ok:1});res(H,R,t,p)}else wrong(H,R,p,v);return true}},
   every(H,R){const now=Date.now();
     if(H.phase==="res"&&now>=H.resAt){after(H,R);return true}
-    if(!H.end||now<H.end+300)return;
+    if(!H.end||now<H.end+300||R.late())return;
     if(H.phase==="pick"){const o=H.board.map((b,i)=>has(b)?i:-1).filter(i=>i>=0);ask(H,R,o[R.rnd(o.length)]);return true}
     if(H.phase==="ask"){res(H,R,null,null);return true}
     if(H.phase==="buzz"||H.phase==="steal"){wrong(H,R,H.cur.by,null);return true}},
-  left(H,p,R){if(H.phase==="buzz"&&H.cur.by===p)wrong(H,R,p,null)},
+  left(H,p,R){if(!["lobby","done"].includes(H.phase)&&[0,1].some(t=>!H.players.some(x=>x.team===t)))return R.few();if(H.phase==="buzz"&&H.cur.by===p)wrong(H,R,p,null)},
   next(H,R){if(H.phase==="res")after(H,R);else if(H.phase==="rend"){H.round++;H.turn=1-H.last;round(H,R)}},
   view(s,R){
     RR=R;const me=R.me.pid,t=tm(s,me),c=s.cur,b=c&&qOf(c),e=R.esc,nm=p=>e(R.nameOf(p)),host=R.isHost;
@@ -1531,10 +1533,10 @@ Room.start({
     if(s.phase==="rend")return`${teams}<div class="ban pop" style="background:${COL[s.last]};font-size:26px">الفريق ${TN[s.last]} كمّل دربه! 🎉</div>${bd(false)}${R.next("الجولة الجاية","يبدأ الجولة الجاية")}`;
     const best=Object.entries(s.ps).sort((a,b)=>b[1]-a[1])[0];
     return`${Look.win({t:`فاز ${TN[s.last]}`,pod:[0,1].map(i=>({n:TN[i],v:s.wins[i],c:COL[i]}))})}${bd(false)}${R.awards([best&&{i:"⭐",t:"نجم اللعبة",n:R.nameOf(best[0]),d:`جاب ${best[1]} ${best[1]>2&&best[1]<11?"خانات":"خانة"}`}])}${R.again()}`},
-  submit(f,R){const i=R.$("inA"),t=i&&i.value.trim();if(!t)return;R.L.drafts={};i.value="";R.send({k:"ans",n:R.st.n,t})},
+  submit(f,R){const i=R.$("inA"),t=i&&i.value.trim();if(!t)return;R.L.drafts={};i.value="";R.keep({k:"ans",n:R.st.n,t})},
   click(d,b,R){const s=R.st;
-    if(d.c==="pick")R.send({k:"pick",i:+d.i,n:s.n});
-    if(d.c==="buzz"){R.send({k:"buzz",n:s.n});window.FX&&(FX.sound("alert"),FX.buzz(60))}
+    if(d.c==="pick")R.keep({k:"pick",i:+d.i,n:s.n});
+    if(d.c==="buzz"){R.keep({k:"buzz",n:s.n});window.FX&&(FX.sound("alert"),FX.buzz(60))}
     if(d.c==="mv"){const x=s.players.find(y=>y.pid===d.team);if(x)R.send({k:"team",p:d.team,t:1-x.team})}
     if(!R.isHost)return;const H=R.H;
     if(d.c==="shuf"){R.shuffle(H.players).forEach((x,i)=>{x.team=i%2});R.commit()}

@@ -97,7 +97,7 @@ function start(G){
     init(H,R){H.set=Object.assign({mode:"solo",n:nDef[0],dur:dDef[0],gold:1,cats:[],diff:0},G.set);H.ts=[0,0];H.players.forEach(x=>{x.team=0});G.init&&G.init(H,R)},
     join(H,p){H.players.find(x=>x.pid===p).team=small(H)},
     enough:H=>pr(H).length>=2&&!(teams(H)&&[0,1].some(t=>!mem(H,t).length)),
-    redo(H,R){if(H.tb&&!teams(H)&&H.who.length<2)return R.show("done");ask(H,R)},
+    redo(H,R){G.redo&&G.redo(H,R);if(H.tb&&!teams(H)&&H.who.length<2)return R.show("done");ask(H,R)},
     left(H,p,R){
       if(H.who)H.who=H.who.filter(x=>x!==p);
       if(H.phase==="lobby"||H.phase==="done")return;
@@ -121,6 +121,8 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
       H.gr=H.set.gold&&H.total>=4?2+R.rnd(H.total-1):0;H.round=1;ask(H,R)},
     swap(H,R){if(!["cd","play"].includes(H.phase)&&H.phase!==H.mid)return false;if(G.canSwap&&!G.canSwap(H,R))return false;ask(H,R);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
     every(H,R){
+      // القائد انقطع وما أرسل: واحد متصل من فريقه يصير القائد
+      if(G.cap&&teams(H)&&H.phase==="play"&&H.cap){let ch=0;H.cap.forEach((c,t)=>{if(!c||H.done[c]||!(H.off||[]).includes(c))return;const m=mem(H,t).find(p=>!(H.off||[]).includes(p));if(m){H.cap[t]=m;H.inr=H.inr.map(p=>p===c?m:p);ch=1}});if(ch)return true}
       if(H.phase==="cd"&&Date.now()>=H.goAt){if(!(G.before&&G.before(H,R)))open(H,R);return true}
       if(H.midAt&&H.phase===H.mid&&Date.now()>=H.midAt){H.midAt=0;open(H,R);return true}},
     sub(H,p,v,R){if(H.phase==="play"||H.phase===H.mid)return G.valid(H,p,v,R)},

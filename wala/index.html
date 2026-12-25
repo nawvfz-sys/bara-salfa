@@ -64,6 +64,9 @@ label{font-weight:700;display:block;margin-top:8px}
 .ban li{font-weight:800;font-size:21px;text-align:center;padding:3px 0;color:light-dark(#b3123a,#ff8aa0)}
 .banhd{text-align:center;font-weight:800;color:var(--acc);font-size:15px;margin:0 0 4px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.acts,.flag{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:5}
+body:has(.acts,.flag) .ch-btn{display:none}
+.last{text-align:center;font-weight:800;margin:10px 0}
 .acts button{min-height:72px;font-size:22px}
 .bOk{background:var(--ok);color:#fff}
 .bSkip{background:var(--gold);color:#2a1608}
@@ -118,9 +121,9 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <main id="app"><div class="hero"><h1>مثّلها</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=a498d0a8"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
 <script src="../shared/party.js?v=59af949c"></script>
-<script src="../shared/live.js?v=ca0b6d92"></script>
+<script src="../shared/live.js?v=18fa060e"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -1266,12 +1269,16 @@ function removeP(p){
   if(p===H.desc&&H.phase==="play")endTurn();
   else if(p===H.desc&&H.phase==="ready"){const tp=teamPlayers(H,H.team);if(tp.length)pickDesc();else{H.phase="lobby";H.turn--}}
 }
-setInterval(()=>{const late=window.Live&&Live.late();if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline&&(!late||H.mm))endTurn(true)},300);
+setInterval(()=>{const late=window.Live&&Live.late(),gap=window.Live?Live.gap():0;
+  // جوال المضيف كان مقفول وأزرار اللاعب معلقة: نرجّع الوقت اللي ضاع
+  if(gap&&isHost&&H&&H.phase==="play"&&H.deadline&&!H.mm&&!H.one){H.deadline=Math.min(Date.now()+H.set.t*1000,H.deadline+gap);commit()}
+  if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline&&(!late||H.mm))endTurn(true)},300);
 
 // ===== نقل الغرفة: لو طلع المضيف، لاعب ثاني يكمل من نفس النقطة (shared/live.js) =====
 function handTake(){
   H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;H.hand="";H.seq+=1000;
-  if(H.deadline)H.deadline=Date.now()+Math.max(0,st.left-(performance.now()-recvAt));
+  if(H.deadline)H.deadline=Date.now()+Math.min(H.set.t*1000,Math.max(0,st.left-(performance.now()-recvAt))+15000); // 15 ثانية بدل اللي ضاعت بين المضيفين
+  
   toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 function handDemote(){isHost=false;H=null;st=null;ls.del("wk_host");ls.set("wk_last",{code,host:false})}
@@ -1297,7 +1304,7 @@ function rulesHtml(){const one=view==="room"&&st&&st.one;return`<ol style="paddi
 <li>${one?"واحد من الفريق الثاني يمسك الجوال جنب الممثل ويراقبه. لو تكلّم اضغطوا <b>«تكلّم»</b> وينخصم من فريقه نقطة.":"الفريق الثاني يشوف نفس البطاقة. لو الممثل تكلّم يضغطون <b>«تكلّم!»</b> وينخصم من فريقه نقطة."}</li>
 <li>كل وحدة صح بنقطة. التخطّي ما يخصم، بس تضيع البطاقة.</li>
 <li>لو البطاقة تكررت أو مرت عليكم قبل، ${one?"اضغطوا":"المضيف يضغط"} <b>🔄 غيّر البطاقة لأنها مكررة</b> وتجي غيرها، وما تنحسب تخطّي ولا تنقص من عدد التخطّي.</li>
-<li>الفرق تتناوب والممثل يتغير كل مرة. أول فريق يوصل الهدف يفوز.</li></ol>`}
+<li>الفرق تتناوب والممثل يتغير كل مرة. أول فريق يوصل الهدف يفوز، بعد ما ياخذ الفريق الثاني نفس عدد الأدوار.</li></ol>`}
 
 function vHome(){const last=ls.get("wk_last",null),hs=ls.get("wk_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 <div class="hero">${stage(`<h1>مثّلها</h1>${Look.art("wala","lk-bob")}`)}${CROWD}<p class="lk-lead">فريقك يخمّن، وأنت بالحركات بس!</p></div>
@@ -1354,14 +1361,17 @@ function roleTag(){const r=role(),s=st;if(!r)return"";
   const m={desc:["أنت الممثل",TEAMS[s.team].c],guess:["أنت تخمّن مع فريقك",TEAMS[s.team].c],watch:["أنت تراقب: ممنوع يتكلم",TEAMS[1-s.team].c]}[r];
   return`<div class="role" style="background:${m[1]}">${m[0]}</div>`}
 
-function vReady(){const s=st,r=role(),dn=esc(nameOf(s.desc));return`${header()}${scoreBar()}
+// فريق وصل الهدف والثاني باقي له دور
+function lastTurn(){const s=st,[a,b]=s.scores;if(!s.set.target||a===b||Math.max(a,b)<s.set.target)return"";const w=a>b?0:1;
+  return s.phase==="ready"?s.turn%2===0&&s.team!==w?`<p class="last">🔥 ${tn(w)} وصل الهدف! هذا آخر دور ل${tn(s.team)}</p>`:"":s.turn%2?`<p class="last">🔥 ${tn(w)} وصل الهدف! باقي آخر دور ل${tn(1-w)}</p>`:""}
+function vReady(){const s=st,r=role(),dn=esc(nameOf(s.desc));return`${header()}${scoreBar()}${lastTurn()}
 ${stage(`${Look.say()}${roleTag()}
 <p class="next">الدور على فريق ${TEAMS[s.team].n}</p>
 <div class="big star">${s.one?"عطوا الجوال لـ "+dn:r==="desc"?"أنت تمثّل!":dn+" يمثّل"}</div>
 ${r==="desc"?`<p>قف قدام فريقك وخبّ الجوال عنهم. اضغط ابدأ وشوف البطاقة، ومثّلها بدون ولا كلمة.${s.one?" وواحد من الفريق الثاني يمسك لك الجوال ويراقبك.":""}</p><button class="go" id="bGo2">ابدأ ${ar(s.set.t)} ثانية</button>`
  :r==="guess"?`<p>جهّزوا نفسكم وطالعوا ${dn}، وقولوا كل شي يجي في بالكم بصوت عالي.</p>`
  :`<p>بتطلع لك نفس البطاقة. لو ${dn} تكلّم أو همس اضغط «تكلّم!».</p>`}
-${r!=="desc"?`<p class="mute dots">ننتظر ${dn} يبدأ</p>${isHost?`${(s.off||[]).includes(s.desc)?`<button class="wide" id="bOther">غيّره، جواله مقفول</button>`:`<button class="wide link" id="bGoH">ابدأ بداله</button>`}`:""}`:""}`,"shut")}${CROWD}
+${r!=="desc"?`<p class="mute dots">ننتظر ${dn} يبدأ</p>${isHost?`${(s.off||[]).includes(s.desc)?`<button class="wide" id="bOther">غيّره، جواله مقفول</button>`:`<button class="wide link" id="bGoH">ابدأ بداله</button><button class="wide link" id="bOther">مو موجود؟ غيّره</button>`}`:""}`:""}`,"shut")}${CROWD}
 ${hostEnd()}`}
 
 function lastMsg(){const s=st,e=s.ev;if(!e||(e.t==="swap"?e.turn!==s.turn:!s.res.length))return"";
@@ -1376,11 +1386,12 @@ function cardHtml(){const c=CARDS[st.card];if(!c)return"";const n=words(c.w);ret
 function evCls(){const e=st.ev,k=st.turn+"."+st.cn;const fresh=L.evk&&L.evk!==k&&L.evk.split(".")[0]===String(st.turn)&&e;L.evk=k;return fresh?"swish "+e.t:""}
 function timerHtml(){return`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">يمثّل لـ${tchip(st.team)}</div><div class="big" style="font-size:26px">${esc(nameOf(st.desc))}</div></div><div class="timer" id="tm"></div></div><div class="tbar"><i id="tb"></i></div>`}
 
+const slowP=()=>`<p id="pSlow" class="mute" style="text-align:center" hidden>📵 ننتظر جوال المضيف يفتح، والوقت اللي يضيع يرجع لكم</p>`;
 function vPlay(){const s=st,r=role(),sent=L.pend&&L.pend.cn===s.cn;
   let body="";
   if(r==="desc"){const noSkip=s.set.skips>=0&&s.skipsUsed>=s.set.skips;
     body=`${stage(`${roleTag()}<div class="placard">${cardHtml()}</div>`,evCls())}
-<div class="acts"><button class="bOk" data-a="ok" ${sent?"disabled":""}>صح ✓</button><button class="bSkip" data-a="skip" ${sent||noSkip?"disabled":""}>تخطّى${s.set.skips>0?` (${ar(Math.max(0,s.set.skips-s.skipsUsed))})`:""}</button>${s.one?`
+${slowP()}<div class="acts"><button class="bOk" data-a="ok" ${sent?"disabled":""}>صح ✓</button><button class="bSkip" data-a="skip" ${sent||noSkip?"disabled":""}>تخطّى${s.set.skips>0?` (${ar(Math.max(0,s.set.skips-s.skipsUsed))})`:""}</button>${s.one?`
 <button class="bTaboo" data-a="flag" ${sent?"disabled":""}>تكلّم 🤐</button>`:""}</div>`;
   }else if(r==="watch"){
     body=`${stage(`${roleTag()}<div class="placard">${cardHtml()}</div>`,evCls())}
@@ -1396,7 +1407,7 @@ function winner(){const s=st;if(!s.set.target||s.turn%2)return-1;const[a,b]=s.sc
 const RL={ok:"صح +1",skip:"تخطّي",taboo:"تكلّم −1",time:"ما لحق"};
 function vDone(){const s=st,w=winner(),c={ok:0,taboo:0};s.res.forEach(r=>{if(c[r.r]!=null)c[r.r]++});const net=c.ok-c.taboo;return`${header()}
 ${w>=0?Look.win({t:`فاز ${tn(w)}!`,pod:[0,1].map(t=>({n:tn(t),v:s.scores[t],c:TEAMS[t].c}))}):!s.mm&&s.set.target&&s.turn%2===0&&s.scores[0]===s.scores[1]&&s.scores[0]>=s.set.target?`<div class="card win pop"><div class="big">تعادل!</div><p style="margin:4px 0 0">وصلتوا الهدف مع بعض، نكمّل لين فريق يتقدم</p></div>`:""}
-${w>=0?"":scoreBar()}
+${w>=0?"":scoreBar()+lastTurn()}
 ${stage(`<div class="plaque"><p>${net>0?"صفّقوا لـ":"خلص دور "}${esc(nameOf(s.desc))}</p><div class="big tot" dir="ltr">${net>0?"+":net<0?"−":""}${ar(Math.abs(net))}</div><p>${net>=0?"نقاط هالدور لفريق":"انخصمت من فريق"} ${TEAMS[s.team].n}</p></div>`,"shut"+(net>0?" clap":""))}${CROWD}
 <div class="card pop"><h2>وش انلعب</h2>
 ${s.res.length?`<ul class="res">${s.res.map((r,j)=>`<li><span class="w">${esc(CARDS[r.i].w)}</span>${isHost?`<button class="r ${r.r}" data-cyc="${j}">${RL[r.r]}</button>`:`<span class="r ${r.r}">${RL[r.r]}</span>`}</li>`).join("")}</ul>${isHost?'<p class="mute" style="margin-top:8px">لو فيه شي انحسب غلط، اضغط عليه وغيّره.</p>':""}`:'<p class="mute">ما انلعبت ولا بطاقة.</p>'}</div>
@@ -1412,7 +1423,7 @@ function vRoom(){
 }
 function timeLeft(){return Math.max(0,st.left-(performance.now()-recvAt))}
 let lastSec=-1;
-function tick(){if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=ar(sec);const low=sec<=10;tm.classList.toggle("low",low);if(tb){tb.style.width=Math.max(0,Math.min(100,ms/(st.set.t*1000)*100))+"%";tb.classList.toggle("low",low)}
+function tick(){const ps=$("pSlow");if(ps)ps.hidden=!(L.pend&&L.pend.tries>1);if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=ar(sec);const low=sec<=10;tm.classList.toggle("low",low);if(tb){tb.style.width=Math.max(0,Math.min(100,ms/(st.set.t*1000)*100))+"%";tb.classList.toggle("low",low)}
   if(sec!==lastSec){lastSec=sec;if(sec>0&&sec<=5)beep(880,.07)}}
 setInterval(tick,200);
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};

@@ -137,9 +137,9 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <main id="app"><div class="hero"><h1>الجرس</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=a498d0a8"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
 <script src="../shared/party.js?v=59af949c"></script>
-<script src="../shared/live.js?v=ca0b6d92"></script>
+<script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=0ab3ed2d"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -5125,14 +5125,14 @@ ${L.err?`<p class="err">${esc(L.err)}</p>`:""}
 function header(){const s=st,on=s.phase==="play"||s.phase==="buzz"||s.phase==="reveal";return`<div class="top"><span class="tag">غرفة ${esc(s.code)}</span>${on?`<span class="tag">سؤال ${AR(s.qi+1)} من ${AR(s.list.length)}</span>`:""}</div>`}
 
 function scoreBar(){const s=st;if(!s.order.length||s.phase==="lobby")return"";const mt=myTeam();
- return`<div class="sb">${s.order.map(t=>`<div style="background:${tCol(t)}"><b>${duel()?t===mt?"أنت":esc(tName(t)):esc(TEAMS[t].n)+(t===mt?" (فريقك)":"")}</b><div class="pts" dir="ltr">${AR(s.scores[t]||0)}</div></div>`).join("")}</div>`}
+ return`<div class="sb">${s.order.map(t=>`<div style="background:${tCol(t)}"><b>${duel()?t===mt?"أنت":esc(tName(t)):esc(TEAMS[t].n)+(t===mt?s.order.length>2?"<br>(فريقك)":" (فريقك)":"")}</b><div class="pts" dir="ltr">${AR(s.scores[t]||0)}</div></div>`).join("")}</div>`}
 
 function settingsCard(){const s=st.set,n=nCats(st),b=(k,v,t)=>`<button data-set="${k}" data-v="${v}" class="${String(s[k])===String(v)?"on":""}">${t}</button>`,h=t=>`<p class="hint">${t}</p>`;return`
 <div class="card"><h2>الإعدادات</h2>
 <label>عدد الأسئلة بالجولة</label><div class="seg">${[10,15,20,25,30].map(v=>b("q",v,AR(v))).join("")}</div>
-${h(`${AR(s.q)} سؤال، 30% منها سهلة والباقي متوسطة. تقريبًا ${AR(Math.round(s.q*.75))} دقيقة.`)}
+${h(`${s.q>10?AR(s.q)+" سؤال":"10 أسئلة"}، 30% منها سهلة والباقي متوسطة. تقريبًا ${(m=>m>10?AR(m)+" دقيقة":AR(m)+" دقايق")(Math.round(s.q*.75))}.`)}
 <label>الفئات <span class="mute">(${s.cats.length?`اخترت ${AR(s.cats.length)}`:"عشوائي"})</span></label>
-${h(s.cats.length?"كل الأسئلة بتجي من الفئات اللي اخترتها بس. اضغط على الفئة مرة ثانية تشيلها.":`اضغط على الفئات اللي تبونها، والأسئلة بتجي منها بس. لو ما اخترت شي، نختار لكم ${AR(n)} فئات عشوائية.`)}
+${h(s.cats.length?"كل الأسئلة بتجي من الفئات اللي اخترتها بس. اضغط على الفئة مرة ثانية تشيلها.":`اضغط على الفئات اللي تبونها، والأسئلة بتجي منها بس. لو ما اخترت شي، نختار لكم ${n===1?"فئة عشوائية":n===2?"فئتين عشوائيتين":AR(n)+(n>10?" فئة عشوائية":" فئات عشوائية")}.`)}
 <div class="chips">${CATS.map(c=>`<button data-cat="${c.id}" class="${s.cats.includes(c.id)?"on":""}" aria-pressed="${s.cats.includes(c.id)}">${s.cats.includes(c.id)?"✓ ":""}${c.e} ${esc(c.n)}</button>`).join("")}</div>
 <label>ترتيب الأسئلة</label><div class="seg">${b("mix",1,"مخلوطة")}${b("mix",0,"فئة فئة")}</div>
 ${h(s.mix?"الأسئلة من كل الفئات مخلوطة. تبدأ بالسهلة وبعدها المتوسطة.":"تخلص أسئلة الفئة الأولى، وبعدها الفئة اللي بعدها. كل فئة تبدأ بالسهل وبعده المتوسط.")}
@@ -5220,7 +5220,7 @@ ${isHost&&!s.mm?adjustCard():""}${hostEnd()}`}
 
 function vOver(){const s=st,rows=s.order.map(t=>[t,s.scores[t]||0]).sort((a,b)=>b[1]-a[1]),top=rows[0][1],winners=rows.filter(r=>r[1]===top),mt=myTeam();
  const tie=winners.length>1;
- return`${header()}${Look.win({t:tie?"تعادل!":"فاز "+esc(tName(winners[0][0])),s:!tie&&mt===winners[0][0]?`مبروك ${duel()?"عليك":"عليكم"} 🎉`:"",pod:rows.map(([t,v])=>({n:tName(t),v,c:duel()?"":tCol(t)}))})}
+ return`${header()}${Look.win({t:tie?"تعادل!":"فاز "+esc(tName(winners[0][0])),s:!tie&&mt===winners[0][0]?`مبروك ${duel()?"عليك":"عليكم"} 🎉`:"",pod:rows.map(([t,v])=>({n:rows.length>2&&!duel()?TEAMS[t].n:tName(t),v,c:duel()?"":tCol(t)}))})}
 <div class="card"><h2>النتيجة</h2><ul class="list">${rows.map(([t,v])=>`<li><span class="av" style="background:${tCol(t)}">${AR(rows.findIndex(r=>r[1]===v)+1)}</span><span class="nm">${esc(tName(t))}${t===mt?`<span class="you">${duel()?"أنت":"فريقك"}</span>`:""}</span><span class="pts" dir="ltr">${AR(v)}</span></li>`).join("")}</ul></div>
 ${duel()?"":playerBoard("أكثر اللاعبين نقاط")}${mmNote()}
 ${s.mm?"":isHost?`<button class="go" id="bStart">جولة جديدة بنفس الإعدادات</button><button class="wide" id="bLobby">غيّر الفئات والإعدادات</button>`:`<p class="mute dots" style="text-align:center;">ننتظر ${esc(nameOf(s.host))} يبدأ جولة جديدة</p>`}
