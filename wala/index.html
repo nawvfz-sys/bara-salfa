@@ -605,7 +605,7 @@ const RAW=`# مسلسلات
 الناس معادن
 العلم في الراس مو في الكراس`;
 const CATS=[],CARDS=[];
-{let cat=-1;RAW.split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l[0]==="#"){CATS.push(l.slice(1).trim());cat=CATS.length-1;return}CARDS.push({w:l,c:cat})})}
+{let cat=-1;RAW.split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l[0]==="#"){const n=l.slice(1).trim();cat=CATS.indexOf(n);if(cat<0)cat=CATS.push(n)-1;return}CARDS.push({w:l,c:cat})})}
 // اسم الفئة على البطاقة، وكلمة توضح وش نوعها
 const CATL=["مسلسل أو برنامج","السعودية","ثقافة عامة","مثل"];
 const CATI=["📺","🇸🇦","🌍","🗣️"];

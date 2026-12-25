@@ -787,7 +787,7 @@ const RAW=`# أكل وشرب
 بودكاست: حلقات، صوت، حوار، استماع، ضيف
 برنامج مسابقات: جوائز، أسئلة، متسابق، مذيع، فوز`;
 const CATS=[],CARDS=[];
-{let cat=-1;RAW.split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l[0]==="#"){CATS.push(l.slice(1).trim());cat=CATS.length-1;return}const i=l.indexOf(":");if(i<0)return;CARDS.push({w:l.slice(0,i).trim(),f:l.slice(i+1).split("،").map(s=>s.trim()).filter(Boolean),c:cat})})}
+{let cat=-1;RAW.split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l[0]==="#"){const n=l.slice(1).trim();cat=CATS.indexOf(n);if(cat<0)cat=CATS.push(n)-1;return}const i=l.indexOf(":");if(i<0)return;CARDS.push({w:l.slice(0,i).trim(),f:l.slice(i+1).split("،").map(s=>s.trim()).filter(Boolean),c:cat})})}
 
 const TEAMS=[{n:"الأحمر",c:"#e2462f"},{n:"الأزرق",c:"#2f6fe2"}];
 const NS="qoolbas/v1/";
