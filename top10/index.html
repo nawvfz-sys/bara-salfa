@@ -73,6 +73,9 @@ body.tv main{max-width:900px}body.tv .q{font-size:clamp(34px,6.5vw,62px)}body.tv
 .board li .rk{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-family:Lalezar,sans-serif;font-size:24px;line-height:1;
  background:linear-gradient(180deg,#ffd866,var(--gold2));color:#3a1d00;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
 .board li .it{flex:1;font-weight:800;font-size:19px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* إجابة طويلة: الاسم كامل في سطر، واللي قالها تحته */
+.board li .it{overflow-wrap:break-word}.board li.lg .it,.board li.miss .it{white-space:normal;line-height:1.35}
+.board li.lg{flex-wrap:wrap;row-gap:4px}.board li.lg .it{flex:1 0 calc(100% - 60px)}.board li.lg .by{margin-inline-start:54px}
 .board li .pt{flex:none;font-family:Lalezar,sans-serif;font-size:18px;color:var(--gold);opacity:.85}
 .board li .by{flex:none;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;color:#fff;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 0 rgba(0,0,0,.25)}
 .board li.hid .it{height:12px;border-radius:9px;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.14),rgba(255,255,255,.07));background-size:200% 100%;flex:1;color:transparent}
@@ -761,10 +764,12 @@ function updPlay(){
   $("pScore").innerHTML=scoreCard()+hostEnd();
   tick();
 }
+// المضيف عنده زر «شيل» جنب الاسم، فمساحة الاسم عنده أقل
+const lgc=(li,i,f)=>disp(li,i,f).length>(isHost&&!st.mm?4:12)?" lg":"";
 function boardHtml(){const s=st,done=s.phase!=="play";return Array.from({length:10},(_,i)=>{const f=s.found[i];
-  if(f&&f.x)return`<li class="got rm"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by">انشالت من ${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))}</span></li>`;
+  if(f&&f.x)return`<li class="got rm${lgc(s.li,i,f)}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by">انشالت من ${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))}</span></li>`;
   if(f){const rmB=isHost&&!s.mm&&(s.phase==="play"||s.phase==="done")?`<button class="rmb${L.rmSure===i?" sure":""}" data-rmv="${i}" aria-label="شيل الإجابة">${L.rmSure===i?"متأكد؟ تنخصم":"✗ شيل"}</button>`:"";
-    return`<li class="got${L.flash[i]?" new":""}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by" style="background:${keyColor(f.k)}">${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))} +${i+1}</span>${rmB}</li>`}
+    return`<li class="got${L.flash[i]?" new":""}${lgc(s.li,i,f)}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by" style="background:${keyColor(f.k)}">${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))} +${i+1}</span>${rmB}</li>`}
   if(!done&&isJ(s,me.pid)&&!s.one)return`<li class="jd${L.jpick===i?" pick":""}"><button data-jrev="${i}" aria-label="اكشف ${esc(disp(s.li,i))}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i))}</span><span class="pt">اكشف</span></button></li>`;
   if(done)return`<li class="miss"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i))}</span></li>`;
   return`<li class="hid"><span class="rk">${i+1}</span><span class="it" aria-label="مخفية"></span><span class="pt">+${i+1}</span></li>`}).join("")}
