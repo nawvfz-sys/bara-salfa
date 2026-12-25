@@ -113,7 +113,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=a498d0a8"></script>
 <script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../shared/live.js?v=83bafd18"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script>
@@ -364,7 +364,7 @@ function score(){
 }
 // المؤقت عند المضيف
 setInterval(()=>{
-  if(isHost&&H&&H.phase==="answer"&&H.end&&Date.now()>=H.end){toJudge();commit()}
+  const late=window.Live&&Live.late();if(isHost&&H&&H.phase==="answer"&&H.end&&Date.now()>=H.end&&(!late||H.mm)){toJudge();commit()}
   tick();
 },250);
 // ===== لعب مع ناس عشوائيين =====
@@ -514,7 +514,7 @@ function qCard(body=""){const s=st,d=s.rt==="diff";return machine(d?"اختلف"
 function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tmr"><i id="tmrb" style="width:${ms/(s.dur*1000)*100}%"></i></div>`}
 function myTeam(){if(!isTeams())return"";const t=tOf(me.pid);return`<p class="mute" style="text-align:center;margin:0">${dot(me.pid)}${tName(t)}: ${st.players.filter(x=>tOf(x.pid)===t).map(x=>esc(x.name)).join("، ")}</p>`}
 
-const kicks=()=>isHost&&!st.mm?`<details class="kicks"${L.kOpen?" open":""} ontoggle="L.kOpen=this.open"><summary>طلّع لاعب</summary>${playersCard(p=>st.done[p])}</details>`:"";
+const kicks=()=>isHost&&!st.mm?`<details class="kicks"${L.kOpen?" open":""} data-kopen="1"><summary>طلّع لاعب</summary>${playersCard(p=>st.done[p])}</details>`:"";
 function vAnswer(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.done[p]).length;
 if(!inr)return`${header()}${qCard(reelsCard())}<div class="card wait"><p class="mute dots">يجاوبون الحين، بتدخل معهم السؤال الجاي</p></div>${kicks()}${hostEnd()}`;
 const sent=L.ansSent[r],editing=!sent||L.edit[r];return`${header()}${qCard(reelsCard())}${myTeam()}${timer()}
@@ -573,7 +573,10 @@ function vRoom(){
 }
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
 let lastKey="";
-function render(){
+document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.kopen)L.kOpen=e.target.open},true);
+// بعد تحديث الصفحة يرجع يبان جوابي اللي أرسلته
+function unsent(){if(!st||st.phase!=="answer"||L.ansSent[st.round]!=null||L.edit[st.round])return;const z=ls.get("mw_sent",null);if(z&&z.s===st.sid&&z.r===st.round&&z.q===st.q&&(st.done||{})[me.pid])L.ansSent[st.round]=z.t}
+function render(){unsent();
   // نحافظ على اللي ينكتب في خانة الجواب لو وصلت حالة جديدة وانت تكتب
   const ae=document.activeElement,keep=ae&&ae.tagName==="INPUT"&&ae.id?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
   const k=view+"|"+(st?st.phase+st.round:"");document.body.dataset.ph=view==="room"&&st?st.phase:view;app.innerHTML=VIEWS[view]();
@@ -598,7 +601,7 @@ app.addEventListener("submit",e=>{e.preventDefault();
   if(e.target.id==="fCreate"){const n=$("inName").value.trim().slice(0,18);if(!n)return;me.name=n;ls.set("mw_me",me);newHost(n);enterAsHost()}
   if(e.target.id==="fJoin"){const c=$("inCode").value.replace(/\D/g,""),n=$("inName").value.trim().slice(0,18);if(c.length!==5){L.err="الكود 5 أرقام";return render()}if(!n)return;me.name=n;ls.set("mw_me",me);enterAsPlayer(c)}
   if(e.target.id==="fAns"){const r=st.round,t=$("inAns").value.replace(/\s+/g," ").trim().slice(0,40);if(!t){$("inAns").focus();return}
-    L.ansSent[r]=t;L.edit[r]=false;delete L.draft[r];document.activeElement&&document.activeElement.blur();send({k:"ans",r,t});window.FX&&FX.sound("good");render()}
+    L.ansSent[r]=t;ls.set("mw_sent",{s:st.sid,r,q:st.q,t});L.edit[r]=false;delete L.draft[r];document.activeElement&&document.activeElement.blur();send({k:"ans",r,t});window.FX&&FX.sound("good");render()}
 });
 app.addEventListener("click",e=>{
   const b=e.target.closest("button,[data-g]");if(!b)return;const id=b.id,d=b.dataset,r=st?.round;

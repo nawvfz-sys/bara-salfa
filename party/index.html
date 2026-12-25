@@ -417,7 +417,8 @@ ${s.played&&s.played.length?`<div class="played">${s.played.map(id=>`<span>${esc
 
 Party.on(()=>{if(view==="room"){clearTimeout(joinT);err="";const a=document.activeElement;if(a&&a.dataset&&a.dataset.tn!=null)return;render()}});
 
-function enterRoom(){view="room";err="";render();clearTimeout(joinT);if(!Party.isHost&&!Party.state)findGame(Party.code);
+let wasIn=false; // دخلت الشلة فعلا؟ يتصفّر مع كل دخول جديد، عشان اللي طلع بنفسه ورجع ما تطلع له «المضيف طلّعك»
+function enterRoom(){wasIn=false;view="room";err="";render();clearTimeout(joinT);if(!Party.isHost&&!Party.state)findGame(Party.code);
   joinT=setTimeout(()=>{if(view==="room"&&!Party.state){err="ما لقينا جَمعة ولا غرفة لعبة بهالكود. تأكد منه أو اطلب من المضيف يرسله مرة ثانية.";render()}},10000);
   try{navigator.wakeLock&&navigator.wakeLock.request("screen").catch(()=>{})}catch(e){}
   if(location.hash.replace(/\D/g,"")!==Party.code)history.replaceState(null,"",location.pathname+location.search+"#"+Party.code);
@@ -441,7 +442,7 @@ app.addEventListener("click",e=>{
     if(Party.isHost&&!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="قفل الجَمعة"}},3500);return}
     Party.leave();history.replaceState(null,"",location.pathname+location.search);return go("home")}
   if(b.dataset.g){app.querySelectorAll(".games button").forEach(x=>x.disabled=true);b.classList.add("busy");const pp=b.querySelector("p");if(pp)pp.textContent="تنفتح عند الكل…";return Party.pick(b.dataset.g)}
-  if(b.dataset.kick)return Party.kick(b.dataset.kick);
+  if(b.dataset.kick){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="طلّعه"}},4000);return}return Party.kick(b.dataset.kick)}
   if(b.dataset.give){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}const p=b.dataset.give,n=(Party.state.players.find(x=>x.pid===p)||{}).name;if(Party.give(p))toast("سلّمت الجَمعة لـ"+n);return}
   if(id==="bGiveOut"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return Party.give(null,true)}
   if(id==="bLgOn")return Party.leagueOn(true);
@@ -462,7 +463,6 @@ app.addEventListener("click",e=>{
 });
 
 // اللاعب اللي طلّعه المضيف يرجع للبداية
-let wasIn=false;
 Party.on(s=>{if(!s||Party.isHost||view!=="room")return;const inn=s.players.some(p=>p.pid===Party.me.pid);
   if(wasIn&&!inn&&s.phase!=="ended"){Party.leave();history.replaceState(null,"",location.pathname+location.search);go("home");toast("المضيف طلّعك من الجَمعة")}
   wasIn=inn});

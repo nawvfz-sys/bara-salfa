@@ -47,10 +47,10 @@
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=a498d0a8"></script>
 <script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../shared/live.js?v=83bafd18"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=d4d34a0d"></script>
-<script src="../shared/rounds.js?v=b1268607"></script>
+<script src="../shared/room.js?v=73792a36"></script>
+<script src="../shared/rounds.js?v=f0364550"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=cc3d182e"></script>
 <script>
@@ -90,7 +90,7 @@ Z.bind(Rounds.start({ui:Z.ui,
   rev(s,R){const r=s.rv,df=x=>!x.d?"بالضبط 🎯":s.qq.k==="y"?"فرق "+Rounds.cnt(x.d,["سنة","سنتين","سنين","سنة"]):`الفرق ${fmt(x.d)}`;
     // مكان السهم من نسبة البعد، والهدف على اليسار
     const mx=Math.max(...r.l.map(x=>x.d),1),at=x=>x.d?Math.min(1,.08+.92*Math.sqrt(x.d/mx)):0;
-    return`<div class="bull">${Z.img("target")}<div><small>الجواب</small><b>${s.qq.k==="y"?r.x:fmt(r.x)}</b>${s.qq.k!=="y"&&s.qq.u?`<small>${R.esc(unit(s.qq.u,r.x))}</small>`:""}</div></div>${r.l.length?`<div class="dr">${r.l.slice(0,12).map(x=>`<div class="dl ${x.p===R.me.pid?"me":""}"><div class="a"><span>${R.esc(R.nameOf(x.p))}${x.b?" 👑":""}<small>${df(x)}</small></span><b>${s.qq.k==="y"?x.v:fmt(x.v)}</b><em class="${x.s?"":"z"}">+${x.s}</em></div><div class="tk">${Z.img("target","tg")}${Z.mk(s,x.p,"",`style="--x:${at(x).toFixed(3)}"`)}</div></div>`).join("")}</div>`:`<p class="mid b">محد كتب رقم</p>`}<p class="mute mid">${GUIDE[s.qq.k]}، و👑 للأقرب +1</p>`},
+    return`<div class="bull">${Z.img("target")}<div><small>الجواب</small><b>${s.qq.k==="y"?r.x:fmt(r.x)}</b>${s.qq.k!=="y"&&s.qq.u?`<small>${R.esc(unit(s.qq.u,r.x))}</small>`:""}</div></div>${r.l.length?`<div class="dr">${r.l.slice(0,12).map(x=>`<div class="dl ${x.p===R.me.pid?"me":""}"><div class="a"><span>${R.esc(R.nameOf(x.p))}${x.b?" 👑":""}<small>${df(x)}</small></span><b>${s.qq.k==="y"?x.v:fmt(x.v)}</b><em class="${x.s?"":"z"}">+${x.s*(Rounds.isGold(s)?2:1)}</em></div><div class="tk">${Z.img("target","tg")}${Z.mk(s,x.p,"",`style="--x:${at(x).toFixed(3)}"`)}</div></div>`).join("")}</div>`:`<p class="mid b">محد كتب رقم</p>`}<p class="mute mid">${GUIDE[s.qq.k]}، و👑 للأقرب +1</p>`},
   awards(s,R){const t=Object.entries(s.stat).sort((a,b)=>b[1]-a[1])[0];return[t&&{i:"🎯",t:"جابها بالضبط",n:R.nameOf(t[0]),d:Rounds.cnt(t[1],["مرة وحدة","مرتين","مرات","مرة"])}]},
   tick(){const i=document.getElementById("inA"),p=document.getElementById("pv");if(i&&p){const v=parse(i.value),t=v!==null&&Math.abs(v)>=1e4?fmt(v):"";if(p.textContent!==t)p.textContent=t}}
 }));

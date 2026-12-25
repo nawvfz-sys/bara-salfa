@@ -42,7 +42,7 @@
     if(!s||m.sid!==s.sid||m.seq<=s.seq)return;hostSeen=Date.now();byeAt=0;
     if(m.host!==s.host&&m.host!==O.me())flash(`👑 ${esc(nameOf(m,m.host))} صار المضيف`);
   }
-  function take(handed){const s=O.st(),old=s.host,sec=hs&&hs.sid===s.sid?unseal(hs.x,s.sid):null;hsN=-1;handAt=0;
+  function take(handed){if(!handed)grace=Date.now()+4000;const s=O.st(),old=s.host,sec=hs&&hs.sid===s.sid?unseal(hs.x,s.sid):null;hsN=-1;handAt=0;
     O.hand.take(true,sec);const H=O.H();if(!H)return;
     H.off=(H.off||[]).filter(p=>p!==O.me()&&p!==old);if(!handed&&old!==O.me())H.off.push(old);O.commit();O.hand.redo&&O.hand.redo();pubHs();beat();
     window.FX&&FX.track&&FX.track("انتقل المضيف")}
@@ -142,5 +142,9 @@
       const p=pick;dlg.remove();dlg=null;if((a==="stay"||a==="out")&&p)give(p.pid,a==="out")});
     document.body.append(dlg);paint()}
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lv-out]"))ask()});
-  window.Live={attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn()}},recv,give};
+  /* late(): تنادى كل مرة في مؤقت المضيف. true أول 4 ثواني بعد ما يفتح جواله أو يمسك الغرفة،
+     عشان الأجوبة اللي انرسلت وهو غايب توصل قبل ما ينقفل السؤال */
+  let loopT=Date.now(),grace=0;
+  function late(){const n=Date.now();if(n-loopT>4000&&n>grace+60000)grace=n+4000;loopT=n;return n<grace}
+  window.Live={late,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn()}},recv,give};
 })();
