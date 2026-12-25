@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#141118">
 <title>قدّرها</title>
 <meta name="description" content="لعبة تقدير للجلسات: سؤال جوابه رقم، وكل ما قربت أكثر أخذت نقاط أكثر. فردي أو فريقين.">
-<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="قدّرها · ألعاب الاستراحة">
 <meta property="og:description" content="لعبة تقدير للجلسات: سؤال جوابه رقم، وكل ما قربت أكثر أخذت نقاط أكثر. فردي أو فريقين.">
 <meta property="og:url" content="https://playestraha.com/qaddir/">
-<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
+<link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
 <link rel="stylesheet" href="../shared/stage.css?v=de5ba979">
 <style>
@@ -38,21 +38,21 @@
 .mine{padding:14px 12px 16px;text-align:center}.mine b{font:800 46px/1 Num,Lalezar,sans-serif;direction:ltr;display:block;color:var(--gold)}
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/arena.js?v=2858b3c4"></script>
-<script src="../shared/fx.js?v=d793180b"></script>
+<script src="../shared/arena.js?v=31d74756"></script>
+<script src="../shared/fx.js?v=aded90b5"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">قدّرها</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
-<script src="../shared/live.js?v=773769a0"></script>
-<script src="../shared/chat.js?v=14ce5149"></script>
-<script src="../shared/room.js?v=bb2aa795"></script>
-<script src="../shared/rounds.js?v=2bef03fc"></script>
+<script src="../rooms/client.js?v=a498d0a8"></script>
+<script src="../shared/party.js?v=6ac45bf6"></script>
+<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/room.js?v=d4d34a0d"></script>
+<script src="../shared/rounds.js?v=b1268607"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
-<script src="data.js?v=9bafce79"></script>
+<script src="data.js?v=37eaa358"></script>
 <script>
 {
 const fmt=Rounds.fmt,D=window.QD_DATA;
@@ -70,7 +70,7 @@ const Z=Stage({name:"قدّرها",tagl:"الجواب رقم. صوّب عليه�
   cdNote:(s,R)=>Rounds.teams(s)&&s.cap?`<p>القائد يرسل عن فريقه: ${s.cap.filter(Boolean).map(p=>R.esc(R.nameOf(p))).join(" و")}</p>`:"",
   move:(s,app,A)=>{if(s.phase==="reveal"){A.G.from(A.all(app,".dl .bz"),{x:260,opacity:0,duration:.6,ease:"power3.out",stagger:.12,delay:.25,clearProps:"transform,opacity"});A.pop(A.all(app,".bull"),{duration:.5})}}});
 Z.bind(Rounds.start({ui:Z.ui,
-  id:"qaddir",key:"qd",name:"قدّرها",tag:"سؤال جوابه رقم، وكل ما قربت أكثر أخذت نقاط أكثر",data:D,noAll:["qmath"],cap:1,
+  id:"qaddir",key:"qd",name:"قدّرها",tag:"سؤال جوابه رقم، وكل ما قربت أكثر أخذت نقاط أكثر",data:D,noAll:["qmath"],cap:1,late:.5,
   n:[10,[5,8,10,15,20]],dur:[30,[15,30,45,60]],
   rules:Z.how([["m_red","صوّب على الرقم","كل سؤال جوابه رقم: سنة، طول، مسافة، عدد. اكتب تقديرك."],
     ["target","كل ما قربت أخذت أكثر","بالضبط له 5 نقاط، وتنقص لين صفر كل ما بعدت."],
@@ -86,7 +86,7 @@ Z.bind(Rounds.start({ui:Z.ui,
   q:(s,R)=>`<div class="qq ${Rounds.isGold(s)?"g2":""}">${Rounds.isGold(s)?`<span class="x2">سؤال الذهب ×2</span>`:""}<span>${R.esc(s.qq.q)}</span>${s.qq.u&&s.qq.k!=="y"?`<small>الوحدة: ${R.esc(s.qq.u)}</small>`:""}</div>`,
   in:(s,R,o)=>o.can?`<form class="card" data-auto="1"><label for="inA" style="margin:0">كم تتوقع؟</label><input id="inA" class="nin" data-keep="n${s.key}" inputmode="decimal" maxlength="16" autocomplete="off" enterkeyhint="send" placeholder="0"><p class="pv" id="pv"></p><button class="go" type="submit">ثبّت</button></form>`:R.sent!==undefined?`<div class="card mine"><p class="b">رميت سهمك على</p><b>${s.qq.k==="y"?R.sent:fmt(R.sent)}</b></div>`:"",
   submit(f,R){const v=parse(R.$("inA").value);if(v===null)return R.toast("اكتب رقم");R.submit(v)},
-  result:(s,R,v)=>{const r=s.rv.l.find(x=>x.p===R.me.pid);return`<div class="big out">${v>0?Rounds.plus(v):r||Rounds.teams(s)?"بعيد 😅":"ما جاوبت ⏰"}</div>${r&&r.d===0?"<p>بالضبط! 🎯</p>":r&&r.b?"<p>أنت الأقرب 👑</p>":""}`},
+  result:(s,R,v)=>{const r=s.rv.l.find(x=>x.p===R.me.pid);return`<div class="big out">${v>0?Rounds.plus(v):(Rounds.teams(s)?s.rv.l.some(x=>Rounds.tOf(s,x.p)===Rounds.tOf(s,R.me.pid)):r)?"بعيد 😅":Rounds.teams(s)?"ما جاوبتوا ⏰":"ما جاوبت ⏰"}</div>${r&&r.d===0?"<p>بالضبط! 🎯</p>":r&&r.b?"<p>أنت الأقرب 👑</p>":""}`},
   rev(s,R){const r=s.rv,df=x=>!x.d?"بالضبط 🎯":s.qq.k==="y"?"فرق "+Rounds.cnt(x.d,["سنة","سنتين","سنين","سنة"]):`الفرق ${fmt(x.d)}`;
     // مكان السهم من نسبة البعد، والهدف على اليسار
     const mx=Math.max(...r.l.map(x=>x.d),1),at=x=>x.d?Math.min(1,.08+.92*Math.sqrt(x.d/mx)):0;

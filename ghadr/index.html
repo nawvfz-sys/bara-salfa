@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#1b1838">
 <title>ليلة الغدر</title>
 <meta name="description" content="ليلة الغدر: لعبة جماعية بينكم خونة. كل صبح دليل، وكل ليلة غدر. غرفة بكود أو جوال واحد للكل.">
-<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="ليلة الغدر · ألعاب الاستراحة">
 <meta property="og:description" content="ليلة الغدر: لعبة جماعية بينكم خونة. كل صبح دليل، وكل ليلة غدر. غرفة بكود أو جوال واحد للكل.">
 <meta property="og:url" content="https://playestraha.com/ghadr/">
-<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -102,19 +102,19 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=f73b5cf8">
+<link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=1e8de262">
-<script src="../shared/fx.js?v=d793180b"></script>
+<script src="../shared/fx.js?v=aded90b5"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/look.js?v=9d4a2149" data-g="ghadr"></script>
+<script src="../shared/look.js?v=ea6886f6" data-g="ghadr"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>ليلة الغدر</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
-<script src="../shared/live.js?v=773769a0"></script>
+<script src="../rooms/client.js?v=a498d0a8"></script>
+<script src="../shared/party.js?v=6ac45bf6"></script>
+<script src="../shared/live.js?v=5929a77f"></script>
 <script>
 {
 // ===== الأدوار =====
@@ -281,15 +281,17 @@ function endGame(w){
 function startNight(){H.night++;H.phase="night";H.done={};H._s.picks={};H._s.tent={};H._s.tentR={};H.news=null;H.verdict=null;H.rev=null;H.talkEnd=0}
 function makeClue(){
   const R=H._s.roles,A=shuffle(aliveIn()),isM=p=>team(R[p])==="m",T=A.filter(isM),G=A.filter(p=>!isM(p));
-  const opts=[];
-  if(T.length&&A.length>=5)opts.push("three");
-  if(A.length>=4)opts.push("pair");
+  // خاين واحد باقي: «مو من نفس الفريق» تحصره في اثنين، فما نقولها. ودايم يبقى 3 مشتبه فيهم على الأقل
+  const opts=[],one=T.length===1;
+  if(T.length&&A.length>=4)opts.push("three");
+  if(A.length>=5)opts.push("pair");
   if(A.length>=6)opts.push("count");
   if(!opts.length)return null;
   const k=opts[rnd(opts.length)];
   if(k==="three"){const t=T[rnd(T.length)],rest=shuffle(A.filter(p=>p!==t)).slice(0,2);return{k,ps:shuffle([t,...rest])}}
-  if(k==="pair"){const ps=A.slice(0,2);return{k,ps,v:isM(ps[0])===isM(ps[1])?1:0}}
-  const ps=A.slice(0,4);return{k,ps,v:ps.filter(isM).length};
+  if(k==="pair"){if(one)return{k,ps:G.slice(0,2),v:1};const ps=A.slice(0,2);return{k,ps,v:isM(ps[0])===isM(ps[1])?1:0}}
+  const ps=A.slice(0,4);if(one&&A.length<7&&!ps.some(isM))ps[rnd(4)]=T[0];
+  return{k,ps,v:ps.filter(isM).length};
 }
 function toMorning(){
   const w=checkWin();if(w){endGame(w);H.phase="morning";return}
@@ -320,7 +322,7 @@ function resolveNight(){
     else dead.push({pid:tgt,how:"kill"});
   }
   dead.forEach(d=>{H.alive[d.pid]=0;if(H.cfg.reveal)d.role=R[d.pid]});
-  H.news={night:H.night,dead,quiet:saved||recruited?1:0,saved,mixed:!!H.cfg.recruit};
+  H.news={night:H.night,dead,quiet:saved||recruited?1:0,saved,mixed:!!H.cfg.recruit&&H.night>=2};
   const av=dead.find(d=>R[d.pid]==="avenger");
   if(av&&aliveIn().length>0){startRevenge(av.pid,"morning");return}
   toMorning();
@@ -401,7 +403,7 @@ function removeP(p){
   H.players=H.players.filter(x=>x.pid!==p);
   if(H.phase==="revenge"&&H.rev&&H.rev.pid===p)resolveRevenge("-");
   if(isIn(p)&&H.alive[p]&&H.phase!=="over"&&H.phase!=="lobby"){
-    H.alive[p]=0;delete H.votes[p];for(const k in H.votes)if(H.votes[k]===p)delete H.votes[k];
+    H.alive[p]=0;if(H.phase==="roles")H.done[p]=1;delete H.votes[p];for(const k in H.votes)if(H.votes[k]===p)delete H.votes[k];
     if(H.cands)H.cands=H.cands.filter(x=>x!==p);
     const w=checkWin();if(w){endGame(w);H.phase="over";return}
     maybeAdvance();
@@ -422,9 +424,11 @@ function handTake(keep,sec){
   const ok=sec&&sec.g===H.game&&sec.s;H._s=ok?sec.s:null;H.votes=ok?sec.v||{}:{};if(ok&&sec.l!==undefined)H.lastTie=sec.l;
   H.cfg.hostPlays=true;for(const p in privCache)delete privCache[p];priv=null;
   if(!ok&&H.phase!=="over")H.phase="lobby"; // ما وصلتنا الأدوار: نبدأ لعبة جديدة بدل ما نكمل غلط
+  // حركة انحسبت «تم» بس ما وصلتنا مع الأدوار: نفتحها عشان جوال صاحبها يرسلها من جديد
+  if(ok&&H.phase==="night")for(const p in H.done)if(!H._s.picks[p])delete H.done[p];
   toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
-function handDemote(){isHost=false;H=null;st=null;priv=null;ls.del("lg_host");ls.set("lg_last",{code,host:false})}
+function handDemote(){setTimeout(hello,500);isHost=false;H=null;st=null;priv=null;ls.del("lg_host");ls.set("lg_last",{code,host:false})}
 function handLeave(){ls.del("lg_host");ls.del("lg_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;priv=null;go("home")}
 
 // ===== الواجهة =====
@@ -537,7 +541,7 @@ const ready=!!s.done[me.pid]||L.readySent[g];return`${header()}
 ${L.seen[g]==="show"?roleCard(P):hiddenRole(g,L.seen[g])}
 ${ready?`<div class="card wait"><b class="okc">جاهز ✓</b><p class="mute dots">ننتظر الباقين (${n} من ${s.inGame.length})</p></div>`:`<button class="go" id="bReady" ${L.seen[g]?"":"disabled"}>شفت دوري، جاهز</button>`}
 ${playersCard(p=>s.done[p],{only:s.inGame,nokick:true})}
-${isHost&&!(st.one&&O.cur)?`<button class="wide link" id="bForce">ابدأ الليل بدون اللي ما جهزوا</button>`:""}`}
+${canForce()?`<button class="wide link" id="bForce">ابدأ الليل بدون اللي ما جهزوا</button>`:""}`}
 
 function pickGrid(key,list,sel,extra){return camp("div",list.map(p=>pickSeat(p,`data-sel="${key}" data-v="${esc(p)}"`,sel===p,extra&&extra(p))))}
 
@@ -557,7 +561,7 @@ function nightTask(P){
   }else if(r==="seer"){
     html+=`<h2>مين تحقق معه الليلة؟</h2>${pickGrid("check",others,sel.check)}`;ready=!!sel.check;
   }else{
-    html+=`<h2>مين أكثر واحد تشك فيه؟</h2><p class="mute">هذا ما يأثر على شي، بس عشان الكل يضغط بجواله ومحد يلاحظ مين عنده دور.</p>${pickGrid("sus",others,sel.sus)}`;ready=!!sel.sus;
+    html+=`<h2>مين أكثر واحد تشك فيه؟</h2><p class="mute">هذا ما يأثر على شي، بس عشان الكل يضغط ومحد يلاحظ مين عنده دور.</p>${pickGrid("sus",others,sel.sus)}`;ready=!!sel.sus;
   }
   return html+`<button class="go" id="bNight" ${ready?"":"disabled"}>${doing(sel)}</button>`;
 }
@@ -566,7 +570,7 @@ const doing=s=>{const n=p=>esc(nameOf(p));return s.kill?`${s.mode==="r"?"جنّ�
 function detLog(P){if(P.role!=="seer"||!P.det||!P.det.length)return"";return`<div class="card"><h2>نتايج تحقيقك</h2><ul class="list">${P.det.slice().reverse().map(d=>`<li><span class="nm">${esc(nameOf(d.t))}</span><span class="tag ${d.m?"r":""}">${d.m?"خاين!":"بريء"}</span><span class="mute">الليلة ${d.n}</span></li>`).join("")}</ul></div>`}
 
 function vNight(){const s=st,P=myP(),alive=s.inGame.filter(p=>s.alive[p]),n=alive.filter(p=>s.done[p]).length;
-const top=`${header()}<div class="nite pop"><h2 class="big">الليلة ${s.night}</h2><p class="mute">كل واحد يخبي جواله ويسوي حركته بهدوء</p></div>`;
+const top=`${header()}<div class="nite pop"><h2 class="big">الليلة ${s.night}</h2><p class="mute">${s.one?"خبّ الشاشة عن الباقين وسوّ حركتك بهدوء":"كل واحد يخبي جواله ويسوي حركته بهدوء"}</p></div>`;
 if(narrator())return`${top}${godCard()}<div class="card wait"><p class="mute dots">خلّص ${n} من ${alive.length}</p></div><button class="wide link" id="bForce">طلّع الصبح بدون اللي ما خلصوا</button>`;
 if(!inGameMe())return top+spectator("تتفرج، انتظر الصبح",1);
 if(!aliveMe())return`${top}<div class="card wait"><div class="big" style="font-size:28px">أنت ميت ❌</div><p class="mute">تابع بصمت ولا تساعد أحد</p></div>${P?.role?`<p class="mute" style="text-align:center">كان دورك ${RN(P.role)}</p>`:""}`;
@@ -577,7 +581,7 @@ ${done?`<div class="card wait"><b class="okc">تم ✓</b><p class="mute dots">�
 ${P.joined?`<div class="card mteam"><b>🤝 الخونة جندوك الليلة ${P.joined}، وصرت خاين معهم.</b></div>`:""}
 ${detLog(P)}
 <details class="card"><summary class="mute">دورك</summary><p><b>${RN(P.role)}</b>${P.mates&&P.mates.length?` · جماعتك: ${P.mates.map(m=>esc(nameOf(m.pid))).join("، ")}`:""}</p></details>
-${isHost&&!(st.one&&O.cur)?`<button class="wide link" id="bForce">طلّع الصبح بدون اللي ما خلصوا</button>`:""}`}
+${canForce()?`<button class="wide link" id="bForce">طلّع الصبح بدون اللي ما خلصوا</button>`:""}`}
 
 function clueText(c){if(!c)return"";
   if(c.k==="three")return`واحد على الأقل من هالثلاثة خاين: ${names(c.ps)}`;
@@ -611,7 +615,7 @@ ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<but
 
 function vRevenge(){const s=st,r=s.rev||{},mine=r.pid===me.pid,alive=s.inGame.filter(p=>s.alive[p]&&p!==r.pid),sent=L.revSent[r.k],sel=L.sel["rev_"+r.k];
 const top=`${header()}<div class="card mteam pop" style="text-align:center"><div class="moon">⚔️</div><div class="big" style="font-size:34px">${esc(nameOf(r.pid))} كان المنتقم!</div><p>${mine?"أنت المنتقم، وبتاخذ معك واحد.":"الحين بيختار واحد ياخذه معه…"}</p></div>`;
-if(!mine||!inGameMe())return`${top}<div class="card wait"><p class="mute dots">ننتظر ${esc(nameOf(r.pid))} يختار</p></div>${godCard()}${isHost&&!(st.one&&O.cur)?`<button class="wide link" id="bForce">كمّل بدون ما ياخذ أحد</button>`:""}`;
+if(!mine||!inGameMe())return`${top}<div class="card wait"><p class="mute dots">ننتظر ${esc(nameOf(r.pid))} يختار</p></div>${godCard()}${canForce()?`<button class="wide link" id="bForce">كمّل بدون ما ياخذ أحد</button>`:""}`;
 if(sent)return`${top}<div class="card wait"><b class="okc">تم ✓</b></div>`;
 return`${top}<div class="card"><h2>مين تاخذ معك؟</h2><p class="mute">اختار اللي تشك إنه خاين.</p>${pickGrid("rev",alive,sel)}<div class="picks" style="margin-top:10px"><button class="skip ${sel==="-"?"on":""}" data-sel="rev" data-v="-">ما آخذ أحد</button></div><button class="go" id="bRev" ${sel?"":"disabled"}>تأكيد</button></div>`}
 
@@ -621,11 +625,11 @@ const status=`<div class="card wait"><p class="mute dots">صوّت ${n} من ${a
 if(narrator())return`${header()}${tie}<h2>التصويت</h2>${status}${godCard()}<button class="wide link" id="bForce">اكشف بالأصوات اللي وصلت</button>`;
 if(!aliveMe())return`${header()}${tie}<div class="card wait"><p class="mute">${inGameMe()?"أنت ميت، ما تصوت":"يصوتون الحين"}</p></div>${status}`;
 return`${header()}${tie}
-<h2>مين يطلع؟</h2><p class="mute">اختار واحد. تقدر تغير صوتك لين يصوت الكل.</p>
+<h2>مين يطلع؟</h2><p class="mute">${s.one?"اختار واحد، وصوتك سري.":"اختار واحد. تقدر تغير صوتك لين يصوت الكل."}</p>
 ${camp("div",cands.filter(p=>p!==me.pid).map(p=>pickSeat(p,`data-vote="${esc(p)}"`,mine===p)))}
 <button class="wide skip ${mine==="-"?"on":""}" data-vote="-">ما أحد يطلع</button>
 ${status}
-${isHost&&!(st.one&&O.cur)?`<button class="wide link" id="bForce">اكشف بالأصوات اللي وصلت</button>`:""}`}
+${canForce()?`<button class="wide link" id="bForce">اكشف بالأصوات اللي وصلت</button>`:""}`}
 
 function voteBars(v){const c=v.cnt,keys=Object.keys(c).filter(k=>k!=="-"||c[k]),mx=Math.max(1,...Object.values(c));return`<div class="card"><h2>الأصوات</h2>${keys.sort((a,b)=>c[b]-c[a]).map(k=>`<div class="bar"><b>${k==="-"?"ما أحد":esc(nameOf(k))}</b><span class="${k===v.out?"hit":""}" style="width:${Math.max(3,c[k]/mx*60)}%"></span><i>${c[k]}</i></div>`).join("")}
 <p class="mute">التصويت سري، يبان بس كم صوت جاب كل واحد.</p></div>`}
@@ -669,7 +673,18 @@ function vOne(){const s=st,ph=s.phase;
 // المضيف اللي مات أو يتفرج لازم يقدر يكمّل اللعبة لو أحد تأخر
 const FORCE={roles:"ابدأ الليل بدون اللي ما جهزوا",night:"طلّع الصبح بدون اللي ما خلصوا",vote:"اكشف بالأصوات اللي وصلت",revenge:"كمّل بدون ما ياخذ أحد"};
 const INGAME=["roles","night","morning","revenge","vote","verdict"];
-const forceBtn=h=>!H.one&&FORCE[H.phase]&&!h.includes('id="bForce"')?`<button class="wide link" id="bForce">${FORCE[H.phase]}</button>`:"";
+// زر «كمّلوا بدونهم»: اللي يقدّم بس يشوفه على طول. والمضيف اللي يلعب ما يشوفه إلا لو تأخر أحد، أو كل الباقين نتهم مقطوع،
+// عشان ما ينهي الليل قبل حركة غيره. وبالجوال الواحد ما نحتاجه، لأن الجوال يوصل الكل
+const LATE=45000;let fKey="",fAt=0;
+function canForce(){
+  if(!isHost||!H||H.one||!FORCE[H.phase])return false;if(!H.inGame.includes(REAL))return true;
+  const k=[H.sid,H.game,H.phase,H.night,H.phase==="vote"?H.vk:""].join();
+  if(k!==fKey){fKey=k;fAt=Date.now();setTimeout(()=>{if(fKey===k&&view==="room")render()},LATE+100)}
+  if(Date.now()-fAt>=LATE)return true;
+  const w=H.phase==="revenge"?[H.rev.pid]:H.phase==="roles"?H.inGame.filter(p=>!H.done[p]):aliveIn().filter(p=>H.phase==="vote"?!H.votes[p]:!H.done[p]);
+  return w.length>0&&w.every(p=>(H.off||[]).includes(p));
+}
+const forceBtn=h=>canForce()&&!h.includes('id="bForce"')?`<button class="wide link" id="bForce">${FORCE[H.phase]}</button>`:"";
 function vRoom(){const h=vRoomIn();return h&&isHost&&H&&INGAME.includes(H.phase)&&!(H.one&&O.cur)?h+forceBtn(h)+`<button class="wide link" id="bStop" style="margin-top:22px">⏹ إنهاء اللعبة الحين</button>`:h}
 function vRoomIn(){
   if(isHost&&H&&H.one&&ONE_PH.includes(H.phase))return vOne();
@@ -738,7 +753,7 @@ app.addEventListener("click",e=>{
   if(id==="bNight"){const sk=g+"_"+st.night,sel=L.sel[sk]||{},a={...sel};if(a.mode==="r")a.rec=1;delete a.mode;delete a.sus;L.nightSent[sk]=a;send({k:"night",g,n:st.night,a});return render()}
   if(d.vote){if(!aliveMe())return;L.voteSent[st.vk]=d.vote;send({k:"vote",vk:st.vk,t:d.vote});return render()}
   if(id==="bStop"&&isHost&&INGAME.includes(H.phase)){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ بتنتهي اللعبة وتنكشف الأدوار، اضغط مرة ثانية";return}H.stopped=1;endGame(null);H.phase="over";return commit()}
-  if(id==="bForce"&&isHost){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return forceNext()}
+  if(id==="bForce"&&canForce()){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return forceNext()}
   if(id==="bSpeak"){const c=st.news&&st.news.clue;return speak(["صباح الخير.",...newsLines(st.news).map(plain),c&&!st.winner?"دليل الصبح: "+plain(clueText(c)):""].join(" "))}
   if(id==="bVote"&&isHost){startVote();return commit()}
   if(id==="bNightGo"&&isHost){startNight();return commit()}
@@ -758,7 +773,7 @@ else{const last=ls.get("lg_last",null),hs=ls.get("lg_host",null);
   if(last&&last.host&&hs&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}
   else if(last&&!last.host&&me.name)enterAsPlayer(last.code);
   else render()}
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one,hand:{net:netUp,pub,take:handTake,demote:handDemote,leave:handLeave,remove:removeP,secret:()=>({g:H.game,s:H._s,v:H.votes,l:H.lastTie})}});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one,hand:{net:netUp,pub,take:handTake,redo:()=>{lastResync=0;resync()},fresh:()=>pubAll(true),demote:handDemote,leave:handLeave,remove:removeP,secret:()=>({g:H.game,s:H._s,v:H.votes,l:H.lastTie})}});
 }
 </script>
 </body>

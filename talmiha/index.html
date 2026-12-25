@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#0c1418">
 <title>كود نيمز</title>
 <meta name="description" content="لعبة كود نيمز للجلسات: فريقين، وكل فريق له قائد يعطي تلميح بكلمة ورقم، والباقين يكشفون الكلمات من جوالاتهم.">
-<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="كود نيمز · ألعاب الاستراحة">
 <meta property="og:description" content="لعبة كود نيمز للجلسات: فريقين، وكل فريق له قائد يعطي تلميح بكلمة ورقم، والباقين يكشفون الكلمات من جوالاتهم.">
 <meta property="og:url" content="https://playestraha.com/talmiha/">
-<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -168,20 +168,20 @@ ol li{margin:4px 0}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.96);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=f73b5cf8">
-<script src="../shared/fx.js?v=d793180b"></script>
+<link rel="stylesheet" href="../shared/look.css?v=20baee37">
+<script src="../shared/fx.js?v=aded90b5"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/look.js?v=9d4a2149" data-g="talmiha"></script>
+<script src="../shared/look.js?v=ea6886f6" data-g="talmiha"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>كود نيمز</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
-<script src="../shared/live.js?v=773769a0"></script>
-<script src="../shared/match.js?v=30d1be94"></script>
-<script src="../shared/chat.js?v=14ce5149"></script>
+<script src="../rooms/client.js?v=a498d0a8"></script>
+<script src="../shared/party.js?v=6ac45bf6"></script>
+<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../shared/match.js?v=aa8a7d00"></script>
+<script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script>
 {
 // ===== الكلمات =====
@@ -225,12 +225,23 @@ function norm(s){
   if(s.length>3&&s.startsWith("ال"))s=s.slice(2);
   return s;
 }
+// جمع الكلمة يكشفها مثل الكلمة نفسها: ضيف/ضيوف، قلم/أقلام، مكتب/مكاتب، شارع/شوارع
+function plurals(w){
+  const c=[...w.replace(/ه$/,"")],[a,b,d,e,f]=c,o=[];
+  if(c.length===3){o.push(a+b+"و"+d,a+b+"ا"+d,"ا"+a+b+"ا"+d);if(b==="ا")o.push("ا"+a+"وا"+d,"ا"+a+"يا"+d)}
+  if(c.length===4){o.push(a+b+"ا"+d+e);if(b==="ا")o.push(a+"وا"+d+e);if("اويي".includes(d))o.push(a+b+e,a+b+"ا"+e,a+b+"اي"+e)}
+  if(c.length===5&&"اوي".includes(e))o.push(a+b+"ا"+d+"ي"+f);
+  return o;
+}
+// كلمات اللوحات نفسها معانيها مختلفة (مطر/مطار)، فما نمنعها
+const PN=new Set(POOL.map(norm));
 function clueProblem(w,s){
   w=String(w||"").trim();
   if(!w)return"اكتب التلميح";
   if(/\s/.test(w))return"التلميح كلمة وحدة بس";
   const n=norm(w);if(!n)return"اكتب كلمة";
-  for(let i=0;i<25;i++){if(s.rev[i]!=null)continue;const b=norm(s.words[i]);if(n===b||(b.length>=3&&n.includes(b))||(n.length>=3&&b.includes(n)))return`ما ينفع، «${s.words[i]}» موجودة باللوحة`}
+  for(let i=0;i<25;i++){if(s.rev[i]!=null)continue;const b=norm(s.words[i]);if(n===b||(b.length>=3&&n.includes(b))||(n.length>=3&&b.includes(n)))return`ما ينفع، «${s.words[i]}» موجودة باللوحة`;
+    if(!PN.has(n)&&(plurals(b).includes(n)||plurals(n).includes(b)))return`ما ينفع، هذي نفس كلمة «${s.words[i]}» اللي باللوحة`}
   return"";
 }
 
@@ -524,9 +535,11 @@ function teamCols(){const s=st,mt=myTeam(),open=s.phase!=="play";
 
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
+// وش ناقصهم قبل يبدون؟
+function needMsg(s){if(s.players.length<4)return"تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق";return[0,1].some(t=>s.players.filter(x=>x.team===t).length<2)?"كل فريق يحتاج لاعبين اثنين على الأقل: قائد وواحد يخمّن":""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${st.win&&st.win.why==="left"?winLine():""}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-<button class="go" id="bStart">ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:32px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:32px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
 <div class="card"><h2>الفرق</h2><p class="mute" style="margin-top:0">اختار فريقك، وكل فريق يختار قائده. لو ما اختاروا، نختار قائد عشوائي.</p>${teamCols()}
 ${isHost?`<div class="tools" style="margin-top:10px"><button id="bShuf">وزّع الفرق عشوائي</button><button id="bCaps">قادة عشوائي</button></div>`:""}</div>
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}

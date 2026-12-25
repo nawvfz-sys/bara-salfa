@@ -79,7 +79,7 @@ const recAttr=(n,v)=>/^(data-|aria-label|title$|alt$|value$|placeholder$|content
 // موقعنا: المسار بس. غيره: اسم الموقع بس، لأن كود الغرفة يكون في رابط السيرفر والواتساب
 function recUrl(u){try{const x=new URL(u,location.href);return x.host===location.host?x.origin+x.pathname:x.origin}catch(e){return"*"}}
 const recOpts={maskAllInputs:true,maskTextSelector:"*",maskTextFn:recText,maskAttributeFn:recAttr,maskAllElementAttributes:false,
-  blockSelector:".ch-p,.qr-ov,.qr-img",recordHeaders:false,recordBody:false,captureCanvas:{recordCanvas:false},captureJsonLd:false,
+  blockSelector:".ch-p,.ch-pop,.qr-ov,.qr-img",recordHeaders:false,recordBody:false,captureCanvas:{recordCanvas:false},captureJsonLd:false,
   maskCapturedNetworkRequestFn:q=>{q.name=recUrl(q.name);return q}};
 function phLoad(){
   if(!PHKEY)return;
@@ -90,6 +90,13 @@ function phLoad(){
     before_send:phClean});phFlush()}catch(e){}};
   (document.head||document.documentElement).append(s);
 }
+/* كم شخص أونلاين (online/worker.js): الصفحة الظاهرة ترسل نبضة كل 30 ثانية، فيها رقم عشوائي للمتصفح وبس. لو فشلت ما يصير شي */
+let beatId="",beatAt=0;
+function beat(){try{
+  if(document.visibilityState!=="visible"||Date.now()-beatAt<5e3)return;beatAt=Date.now();
+  if(!beatId){try{beatId=localStorage.getItem("on_id")||""}catch(e){}
+    if(!/^[a-z0-9]{12,20}$/.test(beatId)){beatId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>(b%36).toString(36)).join("");try{localStorage.setItem("on_id",beatId)}catch(e){}}}
+  fetch("https://rooms.playestraha.com/online",{method:"POST",mode:"no-cors",credentials:"omit",body:beatId}).catch(()=>{})}catch(e){}}
 function gcFlush(){const g=window.goatcounter;if(!g||!g.count)return;
   while(gcq.length){const n=gcq.shift();try{g.count({path:n,title:n,event:true})}catch(e){}}}
 if(!/^(localhost|127\.|192\.168\.|[^/]*\.workers\.dev$|$)/.test(location.hostname)&&location.protocol.startsWith("http")){
@@ -103,6 +110,7 @@ if(!/^(localhost|127\.|192\.168\.|[^/]*\.workers\.dev$|$)/.test(location.hostnam
   const ga=document.createElement("script");ga.async=true;ga.src="https://www.googletagmanager.com/gtag/js?id="+GA;
   (document.head||document.documentElement).append(ga);
   phLoad();
+  beat();setInterval(beat,3e4);document.addEventListener("visibilitychange",beat);
 }
 let ctx=null;
 function ac(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){ctx=null}return ctx}
@@ -114,6 +122,7 @@ function tone(f,d,type,vol,when,to){
     o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+d+.02)}catch(e){}
 }
 const S={
+  msg(){tone(988,.08,"sine",.08);tone(1480,.16,"sine",.08,.08)},
   tap(){tone(620,.06,"triangle",.035)},
   whoosh(){tone(260,.22,"sine",.05,0,780)},
   go(){tone(523,.12,"triangle",.06);tone(784,.18,"triangle",.06,.1)},

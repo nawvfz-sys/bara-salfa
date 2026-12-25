@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#141118">
 <title>دقّق</title>
 <meta name="description" content="لعبة ذاكرة للجلسات: احفظ الصورة بكل تفاصيلها، وبعدها جاوب 3 أسئلة عنها. فردي أو فريقين.">
-<link rel="icon" href="../shared/icon.svg?v=2231de0f" type="image/svg+xml">
-<link rel="apple-touch-icon" href="../shared/icon-180.png?v=b656d801">
+<link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="دقّق · ألعاب الاستراحة">
 <meta property="og:description" content="لعبة ذاكرة للجلسات: احفظ الصورة بكل تفاصيلها، وبعدها جاوب 3 أسئلة عنها. فردي أو فريقين.">
 <meta property="og:url" content="https://playestraha.com/daqqiq/">
-<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=5f8a888b">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
+<link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
 <link rel="stylesheet" href="../shared/stage.css?v=de5ba979">
 <style>
@@ -43,19 +43,19 @@
 .d3{background:rgba(var(--rgb),.2)}
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/arena.js?v=2858b3c4"></script>
-<script src="../shared/fx.js?v=d793180b"></script>
+<script src="../shared/arena.js?v=31d74756"></script>
+<script src="../shared/fx.js?v=aded90b5"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">دقّق</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=939174b9"></script>
-<script src="../shared/live.js?v=773769a0"></script>
-<script src="../shared/chat.js?v=14ce5149"></script>
-<script src="../shared/room.js?v=bb2aa795"></script>
-<script src="../shared/rounds.js?v=2bef03fc"></script>
+<script src="../rooms/client.js?v=a498d0a8"></script>
+<script src="../shared/party.js?v=6ac45bf6"></script>
+<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/room.js?v=d4d34a0d"></script>
+<script src="../shared/rounds.js?v=b1268607"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=72cb96dc"></script>
 <script>
@@ -92,7 +92,7 @@ Z.bind(Rounds.start({ui:Z.ui,
   n:[8,[5,8,10,12]],dur:[45,[30,45,60]],set:{mem:10,src:"mix",size:2},
   rules:Z.how([["cam","تطلع صورة لثواني","صورة حقيقية أو مربعات ملونة. دقّق فيها زين قبل تختفي!"],
     ["eye","3 أسئلة عنها","كل جواب صح بنقطة."],
-    ["/team","لحالك أو فريقين","جواب الفريق هو اللي اختاره أغلبكم. الفريق اللي جاب أكثر ياخذ نقطة، ولو تعادلتوا كل فريق ياخذ نقطة."]]),
+    ["/team","لحالك أو فريقين","جواب الفريق هو اللي اختاره أغلبكم. ولو انقسمتوا بالتساوي وفيكم من جابها، تنحسب لكم. الفريق اللي جاب أكثر ياخذ نقطة، ولو تعادلتوا كل فريق ياخذ نقطة، إلا لو محد جاب شي."]]),
   prep(H,R){const ph=H.set.src==="ph"||H.set.src==="mix"&&(H.alt=!H.alt);
     if(ph){const p=D.ph[R.pick("p",D.ph.map((_,i)=>i))],q=R.shuffle(p.q).slice(0,3).map(([t,o])=>{const x=R.shuffle(o);return{t,o:x,a:x.indexOf(o[0])}});H.qq={ph:p.i,cr:p.c};R.S.q=q}
     else{const z=scene(H.set.size);H.qq={sc:z.sc};R.S.q=z.q}},
@@ -103,7 +103,7 @@ Z.bind(Rounds.start({ui:Z.ui,
   score(H,R,a){const A=R.S.q.map(x=>x.a),p={},rv={A,a:{}};H.miss={};
     for(const x of H.inr){const v=a[x];p[x]=v?v.filter((k,i)=>k===A[i]).length:0;if(v)rv.a[x]=v;else H.miss[x]=1;if(p[x]===3)H.stat[x]=(H.stat[x]||0)+1}
     H.rv=rv;if(!Rounds.teams(H))return{p};
-    rv.tc=[0,1].map(t=>A.filter((g,i)=>{const c=[0,0,0,0];for(const x in rv.a)if(Rounds.tOf(H,x)===t&&rv.a[x][i]>=0)c[rv.a[x][i]]++;const m=Math.max(...c);return m&&c[g]===m&&c.filter(z=>z===m).length===1}).length);
+    rv.tc=[0,1].map(t=>A.filter((g,i)=>{const c=[0,0,0,0];for(const x in rv.a)if(Rounds.tOf(H,x)===t&&rv.a[x][i]>=0)c[rv.a[x][i]]++;const m=Math.max(...c);return m&&c[g]===m}).length);
     const[m,n]=rv.tc;return{p,t:[m&&m>=n?1:0,n&&n>=m?1:0]}},
   q:(s,R)=>s.phase==="reveal"?(Rounds.isGold(s)?`<div class="mid"><span class="tag" style="background:var(--gold);color:#1d1a16">سؤال الذهب ×2</span></div>`:""):"",
   in(s,R,o){if(!R.inRound&&!R.isPlayer)return"";const c=R.sent||cur(s);

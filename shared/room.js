@@ -49,7 +49,7 @@ const same=(a,b)=>{if(!near(a,b))return false;const x=mix(norm(a)),y=mix(norm(b)
 const seal=(o,k)=>{const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach((c,i)=>s+=String.fromCharCode(c^k.charCodeAt(i%k.length)));return btoa(s)};
 const unseal=(t,k)=>{try{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)^k.charCodeAt(i%k.length);return JSON.parse(new TextDecoder().decode(b))}catch(e){return null}};
 // كم ننتظر المضيف قبل ما ينتقل دوره. باللوبي أطول لأنه غالباً راح يرسل الرابط
-const T=Object.assign({beat:8000,game:30000,lobby:75000,bye:12000,step:6000},window.ROOM_T||{});
+const T=Object.assign({beat:8000,game:60000,lobby:75000,bye:12000,step:6000},window.ROOM_T||{});
 
 function start(G){
   const K=k=>G.key+"_"+k,NS=G.id+(/\.workers\.dev$/.test(location.hostname)?"/v9/":"/v1/"),app=$("app"),MIN=G.min||2,MAX=G.max||20;
@@ -81,7 +81,7 @@ function start(G){
     timer(){if(!st.end)return"";const ms=R.left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" data-tm>${Math.ceil(ms/1000)}</span></div><div class="tmr"><i data-tb style="width:${ms/(st.dur*1000)*100}%"></i></div>`},
     // مين أرسل ومين باقي
     prog(){return`<div class="prog">${st.inr.map(p=>`<span class="${st.done[p]?"ok":""}">${st.done[p]?"✓ ":""}${esc(nameOf(p))}</span>`).join("")}</div>`},
-    scores(title){const s=st,ids=[...new Set([...s.players.map(x=>x.pid),...Object.keys(s.scores||{})])],rows=ids.map(p=>[p,(s.scores||{})[p]||0]).sort((a,b)=>b[1]-a[1]);
+    scores(title){const s=st,ids=[...new Set([...s.players.map(x=>x.pid),...Object.keys(s.scores||{})])].filter(p=>p!==s.pr||s.scores&&s.scores[p]),rows=ids.map(p=>[p,(s.scores||{})[p]||0]).sort((a,b)=>b[1]-a[1]);
       return`<div class="card"><h2>${title||"الترتيب"}</h2><ul class="list">${rows.map(([p,v])=>`<li><span class="av">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span>${s.phase!=="done"&&s.delta&&s.delta[p]?R.plus(s.delta[p]):""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`},
     winners(){const s=st,rows=Object.entries(s.scores||{}).filter(([p])=>nameOf(p)).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0;return{top,w:top>0?rows.filter(r=>r[1]===top).map(r=>nameOf(r[0])):[]}},
     winCard(){const{top,w}=R.winners(),s=st,j=w.length>1?w.slice(0,-1).map(esc).join("، ")+" و"+esc(w[w.length-1]):esc(w[0]||"");
@@ -183,7 +183,7 @@ function start(G){
     const s=String(Math.ceil(ms/1000));if(el.textContent!==s){el.textContent=s;if(+s<=5&&+s>0&&R.inRound&&R.sent===undefined)window.FX&&FX.sound("tap")}
     const b=app.querySelector("[data-tb]");if(b)b.style.width=ms/(st.dur*1000)*100+"%";
     // كتب وما أرسل: نرسله عنه قبل يخلص الوقت بلحظة
-    if(ms<900&&ms>0&&L.auto!==st.key){L.auto=st.key;const f=app.querySelector("form[data-auto]"),i=f&&f.querySelector("input");if(i&&i.value.trim())f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))}}
+    if(ms<900&&ms>0&&L.auto!==st.end){L.auto=st.end;const f=app.querySelector("form[data-auto]"),i=f&&f.querySelector("input");if(i&&i.value.trim())f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))}}
 
   /* ---------- نقل الغرفة ---------- */
   setInterval(()=>{if(isHost&&H&&view==="room"&&H.phase!=="ended"&&!hold)pub("hb",{sid:H.sid,h:me.pid})},T.beat);
@@ -199,7 +199,9 @@ function start(G){
     const i=c.indexOf(me.pid);if(i<0||gone<lim+i*T.step)return;adopt(false)},1000);
   function adopt(handed){const old=st.host,o=L.off;H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;H.hand="";H.seq+=1000;
     R.S=unseal(H.sx||"",H.sid)||{a:{}};R.S.a=R.S.a||{};if(H.end)H.end-=o;if(H.nextAt)H.nextAt-=o;L.off=0;L.hb=Date.now();L.bye=0;hold=0;H.off=(H.off||[]).filter(p=>p!==me.pid&&p!==old);if(!handed&&old!==me.pid)H.off.push(old); // يبقى بمكانه لين يرجع، وما ننتظره
-    H.note={id:uid(),t:`👑 ${nameOf(me.pid)} صار المضيف`};L.note=H.note.id;G.took&&G.took(H,R);toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound("good");track("انتقل المضيف");commit()}
+    H.note={id:uid(),t:`👑 ${nameOf(me.pid)} صار المضيف`};L.note=H.note.id;G.took&&G.took(H,R);toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound("good");track("انتقل المضيف");commit();
+    // جوابي اللي أرسلته والمضيف القديم غايب ما وصل لأحد
+    if(H.key&&L.sent[H.key]!==undefined&&!H.done[me.pid])send({k:"sub",key:H.key,v:L.sent[H.key]})}
   function demote(){isHost=false;H=null;st=null;R.S={a:{}};hold=0;ls.del(K("host"));ls.set(K("last"),{code,host:false,t:Date.now()});L.hb=Date.now();toast("فيه مضيف جديد مسك الغرفة وأنت غايب")}
   // يسلّم الغرفة للاعب محدد. leave: ويطلع هو
   function handTo(p,leave){if(!isHost||!H||!H.players.some(x=>x.pid===p))return false;
@@ -299,6 +301,8 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
 
   /* ---------- البداية ---------- */
   if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`;return}
+  // بعد ما يخلص سكربت اللعبة كله: المضيف اللي يحدّث الصفحة يرجع لنص اللعبة على طول، والشاشة تحتاج أشياء معرّفة تحت Room.start
+  queueMicrotask(()=>{
   const PT=window.Party?Party.game(G.key):null,h=location.hash.replace(/\D/g,"");
   const last=ls.get(K("last"),null),hs=ls.get(K("host"),null),fresh=last&&Date.now()-(last.t||0)<12*3600e3;
   if(PT){me.pid=PT.pid;me.name=PT.name;ls.set(K("me"),me);
@@ -308,6 +312,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
   else if(fresh&&last.host&&hs&&hs.phase!=="ended")resumeHost(hs);
   else if(fresh&&!last.host&&me.name)enterPlayer(last.code);
   else render();
+  });
   const active=()=>view==="room"&&!!st&&st.phase!=="ended";
   window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active,room:()=>view==="room"?code||"":"",g:G.id,people:()=>null,noSend:()=>G.mute&&st?G.mute(st,R):""});
   window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active});

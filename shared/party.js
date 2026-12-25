@@ -67,8 +67,10 @@
     return null;
   }
   // نحوّل النتيجة لنقاط الجَمعة. يرجع null لو ما أحد سجّل شي
-  function awardsOf(r){
+  // half = اللعبة ما خلصت: نص النقاط. التعادل ونقطة أحسن لاعب ما تنحسب
+  function awardsOf(r,half){
     if(!r)return null;
+    if(half){const a=awardsOf(r);if(!a)return null;if(r.kind!=="solo")return a.t[0]===a.t[1]?null:{p:{},t:a.t.map(v=>v?1:0)};for(const k in a.p){a.p[k]=Math.floor(a.p[k]/2);if(!a.p[k])delete a.p[k]}return a}
     if(r.kind==="solo"){
       const rows=Object.entries(r.s).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);if(!rows.length)return null;
       const p={};let rank=0;rows.forEach(([pid,v],i)=>{if(i&&v<rows[i-1][1])rank=i;p[pid]=rank<3?SOLO_PTS[rank]:1});
@@ -115,7 +117,7 @@
 
   /* ---------- نقل الجَمعة: لو طلع المضيف أو اختفى، غيره يمسكها ----------
      المضيف ينبض كل ١٠ ثواني (hb)، ولو اختفى ياخذها أول واحد بالقائمة. وgive يسلّمها بنفسه */
-  const HT=Object.assign({beat:10000,gone:30000,bye:20000,step:5000},window.PARTY_T||{});
+  const HT=Object.assign({beat:10000,gone:60000,bye:20000,step:5000},window.PARTY_T||{});
   let hbAt=0,byeAt=0,lastT=Date.now(),rp,out=false;
   function take(){
     H=JSON.parse(JSON.stringify(st));H.host=me.pid;H.hostName=me.name;H.hand="";H.seq+=1000;isHost=true;hbAt=Date.now();byeAt=0;
@@ -204,13 +206,13 @@
     return res&&res.gcode===H.gcode&&!L.counted.includes(res.gcode)?res:null};
   function applyPending(skip){
     const L=H&&H.league,res=pending();if(!res)return;
-    L.counted=[...L.counted,res.gcode].slice(-50);const a=skip?null:awardsOf(res.r);if(!a)return;
+    L.counted=[...L.counted,res.gcode].slice(-50);const a=skip?null:awardsOf(res.r,res.fin===false);if(!a)return;
     for(const k in a.p)L.p[k]=(L.p[k]||0)+a.p[k];L.t=[L.t[0]+a.t[0],L.t[1]+a.t[1]];
-    L.log=[...L.log,{g:res.game,p:a.p,t:a.t}].slice(-30);
+    L.log=[...L.log,{g:res.game,p:a.p,t:a.t,...(res.fin===false?{h:1}:{})}].slice(-30);
   }
 
   // اللعبة ما خلصت وفيها نقاط: نسأل المضيف قبل ما تنحسب بالنتيجة التراكمية
-  const undecided=()=>{const r=pending();return r&&r.fin===false&&awardsOf(r.r)?r:null};
+  const undecided=()=>{const r=pending();return r&&r.fin===false&&awardsOf(r.r,true)?r:null};
   let askEl=null;
   function settle(then){
     const r=undecided();if(!r){applyPending();return then()}
@@ -219,8 +221,8 @@
     o.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(5,0,20,.78);display:grid;place-items:center;padding:16px;font-family:Tajawal,system-ui,sans-serif";
     const b="display:block;width:100%;min-height:50px;margin:10px 0 0;padding:10px 14px;border-radius:14px;font:800 18px Tajawal,sans-serif;cursor:pointer;box-shadow:none;";
     o.innerHTML=`<div style="width:100%;max-width:380px;box-sizing:border-box;background:#1d0f3f;color:#f7f2ff;border:2px solid #ff4fa3;border-radius:22px;padding:20px;text-align:center">
-<b style="font-size:23px;line-height:1.35;display:block">«${byId(r.game).n}» ما خلصت، نحسب نقاطها؟</b><p style="margin:6px 0 4px;font-size:16px;opacity:.85">نقاطها الحين بتدخل في نتيجة الجَمعة</p>
-<button type="button" data-a="yes" style="${b}border:0;background:#ff4fa3;color:#2a0015">احسبها</button><button type="button" data-a="no" style="${b}border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff">لا تحسبها</button><button type="button" data-a="back" style="${b}border:0;background:transparent;color:#ffd1e8;text-decoration:underline">كمّل اللعب</button></div>`;
+<b style="font-size:23px;line-height:1.35;display:block">«${byId(r.game).n}» ما خلصت، نحسب نقاطها؟</b><p style="margin:6px 0 4px;font-size:16px;opacity:.85">${r.r.kind==="solo"?"بتنحسب بنص النقاط: الأول ياخذ +2 بدل +5":"بتنحسب بنص النقاط: الفريق الفايز ياخذ +1 بدل +3"}</p>
+<button type="button" data-a="yes" style="${b}border:0;background:#ff4fa3;color:#2a0015">احسبها بنص النقاط</button><button type="button" data-a="no" style="${b}border:2px solid rgba(255,255,255,.45);background:transparent;color:#fff">لا تحسبها</button><button type="button" data-a="back" style="${b}border:0;background:transparent;color:#ffd1e8;text-decoration:underline">كمّل اللعب</button></div>`;
     o.addEventListener("click",e=>{const x=e.target.closest("[data-a]");if(!x)return;const a=x.dataset.a;o.remove();askEl=null;
       if(a==="back"){if(PAGE==="lobby")Party.backToGame();return}
       applyPending(a==="no");then()});
@@ -317,6 +319,9 @@
     fix(G,id){
       try{
         if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();const L=H.league;if(!L||!L.on||!L.locked)return;
+        // الفرق مثبتة: اللعبة اللي فيها الطورين تبدأ على «فريقين»، والمضيف يقدر يغيّرها
+        if(BOTH.includes(id)&&G.set&&!G.vsDef){G.vsDef=1;const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
+          if(Math.min(...c)>=(id==="jawib"||id==="kilma"?2:1))G.set.mode="teams"}
         const teamGame=TEAM_GAMES.includes(id)||vsNow(id,G)||id==="top10"&&G.set&&G.set.teams;
         if(teamGame&&G.players){
           if(G.set&&G.set.teams>2)G.set.teams=2;
