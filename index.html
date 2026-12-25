@@ -116,12 +116,11 @@ h1{margin:0;line-height:0}
 @media(prefers-reduced-motion:no-preference){.jam .st{animation:jamHop 6s ease-in-out infinite}.jam .st:nth-of-type(3){animation-delay:.6s}.jam .st:nth-of-type(4){animation-delay:1.2s}.jam .st:nth-of-type(5){animation-delay:1.8s}@keyframes jamHop{0%,14%,100%{transform:none;box-shadow:none}7%{transform:translateY(-8px) scale(1.07);box-shadow:0 0 0 4px rgba(255,79,163,.55),0 10px 24px rgba(255,79,163,.5)}}}
 .stream{--c:#0f5a61;--t:#fff}.stream .meta b{background:transparent}
 /* بانر المعلن 1280×209. الكلام كله في النص، فعلى الجوال نقص الأطراف الفاضية عشان يكبر وينقرا */
-.kx-slot{display:block;margin:22px 0 0;border:3px solid var(--line);border-radius:22px;overflow:hidden;background:#f4f4f6}
-.kx-slot img{display:block;width:100%;height:auto;aspect-ratio:700/209;object-fit:cover;object-position:51.7% 50%}
+.kx-slot{position:relative;display:block;margin:22px 0 0;border:3px solid var(--line);border-radius:22px;background:#f4f4f6}
+.kx-slot img{display:block;border-radius:19px;width:100%;height:auto;aspect-ratio:700/209;object-fit:cover;object-position:51.7% 50%}
 @media(min-width:560px){.kx-slot img{aspect-ratio:1280/209}}
 /* إعلان بين الألعاب: ياخذ الصف كله، وله صورة جوال لحالها 700×209 */
 .grid .kx-slot{grid-column:1/-1;margin:0}
-#ijSlot{position:relative;overflow:visible}#ijSlot img{border-radius:19px}
 .adtag{position:absolute;top:-15px;left:-10px;padding:4px 10px 3px;border:3px solid #1d1a16;border-radius:10px;background:#fff;color:#1d1a16;font:800 14px/1.2 Tajawal,sans-serif;transform:rotate(-5deg);box-shadow:2px 2px 0 #1d1a16}
 .kx-slot:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
 .how{margin-top:26px;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:5px 5px 0 var(--line)}
@@ -189,7 +188,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <span class="ar"><span class="rays"></span><span class="seam"></span><span class="red"></span><img class="f" src="shared/duel-art/red.webp?v=8725c7b1" width="640" height="640" alt=""><img class="w" src="shared/duel-art/blue.webp?v=8725c7b1" width="640" height="640" alt=""><h2>تحدي <b dir="ltr">1<i>v</i>1</b></h2></span>
   <span class="ft"><span>3 جولات سريعة<small>أونلاين ضد خصم واحد</small></span><span class="cta">العب الحين</span></span>
 </a>
-<a class="kx-slot" id="kxSlot" href="https://allsb.co" target="_blank" rel="sponsored noopener"><img src="shared/ads/allsb.jpg" width="1280" height="209" alt="إعلان Allsb.co: كل خصومات البنوك السعودية في مكان واحد. شوف عروض بطاقتك"></a>
+<a class="kx-slot" id="kxSlot" href="https://allsb.co" target="_blank" rel="sponsored noopener"><img src="shared/ads/allsb.jpg" width="1280" height="209" alt="Allsb.co: كل خصومات البنوك السعودية في مكان واحد. شوف عروض بطاقتك"><span class="adtag">إعلان</span></a>
 <section class="jam" id="jam" aria-labelledby="jamT">
   <h2 id="jamT"><b>الجَمعة</b> سهرتكم كلها بكود واحد</h2>
   <p>تدخلون مرة وحدة، والمضيف ينقلكم كلكم من لعبة للعبة بدون أكواد جديدة.</p>
