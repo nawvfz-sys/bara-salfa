@@ -236,7 +236,8 @@ function removeP(p){
 function startRound(c){
 window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب",H.code);
   const [cc,w]=pickWord(c);c=cc;
-  H.round++;H.cat=c;H.word=w;H.inRound=H.players.map(x=>x.pid);H.out=H.inRound[rnd(H.inRound.length)];H.starter=H.inRound[rnd(H.inRound.length)];
+  H.round++;H.cat=c;H.word=w;{const a=H.players.map(x=>x.pid),on=a.filter(p=>!(H.off||[]).includes(p));H.inRound=on.length>=3?on:a} // المقطوع ما يدخل الجولة، يدخل مع اللي بعدها
+  H.out=H.inRound[rnd(H.inRound.length)];H.starter=H.inRound[rnd(H.inRound.length)];
   H.ready={};H.votes={};H.clues={};H.guess=null;H.options=[];H.delta={};H.caught=null;H.phase="roles";commit();
 }
 // الكلمة مكررة: كلمة ثانية من نفس الفئة على طول، ونفس الدخيل ونفس رقم الجولة
