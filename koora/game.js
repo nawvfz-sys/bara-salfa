@@ -111,7 +111,7 @@ more:{n:"مين أكثر؟",one:"السؤال",d:"اثنين قدامك، ومي
   sub:pickSub(2),score:pickSc(H=>H.q.x),
   view(s,R){const t=TB[s.q.t];return card(R.esc(t.q))+ops(s,R,s.q.o.map(k=>{const[n,v]=t.i[k];return`<b>${R.esc(n)}</b>${s.rv?`<em class="num">${v}</em><small>${unit(t.u,v)}</small>`:`<em class="num">؟</em>`}`}),s.q.x,"two")}},
 
-whoami:{n:"من أنا؟",one:"اللاعب",d:"4 تلميحات من الأصعب للأسهل. كل ما عرفته أبدر أخذت أكثر: 20 ثم 15 ثم 10 ثم 5.",c:[3,5,7,10],def:4,ask:36,show:6,race:1,
+whoami:{n:"من أنا؟",one:"اللاعب",d:"4 تلميحات من الأصعب للأسهل. كل ما عرفته أبدر أخذت أكثر: 20 ثم 15 ثم 10 ثم 5.",c:[3,5,7,10],def:5,ask:36,show:6,race:1,
   prep:(H,R)=>({i:R.pick("whoami",all(WH))}),
   type:{ph:"من أنا؟",check:(t,s)=>isP(t,WH[s.q.i][0])?{g:t}:undefined},
   sub:(H,p,v)=>isP(v.g,WH[H.q.i][0])?{}:undefined,score:raceSc(ms=>WP[clamp(ms/7000|0,0,3)]),
@@ -147,7 +147,7 @@ link:{n:"وش يجمعهم؟",one:"السؤال",d:"4 لاعبين بينهم ش
   sub:pickSub(4),score:pickSc(H=>H.q.x),
   view(s,R){const q=LK[s.q.i];return`<div class="four">${q[0].split("، ").map(n=>`<span>${R.esc(n)}</span>`).join("")}</div>`+ops(s,R,s.q.o.map(k=>R.esc(q[k+1])),s.q.x)}},
 
-fee:{n:"بكم انتقل؟",one:"الصفقة",f:1,d:"خمّن سعر الصفقة بالمليون يورو. الأقرب ياخذ 20 نقطة.",c:[3,5,7,10],def:4,ask:22,show:9,
+fee:{n:"بكم انتقل؟",one:"الصفقة",f:1,d:"خمّن سعر الصفقة بالمليون يورو. الأقرب ياخذ 20 نقطة.",c:[3,5,7,10],def:5,ask:22,show:9,
   prep:(H,R)=>({i:R.pick("fee",all(FE))}),
   type:{ph:"كم مليون يورو؟",num:1,check(t){const v=num(t);return v>=0&&v<10000?{v}:undefined},bad:"اكتب رقم بس، مثل 35 أو 100"},
   sub:(H,p,v)=>typeof v.v==="number"&&v.v>=0&&v.v<10000?{v:v.v}:undefined,
