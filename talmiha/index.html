@@ -177,9 +177,9 @@ ol li{margin:4px 0}
 <main id="app"><div class="hero"><h1>كود نيمز</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=a498d0a8"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
 <script src="../shared/party.js?v=59af949c"></script>
-<script src="../shared/live.js?v=ca0b6d92"></script>
+<script src="../shared/live.js?v=183daf28"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script>
@@ -586,8 +586,15 @@ function histHtml(){const s=st;if(!s.clues.length)return"";const ic=["✓","✗"
 function hostTools(){if(!isHost||st.mm)return"";return`<details class="card"${L.setOpen?" open":""} id="dSet"><summary>أدوات المضيف</summary><div class="tools" style="margin-top:8px">
 ${L.prev&&L.prev.round===st.round?`<button id="bUndo">↩︎ تراجع عن آخر كشف</button>`:""}<button id="bSkip">مرّر الدور للفريق الثاني</button><button id="bNew">لوحة جديدة</button><button id="bLobby">ارجع للفرق</button></div></details>`}
 
+// كشف أو تلميح ينرسل والمضيف جواله مقفول: نعيد إرساله لين يوصل. القديم المضيف يتجاهله
+function keep(a){send(a);if(!isHost)L.pend={a,t:Date.now(),n:1,key:pk(st)}}
+const pk=s=>[s.sid,s.round,s.phase,s.stage,s.turn,s.clues.length].join();
+setInterval(()=>{const p=L.pend;if(!p)return;
+  if(!st||isHost||view!=="room"||p.key!==pk(st)||p.a.k==="reveal"&&st.rev[p.a.i]!=null||p.n>40){L.pend=null;if(st&&view==="room")render();return}
+  if(Date.now()-p.t>2500){p.t=Date.now();p.n++;pub("act",p.a);const e=$("pSlow");if(e)e.hidden=false}},500);
+const slowP=()=>`<p id="pSlow" class="mute" style="text-align:center;margin:0 0 6px" ${L.pend&&L.pend.n>1?"":"hidden"}>📵 ننتظر جوال المضيف يفتح</p>`;
 function dock(){const s=st;if(!canGuess(s,me.pid))return"";const T=TEAMS[s.turn];const sel=L.sel!=null&&s.rev[L.sel]==null?L.sel:null;
-  return`<div class="dock"><div class="in"><button class="rev" id="bRev" style="background:${T.c}" ${sel==null?"disabled":""}>${sel==null?"اختار كلمة":"اكشف «"+esc(s.words[sel])+"»"}</button><button class="pass" id="bPass">خلصنا،<br>مرّر</button></div></div>`}
+  return`<div class="dock">${slowP()}<div class="in"><button class="rev" id="bRev" style="background:${T.c}" ${sel==null?"disabled":""}>${sel==null?"اختار كلمة":"اكشف «"+esc(s.words[sel])+"»"}</button><button class="pass" id="bPass">خلصنا،<br>مرّر</button></div></div>`}
 
 function lastMsg(){const s=st,lt=s.last;if(!lt)return"";const w=s.words[lt.i],who=esc(nameOf(lt.p));
   const t=["لفريق الشمس ☀","لفريق القمر ☾","محايدة","القاتلة 💀"][lt.c];return`<p class="secret">آخر كشف: ${who} كشف «${esc(w)}»، طلعت ${t}</p>`}
@@ -647,7 +654,7 @@ app.addEventListener("submit",e=>{e.preventDefault();
   if(e.target.id==="fJoin"){const c=$("inCode").value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,""),n=$("inName").value.trim().slice(0,18);if(c.length!==5){L.err="الكود 5 أرقام";return render()}if(!n)return;me.name=n;ls.set("sh_me",me);enterAsPlayer(c)}
   if(e.target.id==="cForm"){const w=$("cIn").value.trim(),pr=clueProblem(w,st);
     if(pr){L.cerr=pr;$("cErr").textContent=pr;window.FX&&FX.sound("bad");return}
-    L.cerr="";const n=L.num;L.num=1;$("cIn").value="";$("cIn").blur();send({k:"clue",w,n})}
+    L.cerr="";const n=L.num;L.num=1;$("cIn").value="";$("cIn").blur();keep({k:"clue",w,n})}
 });
 app.addEventListener("input",e=>{if(e.target.id==="cIn"&&L.cerr){L.cerr="";$("cErr").textContent=""}});
 app.addEventListener("click",e=>{
@@ -661,8 +668,8 @@ app.addEventListener("click",e=>{
   if(d.cap)return send({k:"cap"});
   if(d.num!=null){L.num=+d.num;document.querySelectorAll("[data-num]").forEach(x=>x.classList.toggle("on",+x.dataset.num===L.num));return}
   if(d.w!=null){const i=+d.w;if(!canGuess(st,me.pid)||st.rev[i]!=null)return;L.sel=L.sel===i?null:i;send({k:"pick",i});if(!isHost)render();return}
-  if(id==="bRev"&&L.sel!=null){const i=L.sel;L.sel=null;b.disabled=true;send({k:"reveal",i,t:st.turn,ci:st.clues.length});return}
-  if(id==="bPass"){if(!d.sure){d.sure=1;b.innerHTML="متأكد؟";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.innerHTML="خلصنا،<br>مرّر"}},3000);return}L.sel=null;send({k:"pass",ci:st.clues.length});return}
+  if(id==="bRev"&&L.sel!=null){const i=L.sel;L.sel=null;b.disabled=true;keep({k:"reveal",i,t:st.turn,ci:st.clues.length});return}
+  if(id==="bPass"){if(!d.sure){d.sure=1;b.innerHTML="متأكد؟";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.innerHTML="خلصنا،<br>مرّر"}},3000);return}L.sel=null;keep({k:"pass",ci:st.clues.length});return}
   if(id==="bLeave"&&isHost&&H&&H.mm)return mmLeaveHost();
   if(d.nv&&st&&st.nv&&!st.nv.go){send({k:"nv",g:d.nv});window.FX&&FX.sound&&FX.sound("tick");return}
   if(d.mmrdy!=null&&st&&st.mm&&!isHost){L.rdy=+d.mmrdy;send({k:"rdy",v:L.rdy});window.FX&&FX.sound&&FX.sound("tick");return}

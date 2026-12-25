@@ -160,9 +160,9 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 <main id="app"><div class="hero"><h1>خمّن السعر</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=a498d0a8"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
 <script src="../shared/party.js?v=59af949c"></script>
-<script src="../shared/live.js?v=ca0b6d92"></script>
+<script src="../shared/live.js?v=183daf28"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=0ab3ed2d"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -1473,7 +1473,7 @@ function canForce(s){if(s.end)return false;const n=s.inRound.filter(p=>s.done[p]
   return n*2>s.inRound.length||n>0&&Date.now()-L.ft>=45e3}
 function vAnswer(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.done[p]).length;
 if(!inr)return`${header()}${noteHtml()}${qCard()}<div class="card wait"><p class="mute dots">يخمّنون الحين، بتدخل معهم السؤال الجاي</p></div>${playersCard(p=>s.done[p])}`;
-const sent=L.ansSent[r],editing=sent==null||L.edit[r];return`${header()}${noteHtml()}${qCard()}${timer()}
+const sent=L.ansSent[r],editing=sent==null||L.edit[r];return`${header()}${noteHtml()}${qCard()}${s.rule==="under"?`<p class="mute" style="text-align:center;font-weight:800;margin:0 0 8px">⚠️ الأقرب يكسب، بس لا تتعدى السعر</p>`:""}${timer()}
 ${editing?`<form id="fAns" class="card"><label for="inAns" style="margin:0;text-align:center">كم تتوقع سعره؟</label><div class="guess"><input id="inAns" inputmode="decimal" maxlength="14" autocomplete="off" enterkeyhint="send" value="${esc(L.draft[r]??(sent!=null?sent:""))}" placeholder="0"><span>ريال</span></div>${L.bad===r?`<p class="err" style="text-align:center;margin:6px 0">${L.big?"الرقم كبير مرة، اكتب سعر أقل":"اكتب رقم بس، مثل 25 أو 3999"}</p>`:""}<button class="go" type="submit">${sent!=null?"عدّل تخمينك":"ثبّت تخميني"}</button></form>`
 :`<div class="card mine pop"><p class="mute" style="margin:0">تخمينك</p><div class="big">${fmt(sent)} <small>ريال</small></div>${s.done[me.pid]?`<p class="mute" style="margin:2px 0 0">✓ وصل</p>`:`<p class="mute dots" style="margin:2px 0 0">يوصل</p>`}<button class="link" id="bEdit">غيّر تخمينك</button></div>`}
 <div class="card cnt"><span class="mute">خمّن</span><b>${ar(n)}</b><span class="mute">من ${ar(s.inRound.length)}</span></div>

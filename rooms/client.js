@@ -62,11 +62,11 @@
     const delay=()=>{const d=Math.min(MAXD,rp*Math.pow(2,Math.min(fails,10)));return d/2+Math.random()*d/2};
     const c={connected:false};const emit=emitter(c);
     // اتصال ميت وشكله مفتوح (تبديل واي فاي، قفل الجوال): لو السيرفر ما رد على ping خلال ٨ ثواني نسكّره ونتصل من جديد
-    function check(){const w=ws,t=Date.now();if(!w||w.readyState!==1)return;w.send('{"t":"ping"}');
-      clearTimeout(dead);dead=setTimeout(()=>{if(w===ws&&heard<t&&w.drop)w.drop()},8000)}
+    function check(ms){const w=ws,t=Date.now();if(!w||w.readyState!==1)return;w.send('{"t":"ping"}');
+      clearTimeout(dead);dead=setTimeout(()=>{if(w===ws&&heard<t&&w.drop)w.drop()},ms||8000)}
     // رجع للصفحة أو رجع النت: نتأكد من الاتصال على طول، وما ننتظر دور المحاولة الجاية
     function back(){if(closed||!room||document.visibilityState==="hidden")return;
-      if(c.connected)check();else if(tmr){clearTimeout(tmr);fails=0;open()}}
+      if(c.connected)check(4000);else if(tmr){clearTimeout(tmr);fails=0;open()}}
     document.addEventListener("visibilitychange",back);addEventListener("online",back);
     function open(){
       if(closed||!room)return;tmr=null;
@@ -74,11 +74,11 @@
       const to=setTimeout(()=>{try{w.close()}catch(e){}},opt.connectTimeout||8000);
       ws.onopen=()=>{clearTimeout(to);fails=0;c.connected=true;
         // ping كل ٣٠ ثانية يخلي الاتصال حي، والسيرفر يرد عليه بدون ما تصحى الغرفة
-        clearInterval(ping);ping=setInterval(check,30000);emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
+        clearInterval(ping);ping=setInterval(()=>check(),30000);emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
       ws.onmessage=e=>{heard=Date.now();if(e.data==='{"t":"pong"}')return;let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic)emit("message",m.topic,{toString:()=>m.p})};
       const down=()=>{if(w!==ws)return;ws=null;clearTimeout(to);clearTimeout(dead);clearInterval(ping);const was=c.connected;if(!was)fails++;c.connected=false;if(was){emit("offline");emit("close")}else emit("close");if(!closed)tmr=setTimeout(open,was?rp:delay())};
       w.onclose=down;w.onerror=()=>{};
-      w.drop=()=>{w.onclose=w.onmessage=null;try{w.close()}catch(e){}down()};
+      w.drop=()=>{w.onclose=w.onmessage=null;try{w.close()}catch(e){}down();if(!closed){clearTimeout(tmr);open()}};
     }
     c.subscribe=(f)=>{const add=[].concat(f);subs=[...new Set([...subs,...add])];
       if(!room){room=add[0].replace(/\/[^/]*$/,"");open();return c}

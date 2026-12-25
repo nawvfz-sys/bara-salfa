@@ -60,7 +60,7 @@ label{font-weight:700;display:block;margin-top:8px}
 .out{background:var(--red);color:#fff}
 .out .mute{color:#ffe1d8}
 .picks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.picks button{min-height:64px;display:flex;align-items:center;gap:10px;text-align:start}.picks .lk-f{width:46px;height:46px}
+.picks button{min-width:0;overflow-wrap:anywhere;min-height:64px;display:flex;align-items:center;gap:10px;text-align:start}.picks .lk-f{width:46px;height:46px}
 .picks button.on{background:var(--ink);color:var(--bg)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chips button{min-height:48px;padding:6px 14px;font-size:17px;box-shadow:none;border-width:2px}
@@ -93,9 +93,9 @@ label{font-weight:700;display:block;margin-top:8px}
 <main id="app"><div class="hero"><h1>الدخيل</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=a498d0a8"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
 <script src="../shared/party.js?v=59af949c"></script>
-<script src="../shared/live.js?v=ca0b6d92"></script>
+<script src="../shared/live.js?v=183daf28"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script>
@@ -237,7 +237,7 @@ function startRound(c){
 window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب",H.code);
   const [cc,w]=pickWord(c);c=cc;
   H.round++;H.cat=c;H.word=w;{const a=H.players.map(x=>x.pid),on=a.filter(p=>!(H.off||[]).includes(p));H.inRound=on.length>=3?on:a} // المقطوع ما يدخل الجولة، يدخل مع اللي بعدها
-  H.out=H.inRound[rnd(H.inRound.length)];H.starter=H.inRound[rnd(H.inRound.length)];
+  H.out=H.inRound[rnd(H.inRound.length)];{const l=H.inRound.filter(p=>!(H.off||[]).includes(p));H.starter=l[rnd(l.length)]}
   H.ready={};H.votes={};H.clues={};H.guess=null;H.options=[];H.delta={};H.caught=null;H.phase="roles";commit();
 }
 // الكلمة مكررة: كلمة ثانية من نفس الفئة على طول، ونفس الدخيل ونفس رقم الجولة
@@ -482,7 +482,7 @@ function roleCard(){const s=st,isOut=s.out===me.pid;return isOut?`
 
 function vRoles(){if(st.mm)return mmRoles();const s=st,inr=s.inRound.includes(me.pid),r=s.round,n=s.inRound.filter(p=>s.ready[p]).length;
 if(!inr)return`${header()}<div class="card wait"><div class="big" style="font-size:32px">الجولة بادية</div><p class="mute">بتدخل معهم من الجولة الجاية</p></div>${playersCard()}`;
-const ready=!!s.ready[me.pid]||L.readySent[r],sp=s.inRound.includes(s.starter)?s.starter:s.inRound[0];return`${header()}
+const ready=!!s.ready[me.pid]||L.readySent[r],sp=s.inRound.includes(s.starter)?s.starter:s.inRound.find(p=>!(s.off||[]).includes(p))||s.inRound[0];return`${header()}
 ${s.wsw===r?`<div class="card wait pop"><b>🔄 المضيف غيّر الكلمة لأنها مكررة</b><p class="mute">شوف دورك مرة ثانية</p></div>`:""}
 ${L.seen[r]==="show"?roleCard():`<div class="card reveal lk-rays" id="tapShow"><div><div class="big out-t">${L.seen[r]?"اضغط وشوف دورك مرة ثانية":"اضغط وشوف دورك"}</div><p class="mute">تأكد ما أحد يشوف شاشتك</p></div></div>`}
 ${ready?`<div class="card wait"><b>جاهز ✓</b><p class="mute dots">ننتظر الباقين (${n} من ${s.inRound.length})</p></div>`:`<button class="go" id="bReady" ${L.seen[r]?"":"disabled"}>جاهز للتصويت</button><p class="mute" style="text-align:center">سولفوا جولتين، وبعدها كل واحد يضغط جاهز</p>`}

@@ -42,7 +42,7 @@
     if(!s||m.sid!==s.sid||m.seq<=s.seq)return;hostSeen=Date.now();byeAt=0;
     if(m.host!==s.host&&m.host!==O.me())flash(`👑 ${esc(nameOf(m,m.host))} صار المضيف`);
   }
-  function take(handed){if(!handed)grace=Date.now()+4000;const s=O.st(),old=s.host,sec=hs&&hs.sid===s.sid?unseal(hs.x,s.sid):null;hsN=-1;handAt=0;
+  function take(handed){if(!handed)grace=Date.now()+5000;const s=O.st(),old=s.host,sec=hs&&hs.sid===s.sid?unseal(hs.x,s.sid):null;hsN=-1;handAt=0;
     O.hand.take(true,sec);const H=O.H();if(!H)return;
     H.off=(H.off||[]).filter(p=>p!==O.me()&&p!==old);if(!handed&&old!==O.me())H.off.push(old);O.commit();O.hand.redo&&O.hand.redo();pubHs();beat();
     window.FX&&FX.track&&FX.track("انتقل المضيف")}
@@ -142,9 +142,18 @@
       const p=pick;dlg.remove();dlg=null;if((a==="stay"||a==="out")&&p)give(p.pid,a==="out")});
     document.body.append(dlg);paint()}
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lv-out]"))ask()});
-  /* late(): تنادى كل مرة في مؤقت المضيف. true أول 4 ثواني بعد ما يفتح جواله أو يمسك الغرفة،
+  /* late(): تنادى كل مرة في مؤقت المضيف. true أول 5 ثواني بعد ما يفتح جواله أو يمسك الغرفة،
      عشان الأجوبة اللي انرسلت وهو غايب توصل قبل ما ينقفل السؤال */
-  let loopT=Date.now(),grace=0;
-  function late(){const n=Date.now();if(n-loopT>4000&&n>grace+60000)grace=n+4000;loopT=n;return n<grace}
-  window.Live={late,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn()}},recv,give};
+  let loopT=Date.now(),grace=0,cap=0,gapMs=0,held=0,heldGap=0;
+  function late(){const n=Date.now(),d=n-loopT;loopT=n;
+    // صفحة مخفية يبطّئها المتصفح، فما ينحسب لها كل مرة. أما اللي فتح جواله فله مهلة حتى لو قفله مرتين ورا بعض
+    const vis=document.visibilityState==="visible",give=g=>{grace=n+5000;cap=n+15000;gapMs=g;held=0};
+    if(d>4000){if(n>grace+60000||vis&&n>grace+5000)give(d);else if(!vis&&!held){held=n+1500;heldGap=d}} // فتح الجوال ولسا ما وصلنا إنها ظاهرة: ننتظر لحظة
+    else if(vis&&held){if(n<held)give(heldGap);held=0}
+    // نته لسا ما رجع: ننتظره يتصل، ثم 5 ثواني توصل فيها الأجوبة
+    if(n<cap&&O&&O.hand&&!O.hand.net())grace=Math.min(cap,n+5000);
+    return n<grace||n<held}
+  // كم غاب المضيف وجواله مقفول؟ يرجع الرقم مرة وحدة، عشان اللعبة ترجّع الوقت اللي ضاع
+  function gap(){const g=gapMs;gapMs=0;return g}
+  window.Live={late,gap,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn()}},recv,give};
 })();

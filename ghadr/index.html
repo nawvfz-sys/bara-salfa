@@ -112,9 +112,9 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <main id="app"><div class="hero"><h1>ليلة الغدر</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=a498d0a8"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
 <script src="../shared/party.js?v=59af949c"></script>
-<script src="../shared/live.js?v=ca0b6d92"></script>
+<script src="../shared/live.js?v=183daf28"></script>
 <script>
 {
 // ===== الأدوار =====
@@ -322,7 +322,7 @@ function resolveNight(){
     else dead.push({pid:tgt,how:"kill"});
   }
   dead.forEach(d=>{H.alive[d.pid]=0;if(H.cfg.reveal)d.role=R[d.pid]});
-  H.news={night:H.night,dead,quiet:saved||recruited?1:0,saved,mixed:!!H.cfg.recruit&&H.night>=2};
+  H.news={night:H.night,dead,quiet:saved||recruited?1:0,saved,mixed:H.cfg.recruit&&H.night>=2?(H.cfg.reveal&&!a.some(p=>R[p]==="guard"||s.joined[p])?2:1):0};
   const av=dead.find(d=>R[d.pid]==="avenger");
   if(av&&aliveIn().length>0){startRevenge(av.pid,"morning");return}
   toMorning();
@@ -495,7 +495,7 @@ function setupCard(){const s=st,c=s.cfg.counts,ck=cfgCheck(s);
 const stepper=r=>`<div class="row"><div class="t"><b style="color:${team(r)==="m"?"var(--red2)":"inherit"}">${RN(r)}</b><small>${ROLES[r].d}</small></div><div class="step"><button data-dec="${r}" ${c[r]?"":"disabled"} aria-label="أقل">−</button><output>${c[r]||0}</output><button data-inc="${r}" ${(c[r]||0)>=ROLES[r].max?"disabled":""} aria-label="أكثر">+</button></div></div>`;
 const sw=(k,t,sub)=>`<div class="row"><div class="t"><b>${t}</b>${sub?`<small>${sub}</small>`:""}</div><button class="sw ${s.cfg[k]?"on":""}" data-opt="${k}" role="switch" aria-checked="${!!s.cfg[k]}" aria-label="${t}"></button></div>`;
 return`<div class="card"><div class="top"><h2 style="margin:0">أدوار الجولة</h2><button class="x" id="bSuggest">توزيع مقترح</button></div>
-<p class="mute">${ck.n} لاعب. اختار كم واحد من كل دور، والباقي من أهل الديرة.</p>
+<p class="mute">${ck.n} ${ck.n<11?"لاعبين":"لاعب"}. اختار كم واحد من كل دور، والباقي من أهل الديرة.</p>
 ${ORDER.map(stepper).join("")}
 <div class="row"><div class="t"><b>من أهل الديرة</b><small>يتعبى تلقائي بالباقي</small></div><div class="step"><output style="width:auto">${ck.cit}</output></div></div></div>
 <div class="card"><h2>الإعدادات</h2>
@@ -591,7 +591,7 @@ function revLine(r){if(!r)return"";const a=`<b>${esc(nameOf(r.pid))}</b>`;return
 function newsLines(nw){const L2=[];if(!nw)return L2;
   if(st.phase==="over"&&st.recWin)return[`🤝 الخونة جندوا <b>${esc(nameOf(st.recWin))}</b> آخر ليلة، وصاروا نص الباقين.`];
   nw.dead.forEach(d=>L2.push(`للأسف <b>${esc(nameOf(d.pid))}</b> ما صبح، الخونة غدروا فيه${d.role?` وكان <b>${RN(d.role)}</b>`:""}.`));
-  if(!nw.dead.length)L2.push(nw.mixed?"ما مات أحد البارحة… يا إن الحارس أنقذ أحد، يا إن الخونة جندوا واحد منكم 🤫":nw.saved?"الخونة حاولوا البارحة، بس الحارس كان صاحي! ما مات أحد 🛡️":"ليلة هادية، ما مات أحد.");
+  if(!nw.dead.length)L2.push(nw.mixed===2?"ما مات أحد البارحة… يمكن الخونة جندوا واحد منكم 🤫":nw.mixed?"ما مات أحد البارحة… يا إن الحارس أنقذ أحد، يا إن الخونة جندوا واحد منكم 🤫":nw.saved?"الخونة حاولوا البارحة، بس الحارس كان صاحي! ما مات أحد 🛡️":"ليلة هادية، ما مات أحد.");
   if(nw.rev)L2.push(revLine(nw.rev));
   return L2}
 const plain=h=>h.replace(/<[^>]+>/g,"").replace(/[🙌🛡️🤫⚔️🔎❌]/g,"");
