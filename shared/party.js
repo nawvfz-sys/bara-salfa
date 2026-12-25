@@ -87,7 +87,8 @@
     const ph=G.phase;
     switch(id){
       case"bara":return ph==="lobby"||ph==="reveal";
-      case"tabiqhum":case"saar":case"laffiq":case"darb":case"mazad":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
+      case"saar":return ph==="lobby"||ph==="done"&&G.round>=G.total; // المضيف يقدر ينهيها قبل آخر سؤال
+      case"tabiqhum":case"laffiq":case"darb":case"mazad":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
       case"talmiha":return ph!=="play";
       case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
       case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}
@@ -117,7 +118,7 @@
 
   /* ---------- نقل الجَمعة: لو طلع المضيف أو اختفى، غيره يمسكها ----------
      المضيف ينبض كل ١٠ ثواني (hb)، ولو اختفى ياخذها أول واحد بالقائمة. وgive يسلّمها بنفسه */
-  const HT=Object.assign({beat:10000,gone:30000,bye:20000,step:5000},window.PARTY_T||{});
+  const HT=Object.assign({beat:10000,gone:60000,bye:20000,step:5000},window.PARTY_T||{});
   let hbAt=0,byeAt=0,lastT=Date.now(),rp,out=false;
   function take(){
     H=JSON.parse(JSON.stringify(st));H.host=me.pid;H.hostName=me.name;H.hand="";H.seq+=1000;isHost=true;hbAt=Date.now();byeAt=0;
@@ -185,6 +186,11 @@
   }
 
   /* ---------- المضيف ---------- */
+  const DEF=["الأحمر","الأزرق"];
+  function teamTn(t){if(!code||PAGE==="lobby")return"";const c=st?null:ls.get("pt_tn",null),L=st?st.league:c&&c.code===code?c:null;
+    if(!L||!L.locked||!L.tn)return"";const n=String(L.tn[t]||"").replace(/[<>&"'`]/g,"").replace(/^\s*فريق\s+/,"").trim();return n===DEF[t]?"":n}
+  // أول رسمة في صفحة اللعبة تجي قبل حالة الجَمعة، فنحفظ الأسماء
+  subs.push(s=>{const L=s&&s.league;if(L&&L.locked)ls.set("pt_tn",{code,locked:1,tn:L.tn})});
   function commit(){H.seq++;st=H;pub("state",H,true);ls.set("pt_host",H);ls.set("pt_last",{code,host:true});emit()}
   function hostAct(a){
     if(!H)return;const p=a.pid;
@@ -314,6 +320,10 @@
     lockTeams(){const L=H&&H.league;if(!isHost||!L||L.locked)return;balance();const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
       if(!c[0]||!c[1])return"لازم يكون في كل فريق لاعب واحد على الأقل";L.locked=1;commit();window.FX&&FX.track&&FX.track("الجَمعة · ثبتوا الفرق");return""},
     final(on){if(!isHost||!H||!H.league)return;settle(()=>{H.phase=on?"final":"lobby";H.game=null;H.gcode=null;commit()})},
+    /* أسماء الفرق داخل اللعبة. تنادى مرة عند تعريف الفرق: Party.names(TEAMS) لـ[{n:…}] أو Party.names(TN) لـ["…"].
+       لو الشلة سمّت فرقها في الجَمعة يطلع اسمها، وغيرها يبقى اسم اللعبة. الأسماء تنكتب في HTML فنشيل رموزه */
+    names(a){[0,1].forEach(t=>{const o=typeof a[t]==="string",d=o?a[t]:a[t].n;
+      Object.defineProperty(o?a:a[t],o?t:"n",{configurable:true,enumerable:true,get:()=>teamTn(t)||d})});return a},
     teamOf(pid){const L=st&&st.league;return L&&L.on?L.teams[pid]:undefined},
     // تستدعيها اللعبة في كل commit عند المضيف: تثبت الفرق وتحفظ آخر نتيجة
     fix(G,id){

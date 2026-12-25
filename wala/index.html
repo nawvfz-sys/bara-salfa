@@ -64,6 +64,9 @@ label{font-weight:700;display:block;margin-top:8px}
 .ban li{font-weight:800;font-size:21px;text-align:center;padding:3px 0;color:light-dark(#b3123a,#ff8aa0)}
 .banhd{text-align:center;font-weight:800;color:var(--acc);font-size:15px;margin:0 0 4px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.acts,.flag{position:sticky;bottom:max(10px,env(safe-area-inset-bottom));z-index:5}
+body:has(.acts,.flag) .ch-btn{display:none}
+.last{text-align:center;font-weight:800;margin:10px 0}
 .acts button{min-height:72px;font-size:22px}
 .bOk{background:var(--ok);color:#fff}
 .bSkip{background:var(--gold);color:#2a1608}
@@ -112,15 +115,15 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="theme.css?v=497923e2">
 <script src="../shared/fx.js?v=aded90b5"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/look.js?v=2724df43" data-g="wala"></script>
+<script src="../shared/look.js?v=ea6886f6" data-g="wala"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>مثّلها</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=a8e2a4c8"></script>
-<script src="../shared/live.js?v=773769a0"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
+<script src="../shared/party.js?v=abdd134c"></script>
+<script src="../shared/live.js?v=18fa060e"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -603,15 +606,509 @@ const RAW=`# مسلسلات
 كل يغني على ليلاه
 الولد سر أبيه
 الناس معادن
-العلم في الراس مو في الكراس`;
+العلم في الراس مو في الكراس
+# مسلسلات
+هوامير الصحراء
+سكتم بكتم
+شارع الأعشى
+وجدة
+سطار
+الخلاط
+على الدنيا السلام
+فريج
+شعبية الكرتون
+الفصول الأربعة
+صبايا
+راجل وست ستات
+ما وراء الطبيعة
+اللعبة
+أشغال شقة
+عروس بيروت
+الرسالة
+أسد الصحراء
+مدرسة المشاغبين
+العيال كبرت
+شاهد ما شافش حاجة
+باي باي لندن
+اللمبي
+صعيدي في الجامعة الأمريكية
+الناظر
+عسل أسود
+إكس لارج
+ولاد رزق
+الفيل الأزرق
+كيرة والجن
+حب للإيجار
+التفاح الحرام
+طائر الرفراف
+الحفرة
+السلطان عبدالحميد
+الأسد الملك
+البحث عن نيمو
+حكاية لعبة
+ملكة الثلج
+شريك
+مدغشقر
+كونغ فو باندا
+العصر الجليدي
+سيارات
+وحيد في المنزل
+الرجل العنكبوت
+باتمان
+الرجل الحديدي
+المنتقمون
+الحديقة الجوراسية
+سريع وغاضب
+المهمة المستحيلة
+جيمس بوند
+قراصنة الكاريبي
+ملك الخواتم
+ماتريكس
+أفاتار
+الجوكر
+روكي
+الفك المفترس
+كينغ كونغ
+جومانجي
+القناع
+المتحولون
+المينيونز
+زوتوبيا
+الجميلة والوحش
+بياض الثلج
+سندريلا
+بينوكيو
+طرزان
+دكتور هاوس
+أبطال الديجيتال
+القناص
+سلام دانك
+يوغي يو
+ميكي ماوس
+باغز باني
+فتيات القوة
+بن تن
+غامبول
+دورا
+ماشا والدب
+مازنجر
+أنا وأخي
+مذكرة الموت
+الحصن
+ماستر شيف
+# السعودية
+جبل طويق
+جبل أحد
+جبل النور
+غار حراء
+جبل عرفة
+الحرم المكي
+المسجد النبوي
+مسجد قباء
+ماء زمزم
+الطواف
+السعي بين الصفا والمروة
+رمي الجمرات
+خيام منى
+إحرام الحاج
+رجال ألمع
+مدائن صالح
+مشروع القدية
+البحر الأحمر
+مطار الملك خالد
+تطبيق توكلنا
+بطاقة مدى
+حساب المواطن
+اختبار القدرات
+طابور الصباح
+المقصف
+الإذاعة المدرسية
+إجازة الصيف
+السحور
+فطور رمضان
+صلاة التراويح
+هلال العيد
+كسوة العيد
+خروف العيد
+ليلة الحنة
+المهر
+قصر الأفراح
+المعرس
+شيلة
+الربابة
+الثوب
+الطاقية
+البرقع
+العباية
+الدافور
+الملقاط
+المنفاخ
+بيت الشعر
+المولد الكهربائي
+الفقع
+صيد الضب
+السيل
+سباق الهجن
+الخيل العربي
+النخلة
+المفطح
+المثلوثة
+السمبوسة
+شوربة الحب
+الفول
+المطبق
+الكنافة
+العريكة
+الإقط
+السمن البري
+عسل السدر
+اللبن
+الشاورما
+البروست
+عصير التوت
+هنقرستيشن
+تطبيق جاهز
+أسواق العثيمين
+بنده
+المراعي
+موبايلي
+زين
+إذاعة القرآن
+عبدالله السدحان
+رابح صقر
+عبادي الجوهر
+سالم الدوسري
+محمد العويس
+ياسر القحطاني
+كأس الملك
+رالي داكار
+مهرجان الجنادرية
+معرض الكتاب
+سوق الأغنام
+محل أبو ريالين
+مغسلة السيارات
+التشليح
+البنشر
+محطة البنزين
+رخصة القيادة
+المخالفة المرورية
+الددسن
+خزان البيت
+الحوش
+المجلس
+سطح البيت
+# ثقافة
+الهاتف
+التلفزيون
+الراديو
+السيارة
+الطيارة
+الغواصة
+المنطاد
+الصاروخ
+القمر الصناعي
+رائد الفضاء
+الكاميرا
+الطابعة
+الثلاجة
+الغسالة
+المكنسة الكهربائية
+المصعد
+السلم الكهربائي
+النظارة
+العدسات اللاصقة
+سماعة الطبيب
+الكرسي المتحرك
+الآلة الحاسبة
+الحاسوب
+الروبوت
+الطائرة بدون طيار
+نظارة الواقع الافتراضي
+جهاز الصراف
+إشارة المرور
+حزام الأمان
+الدراجة الهوائية
+الدباب
+التلفريك
+المنارة
+السد
+النفق
+ناطحة سحاب
+البيت الأبيض
+شلالات نياجرا
+الواحة
+النيزك
+الاحتباس الحراري
+البرق والرعد
+العاصفة الثلجية
+الجبل الجليدي
+الشعاب المرجانية
+سفينة نوح
+حصان طروادة
+التنين
+مصاص الدماء
+الزومبي
+سوبرمان
+الرجل الأخضر
+ذات الرداء الأحمر
+بيتر بان
+روبن هود
+أليس في بلاد العجائب
+شهرزاد
+طارق بن زياد
+عمر المختار
+غاندي
+ليوناردو دافنشي
+فان جوخ
+بيتهوفن
+كليوباترا
+بروس لي
+جاكي شان
+مايك تايسون
+يوسين بولت
+زين الدين زيدان
+رمي الرمح
+القفز بالزانة
+رفع الأثقال
+المبارزة
+الرماية
+الفروسية
+ركوب الأمواج
+التزلج على الجليد
+تسلق الجبال
+القفز بالمظلة
+الغوص
+الملاكمة
+الكاراتيه
+لعبة الجولف
+البولينج
+البلياردو
+تنس الطاولة
+الباليه
+المهرج
+التنويم المغناطيسي
+السوشي
+البيتزا
+الشوكولاتة
+الباندا
+الكوالا
+الزرافة
+الدلفين
+الحوت الأزرق
+# أمثال
+رحم الله امرأ عرف قدر نفسه
+صديقك من صدقك لا من صدقك
+رب أخ لك لم تلده أمك
+قل لي من تعاشر أقل لك من أنت
+الوحدة خير من جليس السوء
+الرفيق قبل الطريق
+الأقربون أولى بالمعروف
+الدم ما يصير ماي
+اقلب الجرة على فمها تطلع البنت لأمها
+هذا الشبل من ذاك الأسد
+النار ما تخلف إلا رماد
+يخلق من الشبه أربعين
+اللي خلف ما مات
+أعز من الولد ولد الولد
+البعيد عن العين بعيد عن القلب
+ومن الحب ما قتل
+لولا اختلاف الأذواق لبارت السلع
+وللناس فيما يعشقون مذاهب
+رضا الناس غاية لا تدرك
+اللي بيته من قزاز ما يرمي الناس بالحجر
+من راقب الناس مات هما
+امش جنب الحيط
+من خاف سلم
+رب رمية من غير رام
+مصائب قوم عند قوم فوائد
+ما بعد الضيق إلا الفرج
+لكل داء دواء
+من صبر ظفر
+خير الأمور أوسطها
+الزايد أخو الناقص
+الطمع ضر ما نفع
+من طلب الكل فاته الكل
+الرزق على الله
+اصرف ما في الجيب يأتيك ما في الغيب
+الغالي ثمنه فيه
+البلاش ربحه بين
+القرش يجيب القرش
+معك قرش تسوى قرش
+من جاور السعيد يسعد
+من جالس جانس
+الصاحب ساحب
+من يزرع الشوك لا يجني العنب
+كما تدين تدان
+لكل مجتهد نصيب
+من طلب العلا سهر الليالي
+ما نيل المطالب بالتمني
+على قدر أهل العزم تأتي العزائم
+قطرة على قطرة تسوي غدير
+أول الغيث قطرة
+رحلة الألف ميل تبدأ بخطوة
+العلم في الصغر كالنقش على الحجر
+العلم نور
+لسانك حصانك إن صنته صانك
+الصمت حكمة
+خير الكلام ما قل ودل
+رب كلمة قالت لصاحبها دعني
+الحيطان لها آذان
+الملافظ سعد
+كلام الليل يمحوه النهار
+أسمع جعجعة ولا أرى طحنا
+على الوعد يا كمون
+وعد الحر دين
+الصراحة راحة
+الصدق منجاة
+أسمع كلامك أصدقك أشوف أمورك أستعجب
+المظاهر خداعة
+مو كل ما يلمع ذهب
+إذا عرف السبب بطل العجب
+لا دخان بلا نار
+معظم النار من مستصغر الشرر
+يسوي من الحبة قبة
+زاد الطين بلة
+كأنك يا بو زيد ما غزيت
+تيتي تيتي مثل ما رحتي جيتي
+فسر الماء بعد الجهد بالماء
+تمخض الجبل فولد فأرا
+أسد علي وفي الحروب نعامة
+لا يفل الحديد إلا الحديد
+اللي على راسه بطحة يحسس عليها
+كاد المريب أن يقول خذوني
+إذا طاح الجمل كثرت سكاكينه
+الشاة المذبوحة ما يضرها السلخ
+أنا الغريق فما خوفي من البلل
+الديك الفصيح من البيضة يصيح
+الشيب وقار
+اللي ما له كبير يشتري له كبير
+أكبر منك بيوم أعلم منك بسنة
+العقل زينة
+عدو عاقل خير من صديق جاهل
+الكمال لله
+أعط القوس باريها
+الرجل المناسب في المكان المناسب
+سبع صنايع والبخت ضايع
+ضيع مشيته ومشية الحمامة
+رجع من المولد بلا حمص
+لا طال بلح الشام ولا عنب اليمن
+اللي يبي الصلاة ما تفوته
+يا جبل ما يهزك ريح
+الجود من الموجود
+الضيف في حكم المضيف
+الكرم يستر العيوب
+أطعم الفم تستحي العين
+إذا أنت أكرمت الكريم ملكته
+ارحموا عزيز قوم ذل
+العفو عند المقدرة
+المسامح كريم
+كلام الملوك ملوك الكلام
+اللي تحسبه موسى يطلع فرعون
+يا فرحة ما تمت
+# مسلسلات
+غشمشم
+أبو الملايين
+ممنوع التجول
+كلنا عيال قرية
+مندوب الليل
+همام في أمستردام
+صاحب الظل الطويل
+الفأر الطباخ
+موانا
+مولان
+سونيك
+سوبر ماريو
+تشارلي ومصنع الشوكولاتة
+هاتشي
+الكاميرا الخفية
+زورو
+رامبو
+باربي
+# السعودية
+المسواك
+السبحة
+القط العسيري
+السدو
+النجر
+الرحى
+الهودج
+القربة
+حبة الخشم
+العقيقة
+صلاة الاستسقاء
+زكاة الفطر
+هز الفنجال
+رعي الغنم
+وايت الموية
+أسطوانة الغاز
+مندوب التوصيل
+الخطابة
+الفحص الدوري
+مزاد اللوحات
+المأذون
+الأذان
+الحجامة
+ضباب أبها
+سوق التمور
+# ثقافة
+الميكروويف
+المنبه
+المقص
+فرشاة الأسنان
+الحمام الزاجل
+المنجنيق
+الفزاعة
+خيال الظل
+الطاووس
+القنفذ
+الكسلان
+طائر الفلامنجو
+نقار الخشب
+قنديل البحر
+مصارعة السومو
+مصارعة الثيران
+لغة الإشارة
+المنشار
+المطرقة
+الميزان
+الشمسية
+البوميرانغ
+السلحفاة
+التمساح
+# أمثال
+القشة التي قصمت ظهر البعير
+إذا حضر الماء بطل التيمم
+ما خاب من استشار
+اختلط الحابل بالنابل
+عند جهينة الخبر اليقين
+دوام الحال من المحال
+الطبع يغلب التطبع
+من فات قديمه تاه
+من كثر هذره قل قدره
+آخر العلاج الكي
+يصيد في الماء العكر
+اللي يتلسع من الشوربة ينفخ في الزبادي
+الساكت عن الحق شيطان أخرس
+كثر الدق يفك اللحام
+إذا غاب القط العب يا فار
+كل ممنوع مرغوب
+ما يمدح السوق إلا من ربح فيه
+اللي عند أهله على مهله
+العرق دساس
+مع الخيل يا شقرا
+ذيل الكلب عمره ما ينعدل
+ينفخ في قربة مقطوعة
+الشجرة المثمرة ترمى بالحجر
+لكل حادث حديث`;
 const CATS=[],CARDS=[];
-{let cat=-1;RAW.split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l[0]==="#"){CATS.push(l.slice(1).trim());cat=CATS.length-1;return}CARDS.push({w:l,c:cat})})}
+{let cat=-1;RAW.split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l[0]==="#"){const n=l.slice(1).trim();cat=CATS.indexOf(n);if(cat<0)cat=CATS.push(n)-1;return}CARDS.push({w:l,c:cat})})}
 // اسم الفئة على البطاقة، وكلمة توضح وش نوعها
 const CATL=["مسلسل أو برنامج","السعودية","ثقافة عامة","مثل"];
 const CATI=["📺","🇸🇦","🌍","🗣️"];
 const words=w=>w.split(/\s+/).filter(Boolean).length;
 
 const TEAMS=[{n:"الأحمر",c:"#e2462f"},{n:"الأزرق",c:"#2f6fe2"}];
+window.Party&&Party.names&&Party.names(TEAMS); // أسماء فرق الجَمعة
 const NS="walakalma/v1/";
 const Q=new URLSearchParams(location.search);
 const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
@@ -685,7 +1182,7 @@ function afterState(){
 }
 setInterval(()=>{
   if(!st||isHost||view!=="room")return;
-  const p=L.pend;if(p&&Date.now()-p.t>2200){if(p.tries>=4||st.phase!=="play"||st.cn!==p.cn)L.pend=null;else{p.t=Date.now();p.tries++;pub("act",{k:p.k,cn:p.cn,pid:me.pid})}}
+  const p=L.pend;if(p&&Date.now()-p.t>2200){if(p.tries>=60||st.phase!=="play"||st.cn!==p.cn)L.pend=null;else{p.t=Date.now();p.tries++;pub("act",{k:p.k,cn:p.cn,pid:me.pid})}}
   if(st.phase!=="ended"&&!st.players.some(x=>x.pid===me.pid))hello();
 },1000);
 
@@ -698,7 +1195,7 @@ document.addEventListener("pointerdown",()=>{try{actx=actx||new (window.AudioCon
 function newHost(name){
   code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("مثّلها · غرفة جديدة");
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",set:{t:90,skips:-1,target:15,cat:-1},
-     players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},scores:[0,0],base:[0,0],turn:0,first:rnd(2),team:0,rot:[0,0],
+     players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},scores:[0,0],base:[0,0],turn:0,first:rnd(2),team:0,dn:{},
      desc:null,card:-1,cn:0,res:[],skipsUsed:0,deadline:0,left:0,ev:null,evn:0};
 }
 function newOne(){newHost("");H.one=1;H.players=[];H.names={};window.FX&&FX.track&&FX.track("مثّلها · جوال واحد")}
@@ -720,11 +1217,19 @@ function drawCard(){
 function recompute(){H.scores=H.base.slice();H.res.forEach(r=>{if(r.r==="ok")H.scores[r.t]++;else if(r.r==="taboo")H.scores[r.t]--})}
 // تغيير البطاقة من المضيف: تجي بطاقة ثانية بدون ما تنحسب تخطّي ولا تنقص من عدد التخطّي
 function swapCard(){if(H.phase!=="play"||H.card<0)return;drawCard();ev("swap",{turn:H.turn});commit()}
+// مين عليه الدور: الأقل أدوار من المتصلين. اللي يطلع ويرجع ما يخرب الترتيب
+function pickDesc(){
+  const tp=teamPlayers(H,H.team),on=tp.filter(x=>!(H.off||[]).includes(x.pid)),l=on.length?on:tp,d=H.dn=H.dn||{};
+  const v=tp.map(x=>d[x.pid]).filter(n=>n!=null),mx=v.length?Math.max(...v):0,mn=v.length?Math.min(...v):0;
+  tp.forEach(x=>{d[x.pid]=d[x.pid]==null?mn:Math.max(d[x.pid],mx-1)});
+  const m=Math.min(...l.map(x=>d[x.pid]));const c=l.filter(x=>d[x.pid]===m),la=H.la=H.la||[];
+  H.desc=(c.find(x=>x.pid!==la[H.team])||c[0]).pid;la[H.team]=H.desc;d[H.desc]++;
+}
 function nextTurn(){
   const a=teamPlayers(H,0).length,b=teamPlayers(H,1).length;
   if(a<2||b<2)return toast("كل فريق يحتاج لاعبين اثنين على الأقل");
   H.turn++;window.FX&&FX.track&&FX.track("مثّلها · بدأ اللعب",H.code);H.team=(H.first+H.turn-1)%2;
-  const tp=teamPlayers(H,H.team);H.desc=tp[H.rot[H.team]%tp.length].pid;H.rot[H.team]++;
+  pickDesc();
   H.base=H.scores.slice();H.res=[];H.skipsUsed=0;H.card=-1;H.deadline=0;H.phase="ready";
   commit();
 }
@@ -763,14 +1268,18 @@ function hostAct(a){
 function removeP(p){
   H.players=H.players.filter(x=>x.pid!==p);
   if(p===H.desc&&H.phase==="play")endTurn();
-  else if(p===H.desc&&H.phase==="ready"){const tp=teamPlayers(H,H.team);if(tp.length)H.desc=tp[H.rot[H.team]%tp.length].pid;else{H.phase="lobby";H.turn--}}
+  else if(p===H.desc&&H.phase==="ready"){const tp=teamPlayers(H,H.team);if(tp.length)pickDesc();else{H.phase="lobby";H.turn--}}
 }
-setInterval(()=>{if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline)endTurn(true)},300);
+setInterval(()=>{const late=window.Live&&Live.late(),gap=window.Live?Live.gap():0;
+  // جوال المضيف كان مقفول وأزرار اللاعب معلقة: نرجّع الوقت اللي ضاع
+  if(gap&&isHost&&H&&H.phase==="play"&&H.deadline&&!H.mm&&!H.one){H.deadline=Math.min(Date.now()+H.set.t*1000,H.deadline+gap);commit()}
+  if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline&&(!late||H.mm))endTurn(true)},300);
 
 // ===== نقل الغرفة: لو طلع المضيف، لاعب ثاني يكمل من نفس النقطة (shared/live.js) =====
 function handTake(){
   H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;H.hand="";H.seq+=1000;
-  if(H.deadline)H.deadline=Date.now()+Math.max(0,st.left-(performance.now()-recvAt));
+  if(H.deadline)H.deadline=Date.now()+Math.min(H.set.t*1000,Math.max(0,st.left-(performance.now()-recvAt))+15000); // 15 ثانية بدل اللي ضاعت بين المضيفين
+  
   toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 function handDemote(){isHost=false;H=null;st=null;ls.del("wk_host");ls.set("wk_last",{code,host:false})}
@@ -796,7 +1305,7 @@ function rulesHtml(){const one=view==="room"&&st&&st.one;return`<ol style="paddi
 <li>${one?"واحد من الفريق الثاني يمسك الجوال جنب الممثل ويراقبه. لو تكلّم اضغطوا <b>«تكلّم»</b> وينخصم من فريقه نقطة.":"الفريق الثاني يشوف نفس البطاقة. لو الممثل تكلّم يضغطون <b>«تكلّم!»</b> وينخصم من فريقه نقطة."}</li>
 <li>كل وحدة صح بنقطة. التخطّي ما يخصم، بس تضيع البطاقة.</li>
 <li>لو البطاقة تكررت أو مرت عليكم قبل، ${one?"اضغطوا":"المضيف يضغط"} <b>🔄 غيّر البطاقة لأنها مكررة</b> وتجي غيرها، وما تنحسب تخطّي ولا تنقص من عدد التخطّي.</li>
-<li>الفرق تتناوب والممثل يتغير كل مرة. أول فريق يوصل الهدف يفوز.</li></ol>`}
+<li>الفرق تتناوب والممثل يتغير كل مرة. أول فريق يوصل الهدف يفوز، بعد ما ياخذ الفريق الثاني نفس عدد الأدوار.</li></ol>`}
 
 function vHome(){const last=ls.get("wk_last",null),hs=ls.get("wk_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 <div class="hero">${stage(`<h1>مثّلها</h1>${Look.art("wala","lk-bob")}`)}${CROWD}<p class="lk-lead">فريقك يخمّن، وأنت بالحركات بس!</p></div>
@@ -853,14 +1362,17 @@ function roleTag(){const r=role(),s=st;if(!r)return"";
   const m={desc:["أنت الممثل",TEAMS[s.team].c],guess:["أنت تخمّن مع فريقك",TEAMS[s.team].c],watch:["أنت تراقب: ممنوع يتكلم",TEAMS[1-s.team].c]}[r];
   return`<div class="role" style="background:${m[1]}">${m[0]}</div>`}
 
-function vReady(){const s=st,r=role(),dn=esc(nameOf(s.desc));return`${header()}${scoreBar()}
+// فريق وصل الهدف والثاني باقي له دور
+function lastTurn(){const s=st,[a,b]=s.scores;if(!s.set.target||a===b||Math.max(a,b)<s.set.target)return"";const w=a>b?0:1;
+  return s.phase==="ready"?s.turn%2===0&&s.team!==w?`<p class="last">🔥 ${tn(w)} وصل الهدف! هذا آخر دور ل${tn(s.team)}</p>`:"":s.turn%2?`<p class="last">🔥 ${tn(w)} وصل الهدف! باقي آخر دور ل${tn(1-w)}</p>`:""}
+function vReady(){const s=st,r=role(),dn=esc(nameOf(s.desc));return`${header()}${scoreBar()}${lastTurn()}
 ${stage(`${Look.say()}${roleTag()}
 <p class="next">الدور على فريق ${TEAMS[s.team].n}</p>
 <div class="big star">${s.one?"عطوا الجوال لـ "+dn:r==="desc"?"أنت تمثّل!":dn+" يمثّل"}</div>
 ${r==="desc"?`<p>قف قدام فريقك وخبّ الجوال عنهم. اضغط ابدأ وشوف البطاقة، ومثّلها بدون ولا كلمة.${s.one?" وواحد من الفريق الثاني يمسك لك الجوال ويراقبك.":""}</p><button class="go" id="bGo2">ابدأ ${ar(s.set.t)} ثانية</button>`
  :r==="guess"?`<p>جهّزوا نفسكم وطالعوا ${dn}، وقولوا كل شي يجي في بالكم بصوت عالي.</p>`
  :`<p>بتطلع لك نفس البطاقة. لو ${dn} تكلّم أو همس اضغط «تكلّم!».</p>`}
-${r!=="desc"?`<p class="mute dots">ننتظر ${dn} يبدأ</p>${isHost?`<button class="wide link" id="bGoH">ابدأ بداله</button>`:""}`:""}`,"shut")}${CROWD}
+${r!=="desc"?`<p class="mute dots">ننتظر ${dn} يبدأ</p>${isHost?`${(s.off||[]).includes(s.desc)?`<button class="wide" id="bOther">غيّره، جواله مقفول</button>`:`<button class="wide link" id="bGoH">ابدأ بداله</button><button class="wide link" id="bOther">مو موجود؟ غيّره</button>`}`:""}`:""}`,"shut")}${CROWD}
 ${hostEnd()}`}
 
 function lastMsg(){const s=st,e=s.ev;if(!e||(e.t==="swap"?e.turn!==s.turn:!s.res.length))return"";
@@ -875,11 +1387,12 @@ function cardHtml(){const c=CARDS[st.card];if(!c)return"";const n=words(c.w);ret
 function evCls(){const e=st.ev,k=st.turn+"."+st.cn;const fresh=L.evk&&L.evk!==k&&L.evk.split(".")[0]===String(st.turn)&&e;L.evk=k;return fresh?"swish "+e.t:""}
 function timerHtml(){return`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">يمثّل لـ${tchip(st.team)}</div><div class="big" style="font-size:26px">${esc(nameOf(st.desc))}</div></div><div class="timer" id="tm"></div></div><div class="tbar"><i id="tb"></i></div>`}
 
+const slowP=()=>`<p id="pSlow" class="mute" style="text-align:center" hidden>📵 ننتظر جوال المضيف يفتح، والوقت اللي يضيع يرجع لكم</p>`;
 function vPlay(){const s=st,r=role(),sent=L.pend&&L.pend.cn===s.cn;
   let body="";
   if(r==="desc"){const noSkip=s.set.skips>=0&&s.skipsUsed>=s.set.skips;
     body=`${stage(`${roleTag()}<div class="placard">${cardHtml()}</div>`,evCls())}
-<div class="acts"><button class="bOk" data-a="ok" ${sent?"disabled":""}>صح ✓</button><button class="bSkip" data-a="skip" ${sent||noSkip?"disabled":""}>تخطّى${s.set.skips>0?` (${ar(Math.max(0,s.set.skips-s.skipsUsed))})`:""}</button>${s.one?`
+${slowP()}<div class="acts"><button class="bOk" data-a="ok" ${sent?"disabled":""}>صح ✓</button><button class="bSkip" data-a="skip" ${sent||noSkip?"disabled":""}>تخطّى${s.set.skips>0?` (${ar(Math.max(0,s.set.skips-s.skipsUsed))})`:""}</button>${s.one?`
 <button class="bTaboo" data-a="flag" ${sent?"disabled":""}>تكلّم 🤐</button>`:""}</div>`;
   }else if(r==="watch"){
     body=`${stage(`${roleTag()}<div class="placard">${cardHtml()}</div>`,evCls())}
@@ -895,7 +1408,7 @@ function winner(){const s=st;if(!s.set.target||s.turn%2)return-1;const[a,b]=s.sc
 const RL={ok:"صح +1",skip:"تخطّي",taboo:"تكلّم −1",time:"ما لحق"};
 function vDone(){const s=st,w=winner(),c={ok:0,taboo:0};s.res.forEach(r=>{if(c[r.r]!=null)c[r.r]++});const net=c.ok-c.taboo;return`${header()}
 ${w>=0?Look.win({t:`فاز ${tn(w)}!`,pod:[0,1].map(t=>({n:tn(t),v:s.scores[t],c:TEAMS[t].c}))}):!s.mm&&s.set.target&&s.turn%2===0&&s.scores[0]===s.scores[1]&&s.scores[0]>=s.set.target?`<div class="card win pop"><div class="big">تعادل!</div><p style="margin:4px 0 0">وصلتوا الهدف مع بعض، نكمّل لين فريق يتقدم</p></div>`:""}
-${w>=0?"":scoreBar()}
+${w>=0?"":scoreBar()+lastTurn()}
 ${stage(`<div class="plaque"><p>${net>0?"صفّقوا لـ":"خلص دور "}${esc(nameOf(s.desc))}</p><div class="big tot" dir="ltr">${net>0?"+":net<0?"−":""}${ar(Math.abs(net))}</div><p>${net>=0?"نقاط هالدور لفريق":"انخصمت من فريق"} ${TEAMS[s.team].n}</p></div>`,"shut"+(net>0?" clap":""))}${CROWD}
 <div class="card pop"><h2>وش انلعب</h2>
 ${s.res.length?`<ul class="res">${s.res.map((r,j)=>`<li><span class="w">${esc(CARDS[r.i].w)}</span>${isHost?`<button class="r ${r.r}" data-cyc="${j}">${RL[r.r]}</button>`:`<span class="r ${r.r}">${RL[r.r]}</span>`}</li>`).join("")}</ul>${isHost?'<p class="mute" style="margin-top:8px">لو فيه شي انحسب غلط، اضغط عليه وغيّره.</p>':""}`:'<p class="mute">ما انلعبت ولا بطاقة.</p>'}</div>
@@ -911,7 +1424,7 @@ function vRoom(){
 }
 function timeLeft(){return Math.max(0,st.left-(performance.now()-recvAt))}
 let lastSec=-1;
-function tick(){if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=ar(sec);const low=sec<=10;tm.classList.toggle("low",low);if(tb){tb.style.width=Math.max(0,Math.min(100,ms/(st.set.t*1000)*100))+"%";tb.classList.toggle("low",low)}
+function tick(){const ps=$("pSlow");if(ps)ps.hidden=!(L.pend&&L.pend.tries>1);if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=ar(sec);const low=sec<=10;tm.classList.toggle("low",low);if(tb){tb.style.width=Math.max(0,Math.min(100,ms/(st.set.t*1000)*100))+"%";tb.classList.toggle("low",low)}
   if(sec!==lastSec){lastSec=sec;if(sec>0&&sec<=5)beep(880,.07)}}
 setInterval(tick,200);
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
@@ -956,11 +1469,12 @@ app.addEventListener("click",e=>{
   // أزرار المضيف
   if(d.addp!=null){const inp=$("inAdd"),n=(inp?inp.value:"").trim().slice(0,18);if(!n){toast("اكتب اسم اللاعب أول");inp&&inp.focus();return}if(H.players.length>=20)return toast("وصلتوا الحد");if(H.players.some(x=>x.name===n))return toast(`«${n}» موجود`);
     const pid="l_"+uid();H.players.push({pid,name:n,team:+d.addp});H.names[pid]=n;commit();const ib=$("inAdd");ib&&ib.focus();return}
+  if(id==="bOther"){if(H.phase==="ready"){pickDesc();commit()}return}
   if(id==="bGoH"){if(H.phase==="ready")beginPlay();return}
   if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}removeP(d.kick);H.ko=[...(H.ko||[]).filter(x=>x!==d.kick),d.kick].slice(-20);return commit()}
   if(d.set){const k=d.set,v=+d.v;if(H.set[k]===v)return;H.set[k]=v;return commit()}
   if(id==="bShuf"){if(H.phase==="play")return;shuffleTeams();return commit()}
-  if(id==="bReset"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.scores=[0,0];H.base=[0,0];H.res=[];H.turn=0;H.first=rnd(2);H.rot=[0,0];H.phase="lobby";H.desc=null;return commit()}
+  if(id==="bReset"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.scores=[0,0];H.base=[0,0];H.res=[];H.turn=0;H.first=rnd(2);H.dn={};H.phase="lobby";H.desc=null;return commit()}
   if(id==="bStart")return nextTurn();
   if(id==="bSwapC")return swapCard();
   if(id==="bStop"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return endTurn()}

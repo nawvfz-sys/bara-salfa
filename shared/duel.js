@@ -14,6 +14,8 @@
   // رابط التجربة له غرف لحاله، عشان ما يلقى لاعبين من الموقع الأساسي بنسخة ثانية
   const NS=/\.workers\.dev$/.test(location.hostname)?"duel/test4/":"duel/v2/";
   const T_GO=6000,T_WARN=15000,T_GONE=50000,T_RES=9000;
+  // المقطوع خسارته مضمونة (اللعبة تقول لنا بـ cb.lost): مهلة أقصر، والتنبيه يطلع بعد نبضة ضايعة
+  const T_SURE=10000,T_SWARN=6000;
   // طور واحد للكل، عشان اللاعبين قليلين وما يتوزعون على ألعاب. طور جديد = سطر هنا وصفحة بنفس الاسم
   const GAMES=[
     {id:"quick",i:"⚡",n:"3 جولات سريعة",d:"أسئلة، صورة مقرّبة، وخمّن السعر",k:"qk",c:"#ffc93c",t:"#1d1a16",set:()=>{}},
@@ -188,6 +190,9 @@
   // النت عندي أنا مقطوع؟ الاتصال الميت يبان «متصل» لين دقيقة، فنتأكد بنبضتنا: السيرفر يرجّعها لنا، ولو وقفت فالقطع من عندنا.
   // بعد دقيقتين ما نعتمد عليها، لأن الاتصال الميت ينكشف قبلها
   const cut=now=>navigator.onLine===false||!netUp()||!!echoAt&&now-echoAt>10000&&now-echoAt<120000;
+  // المهلة القصيرة قريبة من وقت اكتشاف قطع النت عندي، فما نعتمدها إلا ونبضتي أنا راجعة من السيرفر قبل شوي
+  const sureLoss=()=>{try{return live()&&!!cb.lost&&!!echoAt&&Date.now()-echoAt<5500&&!!cb.lost()}catch(e){return false}};
+  const gone=now=>now-oppAt>T_GONE||now-oppAt>T_SURE&&sureLoss();
   setInterval(()=>{
     const now=Date.now();
     // الجوال كان مقفول أو النت عندي أنا مقطوع: ما نحسبها على الخصم
@@ -195,7 +200,7 @@
     if(now-lastTick>4000||cut(now)){if(!cutAt)cutAt=now;oppAt=now}else cutAt=0;lastTick=now;
     if(!code||leaving)return;
     if(st&&opp()&&now-lastBeat>4000&&!dead){lastBeat=now;pub("hb",{p:me.pid})}
-    if(live()&&now-oppAt>T_GONE){if(begun(st)&&st.on)cnt(st.sid+"-"+st.mn,"gone",{n:st.log.length});if(isHost)drop(opp().pid);else hostGone();return}
+    if(live()&&gone(now)){if(begun(st)&&st.on)cnt(st.sid+"-"+st.mn,"gone",{n:st.log.length});if(isHost)drop(opp().pid);else hostGone();return}
     if(isHost&&H)hostTick();
     warn();
   },500);
@@ -204,10 +209,10 @@
   addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
   let wEl=null,cutAt=0;
   function warn(){
-    const ms=Date.now()-oppAt,off=cutAt&&Date.now()-cutAt>5000,on=live()&&(off||ms>T_WARN);
+    const ms=Date.now()-oppAt,off=cutAt&&Date.now()-cutAt>5000,sure=ms>T_SWARN&&sureLoss(),on=live()&&(off||sure||ms>T_WARN),n=Math.max(0,Math.ceil(((sure?T_SURE:T_GONE)-ms)/1000));
     if(!on){if(wEl)wEl.hidden=true;return}
     if(!wEl){wEl=document.createElement("div");wEl.setAttribute("role","status");wEl.className="du-warn";document.body.append(wEl)}
-    wEl.hidden=false;wEl.textContent=off?"📵 نتك مقطوع، نحاول نرجعك. لو طوّلت تخسر التحدي":`📵 ${EN(opp().name)} انقطع. لو ما رجع خلال ${Math.max(0,Math.ceil((T_GONE-ms)/1000))} ثانية تفوز بالتحدي`;
+    wEl.hidden=false;wEl.textContent=off?"📵 نتك مقطوع، نحاول نرجعك. لو طوّلت تخسر التحدي":`📵 ${EN(opp().name)} انقطع. لو ما رجع خلال ${n} ${n>2&&n<11?"ثواني":"ثانية"} تفوز بالتحدي`;
   }
 
   /* ---------- التنقل ---------- */

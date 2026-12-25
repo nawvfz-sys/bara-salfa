@@ -19,28 +19,28 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
+<link rel="stylesheet" href="../shared/room.css?v=6e1b15bf">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
+<link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=de5ba979">
+<link rel="stylesheet" href="../shared/stage.css?v=f0021fb1">
 <link rel="stylesheet" href="theme.css?v=1dd959d6">
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/arena.js?v=2858b3c4"></script>
+<script src="../shared/arena.js?v=31d74756"></script>
 <script src="../shared/fx.js?v=aded90b5"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">أسرع إجابة</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=a8e2a4c8"></script>
-<script src="../shared/live.js?v=773769a0"></script>
-<script src="../shared/chat.js?v=f1e77332"></script>
-<script src="../shared/room.js?v=7257031a"></script>
-<script src="../shared/rounds.js?v=b1268607"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
+<script src="../shared/party.js?v=abdd134c"></script>
+<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/room.js?v=cf397005"></script>
+<script src="../shared/rounds.js?v=4580a730"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
-<script src="data.js?v=58ca5574"></script>
+<script src="data.js?v=85c41110"></script>
 <script>
 {
 // السؤال | الصح | ثلاث خيارات غلط
@@ -264,6 +264,7 @@ Z.bind(Rounds.start({ui,
   begin(H,R){if(mineOn(H))H.total=my.length;H.stat={ok:{},ms:{}};H.pr=H.set.hp?null:H.host;R.S.used=[];R.S.mine=mineOn(H)?my.slice():null},
   canSwap(H,R){if(!mineOn(H)||R.S.mine.length-R.S.used.length>H.total-H.round)return true;
     if(H.round<H.total&&R.S.used.length<R.S.mine.length){H.total--;return true}R.toast("ما بقى أسئلة ثانية من أسئلتك");return false},
+  redo(H,R){if(mineOn(H)&&R.S.used.length)R.S.used.pop()}, // رجعنا بعد التوقف: نفس سؤاله، ما نضيّعه
   prep(H,R){let q;const all=[...BANK.keys()];
     if(mineOn(H)){const f=(R.S.mine||[]).map((_,i)=>i).filter(i=>!R.S.used.includes(i));
       if(f.length){R.S.used.push(f[0]);q=R.S.mine[f[0]]}else q=BANK[R.pick("q",all.slice(N0))]} // خلصت أسئلته وتعادلوا: الحسم من أسئلتنا
@@ -273,7 +274,7 @@ Z.bind(Rounds.start({ui,
     if(q.tf!==undefined){R.S.x=q.tf;H.qq={q:q.q,c:["صح","خطأ"],tf:1}}
     else{const o=R.shuffle([0,1,2,3]),c=q.k&&D.cats.find(z=>z[0]===q.k);R.S.x=o.indexOf(0);H.qq={q:q.q,c:o.map(i=>q.c[i]),k:c?c[1]+" "+c[2]:""}}},
   // الوقت من جوال اللاعب نفسه عشان بطء النت ما يظلمه، وما يصير أقل من المعقول
-  valid(H,p,v,R){if(!v||!(v.i>=0&&v.i<H.qq.c.length)||H.done[p])return R.S.a[p];const e=Date.now()-(H.end-H.dur*1000);return{i:+v.i,ms:Math.round(Math.max(Math.min(+v.ms||0,e,H.dur*1000),e-3000,150))}},
+  valid(H,p,v,R){if(!v||!(v.i>=0&&v.i<H.qq.c.length)||H.done[p])return R.S.a[p];const e=Date.now()-(H.end-H.dur*1000);return{i:+v.i,ms:Math.round(Math.max(Math.min(+v.ms||0,e,H.dur*1000),H.slack===H.key?0:e-3000,150))}},
   score(H,R,a){const x=R.S.x,p={},T=H.dur*1000,n=H.qq.c.map(()=>0),l=[];H.miss={};
     for(const q of H.inr){p[q]=0;const v=a[q];if(!v){H.miss[q]=1;continue}n[v.i]++;const y=v.i===x;if(y){p[q]=Math.round((1-v.ms/T/2)*1000);H.stat.ok[q]=(H.stat.ok[q]||0)+1;H.stat.ms[q]=(H.stat.ms[q]||0)+v.ms}l.push({p:q,ms:v.ms,y:y?1:0,i:v.i})}
     l.sort((m,k)=>k.y-m.y||m.ms-k.ms);H.rv={x,n,l,why:R.S.why||""};
@@ -286,7 +287,7 @@ Z.bind(Rounds.start({ui,
     return btns(s,R,{cls:i=>(i===s.rv.x?"good":"dim")+(v===i?" sel":""),more:i=>`<span class="cnt">${s.rv.n[i]}</span>`})+
     order(s,R)},
   awards(s,R){const k=Object.entries(s.stat.ok).sort((a,b)=>b[1]-a[1]),v=k.map(([p,n])=>[p,s.stat.ms[p]/n]).sort((a,b)=>a[1]-b[1])[0];
-    return[k[0]&&{i:"🎯",t:"الأكثر دقة",n:R.nameOf(k[0][0]),d:Rounds.cnt(k[0][1],["جواب واحد صح","جوابين صح","أجوبة صح","جواب صح"])},v&&{i:"⚡",t:"أسرع إصبع",n:R.nameOf(v[0]),d:`بمعدل ${sec(v[1])} ثانية`}]},
+    return[k[0]&&{i:"🎯",t:"الأكثر دقة",n:k.filter(x=>x[1]===k[0][1]).slice(0,3).map(x=>R.nameOf(x[0])).join(" و"),d:Rounds.cnt(k[0][1],["جواب واحد صح","جوابين صح","أجوبة صح","جواب صح"])},v&&{i:"⚡",t:"أسرع إصبع",n:R.nameOf(v[0]),d:`بمعدل ${sec(v[1])} ثانية`}]},
   submit(f,R){if(f.dataset.f!=="mq")return;const g=i=>R.$("mq"+i).value.replace(/\s+/g," ").trim(),q=g(0),c=[1,2,3,4].map(g);
     if(!q||c.some(x=>!x))return R.toast("اكتب السؤال و4 خيارات");if(new Set(c.map(Room.norm)).size<4)return R.toast("فيه خيارين مثل بعض");
     if(my.length>=50)return R.toast("وصلت 50 سؤال، احذف بعضها");my.push({q,c});save();[0,1,2,3,4].forEach(i=>{R.$("mq"+i).value=""});R.L.drafts={};if(R.H){R.H.my=my.length;R.commit()}R.toast("انحفظ السؤال ✓");const i=R.$("mq0");i&&i.focus()},

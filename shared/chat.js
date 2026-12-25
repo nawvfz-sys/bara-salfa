@@ -35,30 +35,38 @@
 .ch-btn.new{animation:chnew .5s ease-out 2}@keyframes chnew{40%{transform:scale(1.18) rotate(-8deg)}70%{transform:scale(.96) rotate(5deg)}}
 .ch-pop{position:fixed;z-index:9000;max-width:min(280px,calc(100vw - 28px));box-sizing:border-box;pointer-events:none;background:#fff;color:#1d1a16;border:2px solid var(--acc,#e2462f);border-radius:16px 16px 16px 4px;padding:7px 12px;font-weight:700;font-size:15px;line-height:1.4;box-shadow:0 8px 24px rgba(0,0,0,.4);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere;animation:chpop .25s ease-out}.ch-pop[hidden]{display:none}.ch-pop b{font-weight:800}
 @keyframes chpop{from{opacity:0;transform:translateY(10px)}}@media(prefers-reduced-motion:reduce){.ch-btn.new,.ch-pop{animation:none}}
-.ch-p{position:fixed;left:0;right:0;bottom:0;z-index:9001;max-width:560px;margin:0 auto;height:min(62vh,520px);display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,rgba(0,0,0,.15));border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom)}
-.ch-h{display:flex;gap:6px;align-items:center;padding:10px 10px 6px}
+.ch-p{position:fixed;left:0;right:0;bottom:0;z-index:9001;max-width:560px;margin:0 auto;height:min(86vh,900px);height:min(86dvh,900px);display:flex;flex-direction:column;background:var(--card,#fff);color:var(--ink,#111);border:1px solid var(--line,rgba(0,0,0,.15));border-radius:20px 20px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.5);padding-bottom:env(safe-area-inset-bottom)}
+.ch-p.in{animation:chin .2s ease-out}@keyframes chin{from{opacity:.4;transform:translateY(60px)}}.ch-p.mv{transition:transform .2s ease-out}.ch-p.kb{padding-bottom:0}@media(prefers-reduced-motion:reduce){.ch-p.in{animation:none}.ch-p.mv{transition:none}}
+.ch-bot{position:fixed;bottom:0;left:0;width:0;height:0;visibility:hidden}
+.ch-h{position:relative;flex:none;display:flex;gap:6px;align-items:center;padding:16px 8px 6px 10px;touch-action:none;-webkit-user-select:none;user-select:none}.ch-h::before{content:"";position:absolute;top:6px;left:50%;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:currentColor;opacity:.35}.ch-tabs{flex:1;min-width:0;display:flex;gap:6px}
 .ch-h button{font:inherit;font-weight:800;font-size:16px;border:0;border-radius:12px;padding:8px 14px;cursor:pointer;background:rgba(127,127,127,.18);color:inherit;box-shadow:none;margin:0;width:auto}
-.ch-h button.on{background:var(--acc,#e2462f);color:#fff}.ch-h .ch-x{margin-inline-start:auto;background:transparent;font-size:22px;padding:4px 10px}
+.ch-h button.on{background:var(--acc,#e2462f);color:#fff}.ch-h .ch-x{position:relative;flex:none;width:56px;height:50px;min-height:0;padding:0;border-radius:16px;background:rgba(127,127,127,.28);font-size:26px;line-height:1;touch-action:none}.ch-x::after{content:"";position:absolute;inset:-14px -8px -6px -10px}
 .ch-h b{font-size:11px;background:#fff;color:#c00;border-radius:8px;padding:0 5px;margin-inline-start:4px}
-.ch-l{flex:1;overflow-y:auto;padding:4px 12px;font-size:16px;line-height:1.45}
-.ch-l p{margin:6px 0;word-wrap:break-word}.ch-l .ch-n{font-weight:800;cursor:pointer}.ch-l .ch-me{opacity:.75}.ch-l .ch-t{font-size:12px;opacity:.6;margin-inline-start:6px;border:1px solid currentColor;border-radius:6px;padding:0 4px}
-.ch-e{opacity:.6;text-align:center;font-size:14px;margin-top:20px}
+.ch-l{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:4px 14px;font-size:19px;line-height:1.5}
+.ch-l p{margin:9px 0;word-wrap:break-word}.ch-l .ch-n{font-weight:800;cursor:pointer}.ch-l .ch-me{opacity:.75}.ch-l .ch-t{font-size:12px;opacity:.6;margin-inline-start:6px;border:1px solid currentColor;border-radius:6px;padding:0 4px}
+.ch-e{opacity:.7;text-align:center;font-size:16px;margin-top:20px}
 .ch-o{display:flex;align-items:center;gap:8px;margin:8px 0;padding:6px 10px;border-radius:12px;background:rgba(127,127,127,.14)}.ch-o b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-l button{font:inherit;font-weight:800;font-size:15px;border:0;border-radius:12px;padding:8px 12px;min-height:42px;cursor:pointer;background:rgba(127,127,127,.22);color:inherit;box-shadow:none;margin:0;width:auto}.ch-l .ch-w{display:block;width:100%;margin:8px 0;font-size:17px;min-height:48px;text-align:start}
 .ch-f{display:flex;gap:8px;padding:8px 10px 10px;border-top:1px solid var(--line,rgba(0,0,0,.12))}
 .ch-no{margin:0;justify-content:center;text-align:center;font-weight:800;font-size:15px;line-height:1.5}
-.ch-f input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid var(--line,#ccc);background:rgba(255,255,255,.08);color:inherit;margin:0}
+.ch-f input{flex:1;min-width:0;font:inherit;font-size:18px;padding:12px;border-radius:12px;border:2px solid var(--line,#ccc);background:rgba(255,255,255,.08);color:inherit;margin:0}
 .ch-f button{font:inherit;font-weight:800;border:0;border-radius:12px;padding:0 16px;background:var(--acc,#e2462f);color:#fff;cursor:pointer;margin:0;width:auto;box-shadow:none}`;
-  let btn,panel,pop;
+  let btn,panel,pop,probe,tabsEl,listEl,botEl,shutT=0;
   function ui(){
     if(btn)return;const st=document.createElement("style");st.textContent=css;document.head.append(st);
-    btn=document.createElement("button");btn.className="ch-btn";btn.type="button";btn.setAttribute("aria-label","الشات");btn.addEventListener("click",()=>{open=true;draw(true)});
+    btn=document.createElement("button");btn.className="ch-btn";btn.type="button";btn.setAttribute("aria-label","الشات");btn.addEventListener("click",()=>{open=true;clearTimeout(shutT);shutT=0;panel.style.transform="";panel.classList.remove("mv");panel.classList.add("in");draw(true);fit()});
     btn.addEventListener("animationend",()=>btn.classList.remove("new"));
     pop=document.createElement("div");pop.className="ch-pop";pop.hidden=true;pop.setAttribute("role","status");
     panel=document.createElement("div");panel.className="ch-p";panel.hidden=true;
+    // الرأس والإكس ثابتين وما ينرسمون من جديد، عشان ضغطة الإكس ما تضيع لو وصلت رسالة بنفس اللحظة
+    panel.innerHTML=`<div class="ch-h"><div class="ch-tabs"></div><button type="button" class="ch-x" data-ch="x" aria-label="سكّر الشات">✕</button></div><div class="ch-l"></div><div class="ch-b"></div>`;
+    [tabsEl,listEl,botEl]=[".ch-tabs",".ch-l",".ch-b"].map(q=>panel.querySelector(q));
+    probe=document.createElement("div");probe.className="ch-bot";
+    panel.addEventListener("animationend",()=>panel.classList.remove("in"));
+    swipe();if(window.visualViewport){visualViewport.addEventListener("resize",fit);visualViewport.addEventListener("scroll",fit)}
     panel.addEventListener("click",e=>{const b=e.target.closest("[data-ch]");if(!b)return;const a=b.dataset.ch;
       note="";
-      if(a==="x"){open=false;pane=null;draw()}else if(a==="all"||a==="team"){tab=a;pane=null;draw(true)}
+      if(a==="x")shut();else if(a==="all"||a==="team"){tab=a;pane=null;draw(true)}
       else if(a==="ppl"){pane=pane?null:{k:"ppl"};draw()}
       else if(a==="who"){pane={k:"who",p:b.dataset.p};draw()}
       else if(a==="rep"){pane={k:"rep",p:b.dataset.p};draw()}
@@ -66,8 +74,44 @@
       else if(a==="mute"){const p=b.dataset.p;if(mute.has(p))mute.delete(p);else mute.add(p);save();draw()}});
     panel.addEventListener("submit",e=>{e.preventDefault();sendNow()});
     panel.addEventListener("input",e=>{if(e.target.id==="chIn"){draft=e.target.value;save()}});
-    document.body.append(btn,pop,panel);
+    document.body.append(btn,pop,panel,probe);
   }
+  // تسكير بحركة لتحت. اللوحة تبقى تستقبل اللمس لين تختفي، عشان الضغطة الثانية ما تجي على زر باللعبة
+  function shut(){
+    if(!open)return;open=false;pane=null;note="";const a=document.activeElement;if(a&&panel.contains(a))a.blur();
+    panel.classList.remove("in");panel.classList.add("mv");void panel.offsetHeight;panel.style.transform="translateY(105%)";
+    clearTimeout(shutT);shutT=setTimeout(()=>{shutT=0;draw()},220);draw();
+  }
+  // السحب لتحت من الرأس، أو من الرسايل لو هي بأولها. الإكس يشتغل أول ما يرفع أصبعه
+  function swipe(){
+    let g=null;
+    panel.addEventListener("touchstart",e=>{
+      if(e.touches.length>1||!open){g=null;return}const t=e.touches[0],h=!!e.target.closest(".ch-h");
+      g=h||e.target.closest(".ch-l")?{x:t.clientX,y:t.clientY,q:[],h,cx:!!e.target.closest(".ch-x"),on:false,d:0}:null},{passive:true});
+    panel.addEventListener("touchmove",e=>{
+      if(!g)return;const t=e.touches[0],dx=t.clientX-g.x,dy=t.clientY-g.y;
+      if(!g.on){
+        if(!g.h){if(listEl.scrollHeight<=listEl.clientHeight+1)e.cancelable&&e.preventDefault();
+          else if(listEl.scrollTop>0||dy<=0){if(Math.abs(dy)>8)g=null;return}}
+        if(Math.abs(dx)>10&&Math.abs(dx)>dy){if(!g.cx)g=null;return}
+        if(dy>0&&e.cancelable)e.preventDefault();
+        if(dy<9)return;g.on=true;g.y+=8;panel.classList.remove("in","mv")}
+      if(e.cancelable)e.preventDefault();g.d=Math.max(0,t.clientY-g.y);g.q.push([Date.now(),g.d]);if(g.q.length>5)g.q.shift();panel.style.transform=`translateY(${g.d}px)`},{passive:false});
+    panel.addEventListener("touchend",e=>{
+      const k=g;g=null;if(!k)return;
+      if(k.on){if(e.cancelable)e.preventDefault();const[t0,d0]=k.q[0];if(k.d>70||k.d>20&&(k.d-d0)/Math.max(1,Date.now()-t0)>.3)return shut();back()}
+      else if(k.cx){const t=e.changedTouches[0];if(Math.hypot(t.clientX-k.x,t.clientY-k.y)<40){if(e.cancelable)e.preventDefault();shut()}}},{passive:false});
+    panel.addEventListener("touchcancel",()=>{if(g&&g.on)back();g=null});
+    const back=()=>{panel.classList.add("mv");panel.style.transform=""};
+  }
+  // الكيبورد بالآيفون يغطي أسفل الصفحة ويدف رأس الشات برا الشاشة، فنخلي اللوحة كلها فوق الكيبورد
+  function fit(){
+    const v=window.visualViewport;if(!v||!open)return;
+    const gap=v.scale>1.05?0:probe.getBoundingClientRect().bottom-v.offsetTop-v.height,kb=gap>60,low=listEl.scrollHeight-listEl.scrollTop-listEl.clientHeight<60;
+    panel.classList.toggle("kb",kb);panel.style.bottom=kb?gap+"px":"";panel.style.maxHeight=kb?v.height-8+"px":"";
+    if(low)listEl.scrollTop=listEl.scrollHeight;
+  }
+  const put=(el,h)=>{if(el._h===h)return false;el._h=h;el.innerHTML=h;return true};
   const noSend=()=>{try{return O.noSend&&O.noSend()||""}catch(e){return""}};
   const myTeam=()=>{try{const t=O.team();return t==null||t<0?null:t}catch(e){return null}};
   const nm=m=>{let n="";try{n=O.nameOf(m.pid)}catch(e){}return clean(String(n||m.n||"لاعب").slice(0,18),"name")||"لاعب"};
@@ -97,15 +141,18 @@
     const n=unread.all+(myTeam()!=null?unread.team:0);
     btn.setAttribute("aria-label",n?`الشات، رسايل جديدة: ${n}`:"الشات");
     btn.hidden=open;btn.innerHTML=`💬${n?`<i>${n>9?"9+":n}</i>`:""}`;
-    panel.hidden=!open;if(!open)return;
+    panel.hidden=!open&&!shutT;if(!open)return;
     if(old.size)(people()||[]).forEach(link);
     if(unread[tab]){unread[tab]=0;save()}
     const me=O.me(),list=msgs.filter(m=>visible(m)&&(tab==="team"?m.s==="team":m.s!=="team"));
     const hasTeam=myTeam()!=null,ps=people();if(!ps)pane=null;
-    panel.innerHTML=`<div class="ch-h">${canAll?`<button data-ch="all" class="${tab==="all"?"on":""}">الكل${unread.all?`<b>${unread.all}</b>`:""}</button>`:""}${hasTeam?`<button data-ch="team" class="${tab==="team"?"on":""}">فريقي${unread.team?`<b>${unread.team}</b>`:""}</button>`:""}${ps?`<button data-ch="ppl" class="${pane?"on":""}">👥 اللاعبين</button>`:""}<button class="ch-x" data-ch="x" aria-label="سكّر">✕</button></div>
-<div class="ch-l">${note?`<p class="ch-e" role="status" style="opacity:1;font-weight:800">${note}</p>`:""}${pane?paneHtml(ps):(list.length?list.map(m=>`<p class="${m.pid===me.pid?"ch-me":""}"><span class="ch-n" ${m.pid!==me.pid?`data-ch="${ps?"who":"mute"}" data-p="${esc(m.pid)}" title="${ps?"اكتمه أو بلّغ عنه":"اضغط تكتمه"}"`:""}>${esc(nm(m))}:</span> ${esc(m.t)}</p>`).join(""):`<p class="ch-e">${tab==="team"?"هنا تتكلم مع فريقك بس، الفريق الثاني ما يشوف.":noSend()?"هنا تقرأ كلام الكل.":"اكتب للكل. احترم الباقين، ولا تكتب معلومات عنك."}<br>${ps?"ضايقك أحد؟ اضغط على اسمه تكتمه أو تبلّغ عنه.":"تبي تكتم أحد؟ اضغط على اسمه."}</p>`)+(mute.size?`<p class="ch-e" style="margin-top:6px">كتمت ${mute.size}. ${[...mute].map(p=>`<span class="ch-n" data-ch="mute" data-p="${esc(p)}">↩ ${esc(nm({pid:p}))}</span>`).join(" ")}</p>`:"")}</div>
-${noSend()?`<p class="ch-f ch-no">${esc(noSend())}</p>`:`<form class="ch-f"><input id="chIn" maxlength="${MAX}" autocomplete="off" enterkeyhint="send" placeholder="${tab==="team"?"رسالة لفريقك":"رسالة للكل"}" value="${esc(draft)}"><button type="submit">أرسل</button></form>`}`;
-    const l=panel.querySelector(".ch-l");l.scrollTop=l.scrollHeight;
+    put(tabsEl,`${canAll?`<button data-ch="all" class="${tab==="all"?"on":""}">الكل${unread.all?`<b>${unread.all}</b>`:""}</button>`:""}${hasTeam?`<button data-ch="team" class="${tab==="team"?"on":""}">فريقي${unread.team?`<b>${unread.team}</b>`:""}</button>`:""}${ps?`<button data-ch="ppl" class="${pane?"on":""}">👥 اللاعبين</button>`:""}`);
+    const low=listEl.scrollHeight-listEl.scrollTop-listEl.clientHeight<60;
+    const fresh=put(listEl,`${note?`<p class="ch-e" role="status" style="opacity:1;font-weight:800">${note}</p>`:""}${pane?paneHtml(ps):(list.length?list.map(m=>`<p class="${m.pid===me.pid?"ch-me":""}"><span class="ch-n" ${m.pid!==me.pid?`data-ch="${ps?"who":"mute"}" data-p="${esc(m.pid)}" title="${ps?"اكتمه أو بلّغ عنه":"اضغط تكتمه"}"`:""}>${esc(nm(m))}:</span> ${esc(m.t)}</p>`).join(""):`<p class="ch-e">${tab==="team"?"هنا تتكلم مع فريقك بس، الفريق الثاني ما يشوف.":noSend()?"هنا تقرأ كلام الكل.":"اكتب للكل. احترم الباقين، ولا تكتب معلومات عنك."}<br>${ps?"ضايقك أحد؟ اضغط على اسمه تكتمه أو تبلّغ عنه.":"تبي تكتم أحد؟ اضغط على اسمه."}</p>`)+(mute.size?`<p class="ch-e" style="margin-top:6px">كتمت ${mute.size}. ${[...mute].map(p=>`<span class="ch-n" data-ch="mute" data-p="${esc(p)}">↩ ${esc(nm({pid:p}))}</span>`).join(" ")}</p>`:"")}`);
+    // خانة الكتابة ما تنرسم من جديد مع كل رسالة، عشان الكيبورد ما يرمش
+    put(botEl,`${noSend()?`<p class="ch-f ch-no">${esc(noSend())}</p>`:`<form class="ch-f"><input id="chIn" maxlength="${MAX}" autocomplete="off" enterkeyhint="send" placeholder="${tab==="team"?"رسالة لفريقك":"رسالة للكل"}"><button type="submit">أرسل</button></form>`}`);
+    const inp=panel.querySelector("#chIn");if(inp&&inp.value!==draft)inp.value=draft;
+    if(focus||fresh&&low)listEl.scrollTop=listEl.scrollHeight;
     if(focus){const i=panel.querySelector("#chIn");i&&i.focus()}
   }
   function sendNow(){

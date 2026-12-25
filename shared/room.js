@@ -11,6 +11,7 @@
      act(H,a,R)         أي حركة ثانية. true لو تغيّر شي
      left(H,p,R)        (اختياري) لاعب طلع
      join(H,p,R)        (اختياري) لاعب دخل
+     enough(H), redo(H,R)  مع R.few(): هل العدد يكفي نكمل، وإعادة السؤال الحالي من أوله. alt {t,ok(H),go(H,R)} (اختياري) طريقة ثانية يكملون فيها
      every(H,R)         (اختياري) كل ربع ثانية عند المضيف. true لو تغيّر شي
      settings(st,R)     أزرار الإعدادات: <button data-cfg="k" data-v="v">
      cfg(H,k,v,R)       (اختياري) بعد تغيير إعداد
@@ -49,16 +50,17 @@ const same=(a,b)=>{if(!near(a,b))return false;const x=mix(norm(a)),y=mix(norm(b)
 const seal=(o,k)=>{const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach((c,i)=>s+=String.fromCharCode(c^k.charCodeAt(i%k.length)));return btoa(s)};
 const unseal=(t,k)=>{try{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)^k.charCodeAt(i%k.length);return JSON.parse(new TextDecoder().decode(b))}catch(e){return null}};
 // كم ننتظر المضيف قبل ما ينتقل دوره. باللوبي أطول لأنه غالباً راح يرسل الرابط
-const T=Object.assign({beat:8000,game:30000,lobby:75000,bye:12000,step:6000},window.ROOM_T||{});
+const T=Object.assign({beat:8000,game:60000,lobby:75000,bye:12000,step:6000},window.ROOM_T||{});
 
 function start(G){
   const K=k=>G.key+"_"+k,NS=G.id+(/\.workers\.dev$/.test(location.hostname)?"/v9/":"/v1/"),app=$("app"),MIN=G.min||2,MAX=G.max||20;
   const me=ls.get(K("me"),null)||{pid:uid(),name:""};ls.set(K("me"),me);
   let view="home",code=null,isHost=false,H=null,st=null,clients=[],lastKey="",hold=0,resumed=false;
+  let grace=0,gcap=0,woke=0,gkey="",loopT=Date.now(); // مهلة قصيرة بعد ما يفتح جوال المضيف أو ينتقل دوره: الأجوبة اللي انرسلت وهو غايب توصل قبل ما نقفل السؤال
   const L={err:"",sent:{},off:0,joinT:null,back:0,note:null,hb:0,bye:0,drafts:{}};
   const track=e=>window.FX&&FX.track&&FX.track(G.name+" · "+e,e==="غرفة جديدة"?undefined:(code||""));
 
-  const R={me,L,EN,esc,rnd,shuffle,uid,ls,norm,words,same,$,S:{a:{}},
+  const R={keep:a=>keep(a),me,L,EN,esc,rnd,shuffle,uid,ls,norm,words,same,$,S:{a:{}},
     get st(){return st},get H(){return H},get isHost(){return isHost},get code(){return code},
     toast,commit,render,send,nameOf,
     plus:n=>`<bdi class="plus" dir="ltr">${n<0?"":"+"}${n}</bdi>`,
@@ -67,8 +69,8 @@ function start(G){
     // المرحلة السرية
     open(phase,dur,who){H.pn=(H.pn||0)+1;H.phase=phase;H.key=H.gid+"."+H.pn;H.inr=who||H.players.map(x=>x.pid);H.done={};R.S.a={};H.dur=dur||0;H.end=dur?Date.now()+dur*1000:0;H.nextAt=0},
     show(phase){H.phase=phase;H.key="";H.end=0;H.dur=0;H.done={}},
-    submit(v){L.sent[st.key]=v;send({k:"sub",key:st.key,v});window.FX&&FX.sound("good");render()},
-    unsubmit(){delete L.sent[st.key];render()},
+    submit(v){if(st.end&&R.left()<=0)return toast("خلص الوقت ⏰");L.sent[st.key]=v;ls.set(K("sent"),{k:st.sid+st.key,v});send({k:"sub",key:st.key,v});window.FX&&FX.sound("good");render()},
+    unsubmit(){delete L.sent[st.key];ls.del(K("sent"));render()},
     get sent(){return st&&st.key?L.sent[st.key]:undefined},
     get inRound(){return !!st&&(st.inr||[]).includes(me.pid)},
     get isPlayer(){return !!st&&st.players.some(x=>x.pid===me.pid)},
@@ -92,6 +94,10 @@ function start(G){
     next(label,wait){return isHost?`<button class="go" data-h="next">${label}</button>`:`<p class="mute dots mid">ننتظر ${esc(nameOf(st.host))} ${wait||"يكمّل"}</p>`},
     // أزرار المضيف وقت الجواب: غرف الأصحاب بس
     hostTools(o){return isHost?`${o&&o.force?`<button class="wide" data-h="force">${o.force}</button>`:""}<button class="wide" data-h="swap">🔄 ${o&&o.swap||"غيّر السؤال لأنه مكرر"}</button>`:""},
+    // ما بقى لاعبين كفاية: اللعبة توقف وتنتظر. أول ما يرجع أو يدخل أحد تكمل بنفس النقاط، والمضيف يقدر ينهيها
+    few(){if(H.phase==="wait")return;H.wp=H.phase;R.show("wait");R.note(`${H.wo?"انقطع":"طلع"} ${H.wn||"لاعب"}، وقفنا اللعبة لين يرجع`)},
+    // في مهلة رجوع المضيف؟ للألعاب اللي تقفل وقتها بنفسها (every)
+    late:()=>Date.now()<grace,
     note(t){H.note={id:uid(),t};L.note=H.note.id;toast(t)},
     seg(k,opts){return`<div class="seg">${opts.map(([v,t])=>`<button data-cfg="${k}" data-v="${v}" class="${String(st.set[k])===String(v)?"on":""}" aria-pressed="${String(st.set[k])===String(v)}">${t}</button>`).join("")}</div>`},
   };
@@ -112,6 +118,11 @@ function start(G){
       // رجعنا بعد غياب: نسمع قبل ما ننشر، يمكن فيه مضيف جديد
       hold=Date.now()+(resumed?1500:0);clearTimeout(pubT);pubT=setTimeout(()=>{resumed=false;hold=0;if(isHost)pubState()},resumed?1550:60)}else hello()}
     netT=setTimeout(()=>{const el=document.querySelector(".net"),bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000)}
+  // حركة لازم توصل (جرس، جواب): تنعاد لين تتغير المرحلة، لأن المضيف ممكن جواله مقفول. اللعبة لازم تتجاهل المكرر
+  let kept=null;const stage=()=>[st.sid,st.phase,st.key,st.round,st.n].join();
+  function keep(a){send(a);kept=isHost?null:{a,t:Date.now(),n:1,k:stage()}}
+  setInterval(()=>{if(!kept)return;if(!st||isHost||view!=="room"||kept.k!==stage()||kept.n>40){kept=null;return}
+    if(Date.now()-kept.t>2500){kept.t=Date.now();if(kept.n++===1)toast("📵 ننتظر جوال المضيف");pub("act",kept.a)}},500);
   function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
   function hello(){if(view!=="home")send({k:"hello",name:me.name,j:L.back?1:0})}
 
@@ -125,7 +136,7 @@ function start(G){
         if(m.seq<st.seq)return;
         if(m.host===st.host)L.hb=Date.now();
         // نفس الحالة بوقت أحدث (بعد تحديث الصفحة تجينا أول نسخة محفوظة وقتها قديم)
-        if(m.seq===st.seq){if(m.now)L.off=Math.max(L.off,m.now-Date.now());return}
+        if(m.seq===st.seq){if(m.now)L.off=Math.max(L.off,m.now-Date.now());return resync(true)}
       }
       if(!st||m.host!==st.host){L.hb=Date.now();L.bye=0}
       if(m.now)L.off=m.now-Date.now();
@@ -138,11 +149,13 @@ function start(G){
       if(view==="join"){view="room";ls.set(K("last"),{code,host:false,t:Date.now()})}
       // المضيف سلّمني الغرفة
       if(m.hand===me.pid&&m.host===me.pid&&inn)return adopt(true);
-      resync(true);render();
+      unsent();resync(true);render();
     }else if(sub==="act"){if(isHost&&m&&typeof m.pid==="string")hostAct(m)}
     else if(sub==="chat"){if(m&&window.Chat)Chat.recv(m)}
     else if(sub==="hb"&&m&&st&&!isHost&&m.sid===st.sid&&m.h===st.host){if(m.bye)L.bye=Date.now();else{L.hb=Date.now();L.bye=0}}
   }
+  // بعد تحديث الصفحة: جوابي اللي أرسلته يرجع يبان عندي، ولو ما وصل ينرسل من جديد
+  function unsent(){if(!st||!st.key||L.sent[st.key]!==undefined)return;const z=ls.get(K("sent"),null);if(z&&z.k===st.sid+st.key)L.sent[st.key]=z.v}
   let lastRe=0;
   function resync(quick){
     if(!st||isHost||view!=="room"||st.phase==="ended"||quick&&Date.now()-lastRe<1500)return;let did=0;
@@ -162,7 +175,7 @@ function start(G){
       const name=(window.uniqName||((a,b,n)=>n))(H.players,p,String(a.name||"").trim().slice(0,18)||"لاعب"),ex=H.players.find(x=>x.pid===p);
       if(ex){if(ex.name===name)return pubState();ex.name=name}
       else{if(H.players.length>=MAX)return;H.players.push({pid:p,name});G.join&&G.join(H,p,R)}
-      H.names[p]=name;return commit()}
+      H.names[p]=name;if(H.phase==="wait"&&(!G.enough||G.enough(on(H))))resume();return commit()}
     if(a.k==="leave"){if(p===H.host||!H.players.some(x=>x.pid===p))return;removeP(p);return commit()}
     if(a.k==="sub"){
       if(!H.key||a.key!==H.key||!H.inr.includes(p))return;
@@ -172,11 +185,23 @@ function start(G){
     if(G.act&&H.players.some(x=>x.pid===p)&&G.act(H,a,R))commit()}
   // ما ننتظر اللي انقطع أو طلع
   function allIn(){const n=H.inr.filter(p=>!(H.off||[]).includes(p)||H.done[p]);return H.inr.length?n.length>0&&n.every(p=>H.done[p]):true}
-  function removeP(p){H.players=H.players.filter(x=>x.pid!==p);H.inr=(H.inr||[]).filter(x=>x!==p);delete H.done[p];delete R.S.a[p];G.left&&G.left(H,p,R)}
-  function begin(){track("بدأ اللعب");H.gid=uid();H.pn=0;H.round=0;H.scores={};H.delta={};H.stat={};H.played++;G.begin(H,R);commit()}
-  setInterval(()=>{
+  function removeP(p){H.players=H.players.filter(x=>x.pid!==p);H.inr=(H.inr||[]).filter(x=>x!==p);delete H.done[p];delete R.S.a[p];H.wn=H.names[p];H.wo=0;if(H.phase!=="wait")G.left&&G.left(H,p,R)}
+  // نكمل بعد الانتظار: لو كانت النتيجة طالعة نرجع لها، وغيرها نعيد السؤال من أوله
+  function resume(){const w=H.wp;H.wp="";if(w==="reveal"||w==="tie")R.show(w);else G.redo(H,R,w);R.note("كملنا اللعبة 👏")}
+  // نفس الغرفة بالمتصلين بس
+  const on=s=>({...s,players:s.players.filter(x=>!(s.off||[]).includes(x.pid))});
+  const wait=()=>{grace=Date.now()+5000;gcap=grace+10000;gkey=H.key;H.slack=H.key};
+  function begin(){track("بدأ اللعب");H.few=0;H.gid=uid();H.pn=0;H.round=0;H.scores={};H.delta={};H.stat={};H.played++;G.begin(H,R);commit()}
+  setInterval(()=>{const now=Date.now(),slept=now-loopT>3000;loopT=now;
+    if(slept&&isHost&&H&&(H.key||H.end)&&(gkey!==H.key||now>grace+(document.visibilityState==="visible"?5000:60000)))wait();
+    else if(slept&&!woke){grace=Math.max(grace,now+1000);woke=now} // لسا ما وصلنا إن الصفحة ظاهرة: ننتظر لحظة
+    else if(woke&&document.visibilityState==="visible"){if(now-woke<1500&&isHost&&H&&(H.key||H.end))wait();woke=0}
+    if(now<gcap&&!netUp())grace=Math.min(gcap,now+5000); // نته لسا ما رجع: ننتظره يتصل ثم توصل الأجوبة
     if(isHost&&H&&view==="room"&&H.phase!=="ended"&&!hold){
-      if(H.key&&(H.end&&Date.now()>=H.end+250||allIn())){G.close(H,R);commit()}
+      // المقطوع مثل اللي طلع: لو المتصلين ما يكفون نوقف، وأول ما يرجع نكمل لحالنا
+      if(H.phase==="wait"){if(!G.enough||G.enough(on(H))){resume();commit()}}
+      else if(G.enough&&(H.off||[]).length&&!["lobby","done"].includes(H.phase)&&now>=grace&&!G.enough(on(H))){H.wn=H.off.map(nameOf).join(" و");H.wo=1;R.few();commit()}
+      else if(H.key&&(H.end&&now>=H.end+250&&(gkey!==H.key||now>=grace)||allIn())){G.close(H,R);commit()}
       else if(G.every&&G.every(H,R))commit()}
     tick()},250);
   function tick(){const el=app.querySelector("[data-tm]");if(!el)return;const ms=R.left();if(ms<0)return;
@@ -198,8 +223,10 @@ function start(G){
     const c=st.players.map(x=>x.pid).filter(p=>p!==st.host||p===me.pid).sort((a,b)=>(b===pt)-(a===pt)||((st.off||[]).includes(a))-((st.off||[]).includes(b)));
     const i=c.indexOf(me.pid);if(i<0||gone<lim+i*T.step)return;adopt(false)},1000);
   function adopt(handed){const old=st.host,o=L.off;H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;H.hand="";H.seq+=1000;
-    R.S=unseal(H.sx||"",H.sid)||{a:{}};R.S.a=R.S.a||{};if(H.end)H.end-=o;if(H.nextAt)H.nextAt-=o;L.off=0;L.hb=Date.now();L.bye=0;hold=0;H.off=(H.off||[]).filter(p=>p!==me.pid&&p!==old);if(!handed&&old!==me.pid)H.off.push(old); // يبقى بمكانه لين يرجع، وما ننتظره
-    H.note={id:uid(),t:`👑 ${nameOf(me.pid)} صار المضيف`};L.note=H.note.id;G.took&&G.took(H,R);toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound("good");track("انتقل المضيف");commit()}
+    R.S=unseal(H.sx||"",H.sid)||{a:{}};R.S.a=R.S.a||{};if(H.end)H.end-=o;if(H.nextAt)H.nextAt-=o;L.off=0;L.hb=Date.now();L.bye=0;hold=0;if((H.key||H.end)&&!handed)wait();H.off=(H.off||[]).filter(p=>p!==me.pid&&p!==old);if(!handed&&old!==me.pid)H.off.push(old); // يبقى بمكانه لين يرجع، وما ننتظره
+    H.note={id:uid(),t:`👑 ${nameOf(me.pid)} صار المضيف`};L.note=H.note.id;G.took&&G.took(H,R);toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound("good");track("انتقل المضيف");commit();
+    // جوابي اللي أرسلته والمضيف القديم غايب ما وصل لأحد
+    if(H.key&&L.sent[H.key]!==undefined&&!H.done[me.pid])send({k:"sub",key:H.key,v:L.sent[H.key]})}
   function demote(){isHost=false;H=null;st=null;R.S={a:{}};hold=0;ls.del(K("host"));ls.set(K("last"),{code,host:false,t:Date.now()});L.hb=Date.now();toast("فيه مضيف جديد مسك الغرفة وأنت غايب")}
   // يسلّم الغرفة للاعب محدد. leave: ويطلع هو
   function handTo(p,leave){if(!isHost||!H||!H.players.some(x=>x.pid===p))return false;
@@ -226,7 +253,8 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
       if(!s)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><div class="mid"><button class="link" data-h="home">رجوع</button></div>`;
       if(s.phase==="ended")return`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${Object.keys(s.scores||{}).length?R.scores():""}<button class="go" data-h="home">الرئيسية</button>`;
       if(!isHost&&!R.isPlayer)return`${header()}<div class="card wait"><p class="mute dots">${s.players.length>=MAX?"الغرفة مليانة":"ندخلك الغرفة"}</p></div>${foot()}`;
-      if(s.phase!=="lobby")return header()+G.view(s,R)+foot();
+      if(s.phase==="wait"){const alt=isHost&&G.alt&&G.alt.ok(on(s));return`${header()}<div class="card wait"><div class="big" style="font-size:34px">وقفنا اللعبة ⏸️</div><p>${s.wo?"انقطع":"طلع"} ${esc(s.wn||"لاعب")}، وعددكم ما يكفي أو فيه فريق فاضي. أول ما يرجع أو يدخل غيره تكملون بنفس النقاط.</p><p class="mute" style="margin:0">كود الغرفة</p><div class="code">${esc(s.code)}</div></div>${alt?`<button class="go" data-h="alt">${G.alt.t}</button>`:""}${isHost?`<button class="wide" data-h="stop">خلاص، شوفوا النتيجة</button>`:`<p class="mute dots mid">ننتظر</p>`}${foot()}`}
+      if(s.phase!=="lobby")return header()+(s.phase==="done"&&s.few?`<div class="card mid"><b>وقفت اللعبة لأن ما بقى لاعبين كفاية 🚪</b></div>`:"")+G.view(s,R)+foot();
       const link=location.origin+location.pathname+"#"+s.code,ok=s.players.length>=MIN,why=!ok?G.few&&G.few(s)||`تحتاجون ${MIN===2?"لاعبين اثنين":MIN+" لاعبين"} على الأقل`:G.block&&G.block(s,R)||"";
       return`${header()}${isHost?`<div class="card mid"><p class="mute" style="margin:0">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare" data-h="copy">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend" data-h="share">أرسل</button>`:""}</div></div>
 <div class="card"><h2>الإعدادات</h2>${G.settings(s,R)}${why?`<p class="err">${why}</p>`:""}<button class="go" data-h="start" ${why?"disabled":""}>${s.played?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
@@ -257,7 +285,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&view==="room"){wake();if(!isHost&&netUp())hello()}});
 
   function enterHost(){view="room";connect();commit();wake()}
-  function resumeHost(h){H=h;code=H.code;isHost=true;R.S=unseal(H.sx||"",H.sid)||{a:{}};R.S.a=R.S.a||{};resumed=true;hold=Date.now()+9000;view="room";st=H;connect();render();wake();
+  function resumeHost(h){H=h;code=H.code;isHost=true;R.S=unseal(H.sx||"",H.sid)||{a:{}};R.S.a=R.S.a||{};resumed=true;hold=Date.now()+9000;view="room";st=H;if(H.key)wait();unsent();connect();render();wake();
     // لو ما فيه نت أبد، ما نوقف اللعبة عند المضيف
     setTimeout(()=>{if(hold&&resumed){hold=0;resumed=false}},9000)}
   function enterPlayer(c,soft){track("لاعب دخل غرفة");code=c;isHost=false;H=null;st=null;view="join";L.err="";L.sent={};connect();render();
@@ -293,12 +321,16 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
       if(h==="again"){R.show("lobby");H.round=0;return commit()}
       if(h==="force"){if(H.key){G.close(H,R);return commit()}return}
       if(h==="swap"){if(G.swap(H,R)!==false)commit();return}
-      if(h==="next"){G.next(H,R);return commit()}
+      if(h==="stop"&&H.phase==="wait"){R.show("done");H.few=1;return commit()}
+      if(h==="alt"&&H.phase==="wait"&&G.alt&&G.alt.ok(on(H))){const w=H.wp;H.wp="";G.alt.go(H,R);if(w==="reveal"||w==="tie"){H.phase=w;G.next(H,R)}else G.redo(H,R);return commit()}
+      if(h==="next"){if(H.phase==="wait")return;G.next(H,R);return commit()}
     }
     G.click&&G.click(d,b,R)});
 
   /* ---------- البداية ---------- */
   if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`;return}
+  // بعد ما يخلص سكربت اللعبة كله: المضيف اللي يحدّث الصفحة يرجع لنص اللعبة على طول، والشاشة تحتاج أشياء معرّفة تحت Room.start
+  queueMicrotask(()=>{
   const PT=window.Party?Party.game(G.key):null,h=location.hash.replace(/\D/g,"");
   const last=ls.get(K("last"),null),hs=ls.get(K("host"),null),fresh=last&&Date.now()-(last.t||0)<12*3600e3;
   if(PT){me.pid=PT.pid;me.name=PT.name;ls.set(K("me"),me);
@@ -308,6 +340,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
   else if(fresh&&last.host&&hs&&hs.phase!=="ended")resumeHost(hs);
   else if(fresh&&!last.host&&me.name)enterPlayer(last.code);
   else render();
+  });
   const active=()=>view==="room"&&!!st&&st.phase!=="ended";
   window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active,room:()=>view==="room"?code||"":"",g:G.id,people:()=>null,noSend:()=>G.mute&&st?G.mute(st,R):""});
   window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active});

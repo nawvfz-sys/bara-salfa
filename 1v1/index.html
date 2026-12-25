@@ -21,7 +21,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <!-- ?v= بصمة الملف: غيّرها مع أي تعديل في الملف، عشان الجوال ما يخلط ملف قديم محفوظ مع صفحة جديدة -->
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/arena.css?v=e14fbd5c">
+<link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <style>
 main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 .err{color:light-dark(#b3200d,#ff9a8a);font-weight:800}label{font-weight:800}form input{margin:6px 0 14px}
@@ -39,13 +39,16 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 .rd i{position:absolute;z-index:1;top:-13px;right:-7px;width:32px;height:32px;border-radius:50%;background:var(--gold);color:#1d1a16;border:3px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:17px}
 .rd strong{display:block;font:400 clamp(17px,5vw,20px)/1.2 var(--head);margin:9px 2px 1px;white-space:nowrap}.rd small{display:block;font-weight:700;font-size:14px;color:var(--mute)}
 .room{width:100%;display:flex;align-items:center;gap:12px;text-align:start;margin-top:12px;padding:8px 12px;background:var(--op);color:#fff;box-shadow:inset 0 -5px 0 var(--op2),0 var(--d) 0 var(--line)}
-.room .e{flex:none;width:54px;height:54px;border-radius:50%;border:3px solid #1d1a16;background:#fff center 8%/150% no-repeat}.room .x{flex:1}.room strong{display:block;font:400 23px/1.2 var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.room small{display:block;font-size:14px;font-weight:700}
+.room .e{flex:none;width:54px;height:54px;border-radius:50%;border:3px solid #1d1a16;background:#fff 50% -5px/94% no-repeat}.room .x{flex:1}.room strong{display:block;font:400 23px/1.2 var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.room small{display:block;font-size:14px;font-weight:700}
 .room b{background:var(--gold);color:#1d1a16;border:2px solid #1d1a16;border-radius:99px;padding:5px 18px}
+/* قبل ما تختفي الغرفة بثانية: أخضر = صاحبها لقى خصم، أصفر = طلع */
+.room.ok,.room.gone{opacity:1;filter:none;cursor:default}.room.ok{background:var(--ok);box-shadow:inset 0 -5px 0 var(--ok2),0 var(--d) 0 var(--line)}.room.gone{background:var(--gold);color:#1d1a16;box-shadow:inset 0 -5px 0 var(--gold2),0 var(--d) 0 var(--line)}
+.room.ok small,.room.gone small,.room.ok b,.room.gone b{visibility:hidden}
 /* الانتظار */
 .wt{position:relative;width:210px;height:210px;margin:18px auto 0;display:grid;place-content:center;text-align:center}
 .wt svg{position:absolute;inset:0;transform:rotate(-90deg) scaleY(-1)}.wt circle{fill:none;stroke-width:15}.wt .t{stroke:var(--soft)}.wt .p{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
 .wt b{font-size:62px}.wt small{font-weight:800;color:var(--mute)}
-.exp{text-align:center;font:400 24px/1.3 var(--head);margin:14px 0 2px}.exp .num{color:light-dark(#c13420,#ff9a86);font-size:1.15em}
+.exp{min-height:1.5em;text-align:center;font:400 24px/1.3 var(--head);margin:14px 0 2px}.exp .num{color:light-dark(#c13420,#ff9a86);font-size:1.15em}
 .time{font-family:Num,sans-serif;font-weight:800;font-size:92px;line-height:1;text-align:center;margin:22px 0 4px}
 .fin .stage{padding:26px 16px 0;text-align:center}.fin h1{font-size:clamp(40px,12vw,58px)}.fin .cols{margin-top:4px}.fin .s{display:inline-block;background:#1d1a16;border-radius:99px;padding:3px 18px 4px;font-weight:800;font-size:16px;margin:6px 0 0}
 .cup{position:absolute;left:50%;bottom:0;width:120px;margin-left:-60px;z-index:2}
@@ -55,20 +58,20 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 @media(prefers-reduced-motion:no-preference){.ping{position:absolute;left:23%;bottom:90px;width:60px;height:60px;margin-left:-30px;border-radius:50%;border:5px solid #fff;animation:ping 2.2s ease-out infinite}.ping.b2{animation-delay:1.1s}@keyframes ping{from{transform:scale(.3);opacity:.9}to{transform:scale(4);opacity:0}}}
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
-<script src="../shared/arena.js?v=2858b3c4"></script>
+<script src="../shared/arena.js?v=31d74756"></script>
 <script src="../shared/fx.js?v=aded90b5"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">تحدي 1v1</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.DUEL_HUB=1</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/match.js?v=97e29522"></script>
-<script src="../shared/duel.js?v=374981b9"></script>
-<script src="../shared/chat.js?v=f1e77332"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
+<script src="../shared/match.js?v=aa8a7d00"></script>
+<script src="../shared/duel.js?v=0ab3ed2d"></script>
+<script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script>
 {
-const AR=window.Arena,WAIT=66; // WAIT: الوقت المتوقع للانتظار بالثواني، يطلع للي أنشأ غرفة
+const AR=window.Arena;
 const app=document.getElementById("app"),$=id=>document.getElementById(id),D=window.Duel,esc=D.esc;
 let view="home",quitMsg="",err="",again=false,lastKey="",t0=0,toastT;
 const TITLE=document.title;
@@ -76,17 +79,17 @@ function toast(t){let el=document.querySelector(".toast");if(!el){el=document.cr
 const nm=p=>{const x=D.state.players.find(y=>y.pid===p);return x?x.name:"خصمك"};
 
 /* ---------- الغرف المفتوحة ---------- */
-let B=null;
+let B=null,moving=false; // moving: صاحب غرفة دخل غرفة غيره، يعني لقى خصم
 const cleanName=n=>typeof n==="string"&&Match.clean(n.trim().slice(0,18),"name")||"لاعب";
 function lobby(on){
   if(!on){if(B){B.end();B=null}return}
   if(!B){B=Match.board({ns:D.NS,brokers:D.BROKERS,onList:drawRooms,ok:m=>D.byId(m.g)?{g:m.g,nm:cleanName(m.nm)}:null,
-    get:()=>{const s=D.state;return D.isHost&&s?{code:s.code,n:s.players.length,max:2,open:s.phase==="wait",t:s.t,g:s.g,nm:D.me.name}:null}});
+    get:()=>{const s=D.state;return D.isHost&&s?{code:s.code,n:s.players.length,max:2,open:s.phase==="wait"&&!moving,t:s.t,g:s.g,nm:D.me.name}:null}});
     setTimeout(drawRooms,4100)}
 }
 function roomsHtml(){const l=B?B.list():[];
   if(!l.length)return`<p class="mute c ${B&&B.ready()?"":"dots"}" style="margin:6px 0">${B&&B.ready()?D.isHost?"ما فيه غرف ثانية الحين.":"ما فيه غرف الحين. أنشئ غرفة، واللي بعدك يدخل عليك.":"ندوّر على غرف"}</p>`;
-  return l.map(r=>`<button type="button" class="room" data-room="${r.code}" ><span class="e" aria-hidden="true" style="background-image:url(${AR.BASE}wolf.webp?v=${AR.V})"></span><span class="x"><strong>${esc(r.nm)}</strong><small>ينتظر خصم</small></span><b>ادخل</b></button>`).join("")}
+  return l.map(r=>`<button type="button" class="room${r.end?" "+r.end:""}" ${r.end?`disabled aria-label="${esc(r.nm)}: ${r.end==="ok"?"لقى خصم":"طلع"}"`:`data-room="${r.code}"`}><span class="e" aria-hidden="true" style="background-image:url(${AR.BASE}blue.webp?v=${AR.V})"></span><span class="x"><strong>${esc(r.nm)}</strong><small>ينتظر خصم</small></span><b>ادخل</b></button>`).join("")}
 function drawRooms(){const e=$("rooms");if(!e)return;const f=document.activeElement,c=f&&f.dataset.room;e.innerHTML=roomsHtml();const n=c&&e.querySelector(`[data-room="${c}"]`);if(n)n.focus({preventScroll:true})}
 // الاسم لازم قبل ما ينشئ أو يدخل
 function named(){const i=$("inName");if(!i)return!!D.me.name;const n=i.value.trim().slice(0,18);
@@ -95,7 +98,7 @@ function named(){const i=$("inName");if(!i)return!!D.me.name;const n=i.value.tri
   D.setName(n);return true}
 function create(){D.search();view="home";t0=Date.now();quitMsg=err="";D.host(D.GAMES[0].id);B&&B.tick()}
 function enter(c){if(!named())return;const go=()=>{D.search(again);again=false;quitMsg=err="";D.join(c)};
-  if(D.isHost){D.leave(go);B&&B.tick()}else go();
+  if(D.isHost){moving=true;B&&B.tick();moving=false;D.leave(go)}else go();
   B&&B.drop(c)}
 D.on({
   change(){render()},
@@ -105,11 +108,21 @@ D.on({
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.title=TITLE});
 
+/* ---------- الوقت المتوقع للانتظار ----------
+   من سيرفرنا (reports/worker.js)، محسوب من آخر الغرف الفعلية. ينقرأ أول ما تفتح الصفحة ويتحدث كل 30 ثانية وقت الانتظار.
+   est: null ما وصل رقم (ما نطلّع شي) | {s:ثواني} | {s:null} أغلب اللي قبله ما لقوا أحد */
+const CAP=88;let est=null,estAt=0;
+async function loadEst(){estAt=Date.now();
+  try{const r=await fetch("https://rooms.playestraha.com/report");if(!r.ok)return;const j=await r.json();est=j.n>=20?{s:j.wait}:null;tick()}catch(e){}}
+// الرقم لأقرب 5 ثواني، وما يتعدى CAP حتى لو الإحصائية أكثر (طلب نواف)
+const estSec=()=>est.s==null||est.s>=CAP?CAP:Math.max(5,Math.round(est.s/5)*5);
+function estText(){const t=estSec(),m=Math.floor(t/60),x=t%60,sec=x?`${AR.num(x)} ${x<=10?"ثواني":"ثانية"}`:"";return m?"دقيقة"+(x?" و"+sec:""):sec}
+
 /* ---------- الشاشات ---------- */
 const quit=t=>`<button class="link" id="bQuit" data-hard="${t?1:""}">${t||"إلغاء"}</button>`;
 const cd=()=>Match.cd(D.left());
 const names=()=>`<span class="tagn r">${esc(nm(D.me.pid))}</span><span class="tagn l">${esc(D.opp().name)}</span>`;
-const both=(a="falcon",b="wolf",c="")=>AR.art(a,640,"f r bob")+AR.art(b,640,"f l bob x "+c);
+const both=(a="red",b="blue",c="")=>AR.art(a,640,"f r bob")+AR.art(b,640,"f l bob x "+c);
 const ROUNDS=`<div class="rounds">${[["quiz","أسئلة سريعة","5 أسئلة","--op"],["zoom","وش الصورة؟","3 صور مقرّبة","--ok"],["price","خمّن السعر","3 منتجات","--me"]].map(([a,t,n,c],i)=>`<div class="rd"><i class="num">${i+1}</i><span class="p" style="--c:var(${c})">${AR.art(a,480)}</span><strong>${t}</strong><small>${n}</small></div>`).join("")}</div>`;
 const VS=`<span class="out g num" style="font-size:112px;margin-top:22px">VS</span>`;
 
@@ -120,10 +133,10 @@ ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go" type="
 <div class="card"><h2>غرف تنتظرك</h2><div id="rooms">${roomsHtml()}</div></div>
 <h2 class="rh">خصم واحد و3 جولات سريعة</h2>${ROUNDS}`}
 
-function vWait(){return`${AR.stage(`<div class="ping"></div><div class="ping b2"></div>${both("falcon","wolf","shade")}<span class="tagn r">${esc(D.me.name)}</span><span class="tagn l dots">خصمك</span>`,"230px")}
+function vWait(){return`${AR.stage(`<div class="ping"></div><div class="ping b2"></div>${both("red","blue","shade")}<span class="tagn r">${esc(D.me.name)}</span><span class="tagn l dots">خصمك</span>`,"230px")}
 <h2 class="c" style="margin-top:16px">ننتظر خصمك</h2>
 <div class="wt"><svg viewBox="0 0 210 210" aria-hidden="true"><circle class="t" cx="105" cy="105" r="94"/><circle class="p" id="wp" cx="105" cy="105" r="94" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100"/></svg><b class="num" id="el">0:00</b><small>لك تنتظر</small></div>
-<p class="exp" id="ex">الوقت المتوقع: ${AR.num(WAIT)} ثانية</p><p class="mute c">خلّ الصفحة مفتوحة، ونعطيك صوت أول ما يدخل.</p>
+<p class="exp" id="ex"></p><p class="mute c">خلّ الصفحة مفتوحة، ونعطيك صوت أول ما يدخل.</p>
 ${quit("ألغِ الغرفة").replace('data-hard="1"','data-hard=""')}
 <div class="card"><h2>غرف ثانية تنتظر</h2><div id="rooms">${roomsHtml()}</div></div>`}
 
@@ -158,7 +171,7 @@ function render(force){
   if(B&&!D.code)B.tick(); // ألغى غرفته: تنشال من القائمة على طول
   const ae=document.activeElement;if(ph==="home"&&lastKey==="home"&&ae&&ae.id==="inName"&&!force)return;
   const fid=ae&&app.contains(ae)?(ae.id?"#"+ae.id:""):"";
-  app.innerHTML=ph==="home"?vHome():ph==="join"?`${AR.stage(both("falcon","wolf","shade"),"230px")}<h2 class="dots c" style="margin:24px 0">ندخلك على خصمك</h2>${quit()}`:({wait:vWait,go:vGo,game:vGame,final:vFinal}[ph]||vWait)();
+  app.innerHTML=ph==="home"?vHome():ph==="join"?`${AR.stage(both("red","blue","shade"),"230px")}<h2 class="dots c" style="margin:24px 0">ندخلك على خصمك</h2>${quit()}`:({wait:vWait,go:vGo,game:vGame,final:vFinal}[ph]||vWait)();
   const f=fid&&app.querySelector(fid);if(f)f.focus({preventScroll:true});
   const k=ph;
   if(k!==lastKey){if(window.FX&&lastKey&&lastKey!=="home"){FX.sound("whoosh");if(ph==="go")FX.buzz(50)}
@@ -167,7 +180,10 @@ function render(force){
     lastKey=k;scrollTo(0,0)}
   tick();
 }
-function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0");$("wp").style.strokeDashoffset=100-Math.min(1,x/WAIT)*100;if(x>WAIT)$("ex").textContent="طوّلت شوي، خلّك معنا"}}
+function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
+  const w=est?estSec():0;$("wp").style.strokeDashoffset=w?100-Math.min(1,x/w)*100:100;
+  const h=!est?"":x>w?"لسا ندوّر لك خصم":"الوقت المتوقع: "+estText(),ex=$("ex");if(ex.dataset.h!==h){ex.dataset.h=h;ex.innerHTML=h}
+  if(Date.now()-estAt>30000&&!document.hidden)loadEst()}}
 setInterval(tick,1000);
 
 app.addEventListener("submit",e=>{e.preventDefault();if(named())create()});
@@ -183,6 +199,7 @@ Chat.attach({pub:m=>D.pub("chat",m),me:()=>({pid:D.me.pid,name:D.me.name}),team:
   active:()=>!!D.state&&D.inIt()&&!!D.opp()&&!D.state.left,room:()=>D.code||"",g:"1v1",people:()=>D.state?D.state.players.map(x=>x.pid):null});
 D.resume();
 render();
+loadEst();
 }
 </script>
 </body>
