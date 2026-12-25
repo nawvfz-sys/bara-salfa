@@ -42,9 +42,10 @@
     {id:"qaddir",i:"📏",n:"قدّرها",d:"الأقرب ياخذ أكثر",min:2,k:"qd",c:"#f7b04a",t:"#2b1503"},
     {id:"daqqiq",i:"🔎",n:"دقّق",d:"احفظ الصورة وجاوب",min:2,k:"dq",c:"#5b2fb8",t:"#fff"},
     {id:"darb",i:"🐝",n:"خلية الحروف",d:"وصّلوا دربكم حرف حرف",min:2,k:"db",c:"#4338ca",t:"#fff"},
+    {id:"koora",i:"⚽",n:"طور الكورة",d:"3 ألعاب كورة من 12",min:2,k:"kr",c:"#157a35",t:"#fff"},
   ];
   const byId=id=>GAMES.find(g=>g.id===id);
-  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad"];
+  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad","koora"];
   // ألعاب فيها الطورين: كل واحد لحاله أو فريقين (shared/rounds.js)
   const BOTH=["sabbaq","kilma","jawib","qaddir","talmih","daqqiq"],vsNow=(id,G)=>BOTH.includes(id)&&!!G.set&&G.set.mode==="teams";
   const SOLO_PTS=[5,3,2];
@@ -53,7 +54,7 @@
   function resultOf(id,G){
     if(!G||!G.players)return null;
     const obj=o=>{const r={};for(const k in o||{})if(typeof o[k]==="number")r[k]=o[k];return r};
-    if(id==="mazad"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(G.ps)};
+    if(id==="mazad"||id==="koora"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(G.ps)};
     if(BOTH.includes(id))return{kind:"solo",s:obj(G.scores)};
     switch(id){
       case"bara":case"tabiqhum":case"saar":case"laffiq":return{kind:"solo",s:obj(G.scores)};
@@ -88,7 +89,7 @@
     switch(id){
       case"bara":return ph==="lobby"||ph==="reveal";
       case"saar":return ph==="lobby"||ph==="done"&&G.round>=G.total; // المضيف يقدر ينهيها قبل آخر سؤال
-      case"tabiqhum":case"laffiq":case"darb":case"mazad":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
+      case"tabiqhum":case"laffiq":case"darb":case"mazad":case"koora":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
       case"talmiha":return ph!=="play";
       case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
       case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}

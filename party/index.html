@@ -225,16 +225,16 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
   @keyframes tw{50%{transform:scale(.55) rotate(25deg);opacity:.6}}
 }
 </style>
-<link rel="stylesheet" href="../shared/cards.css?v=b752df63">
+<link rel="stylesheet" href="../shared/cards.css?v=922e43f4">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=aded90b5"></script>
+<script src="../shared/fx.js?v=0b1af0df"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>الجَمعة</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.PARTY_LOBBY=1</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=abdd134c"></script>
+<script src="../shared/party.js?v=0ce45359"></script>
 <script>
 {
 const app=document.getElementById("app");
@@ -245,7 +245,7 @@ let view="home",err="",joinCode="",joinT=null,toastT;
 // ممكن الكود يكون كود غرفة لعبة عادية مو جَمعة. ندوّره في كل الألعاب، ولو لقيناه نفتحها على طول.
 // السيرفرات العامة عندها نسخة من كل غرفة، واتصال واحد فيها يكفي لكل الألعاب
 const GNS={bara:"barasalfa/v2/",ghadr:"ghadr/v1/",jaras:"jaras/v1/",mafia:"mafiasa/v1/",qool:"qoolbas/v1/",saar:"saar/v1/",sitmiya:"sitmiya/v1/",tabiqhum:"mawja/v1/",talmiha:"shifra/v1/",top10:"top10sa/v1/",wala:"walakalma/v1/"};
-["daqqiq","darb","jawib","kilma","laffiq","mazad","qaddir","sabbaq","talmih"].forEach(g=>GNS[g]=g+(/\.workers\.dev$/.test(location.hostname)?"/v9/":"/v1/"));
+["daqqiq","darb","jawib","kilma","koora","laffiq","mazad","qaddir","sabbaq","talmih"].forEach(g=>GNS[g]=g+(/\.workers\.dev$/.test(location.hostname)?"/v9/":"/v1/"));
 let gameF=null;
 function findGame(c){
   if(gameF){if(gameF.c===c)return;gameF.end()}
