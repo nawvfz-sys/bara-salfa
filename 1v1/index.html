@@ -182,7 +182,7 @@ function render(force){
 }
 function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
   const w=est?estSec():0;$("wp").style.strokeDashoffset=w?100-Math.min(1,x/w)*100:100;
-  const h=!est?"":x>w?"طوّلت شوي، خلّك معنا":"الوقت المتوقع: "+estText(),ex=$("ex");if(ex.dataset.h!==h){ex.dataset.h=h;ex.innerHTML=h}
+  const h=!est?"":x>w?"لسا ندوّر لك خصم":"الوقت المتوقع: "+estText(),ex=$("ex");if(ex.dataset.h!==h){ex.dataset.h=h;ex.innerHTML=h}
   if(Date.now()-estAt>30000&&!document.hidden)loadEst()}}
 setInterval(tick,1000);
 
