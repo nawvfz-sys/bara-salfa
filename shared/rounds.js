@@ -99,7 +99,7 @@ function start(G){
     left(H,p,R){
       if(H.who)H.who=H.who.filter(x=>x!==p);
       if(H.phase==="lobby"||H.phase==="done")return;
-      if(pr(H).length<2||teams(H)&&[0,1].some(t=>!mem(H,t).length)){R.show("done");R.note("ما بقى لاعبين كفاية");return}
+      if(pr(H).length<2||teams(H)&&[0,1].some(t=>!mem(H,t).length))return R.few()
       if(H.cap&&H.cap.includes(p)){const t=H.cap.indexOf(p);H.cap[t]=mem(H,t)[0]||null;if(H.key&&H.phase==="play"&&H.cap[t])H.inr.push(H.cap[t])}
       if(H.tb&&!teams(H)&&H.who.length<2&&H.phase!=="reveal")return R.show("done");
       G.left&&G.left(H,p,R,t=>again(H,R,t))},
@@ -133,7 +133,7 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
       H.round++;ask(H,R)},
     view(s,R){
       const e=R.esc,me=R.me.pid,t=tOf(s,me),tm=teams(s);
-      const hud=()=>{if(tm)return UI.tug(s,R)+UI.pips(s);const l=pr(s).map(x=>s.scores[x.pid]||0),v=s.scores[me]||0;
+      const hud=()=>{if(tm)return UI.tug(s,R)+UI.pips(s);const l=[...new Set([...pr(s).map(x=>x.pid),...Object.keys(s.scores||{})])].filter(p=>p!==s.pr).map(p=>s.scores[p]||0),v=s.scores[me]||0;
         return(s.pr===me?"":`<div class="huds"><div><small>نقاطك</small><b class="num" data-n="${v}">${fmt(v)}</b></div><div><small>ترتيبك</small><b class="num">${l.filter(x=>x>v).length+1}</b></div></div>`)+UI.pips(s)};
       const tools=o=>R.hostTools(Object.assign({swap:G.swapT},o));
       if(s.phase==="cd"){const g=isGold(s),ms=s.goAt-(Date.now()+(R.isHost?0:R.L.off));

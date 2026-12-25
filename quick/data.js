@@ -537,7 +537,6 @@ const PICS=[
 ["bd2942fe",45,56,"ماعز|عنز|تيس|معزة|معز","Ivars Dicpeteris"],
 ["ba3d0259",61,56,"كنغر|كنقر|كنجارو|كنغارو|كانجرو","Scott Calleja"],
 ["d8ad2266",44,66,"نعامة|نعام","yvonne n"],
-["7b52c529",50,60,"تمساح","Justin Baeder"],
 ["0cabfe20",50,58,"ثعبان|حية|أفعى|حنش","e.fabianski"],
 ["aacddc55",44,34,"سنجاب","scott feldstein"],
 ["86a850ee",45,22,"قرد|سعدان","Javier Lastras"],

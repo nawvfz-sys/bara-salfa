@@ -49,10 +49,10 @@
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=a498d0a8"></script>
 <script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../shared/live.js?v=83bafd18"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=d4d34a0d"></script>
-<script src="../shared/rounds.js?v=b1268607"></script>
+<script src="../shared/room.js?v=214050ea"></script>
+<script src="../shared/rounds.js?v=c618a28c"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="words.js?v=ce8d517f"></script>
 <script>
@@ -94,7 +94,7 @@ Z.bind(Room.start({
   begin(H,R){H.total=rounds(H);H.round=1;H.log=[];H.stat={dup:{},g:{},f:{}};H.ts=[0,0];H.ps={};H.lg=[null,null];H.st0=R.rnd(2);H.g=null;H.gi=R.rnd(H.players.length);turn(H,R)},
   swap(H,R){if(H.phase!=="clue"&&H.phase!=="check")return false;word(H,R);R.note("🔄 المضيف غيّر الكلمة لأنها مكررة")},
   left(H,p,R){if(["lobby","done"].includes(H.phase))return;
-    if(tms(H)?[0,1].some(t=>U.mem(H,t).length<2):H.players.length<3){R.show("done");return R.note("ما بقى لاعبين كفاية")}
+    if(tms(H)?[0,1].some(t=>U.mem(H,t).length<2):H.players.length<3)return R.few()
     if(p!==H.g||!["clue","check","guess"].includes(H.phase))return;H.g=null;turn(H,R);R.note("اللي يخمّن طلع، والدور على اللي بعده")},
   sub(H,p,v,R){
     if(H.phase==="clue"){const w=WORDS[R.S.w],n=foes(H).includes(p)?1:H.per;if(!Array.isArray(v))return;const o=v.slice(0,n).map(t=>String(t||"").trim().slice(0,18)).filter(t=>t&&!bad(t,w));if(!o.length||o.length===2&&same(o[0],o[1]))return;return o}
