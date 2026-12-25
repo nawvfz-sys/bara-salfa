@@ -18,7 +18,7 @@
 .cdlg::backdrop{background:rgba(10,6,20,.78)}
 .cdlg *{box-sizing:border-box;min-width:0}
 .cdlg form{margin:0}
-.cdlg .hd{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#ffc93c;color:var(--sb);border-bottom:4px solid var(--sb)}
+.cdlg .hd{position:relative;isolation:isolate;overflow:hidden;overflow:clip;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:#ffc93c;color:var(--sb);border-bottom:4px solid var(--sb)}
 .cdlg .hd::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:900px;height:900px;margin:-450px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,.28) 0 9deg,transparent 9deg 18deg)}
 .cdlg h2{margin:0;font:400 30px/1.15 Lalezar,Tajawal,sans-serif}
 .cdlg .x{flex:none;width:46px;height:46px;padding:0;border:3px solid var(--sb);border-radius:50%;background:#fff;color:var(--sb);font:800 20px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 3px 0 var(--sb)}
