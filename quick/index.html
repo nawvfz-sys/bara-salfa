@@ -78,7 +78,7 @@ form button{flex:none;min-width:86px;background:var(--acc);color:#fff;font:400 2
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=a498d0a8"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/duel.js?v=374981b9"></script>
+<script src="../shared/duel.js?v=0ab3ed2d"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script src="data.js?v=a9c78729"></script>
 <script>
@@ -192,6 +192,13 @@ function next(){
   ask();
 }
 const worth=s=>s.r===2&&s.n===ROUNDS[2].count-1?PT*2:PT;
+// خصمي ما عاد يلحقني؟ في آخر جولة بس: الفرق أكبر من كل النقاط الباقية، حتى لو أخذها كلها. duel.js يقصّر انتظاره لو انقطع
+function oppLost(){
+  const s=st&&!ended&&st.plan&&["intro","ask","show"].includes(st.phase)&&step(st);if(!s||s.r!==ROUNDS.length-1)return false;
+  const rest=st.plan.slice(st.phase==="show"?st.k+1:st.k).reduce((n,x)=>n+worth(x),0);
+  return(st.scores[me.pid]||0)-(st.scores[opp().pid]||0)>rest;
+}
+if(window.Duel)Duel.on({lost:oppLost});
 function reveal(){
   const s=step(H),pts={},ids=H.players.map(x=>x.pid);ids.forEach(p=>pts[p]=0);
   if(s.r===0)ids.forEach(p=>{const a=A[p];if(a&&s.o[a.v]===0)pts[p]=10+Math.max(0,Math.min(10,Math.ceil(10*(1-(a.e-1000)/(ROUNDS[0].ask-1000)))))});
