@@ -111,13 +111,12 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.t
 /* ---------- الوقت المتوقع للانتظار ----------
    من سيرفرنا (reports/worker.js)، محسوب من آخر الغرف الفعلية. ينقرأ أول ما تفتح الصفحة ويتحدث كل 30 ثانية وقت الانتظار.
    est: null ما وصل رقم (ما نطلّع شي) | {s:ثواني} | {s:null} أغلب اللي قبله ما لقوا أحد */
-const LONG=300;let est=null,estAt=0;
+const CAP=88;let est=null,estAt=0;
 async function loadEst(){estAt=Date.now();
   try{const r=await fetch("https://rooms.playestraha.com/report");if(!r.ok)return;const j=await r.json();est=j.n>=20?{s:j.wait}:null;tick()}catch(e){}}
-// نقرّب الرقم: لأقرب 5 ثواني، وبعد دقيقة ونص بالدقايق
-function estText(){const s=est.s;if(s==null||s>LONG)return`أكثر من ${AR.num(5)} دقايق`;
-  if(s<=90){const x=Math.max(5,Math.round(s/5)*5);return`${AR.num(x)} ${x<=10?"ثواني":"ثانية"}`}
-  const m=Math.round(s/60);return m===2?"دقيقتين":`${AR.num(m)} دقايق`}
+// الرقم لأقرب 5 ثواني، وما يتعدى CAP حتى لو الإحصائية أكثر (طلب نواف)
+const estSec=()=>est.s==null||est.s>=CAP?CAP:Math.max(5,Math.round(est.s/5)*5);
+function estText(){const t=estSec(),m=Math.floor(t/60),x=t%60,sec=x?`${AR.num(x)} ${x<=10?"ثواني":"ثانية"}`:"";return m?"دقيقة"+(x?" و"+sec:""):sec}
 
 /* ---------- الشاشات ---------- */
 const quit=t=>`<button class="link" id="bQuit" data-hard="${t?1:""}">${t||"إلغاء"}</button>`;
@@ -182,8 +181,8 @@ function render(force){
   tick();
 }
 function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
-  const w=est?est.s==null?LONG:Math.min(LONG,est.s):0;$("wp").style.strokeDashoffset=w?100-Math.min(1,x/w)*100:100;
-  const h=!est?"":x>Math.max(5,w)?"طوّلت شوي، خلّك معنا":"الوقت المتوقع: "+estText(),ex=$("ex");if(ex.dataset.h!==h){ex.dataset.h=h;ex.innerHTML=h}
+  const w=est?estSec():0;$("wp").style.strokeDashoffset=w?100-Math.min(1,x/w)*100:100;
+  const h=!est?"":x>w?"طوّلت شوي، خلّك معنا":"الوقت المتوقع: "+estText(),ex=$("ex");if(ex.dataset.h!==h){ex.dataset.h=h;ex.innerHTML=h}
   if(Date.now()-estAt>30000&&!document.hidden)loadEst()}}
 setInterval(tick,1000);
 
