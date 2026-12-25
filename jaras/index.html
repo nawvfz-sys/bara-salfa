@@ -139,7 +139,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=a498d0a8"></script>
 <script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../shared/live.js?v=83bafd18"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=374981b9"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -3660,7 +3660,7 @@ function afterState(){
 // إعادة إرسال الجرس لو ما وصل
 setInterval(()=>{
   if(!st||isHost||view!=="room")return;
-  const b=L.buzz;if(b&&st.phase==="play"&&st.cur&&tid(st)===b.ti&&b.tries<3&&Date.now()-b.t>1200){b.t=Date.now();b.tries++;pub("act",{k:"buzz",ti:b.ti,pid:me.pid})}
+  const b=L.buzz;if(b&&st.phase==="play"&&st.cur&&tid(st)===b.ti&&b.tries<60&&Date.now()-b.t>1200){b.t=Date.now();b.tries++;pub("act",{k:"buzz",ti:b.ti,pid:me.pid})}
   if(st.phase!=="ended"&&!st.players.some(x=>x.pid===me.pid))hello();
 },600);
 
@@ -3772,7 +3772,7 @@ function wrong(){
   commit();
 }
 function revealNone(to){H.paused=0;H.cur.res={none:1,to:to?1:0};H.cur.buzz=null;H.phase="reveal";H.deadline=0;commit()}
-setInterval(()=>{if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline)revealNone(1)},400);
+setInterval(()=>{const late=window.Live&&Live.late();if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline&&(!late||H.mm))revealNone(1)},400);
 
 // ===== لعب مع ناس عشوائيين =====
 // مع العشوائيين الفلتر أشد
@@ -3942,7 +3942,8 @@ ${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<bu
 ${teamPicker()}${playersCard()}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
-function adjustCard(){const s=st;return`<details class="card"><summary>تعديل النقاط يدويًا</summary>${s.order.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}: ${AR(s.scores[t]||0)}</span><button data-adj="${t}" data-v="-1">−1</button><button data-adj="${t}" data-v="1">+1</button></div>`).join("")}</details>`}
+document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.adjd)L.adj=e.target.open},true); // يبقى مفتوح بعد كل ضغطة
+function adjustCard(){const s=st;return`<details class="card" ${L.adj?"open":""} data-adjd="1"><summary>تعديل النقاط يدويًا</summary>${s.order.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}: ${AR(s.scores[t]||0)}</span><button data-adj="${t}" data-v="-1"><bdi dir="ltr">−1</bdi></button><button data-adj="${t}" data-v="1"><bdi dir="ltr">+1</bdi></button></div>`).join("")}</details>`}
 
 function timeLeft(){return Math.max(0,st.left-(performance.now()-recvAt))}
 function qCard(showAns){const s=st,c=s.cur,qq=QB[c.q],cat=CAT[qq.c];

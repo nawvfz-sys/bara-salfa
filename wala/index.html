@@ -120,7 +120,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=a498d0a8"></script>
 <script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../shared/live.js?v=83bafd18"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -685,7 +685,7 @@ function afterState(){
 }
 setInterval(()=>{
   if(!st||isHost||view!=="room")return;
-  const p=L.pend;if(p&&Date.now()-p.t>2200){if(p.tries>=4||st.phase!=="play"||st.cn!==p.cn)L.pend=null;else{p.t=Date.now();p.tries++;pub("act",{k:p.k,cn:p.cn,pid:me.pid})}}
+  const p=L.pend;if(p&&Date.now()-p.t>2200){if(p.tries>=60||st.phase!=="play"||st.cn!==p.cn)L.pend=null;else{p.t=Date.now();p.tries++;pub("act",{k:p.k,cn:p.cn,pid:me.pid})}}
   if(st.phase!=="ended"&&!st.players.some(x=>x.pid===me.pid))hello();
 },1000);
 
@@ -698,7 +698,7 @@ document.addEventListener("pointerdown",()=>{try{actx=actx||new (window.AudioCon
 function newHost(name){
   code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("مثّلها · غرفة جديدة");
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",set:{t:90,skips:-1,target:15,cat:-1},
-     players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},scores:[0,0],base:[0,0],turn:0,first:rnd(2),team:0,rot:[0,0],
+     players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},scores:[0,0],base:[0,0],turn:0,first:rnd(2),team:0,dn:{},
      desc:null,card:-1,cn:0,res:[],skipsUsed:0,deadline:0,left:0,ev:null,evn:0};
 }
 function newOne(){newHost("");H.one=1;H.players=[];H.names={};window.FX&&FX.track&&FX.track("مثّلها · جوال واحد")}
@@ -720,11 +720,19 @@ function drawCard(){
 function recompute(){H.scores=H.base.slice();H.res.forEach(r=>{if(r.r==="ok")H.scores[r.t]++;else if(r.r==="taboo")H.scores[r.t]--})}
 // تغيير البطاقة من المضيف: تجي بطاقة ثانية بدون ما تنحسب تخطّي ولا تنقص من عدد التخطّي
 function swapCard(){if(H.phase!=="play"||H.card<0)return;drawCard();ev("swap",{turn:H.turn});commit()}
+// مين عليه الدور: الأقل أدوار من المتصلين. اللي يطلع ويرجع ما يخرب الترتيب
+function pickDesc(){
+  const tp=teamPlayers(H,H.team),on=tp.filter(x=>!(H.off||[]).includes(x.pid)),l=on.length?on:tp,d=H.dn=H.dn||{};
+  const v=tp.map(x=>d[x.pid]).filter(n=>n!=null),mx=v.length?Math.max(...v):0,mn=v.length?Math.min(...v):0;
+  tp.forEach(x=>{d[x.pid]=d[x.pid]==null?mn:Math.max(d[x.pid],mx-1)});
+  const m=Math.min(...l.map(x=>d[x.pid]));const c=l.filter(x=>d[x.pid]===m),la=H.la=H.la||[];
+  H.desc=(c.find(x=>x.pid!==la[H.team])||c[0]).pid;la[H.team]=H.desc;d[H.desc]++;
+}
 function nextTurn(){
   const a=teamPlayers(H,0).length,b=teamPlayers(H,1).length;
   if(a<2||b<2)return toast("كل فريق يحتاج لاعبين اثنين على الأقل");
   H.turn++;window.FX&&FX.track&&FX.track("مثّلها · بدأ اللعب",H.code);H.team=(H.first+H.turn-1)%2;
-  const tp=teamPlayers(H,H.team);H.desc=tp[H.rot[H.team]%tp.length].pid;H.rot[H.team]++;
+  pickDesc();
   H.base=H.scores.slice();H.res=[];H.skipsUsed=0;H.card=-1;H.deadline=0;H.phase="ready";
   commit();
 }
@@ -763,9 +771,9 @@ function hostAct(a){
 function removeP(p){
   H.players=H.players.filter(x=>x.pid!==p);
   if(p===H.desc&&H.phase==="play")endTurn();
-  else if(p===H.desc&&H.phase==="ready"){const tp=teamPlayers(H,H.team);if(tp.length)H.desc=tp[H.rot[H.team]%tp.length].pid;else{H.phase="lobby";H.turn--}}
+  else if(p===H.desc&&H.phase==="ready"){const tp=teamPlayers(H,H.team);if(tp.length)pickDesc();else{H.phase="lobby";H.turn--}}
 }
-setInterval(()=>{if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline)endTurn(true)},300);
+setInterval(()=>{const late=window.Live&&Live.late();if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline&&(!late||H.mm))endTurn(true)},300);
 
 // ===== نقل الغرفة: لو طلع المضيف، لاعب ثاني يكمل من نفس النقطة (shared/live.js) =====
 function handTake(){
@@ -860,7 +868,7 @@ ${stage(`${Look.say()}${roleTag()}
 ${r==="desc"?`<p>قف قدام فريقك وخبّ الجوال عنهم. اضغط ابدأ وشوف البطاقة، ومثّلها بدون ولا كلمة.${s.one?" وواحد من الفريق الثاني يمسك لك الجوال ويراقبك.":""}</p><button class="go" id="bGo2">ابدأ ${ar(s.set.t)} ثانية</button>`
  :r==="guess"?`<p>جهّزوا نفسكم وطالعوا ${dn}، وقولوا كل شي يجي في بالكم بصوت عالي.</p>`
  :`<p>بتطلع لك نفس البطاقة. لو ${dn} تكلّم أو همس اضغط «تكلّم!».</p>`}
-${r!=="desc"?`<p class="mute dots">ننتظر ${dn} يبدأ</p>${isHost?`<button class="wide link" id="bGoH">ابدأ بداله</button>`:""}`:""}`,"shut")}${CROWD}
+${r!=="desc"?`<p class="mute dots">ننتظر ${dn} يبدأ</p>${isHost?`${(s.off||[]).includes(s.desc)?`<button class="wide" id="bOther">غيّره، جواله مقفول</button>`:`<button class="wide link" id="bGoH">ابدأ بداله</button>`}`:""}`:""}`,"shut")}${CROWD}
 ${hostEnd()}`}
 
 function lastMsg(){const s=st,e=s.ev;if(!e||(e.t==="swap"?e.turn!==s.turn:!s.res.length))return"";
@@ -956,11 +964,12 @@ app.addEventListener("click",e=>{
   // أزرار المضيف
   if(d.addp!=null){const inp=$("inAdd"),n=(inp?inp.value:"").trim().slice(0,18);if(!n){toast("اكتب اسم اللاعب أول");inp&&inp.focus();return}if(H.players.length>=20)return toast("وصلتوا الحد");if(H.players.some(x=>x.name===n))return toast(`«${n}» موجود`);
     const pid="l_"+uid();H.players.push({pid,name:n,team:+d.addp});H.names[pid]=n;commit();const ib=$("inAdd");ib&&ib.focus();return}
+  if(id==="bOther"){if(H.phase==="ready"){pickDesc();commit()}return}
   if(id==="bGoH"){if(H.phase==="ready")beginPlay();return}
   if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}removeP(d.kick);H.ko=[...(H.ko||[]).filter(x=>x!==d.kick),d.kick].slice(-20);return commit()}
   if(d.set){const k=d.set,v=+d.v;if(H.set[k]===v)return;H.set[k]=v;return commit()}
   if(id==="bShuf"){if(H.phase==="play")return;shuffleTeams();return commit()}
-  if(id==="bReset"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.scores=[0,0];H.base=[0,0];H.res=[];H.turn=0;H.first=rnd(2);H.rot=[0,0];H.phase="lobby";H.desc=null;return commit()}
+  if(id==="bReset"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.scores=[0,0];H.base=[0,0];H.res=[];H.turn=0;H.first=rnd(2);H.dn={};H.phase="lobby";H.desc=null;return commit()}
   if(id==="bStart")return nextTurn();
   if(id==="bSwapC")return swapCard();
   if(id==="bStop"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return endTurn()}

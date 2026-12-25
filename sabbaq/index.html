@@ -35,10 +35,10 @@
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=a498d0a8"></script>
 <script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../shared/live.js?v=83bafd18"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=d4d34a0d"></script>
-<script src="../shared/rounds.js?v=b1268607"></script>
+<script src="../shared/room.js?v=214050ea"></script>
+<script src="../shared/rounds.js?v=c618a28c"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=58ca5574"></script>
 <script>
@@ -273,7 +273,7 @@ Z.bind(Rounds.start({ui,
     if(q.tf!==undefined){R.S.x=q.tf;H.qq={q:q.q,c:["صح","خطأ"],tf:1}}
     else{const o=R.shuffle([0,1,2,3]),c=q.k&&D.cats.find(z=>z[0]===q.k);R.S.x=o.indexOf(0);H.qq={q:q.q,c:o.map(i=>q.c[i]),k:c?c[1]+" "+c[2]:""}}},
   // الوقت من جوال اللاعب نفسه عشان بطء النت ما يظلمه، وما يصير أقل من المعقول
-  valid(H,p,v,R){if(!v||!(v.i>=0&&v.i<H.qq.c.length)||H.done[p])return R.S.a[p];const e=Date.now()-(H.end-H.dur*1000);return{i:+v.i,ms:Math.round(Math.max(Math.min(+v.ms||0,e,H.dur*1000),e-3000,150))}},
+  valid(H,p,v,R){if(!v||!(v.i>=0&&v.i<H.qq.c.length)||H.done[p])return R.S.a[p];const e=Date.now()-(H.end-H.dur*1000);return{i:+v.i,ms:Math.round(Math.max(Math.min(+v.ms||0,e,H.dur*1000),H.slack===H.key?0:e-3000,150))}},
   score(H,R,a){const x=R.S.x,p={},T=H.dur*1000,n=H.qq.c.map(()=>0),l=[];H.miss={};
     for(const q of H.inr){p[q]=0;const v=a[q];if(!v){H.miss[q]=1;continue}n[v.i]++;const y=v.i===x;if(y){p[q]=Math.round((1-v.ms/T/2)*1000);H.stat.ok[q]=(H.stat.ok[q]||0)+1;H.stat.ms[q]=(H.stat.ms[q]||0)+v.ms}l.push({p:q,ms:v.ms,y:y?1:0,i:v.i})}
     l.sort((m,k)=>k.y-m.y||m.ms-k.ms);H.rv={x,n,l,why:R.S.why||""};

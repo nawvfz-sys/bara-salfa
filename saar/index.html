@@ -162,7 +162,7 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=a498d0a8"></script>
 <script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../shared/live.js?v=83bafd18"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=374981b9"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -1337,7 +1337,7 @@ function score(){
 }
 // المؤقت عند المضيف
 setInterval(()=>{
-  if(isHost&&H&&H.phase==="answer"&&H.end&&Date.now()>=H.end){score();commit()}
+  const late=window.Live&&Live.late();if(isHost&&H&&H.phase==="answer"&&H.end&&Date.now()>=H.end&&(!late||H.mm)){score();commit()}
   tick();
 },250);
 // ===== لعب مع ناس عشوائيين =====
@@ -1551,7 +1551,9 @@ function vRoom(){
 }
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
 let lastKey="";
-function render(){syncQ();
+// بعد تحديث الصفحة يرجع يبان جوابي اللي أرسلته
+function unsent(){if(!st||st.phase!=="answer"||L.ansSent[st.round]!=null||L.edit[st.round])return;const z=ls.get("sr_sent",null);if(z&&z.s===st.sid&&z.r===st.round&&z.q===st.q&&(st.done||{})[me.pid])L.ansSent[st.round]=z.t}
+function render(){unsent();syncQ();
   // نحافظ على اللي ينكتب في خانة الجواب لو وصلت حالة جديدة وانت تكتب
   const ae=document.activeElement,keep=ae&&ae.tagName==="INPUT"&&ae.id?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
   const k=view+"|"+(st?st.phase+st.round:"");app.innerHTML=VIEWS[view]();app.classList.toggle("ask",view==="room"&&!!st&&st.phase==="answer");
@@ -1576,7 +1578,7 @@ app.addEventListener("submit",e=>{e.preventDefault();
   if(e.target.id==="fCreate"){const n=$("inName").value.trim().slice(0,18);if(!n)return;me.name=n;ls.set("pr_me",me);newHost(n);enterAsHost()}
   if(e.target.id==="fJoin"){const c=$("inCode").value.replace(/\D/g,""),n=$("inName").value.trim().slice(0,18);if(c.length!==5){L.err="الكود 5 أرقام";return render()}if(!n)return;me.name=n;ls.set("pr_me",me);enterAsPlayer(c)}
   if(e.target.id==="fAns"){const r=st.round,t=toNum($("inAns").value);if(!(t>=0&&t<1e9)){L.bad=r;L.big=t>=1e9;L.draft[r]=$("inAns").value;render();$("inAns")?.focus();return}
-    L.bad=0;L.ansSent[r]=t;L.edit[r]=false;delete L.draft[r];document.activeElement&&document.activeElement.blur();send({k:"ans",r,t});window.FX&&FX.sound("good");render()}
+    L.bad=0;L.ansSent[r]=t;ls.set("sr_sent",{s:st.sid,r,q:st.q,t});L.edit[r]=false;delete L.draft[r];document.activeElement&&document.activeElement.blur();send({k:"ans",r,t});window.FX&&FX.sound("good");render()}
 });
 app.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const id=b.id,d=b.dataset,r=st?.round;

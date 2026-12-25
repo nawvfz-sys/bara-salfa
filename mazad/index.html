@@ -54,10 +54,10 @@
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=a498d0a8"></script>
 <script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../shared/live.js?v=83bafd18"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=d4d34a0d"></script>
-<script src="../shared/rounds.js?v=b1268607"></script>
+<script src="../shared/room.js?v=214050ea"></script>
+<script src="../shared/rounds.js?v=c618a28c"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=38cf8b7e"></script>
 <script>
@@ -107,7 +107,7 @@ const RR=Room.start({
   join(H,p){H.players.find(x=>x.pid===p).team=U.small(H)},
   left(H,p,R){
     if(H.phase==="lobby"||H.phase==="done")return;
-    if([0,1].some(t=>U.mem(H,t).length<need(H))){R.show("done");return R.note("ما بقى لاعبين كفاية")}
+    if([0,1].some(t=>U.mem(H,t).length<need(H)))return R.few()
     if(["reveal","tie"].includes(H.phase))return;
     if(H.phase==="pick"&&!H.bd.includes(p))return;
     const in1=H.bd.includes(p)||(H.pf||[]).includes(p)||H.perf===p;if(!in1)return;
