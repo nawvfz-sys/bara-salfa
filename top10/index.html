@@ -765,7 +765,7 @@ function updPlay(){
   tick();
 }
 // المضيف عنده زر «شيل» جنب الاسم، فمساحة الاسم عنده أقل
-const lgc=(li,i,f)=>disp(li,i,f).length>(isHost&&!st.mm?4:12)?" lg":"";
+const lgc=(li,i,f)=>disp(li,i,f).length>(isHost&&!st.mm?3:12)?" lg":"";
 function boardHtml(){const s=st,done=s.phase!=="play";return Array.from({length:10},(_,i)=>{const f=s.found[i];
   if(f&&f.x)return`<li class="got rm${lgc(s.li,i,f)}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by">انشالت من ${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))}</span></li>`;
   if(f){const rmB=isHost&&!s.mm&&(s.phase==="play"||s.phase==="done")?`<button class="rmb${L.rmSure===i?" sure":""}" data-rmv="${i}" aria-label="شيل الإجابة">${L.rmSure===i?"متأكد؟ تنخصم":"✗ شيل"}</button>`:"";
