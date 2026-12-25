@@ -10,7 +10,7 @@ const ENTITY={
   doc:"",                        // رقم وثيقة العمل الحر: فاضي = ما يطلع
   vat:"",                        // فاضي: ما يطلع
   address:"",                    // فاضي: ما يطلع
-  email:"support@playestraha.com",
+  email:"playestraha@gmail.com",
   social:{x:"https://x.com/NAWVFZ"}
 };
 const W3F="bed40d94-8f08-4b92-a219-8e41579409d8";
