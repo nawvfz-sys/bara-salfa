@@ -56,8 +56,8 @@
 <script src="../shared/party.js?v=6ac45bf6"></script>
 <script src="../shared/live.js?v=83bafd18"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=214050ea"></script>
-<script src="../shared/rounds.js?v=c618a28c"></script>
+<script src="../shared/room.js?v=73792a36"></script>
+<script src="../shared/rounds.js?v=f0364550"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=38cf8b7e"></script>
 <script>
@@ -105,9 +105,12 @@ const RR=Room.start({
   head:s=>s.tb?"مزاد الحسم ⚔️":s.phase==="done"?"النتيجة":`${s.round} من ${s.total}`,
   init(H){H.set={kind:"mate",pm:"rand",vs:1,n:6,dur:60,bt:30};H.ts=[0,0];H.players.forEach(x=>{x.team=0})},
   join(H,p){H.players.find(x=>x.pid===p).team=U.small(H)},
+  enough:H=>[0,1].every(t=>U.mem(H,t).length>=need(H)),redo:round,
+  // بقوا 3 في «زاود عن خويك»: يكملون بالمزاد العادي، يكفيه واحد بكل فريق
+  alt:{t:"كمّلوا بالمزاد العادي",ok:H=>mate(H)&&[0,1].every(t=>U.mem(H,t).length),go(H){H.set.kind="team"}},
   left(H,p,R){
     if(H.phase==="lobby"||H.phase==="done")return;
-    if([0,1].some(t=>U.mem(H,t).length<need(H)))return R.few()
+    if([0,1].some(t=>U.mem(H,t).length<need(H)))return R.few();
     if(["reveal","tie"].includes(H.phase))return;
     if(H.phase==="pick"&&!H.bd.includes(p))return;
     const in1=H.bd.includes(p)||(H.pf||[]).includes(p)||H.perf===p;if(!in1)return;

@@ -51,8 +51,8 @@
 <script src="../shared/party.js?v=6ac45bf6"></script>
 <script src="../shared/live.js?v=83bafd18"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=214050ea"></script>
-<script src="../shared/rounds.js?v=c618a28c"></script>
+<script src="../shared/room.js?v=73792a36"></script>
+<script src="../shared/rounds.js?v=f0364550"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="words.js?v=ce8d517f"></script>
 <script>
@@ -65,10 +65,12 @@ const tms=H=>U.teams(H),tm=(H,p)=>U.tOf(H,p);
 const mates=H=>H.players.map(x=>x.pid).filter(p=>p!==H.g&&(!tms(H)||tm(H,p)===H.tt));
 const foes=H=>tms(H)?U.mem(H,1-H.tt):[];
 const others=H=>[...mates(H),...foes(H)];
+// أول واحد متصل من هالمكان بالدور. المقطوع ينتخطى، لأن الكل بينتظر تخمينه
+const here=(H,l,i)=>{const r=l.map((_,k)=>l[(i+k)%l.length]);return r.find(p=>!(H.off||[]).includes(p))||r[0]};
 function turn(H,R){
-  if(tms(H)){H.tt=(H.round-1+H.st0)%2;const m=U.mem(H,H.tt),i=m.indexOf(H.lg[H.tt]);H.g=H.lg[H.tt]=m[(i+1)%m.length];return word(H,R)}
+  if(tms(H)){H.tt=(H.round-1+H.st0)%2;const m=U.mem(H,H.tt),i=m.indexOf(H.lg[H.tt]);H.g=H.lg[H.tt]=here(H,m,i+1);return word(H,R)}
   // الدور على اللي بعده بالقائمة، ومين طلع ينتخطى
-  const ps=H.players.map(x=>x.pid),i=ps.indexOf(H.g);H.g=ps[i<0?H.gi%ps.length:(i+1)%ps.length];H.gi=ps.indexOf(H.g);word(H,R)}
+  const ps=H.players.map(x=>x.pid),i=ps.indexOf(H.g);H.g=here(H,ps,i<0?H.gi:i+1);H.gi=ps.indexOf(H.g);word(H,R)}
 function word(H,R){R.S.w=R.pick("w",WORDS.map((_,i)=>i));H.w=null;H.clues=null;H.guess=null;H.res=null;H.td=null;H.hk=0;H.delta={};H.per=mates(H).length<3&&(tms(H)||H.players.length===3)?2:1;R.open("clue",H.set.tc,others(H))}
 // كلمة وحدة، بحروف، وما فيها الكلمة السرية
 function bad(t,w){const a=Room.words(t);if(!a.length)return"اكتب كلمة";if(a.length>1)return"كلمة وحدة بس";const x=norm(t),y=norm(w);
@@ -93,8 +95,10 @@ Z.bind(Room.start({
   lobby:(s,R)=>tms(s)?U.split(s,R):"",
   begin(H,R){H.total=rounds(H);H.round=1;H.log=[];H.stat={dup:{},g:{},f:{}};H.ts=[0,0];H.ps={};H.lg=[null,null];H.st0=R.rnd(2);H.g=null;H.gi=R.rnd(H.players.length);turn(H,R)},
   swap(H,R){if(H.phase!=="clue"&&H.phase!=="check")return false;word(H,R);R.note("🔄 المضيف غيّر الكلمة لأنها مكررة")},
+  enough:H=>tms(H)?[0,1].every(t=>U.mem(H,t).length>1):H.players.length>2,
+  redo(H,R){H.players.some(x=>x.pid===H.g)?word(H,R):turn(H,R)},
   left(H,p,R){if(["lobby","done"].includes(H.phase))return;
-    if(tms(H)?[0,1].some(t=>U.mem(H,t).length<2):H.players.length<3)return R.few()
+    if(tms(H)?[0,1].some(t=>U.mem(H,t).length<2):H.players.length<3)return R.few();
     if(p!==H.g||!["clue","check","guess"].includes(H.phase))return;H.g=null;turn(H,R);R.note("اللي يخمّن طلع، والدور على اللي بعده")},
   sub(H,p,v,R){
     if(H.phase==="clue"){const w=WORDS[R.S.w],n=foes(H).includes(p)?1:H.per;if(!Array.isArray(v))return;const o=v.slice(0,n).map(t=>String(t||"").trim().slice(0,18)).filter(t=>t&&!bad(t,w));if(!o.length||o.length===2&&same(o[0],o[1]))return;return o}
