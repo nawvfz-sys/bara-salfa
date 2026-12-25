@@ -161,8 +161,8 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=a498d0a8"></script>
-<script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=83bafd18"></script>
+<script src="../shared/party.js?v=59af949c"></script>
+<script src="../shared/live.js?v=ca0b6d92"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=0ab3ed2d"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -1478,7 +1478,7 @@ ${editing?`<form id="fAns" class="card"><label for="inAns" style="margin:0;text-
 :`<div class="card mine pop"><p class="mute" style="margin:0">تخمينك</p><div class="big">${fmt(sent)} <small>ريال</small></div>${s.done[me.pid]?`<p class="mute" style="margin:2px 0 0">✓ وصل</p>`:`<p class="mute dots" style="margin:2px 0 0">يوصل</p>`}<button class="link" id="bEdit">غيّر تخمينك</button></div>`}
 <div class="card cnt"><span class="mute">خمّن</span><b>${ar(n)}</b><span class="mute">من ${ar(s.inRound.length)}</span></div>
 ${playersCard(p=>s.done[p])}
-${s.mm?hostEnd():isHost?`${canForce(s)?`<button class="wide" id="bForce">كمّلوا بدون الباقين</button>`:""}<button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر<small style="display:block;font-size:14px;font-weight:600">يجي منتج ثاني بنفس رقم السؤال، وما تتغير النقاط</small></button>`:""}`}
+${s.mm?hostEnd():isHost?`${canForce(s)?`<button class="wide" id="bForce">كمّلوا بدون الباقين</button>`:""}<button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر<small style="display:block;font-size:14px;font-weight:600">يجي منتج ثاني بنفس رقم السؤال، وما تتغير النقاط</small></button><button class="wide link" id="bFinish">أنهِ اللعبة وشوفوا النتيجة</button>`:""}`}
 
 function rankHtml(){const s=st,none=s.inRound.filter(p=>s.ans[p]==null),price=QS[s.q][2];
   if(!s.rank.length)return`<div class="card wait"><p class="mute" style="margin:0">محد خمّن هالمرة</p></div>`;
@@ -1534,7 +1534,7 @@ ${s.rank.length?lineHtml(age):""}
 ${inr?`<div class="card res ${d?"":"zero"}"><p class="mute" style="margin:0">${msg}</p><div class="big">${plus(d||0)}</div></div>`:""}
 ${rankHtml()}
 ${scoreCard()}
-${s.mm?`<p class="mute" style="text-align:center">${last?"النتيجة النهائية":"المنتج الجاي"} بعد ${Match.cd(mmLeft())} ثانية</p>${hostEnd()}`:isHost?`<button class="go" id="bNext">${last?"النتيجة النهائية 🏆":"المنتج الجاي"}</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${last?"يكشف النتيجة":"يجيب المنتج الجاي"}</p>`}</div>`}
+${s.mm?`<p class="mute" style="text-align:center">${last?"النتيجة النهائية":"المنتج الجاي"} بعد ${Match.cd(mmLeft())} ثانية</p>${hostEnd()}`:isHost?`<button class="go" id="bNext">${last?"النتيجة النهائية 🏆":"المنتج الجاي"}</button>${last?"":`<button class="wide link" id="bFinish">أنهِ اللعبة وشوفوا النتيجة</button>`}`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${last?"يكشف النتيجة":"يجيب المنتج الجاي"}</p>`}</div>`}
 
 function vDone(){const s=st,none=!Object.values(s.scores).some(v=>v>0),rows=Object.entries(s.scores).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0,win=rows.filter(r=>r[1]===top).map(r=>nameOf(r[0]));return`${header()}
 ${none?Look.win({t:"محد جاب نقاط",s:"الأسعار غلبتكم هالمرة",art:"saar"}):Look.win({t:win.length>1?"تعادل!":"فاز "+esc(win[0]),s:win.length>1?win.slice(0,-1).map(esc).join("، ")+" و"+esc(win[win.length-1]):"يعرف أسعار السوق زين 🛒",pod:rows.map(([p,v])=>({n:nameOf(p),v}))})}
@@ -1602,6 +1602,7 @@ app.addEventListener("click",e=>{
   if(id==="bForce"&&H.phase==="answer"&&canForce(H)){score();return commit()}
   if(id==="bSwap"&&H.phase==="answer")return swapQ();
   if(id==="bNext"&&H.phase==="reveal"){if(revealAge()<SW)return;return nextQ()}
+  if(id==="bFinish"&&(H.phase==="answer"||H.phase==="reveal")){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.end=0;H.phase="done";return commit()}
   if(id==="bAgain"&&H.phase==="done"){H.phase="lobby";H.round=0;H.scores={};H.delta={};return commit()}
   if(id==="bEnd"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";commit();setTimeout(()=>{pub("state",null,true);ls.del("pr_host");ls.del("pr_ans");ls.del("pr_last");disconnect()},800);return}
 });
