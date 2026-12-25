@@ -58,7 +58,7 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=59af949c"></script>
+<script src="../shared/party.js?v=abdd134c"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script src="../shared/room.js?v=cf397005"></script>
@@ -1467,6 +1467,7 @@ const BANK={};{let l="";`
 المادة الخضرا في ورق الشجر بالعربي|يخضور
 `.trim().split("\n").forEach(x=>{if(x[0]==="#"){l=x[1];BANK[l]=[];return}const [q,a,...alt]=x.split("|");BANK[l].push({q,a,alt})})}
 const LET=Object.keys(BANK),N=5,TN=["الأحمر","الأزرق"],DIR=["يمين ↔ يسار","فوق ↕ تحت"],COL=["#c8361f","#0e7490"];
+window.Party&&Party.names&&Party.names(TN); // أسماء فرق الجَمعة
 const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#141a4a" stroke-width="6" stroke-linejoin="round">${[[48,48,"#e2462f","د"],[110,48,"#fff8dc","ر"],[172,48,"#e2462f","ب"],[79,102,"#0891b2","ح"],[141,102,"#facc15","؟"]].map(([x,y,c,t])=>`<path d="M${x} ${y-35}l31 17.5v35l-31 17.5-31-17.5v-35z" fill="${c}"/><text x="${x}" y="${y+13}" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="${c==="#fff8dc"||c==="#facc15"?"#141a4a":"#fff"}">${t}</text>`).join("")}</g></svg>`;
 const tm=(s,p)=>{const x=s.players.find(y=>y.pid===p);return x?x.team:null};
 const small=H=>{const n=[0,1].map(t=>H.players.filter(x=>x.team===t).length);return n[0]<=n[1]?0:1};

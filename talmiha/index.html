@@ -178,7 +178,7 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=59af949c"></script>
+<script src="../shared/party.js?v=abdd134c"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -207,6 +207,7 @@ const WORDS=`
 `.trim().split(/\s+/);
 
 const TEAMS=[{n:"الشمس",i:"☀",c:"var(--t0)",h:"#f5a524",d:"#8a5200"},{n:"القمر",i:"☾",c:"var(--t1)",h:"#4aa8ff",d:"#0d4c8c"}];
+window.Party&&Party.names&&Party.names(TEAMS); // أسماء فرق الجَمعة
 const NS="shifra/v1/";
 const Q=new URLSearchParams(location.search);
 const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
