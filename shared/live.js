@@ -125,7 +125,7 @@
   /* «متأكد؟ اضغط مرة ثانية» على زر الإنهاء أو الخروج يبقى 5 ثواني، حتى لو انرسمت الشاشة من جديد بين الضغطتين
      (لاعب دخل أو جاوب). قبل كان التأكيد يضيع، فيضغط المضيف وما يصير شي */
   let arm=null;
-  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bEnd,#bLeave");if(!b)return;
+  document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bEnd,#bLeave,#bFinish");if(!b)return;
     arm=b.isConnected&&b.dataset.sure?{id:b.id,w:b.textContent,t:Date.now()+5000}:null});
   function keepArm(){if(!arm)return;if(Date.now()>arm.t){arm=null;return}
     const b=document.getElementById(arm.id);if(b&&!b.dataset.sure){b.dataset.sure=1;b.textContent=arm.w}}

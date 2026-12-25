@@ -178,8 +178,8 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=a498d0a8"></script>
-<script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=83bafd18"></script>
+<script src="../shared/party.js?v=59af949c"></script>
+<script src="../shared/live.js?v=ca0b6d92"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script>
@@ -334,7 +334,9 @@ function capFix(){const off=H.off||[];return[0,1].filter(t=>off.includes(H.cap[t
 function fixCaps(){for(const t of[0,1]){if(!capOk(t)){const ps=H.players.filter(x=>x.team===t);H.cap[t]=ps.length?ps[rnd(ps.length)].pid:null}}}
 function rotateCaps(){for(const t of[0,1]){const ps=H.players.filter(x=>x.team===t);if(!ps.length){H.cap[t]=null;continue}const i=ps.findIndex(x=>x.pid===H.cap[t]);H.cap[t]=ps[(i+1)%ps.length].pid}}
 function remaining(s,key,t){let n=0;for(let i=0;i<25;i++)if(key[i]===t&&s.rev[i]==null)n++;return n}
-function canGuess(s,p){if(!s||s.phase!=="play"||s.stage!=="guess")return false;const t=teamOf(p);return t===s.turn&&s.cap[t]!==p}
+// غرف الأصحاب: اللي شاف ألوان هاللوحة (كان قائد وطلع ورجع، أو تغيّر) ما يخمّن فيها
+const knows=(s,p)=>!s.mm&&(s.saw||[]).includes(p)&&!s.cap.includes(p);
+function canGuess(s,p){if(!s||s.phase!=="play"||s.stage!=="guess"||knows(s,p))return false;const t=teamOf(p);return t===s.turn&&s.cap[t]!==p}
 
 function hostAct(a){
   if(!H)return;const p=a.pid;
@@ -344,7 +346,10 @@ function hostAct(a){
     const name=(window.uniqName||((a,b,n)=>n))(H.players,p,mc(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
     const ex=H.players.find(x=>x.pid===p);
     if(ex){if(ex.name===name)return pubState();ex.name=name}
-    else{if(H.players.length>=20)return;H.players.push({pid:p,name,team:smallestTeam()})}
+    else{if(H.players.length>=20)return;
+      // رجع وسط اللوحة: نفس فريقه، والقائد يرجع قائد إذا مكانه فاضي
+      const back=H.phase==="play"&&!H.mm&&(H.lt||{})[p],t=back===0||back===1?back:smallestTeam();
+      H.players.push({pid:p,name,team:t});if(back!=null&&knows(H,p)&&!capOk(t))H.cap[t]=p}
     H.names[p]=name;return commit();
   }
   if(a.k==="team"){
@@ -390,7 +395,7 @@ function reveal(i,p){
 function endTurn(){H.turn=1-H.turn;H.stage="clue";H.clue=null;H.left=0;H.picks={}}
 function finish(t,why){if(why!=="left"){window.FX&&FX.track&&FX.track("كود نيمز · خلصت",H.code)}H.phase="done";H.win={t,why,who:why==="left"?H.lname||"":""};H.wins[t]++;H.picks={}}
 function removeP(p){
-  if(H.phase==="play"){const x=H.players.find(x=>x.pid===p);if(x)H.lname=x.name} // عشان نقول للباقين مين طلع
+  if(H.phase==="play"){const x=H.players.find(x=>x.pid===p);if(x){H.lname=x.name;(H.lt=H.lt||{})[p]=x.team}} // عشان نقول للباقين مين طلع
   H.players=H.players.filter(x=>x.pid!==p);delete H.picks[p];
   for(const t of[0,1])if(H.cap[t]===p)H.cap[t]=null;
 }
@@ -408,7 +413,7 @@ function startRound(){
   const words=shuffle(pool).slice(0,25);used.push(...words);ls.set("sh_used",used);
   const first=H.round%2===0?rnd(2):1-H.first;
   const key=shuffle([...Array(first===0?9:8).fill(0),...Array(first===1?9:8).fill(1),...Array(7).fill(2),3]);
-  H.round++;H.words=words;H.ks=rnd(26);H.kx=enc(key,H.ks);H.rev=Array(25).fill(null);H.first=first;H.turn=first;H.stage="clue";H.clue=null;H.left=0;H.clues=[];H.picks={};H.last=null;H.win=null;H.lname="";H.saw=[];H.phase="play";L.prev=null;
+  H.round++;H.words=words;H.ks=rnd(26);H.kx=enc(key,H.ks);H.rev=Array(25).fill(null);H.first=first;H.turn=first;H.stage="clue";H.clue=null;H.left=0;H.clues=[];H.picks={};H.last=null;H.win=null;H.lname="";H.saw=[];H.lt={};H.phase="play";L.prev=null;
   commit();
 }
 
@@ -547,7 +552,7 @@ ${isHost?`<div class="tools" style="margin-top:10px"><button id="bShuf">وزّع
 function scoreBar(){const s=st,k=KEY;return`<div class="score">${[0,1].map(t=>`<div class="sc ${s.phase==="play"?(s.turn===t?"on":"off"):""}" style="background:${TEAMS[t].c}"><span class="n">${AR(remaining(s,k,t))}</span><span class="l">${TEAMS[t].i} ${TEAMS[t].n}<br>باقي لهم</span></div>`).join("")}</div>`}
 
 // اللي يخمّنون بالفريق (كلهم إلا القائد)
-const guessers=(s,t)=>s.players.filter(x=>x.team===t&&x.pid!==s.cap[t]);
+const guessers=(s,t)=>s.players.filter(x=>x.team===t&&x.pid!==s.cap[t]&&!knows(s,x.pid));
 // الفريق ما بقى فيه غير قائده: المضيف ينقل لهم واحد أو يمرّر الدور
 function soloBox(t){const s=st,T=TEAMS[t],o=guessers(s,1-t);return`<div class="turn" style="border-color:${T.c}"><div class="who" style="color:${T.c}">دور ${tName(t)}</div><div class="big" style="font-size:22px;margin-top:4px">ما بقى فيه أحد يخمّن</div>
   ${isHost?`<p class="mute" style="margin:4px 0 8px">${o.length>1?"انقل لهم واحد من الفريق الثاني، أو مرّر الدور.":"مرّر الدور، أو ارجع للفرق ووزّعوا من جديد."}</p><div class="tools">${o.length>1?o.map(x=>`<button data-mvg="${esc(x.pid)}">انقل ${esc(x.name)}</button>`).join(""):""}<button id="bSkip">مرّر الدور</button></div>`:`<p class="mute dots" style="margin:4px 0 0">ننتظر ${esc(nameOf(s.host))} ينقل لهم لاعب أو يمرّر الدور</p>`}</div>`}
@@ -588,7 +593,7 @@ function lastMsg(){const s=st,lt=s.last;if(!lt)return"";const w=s.words[lt.i],wh
   const t=["لفريق الشمس ☀","لفريق القمر ☾","محايدة","القاتلة 💀"][lt.c];return`<p class="secret">آخر كشف: ${who} كشف «${esc(w)}»، طلعت ${t}</p>`}
 
 function vPlay(){const s=st,mt=myTeam();return`${header()}${scoreBar()}${turnBox()}${s.mm&&window.Match&&mmLeft()?`<p class="mute" style="text-align:center;margin:4px 0">باقي ${Match.cd(mmLeft())} ثانية ${s.stage==="clue"?"للتلميح":"للتخمين"}</p>`:""}
-${amCap()||mt<0?"":`<p class="secret">أنت في ${tName(mt)} ${TEAMS[mt].i}</p>`}
+${amCap()||mt<0?"":`<p class="secret">أنت في ${tName(mt)} ${TEAMS[mt].i}${knows(s,me.pid)?". كنت القائد وشفت الألوان، فتتفرج لين اللوحة الجاية 👀":""}</p>`}
 ${boardHtml()}${amCap()?`<p class="secret">أنت القائد: الألوان ظاهرة عندك بس.${s.mm?" ممنوع تلمّح بالشات، التلميح بس من هنا 🤫":" خبّ جوالك عن فريقك 🤫"}</p>`:""}${lastMsg()}${histHtml()}
 <details class="card"${L.teamsOpen?" open":""} id="dTeams"><summary>الفرق</summary>${teamCols()}</details>${hostTools()}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}${dock()}`}

@@ -87,7 +87,8 @@
     const ph=G.phase;
     switch(id){
       case"bara":return ph==="lobby"||ph==="reveal";
-      case"tabiqhum":case"saar":case"laffiq":case"darb":case"mazad":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
+      case"saar":return ph==="lobby"||ph==="done"&&G.round>=G.total; // المضيف يقدر ينهيها قبل آخر سؤال
+      case"tabiqhum":case"laffiq":case"darb":case"mazad":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
       case"talmiha":return ph!=="play";
       case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
       case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}
