@@ -153,6 +153,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 .pay .pp{--c:#ffc439;--t:#142c8e}
 </style>
 <link rel="stylesheet" href="shared/cards.css?v=b752df63">
+<link rel="stylesheet" href="shared/site.css?v=747604ff">
 <script src="shared/fx.js?v=aded90b5"></script>
 </head>
 <body>
@@ -294,6 +295,15 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   </form>
 </dialog>
 <p class="foot">نصيحة: خلّ الجوال على الصوت عشان تسمعون التنبيهات 🔊<br>تابعني على إكس: <a href="https://x.com/NAWVFZ" target="_blank" rel="noopener" dir="ltr">@NAWVFZ</a></p>
+<footer class="sfoot">
+<nav aria-label="روابط الموقع">
+<a href="terms/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM9.500 11h6M9.500 15.500h6"/></svg>الشروط والأحكام</a>
+<a href="privacy/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v5c0 5-3 8.500-8 10-5-1.500-8-5-8-10V6zM8.500 12l2.500 2.500 4.500-5"/></svg>سياسة الخصوصية</a>
+<button type="button" data-contact><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v14H3zM3.500 6l8.500 7 8.500-7"/></svg>تواصل معنا</button>
+</nav>
+<div class="end"><span>© 2026 Estraha</span><a href="https://x.com/NAWVFZ" target="_blank" rel="noopener" aria-label="حسابنا على إكس"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.200 2.500h3.300l-7.200 8.200 8.500 10.800h-6.600l-5.200-6.700-6 6.700H1.700l7.700-8.800L1.300 2.500h6.800l4.700 6.100zm-1.200 17h1.800L7 4.400H5z"/></svg></a></div>
+</footer>
+
 </main>
 <script>
 // زر الدعم: بطاقة أول الألعاب تفتح خيارين. حط رابط PayPal هنا (paypal.me/...). لو فاضي، الخيار يطلع باهت
@@ -340,5 +350,6 @@ f.onsubmit=async e=>{e.preventDefault();const v=t.value.trim().slice(0,500);if(!
 document.getElementById("duelCard").addEventListener("click",()=>FX.track("الرئيسية · 1v1"));
 document.getElementById("kxSlot").addEventListener("click",()=>FX.track("ad-slot-click"));
 </script>
+<script src="shared/site.js?v=ed1f0c53"></script>
 </body>
 </html>
