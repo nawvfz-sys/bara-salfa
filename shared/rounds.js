@@ -23,6 +23,7 @@
 (function(){
 "use strict";
 const A=window.Arena,CD=3000,TN=["الأحمر","الأزرق"];
+window.Party&&Party.names&&Party.names(TN); // أسماء فرق الجَمعة
 const num=(v,c)=>A.num(v,c),fmt=n=>(+n).toLocaleString("en-US",{maximumFractionDigits:2});
 // الحركات الدايمة تكمل من نفس مكانها حتى لو انرسمت الشاشة من جديد
 const spin=()=>`<div class="rays" style="animation-delay:-${(Date.now()/1000%90).toFixed(1)}s"></div>`;
