@@ -60,7 +60,7 @@ function start(G){
   const L={err:"",sent:{},off:0,joinT:null,back:0,note:null,hb:0,bye:0,drafts:{}};
   const track=e=>window.FX&&FX.track&&FX.track(G.name+" · "+e,e==="غرفة جديدة"?undefined:(code||""));
 
-  const R={me,L,EN,esc,rnd,shuffle,uid,ls,norm,words,same,$,S:{a:{}},
+  const R={keep:a=>keep(a),me,L,EN,esc,rnd,shuffle,uid,ls,norm,words,same,$,S:{a:{}},
     get st(){return st},get H(){return H},get isHost(){return isHost},get code(){return code},
     toast,commit,render,send,nameOf,
     plus:n=>`<bdi class="plus" dir="ltr">${n<0?"":"+"}${n}</bdi>`,
@@ -96,6 +96,8 @@ function start(G){
     hostTools(o){return isHost?`${o&&o.force?`<button class="wide" data-h="force">${o.force}</button>`:""}<button class="wide" data-h="swap">🔄 ${o&&o.swap||"غيّر السؤال لأنه مكرر"}</button>`:""},
     // ما بقى لاعبين كفاية: اللعبة توقف وتنتظر. أول ما يرجع أو يدخل أحد تكمل بنفس النقاط، والمضيف يقدر ينهيها
     few(){if(H.phase==="wait")return;H.wp=H.phase;R.show("wait");R.note(`${H.wo?"انقطع":"طلع"} ${H.wn||"لاعب"}، وقفنا اللعبة لين يرجع`)},
+    // في مهلة رجوع المضيف؟ للألعاب اللي تقفل وقتها بنفسها (every)
+    late:()=>Date.now()<grace,
     note(t){H.note={id:uid(),t};L.note=H.note.id;toast(t)},
     seg(k,opts){return`<div class="seg">${opts.map(([v,t])=>`<button data-cfg="${k}" data-v="${v}" class="${String(st.set[k])===String(v)?"on":""}" aria-pressed="${String(st.set[k])===String(v)}">${t}</button>`).join("")}</div>`},
   };
@@ -116,6 +118,11 @@ function start(G){
       // رجعنا بعد غياب: نسمع قبل ما ننشر، يمكن فيه مضيف جديد
       hold=Date.now()+(resumed?1500:0);clearTimeout(pubT);pubT=setTimeout(()=>{resumed=false;hold=0;if(isHost)pubState()},resumed?1550:60)}else hello()}
     netT=setTimeout(()=>{const el=document.querySelector(".net"),bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000)}
+  // حركة لازم توصل (جرس، جواب): تنعاد لين تتغير المرحلة، لأن المضيف ممكن جواله مقفول. اللعبة لازم تتجاهل المكرر
+  let kept=null;const stage=()=>[st.sid,st.phase,st.key,st.round,st.n].join();
+  function keep(a){send(a);kept=isHost?null:{a,t:Date.now(),n:1,k:stage()}}
+  setInterval(()=>{if(!kept)return;if(!st||isHost||view!=="room"||kept.k!==stage()||kept.n>40){kept=null;return}
+    if(Date.now()-kept.t>2500){kept.t=Date.now();if(kept.n++===1)toast("📵 ننتظر جوال المضيف");pub("act",kept.a)}},500);
   function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
   function hello(){if(view!=="home")send({k:"hello",name:me.name,j:L.back?1:0})}
 
@@ -180,20 +187,20 @@ function start(G){
   function allIn(){const n=H.inr.filter(p=>!(H.off||[]).includes(p)||H.done[p]);return H.inr.length?n.length>0&&n.every(p=>H.done[p]):true}
   function removeP(p){H.players=H.players.filter(x=>x.pid!==p);H.inr=(H.inr||[]).filter(x=>x!==p);delete H.done[p];delete R.S.a[p];H.wn=H.names[p];H.wo=0;if(H.phase!=="wait")G.left&&G.left(H,p,R)}
   // نكمل بعد الانتظار: لو كانت النتيجة طالعة نرجع لها، وغيرها نعيد السؤال من أوله
-  function resume(){const w=H.wp;H.wp="";if(w==="reveal"||w==="tie")R.show(w);else G.redo(H,R);R.note("كملنا اللعبة 👏")}
+  function resume(){const w=H.wp;H.wp="";if(w==="reveal"||w==="tie")R.show(w);else G.redo(H,R,w);R.note("كملنا اللعبة 👏")}
   // نفس الغرفة بالمتصلين بس
   const on=s=>({...s,players:s.players.filter(x=>!(s.off||[]).includes(x.pid))});
   const wait=()=>{grace=Date.now()+5000;gcap=grace+10000;gkey=H.key;H.slack=H.key};
   function begin(){track("بدأ اللعب");H.few=0;H.gid=uid();H.pn=0;H.round=0;H.scores={};H.delta={};H.stat={};H.played++;G.begin(H,R);commit()}
   setInterval(()=>{const now=Date.now(),slept=now-loopT>3000;loopT=now;
-    if(slept&&isHost&&H&&H.key&&(gkey!==H.key||now>grace+(document.visibilityState==="visible"?5000:60000)))wait();
+    if(slept&&isHost&&H&&(H.key||H.end)&&(gkey!==H.key||now>grace+(document.visibilityState==="visible"?5000:60000)))wait();
     else if(slept&&!woke){grace=Math.max(grace,now+1000);woke=now} // لسا ما وصلنا إن الصفحة ظاهرة: ننتظر لحظة
-    else if(woke&&document.visibilityState==="visible"){if(now-woke<1500&&isHost&&H&&H.key)wait();woke=0}
+    else if(woke&&document.visibilityState==="visible"){if(now-woke<1500&&isHost&&H&&(H.key||H.end))wait();woke=0}
     if(now<gcap&&!netUp())grace=Math.min(gcap,now+5000); // نته لسا ما رجع: ننتظره يتصل ثم توصل الأجوبة
     if(isHost&&H&&view==="room"&&H.phase!=="ended"&&!hold){
       // المقطوع مثل اللي طلع: لو المتصلين ما يكفون نوقف، وأول ما يرجع نكمل لحالنا
       if(H.phase==="wait"){if(!G.enough||G.enough(on(H))){resume();commit()}}
-      else if(G.enough&&(H.off||[]).length&&!["lobby","done"].includes(H.phase)&&now>=grace&&!G.enough(on(H))){H.wn=nameOf(H.off[H.off.length-1]);H.wo=1;R.few();commit()}
+      else if(G.enough&&(H.off||[]).length&&!["lobby","done"].includes(H.phase)&&now>=grace&&!G.enough(on(H))){H.wn=H.off.map(nameOf).join(" و");H.wo=1;R.few();commit()}
       else if(H.key&&(H.end&&now>=H.end+250&&(gkey!==H.key||now>=grace)||allIn())){G.close(H,R);commit()}
       else if(G.every&&G.every(H,R))commit()}
     tick()},250);
@@ -216,7 +223,7 @@ function start(G){
     const c=st.players.map(x=>x.pid).filter(p=>p!==st.host||p===me.pid).sort((a,b)=>(b===pt)-(a===pt)||((st.off||[]).includes(a))-((st.off||[]).includes(b)));
     const i=c.indexOf(me.pid);if(i<0||gone<lim+i*T.step)return;adopt(false)},1000);
   function adopt(handed){const old=st.host,o=L.off;H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;H.hand="";H.seq+=1000;
-    R.S=unseal(H.sx||"",H.sid)||{a:{}};R.S.a=R.S.a||{};if(H.end)H.end-=o;if(H.nextAt)H.nextAt-=o;L.off=0;L.hb=Date.now();L.bye=0;hold=0;if(H.key&&!handed)wait();H.off=(H.off||[]).filter(p=>p!==me.pid&&p!==old);if(!handed&&old!==me.pid)H.off.push(old); // يبقى بمكانه لين يرجع، وما ننتظره
+    R.S=unseal(H.sx||"",H.sid)||{a:{}};R.S.a=R.S.a||{};if(H.end)H.end-=o;if(H.nextAt)H.nextAt-=o;L.off=0;L.hb=Date.now();L.bye=0;hold=0;if((H.key||H.end)&&!handed)wait();H.off=(H.off||[]).filter(p=>p!==me.pid&&p!==old);if(!handed&&old!==me.pid)H.off.push(old); // يبقى بمكانه لين يرجع، وما ننتظره
     H.note={id:uid(),t:`👑 ${nameOf(me.pid)} صار المضيف`};L.note=H.note.id;G.took&&G.took(H,R);toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound("good");track("انتقل المضيف");commit();
     // جوابي اللي أرسلته والمضيف القديم غايب ما وصل لأحد
     if(H.key&&L.sent[H.key]!==undefined&&!H.done[me.pid])send({k:"sub",key:H.key,v:L.sent[H.key]})}

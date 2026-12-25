@@ -1,4 +1,4 @@
-/* مين انقطع عنه النت: كل جوال يرسل نبضة خفيفة كل ٣٠ ثانية، والمضيف يعرف مين اختفى ويحط أسماءهم في H.off،
+/* مين انقطع عنه النت: كل جوال يرسل نبضة خفيفة كل 18 ثانية، والمضيف يعرف مين اختفى ويحط أسماءهم في H.off،
    فيطلع للكل شريط «📵 غير متصل: فهد». واللي يسكّر الصفحة ينعرف خلال ثواني.
    Live.attach({pub, me, isHost, H, st, commit, active, fix})
      pub(obj)   ينشر النبضة بموضوع lv بالغرفة
@@ -18,11 +18,11 @@
      leave()                 أطلع من الغرفة بدون ما أقفلها       remove(pid)  أشيل لاعب من H
      secret()                (اختياري) أشياء عند المضيف بس. تنرسل بموضوع hs مشفرة تشفير خفيف عشان ما تضيع لو اختفى */
 (function(){
-  const BEAT=window.LIVE_BEAT||30000,GONE=BEAT*2.5,CLOSED=6000;
+  const BEAT=window.LIVE_BEAT||18000,GONE=BEAT*2.5,CLOSED=6000,HB=22000;
   // game: قفل الجوال نص دقيقة ما ينحسب خروج. mine: أنا المضيف بس صفحتي فتحت كلاعب، فأرجع أمسكها
   const T=Object.assign({beat:10000,game:60000,lobby:75000,bye:15000,step:6000,quiet:35000,mine:12000},window.HAND_T||{});
   let hs=null,hsN=-1,byeAt=0,lastT=Date.now(),handAt=0,rp,msg="",msgT=0;
-  let O=null,last=0,hostSeen=0,room="",el=null,html="",beats={},gone={},off=!navigator.onLine,fixes=[];
+  let O=null,last=0,hostSeen=0,room="",el=null,html="",beats={},gone={},off=!navigator.onLine,fixes=[],hbOn=0;
   const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
   const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const act=()=>{try{return!!O&&!!O.active()}catch(e){return false}};
@@ -70,6 +70,8 @@
     if(!O||!m)return;
     if(sub==="hs"){if(m.sid&&(!hs||hs.sid!==m.sid||m.n>=hs.n))hs=m;return}
     if(sub==="state"&&O.hand){if(act())onState(m);return}
+    // ألعاب room.js لها نبض مضيف خاص (hb): منه نعرف بسرعة إن جواله مقفول أو رجع
+    if(sub==="hb"&&!O.hand&&!O.isHost()){const s=O.st();if(s&&m.h===s.host&&m.sid===s.sid){hbOn=1;hostSeen=Date.now()-(m.bye?HB-CLOSED:0);draw()}return}
     if(sub==="act"&&typeof m.pid==="string"&&beats[m.pid]){beats[m.pid]=Date.now();if(m.k!=="leave")delete gone[m.pid];return}
     if(sub!=="lv"||typeof m.p!=="string")return;
     const s=O.st();if(s&&m.p===s.host&&!O.isHost()){if(O.hand){if(m.h===0){if(!m.x)byeAt=0}else if(m.x)byeAt=Date.now();else{hostSeen=Date.now();byeAt=0}}else hostSeen=m.x?Date.now()-GONE+CLOSED:Date.now();draw();return}
@@ -80,7 +82,7 @@
   function tick(){
     if(!act()){if(el&&!el.hidden){el.hidden=true;html=""}room="";return}
     const s=O.st(),now=Date.now(),r=s.code+"|"+O.isHost();
-    if(r!==room){room=r;beats={};gone={};hostSeen=O.hand?now:0;byeAt=0;last=0}
+    if(r!==room){room=r;beats={};gone={};hostSeen=O.hand?now:0;hbOn=0;byeAt=0;last=0}
     if(now-last>=(O.hand&&O.isHost()?T.beat:BEAT))beat();
     if(O.hand)follow(now);if(!act())return;
     const H=O.isHost()&&O.H();
@@ -97,7 +99,7 @@
     if(off)t="📵 انقطع النت عندك، ننتظره يرجع";
     else if(msgT>Date.now())t=msg;
     else if(O.hand&&!O.isHost()&&(byeAt&&Date.now()-byeAt>CLOSED||hostSeen&&Date.now()-hostSeen>T.quiet))t=byeAt?"📵 المضيف طلع. لو ما رجع بنعطي الغرفة لغيره":"📵 جوال المضيف مقفول أو نته مقطوع، ننتظره يرجع";
-    else if(!O.hand&&!O.isHost()&&hostSeen&&Date.now()-hostSeen>GONE)t="📵 المضيف غير متصل، ننتظره يرجع";
+    else if(!O.hand&&!O.isHost()&&hostSeen&&Date.now()-hostSeen>(hbOn?HB:GONE))t="📵 جوال المضيف مقفول أو نته مقطوع، ننتظره يرجع";
     else{
       const n=(s.off||[]).filter(p=>p!==me).map(p=>(s.players.find(x=>x.pid===p)||{}).name).filter(Boolean);
       if(n.length)t="📵 غير متصل: "+esc(n.join("، "));

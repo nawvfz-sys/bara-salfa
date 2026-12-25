@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=c7cb99d9">
+<link rel="stylesheet" href="../shared/stage.css?v=f0021fb1">
 <link rel="stylesheet" href="theme.css?v=1dd959d6">
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
@@ -35,10 +35,10 @@
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
 <script src="../shared/party.js?v=59af949c"></script>
-<script src="../shared/live.js?v=183daf28"></script>
+<script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=506d6dee"></script>
-<script src="../shared/rounds.js?v=f0364550"></script>
+<script src="../shared/room.js?v=71c01e60"></script>
+<script src="../shared/rounds.js?v=0db33214"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=e288fdf6"></script>
 <script>
@@ -264,6 +264,7 @@ Z.bind(Rounds.start({ui,
   begin(H,R){if(mineOn(H))H.total=my.length;H.stat={ok:{},ms:{}};H.pr=H.set.hp?null:H.host;R.S.used=[];R.S.mine=mineOn(H)?my.slice():null},
   canSwap(H,R){if(!mineOn(H)||R.S.mine.length-R.S.used.length>H.total-H.round)return true;
     if(H.round<H.total&&R.S.used.length<R.S.mine.length){H.total--;return true}R.toast("ما بقى أسئلة ثانية من أسئلتك");return false},
+  redo(H,R){if(mineOn(H)&&R.S.used.length)R.S.used.pop()}, // رجعنا بعد التوقف: نفس سؤاله، ما نضيّعه
   prep(H,R){let q;const all=[...BANK.keys()];
     if(mineOn(H)){const f=(R.S.mine||[]).map((_,i)=>i).filter(i=>!R.S.used.includes(i));
       if(f.length){R.S.used.push(f[0]);q=R.S.mine[f[0]]}else q=BANK[R.pick("q",all.slice(N0))]} // خلصت أسئلته وتعادلوا: الحسم من أسئلتنا
@@ -286,7 +287,7 @@ Z.bind(Rounds.start({ui,
     return btns(s,R,{cls:i=>(i===s.rv.x?"good":"dim")+(v===i?" sel":""),more:i=>`<span class="cnt">${s.rv.n[i]}</span>`})+
     order(s,R)},
   awards(s,R){const k=Object.entries(s.stat.ok).sort((a,b)=>b[1]-a[1]),v=k.map(([p,n])=>[p,s.stat.ms[p]/n]).sort((a,b)=>a[1]-b[1])[0];
-    return[k[0]&&{i:"🎯",t:"الأكثر دقة",n:R.nameOf(k[0][0]),d:Rounds.cnt(k[0][1],["جواب واحد صح","جوابين صح","أجوبة صح","جواب صح"])},v&&{i:"⚡",t:"أسرع إصبع",n:R.nameOf(v[0]),d:`بمعدل ${sec(v[1])} ثانية`}]},
+    return[k[0]&&{i:"🎯",t:"الأكثر دقة",n:k.filter(x=>x[1]===k[0][1]).slice(0,3).map(x=>R.nameOf(x[0])).join(" و"),d:Rounds.cnt(k[0][1],["جواب واحد صح","جوابين صح","أجوبة صح","جواب صح"])},v&&{i:"⚡",t:"أسرع إصبع",n:R.nameOf(v[0]),d:`بمعدل ${sec(v[1])} ثانية`}]},
   submit(f,R){if(f.dataset.f!=="mq")return;const g=i=>R.$("mq"+i).value.replace(/\s+/g," ").trim(),q=g(0),c=[1,2,3,4].map(g);
     if(!q||c.some(x=>!x))return R.toast("اكتب السؤال و4 خيارات");if(new Set(c.map(Room.norm)).size<4)return R.toast("فيه خيارين مثل بعض");
     if(my.length>=50)return R.toast("وصلت 50 سؤال، احذف بعضها");my.push({q,c});save();[0,1,2,3,4].forEach(i=>{R.$("mq"+i).value=""});R.L.drafts={};if(R.H){R.H.my=my.length;R.commit()}R.toast("انحفظ السؤال ✓");const i=R.$("mq0");i&&i.focus()},
