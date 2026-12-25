@@ -327,5 +327,5 @@ function tick(){const s=R&&R.st;if(!s)return;const e=$("tm");if(!e)return;
   // كتب السعر وما ثبّته: نرسله عنه قبل يخلص الوقت بلحظة
   if(m.type&&m.type.num&&ms>0&&ms<900&&R.sent===undefined&&!kf.hidden){const v=m.type.check(ki.value);if(v){ki.blur();put(v)}}}
 setInterval(()=>{tick();const s=R&&R.st;if(!active()&&!kf.hidden){kf.hidden=true;document.documentElement.classList.remove("typing","kb")}},100);
-window.Koora={get R(){return R},M,PL,isP,find,MORE,TB,LU,BD,WH,board}; // للاختبار
+window.Koora={PIC:i=>PICS[i][0],get R(){return R},M,PL,isP,find,MORE,TB,LU,BD,WH,board}; // للاختبار
 })();
