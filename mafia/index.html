@@ -112,7 +112,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=553ea8ae"></script>
+<script src="../shared/party.js?v=26a639c6"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script>
 {
@@ -245,6 +245,7 @@ function cfgCheck(s){
   else if(mt<1)err="لازم يكون فيه مافيا واحد على الأقل";
   else if(sp>n)err=`الأدوار (${sp}) أكثر من اللاعبين (${n})`;
   else if(mt>=n-mt)err="المافيا كثير، لازم يكونون أقل من الباقين";
+  else if(mt>=n-1-mt)err="المافيا كثير: أول ليلة تخلص اللعبة قبل ما تصوّتون. نقّص واحد";
   return{n,sp,mt,cit:Math.max(0,n-sp),err};
 }
 function suggest(){
@@ -395,19 +396,21 @@ const inGameMe=()=>st&&st.inGame.includes(me.pid);
 const aliveMe=()=>inGameMe()&&st.alive[me.pid];
 const narrator=()=>isHost&&!(H&&H.one)&&!st.inGame.includes(me.pid);
 
+function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
+<li>الهوست <span data-room>يسوي غرفة و</span>يختار الأدوار<span data-room>، والكل يدخل بالكود من جواله</span>.</li>
+<li>كل واحد يشوف دوره بالسر. المافيا يعرفون بعض.</li>
+<li><b>الليل:</b> كل واحد يسوي حركته من جواله، والكل عنده شي يضغطه عشان محد ينكشف.</li>
+<li><b>الصبح:</b> الجوال يعلن مين مات أو مين انقذ.</li>
+<li><b>النقاش:</b> بصوت عالي، وبعدها كل واحد يصوت من جواله مين يطلع.</li>
+<li>يفوز المواطنين إذا طلّعوا كل المافيا، وتفوز المافيا إذا صاروا نفس عدد الباقين.</li></ol><p data-room><b>📱 جوال واحد:</b> ما عندكم نت كلكم؟ اكتبوا الأسماء، والجوال يدور عليكم بالسر: الأدوار، حركات الليل، والتصويت.</p>`}
+
 function vHome(){const last=ls.get("mf_last",null),hs=ls.get("mf_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 ${Look.hero("المافيا",{cls:"bare",lead:"الكل بجواله. الليل يمر بالجوالات، والنقاش بصوت عالي."})}
 <button class="go" id="bCreate">سوّ غرفة، أنا الهوست</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 <button class="wide" id="bOne">📱 جوال واحد للكل، بدون نت</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
-<div class="card"><h2>طريقة اللعب</h2><ol style="padding-inline-start:20px;margin:6px 0">
-<li>الهوست يسوي غرفة ويختار الأدوار، والكل يدخل بالكود من جواله.</li>
-<li>كل واحد يشوف دوره بالسر. المافيا يعرفون بعض.</li>
-<li><b>الليل:</b> كل واحد يسوي حركته من جواله، والكل عنده شي يضغطه عشان محد ينكشف.</li>
-<li><b>الصبح:</b> الجوال يعلن مين مات أو مين انقذ.</li>
-<li><b>النقاش:</b> بصوت عالي، وبعدها كل واحد يصوت من جواله مين يطلع.</li>
-<li>يفوز المواطنين إذا طلّعوا كل المافيا، وتفوز المافيا إذا صاروا نفس عدد الباقين.</li></ol><p><b>📱 جوال واحد:</b> ما عندكم نت كلكم؟ اكتبوا الأسماء، والجوال يدور عليكم بالسر: الأدوار، حركات الليل، والتصويت.</p></div>
+<div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}</div>
 <div class="card"><h2>الأدوار</h2><ul class="list cast">${[...ORDER,"citizen"].map(r=>`<li>${face(r)}<div class="t"><b class="t-${team(r)}">${RN(r)}</b><span class="mute">${ROLES[r].d}</span></div></li>`).join("")}</ul></div>`}
 
 function vCreate(){return`
@@ -578,7 +581,7 @@ ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<but
 function vOver(){const s=st,w=s.winner,R=s.reveal||{},myT=inGameMe()?team(R[me.pid]):null;
 const title={m:"المافيا فازوا",t:"المواطنين فازوا",j:"المهرج فاز! ضحك عليكم"}[w]||(s.stopped?"الهوست أنهى اللعبة":"انتهت");
 return`${header()}
-${Look.win({t:title,s:myT&&w?myT===w?"مبروك، فزت!":"خسرت هالمرة":"",art:{m:"mafia_win",t:"mjail",j:"mjes"}[w]||"mafia",c:{m:"#a51d28",t:"#24705a",j:"#a86a00"}[w]})}
+${Look.win({t:title,s:(w?{m:"صار عدد المافيا مثل عدد الباقين، فما عاد ينفع التصويت",t:"ما بقى ولا واحد من المافيا",j:"صوّتوا عليه وطلعوه، وهذا اللي يبيه"}[w]+". ":"")+(myT&&w?myT===w?"مبروك، فزت!":"خسرت هالمرة":""),art:{m:"mafia_win",t:"mjail",j:"mjes"}[w]||"mafia",c:{m:"#a51d28",t:"#24705a",j:"#a86a00"}[w]})}
 ${s.news&&s.phase==="over"&&!s.verdict?`<div class="card news">${newsLines(s.news).map(l=>`<p>${l}</p>`).join("")}</div>`:""}
 <h2>مين كان مين</h2>${playersCard(null,{only:s.inGame,nokick:true,role:p=>R[p]})}
 ${winsCard()}
@@ -692,7 +695,7 @@ app.addEventListener("click",e=>{
 });
 
 // جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
-const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("mf"):null;
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("mf",rulesHtml):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
 else if(PT){REAL=me.pid=PT.pid;me.name=PT.name;ls.set("mf_me",me);if(PT.host){const hs=ls.get("mf_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}

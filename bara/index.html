@@ -82,6 +82,7 @@ label{font-weight:700;display:block;margin-top:8px}
 @keyframes d{0%{content:""}25%{content:"."}50%{content:".."}75%{content:"..."}}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.94);opacity:.3}to{transform:none;opacity:1}}}
 #tapShow .mute{color:#3a1d00;font-weight:700}
+.role{min-height:330px}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
@@ -94,7 +95,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=553ea8ae"></script>
+<script src="../shared/party.js?v=26a639c6"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -331,7 +332,7 @@ function cluesCard(){const s=st;if(!s.mm||!s.clues)return"";const ps=s.inRound.f
 function mmRoles(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.ready[p]).length,isOut=s.out===me.pid;
   if(!inr)return`${header()}<div class="card wait"><div class="big" style="font-size:32px">الجولة بادية</div><p class="mute">بتدخل معهم من الجولة الجاية</p></div>${playersCard()}`;
   const sent=s.ready[me.pid]?(s.clues&&s.clues[me.pid])||L.clueSent[r]:L.clueSent[r];
-  return`${header()}${roleCard().replace(/ اضغط عشان تخفي\./g,"").replace(' id="tapHide"',"")}
+  return`${header()}${roleCard("")}
 ${sent?`<div class="card wait"><b>أرسلت تلميحك: «${esc(sent)}»</b><p class="mute dots">ننتظر الباقين (${n} من ${s.inRound.length})</p></div>`
 :`<form id="fClue" class="card"><h2>${isOut?"اكتب تلميح يوهمهم إنك تعرف الكلمة":"اكتب تلميح عن الكلمة"}</h2><p class="mute" style="margin-top:0">كلمة أو كلمتين. ${isOut?"شوف وش الفئة وجاري.":"لا تفضحها، بس خل جماعتك يعرفون إنك تعرفها."}</p><input id="inClue" maxlength="30" autocomplete="off" enterkeyhint="send" placeholder="تلميحك" value="${esc(L.cdr===r&&L.cd||"")}"><button class="go" type="submit">أرسل</button></form>`}
 ${mmCd("باقي")}${playersCard(p=>s.ready[p])}${hostEnd()}`}
@@ -378,9 +379,7 @@ function localClick(b,id,d){
   return true;
 }
 function lHeader(){const s=P;return`<div class="top"><span class="tag">📱 جوال واحد</span>${s.round&&s.phase!=="setup"&&s.phase!=="pick"?`<span class="tag">الجولة ${s.round} · ${CATS[s.cat].n}</span>`:""}</div>`}
-function lRole(p,next){const s=P,isOut=s.out===p,nm=esc(lName(p));return`
-${isOut?`<div class="card reveal out lk-rays pop"><div>${Look.say()}<p>${nm}</p><div class="big out-t">أنت الدخيل</div><p>الفئة: <b>${CATS[s.cat].n}</b></p><p class="mute">اندمج معهم وحاول تعرف الكلمة.</p></div></div>`
-:`<div class="card reveal pop"><div><p class="mute">${nm} · ${CATS[s.cat].n}</p><div class="big">${esc(CATS[s.cat].w[s.word])}</div><p class="mute">أنت جوا السالفة. لا تفضحها!</p></div></div>`}
+function lRole(p,next){return`${roleHtml(P,P.out===p,{nm:esc(lName(p))})}
 <button class="go" data-l="hide">${next}</button>`}
 function lAsk(p,sub){const nm=esc(lName(p));return`<div class="card reveal lk-rays" data-l="show"><div>${Look.face(lName(p))}<p class="mute">عطوا الجوال لـ</p><div class="big out-t">${nm}</div><p class="mute">${sub||`${nm}، تأكد ما أحد يشوف الشاشة، واضغط هنا عشان تشوف دورك.`}</p></div></div>`}
 
@@ -399,7 +398,7 @@ ${s.err?`<p class="err">${esc(s.err)}</p>`:""}
 <h2>اللعيبة (${s.players.length})</h2><div class="card"><ul class="list">${s.players.map((x,i)=>`<li><span class="av">${i+1}</span><span class="nm">${esc(x.name)}</span></li>`).join("")}</ul></div>
 ${scoreCard()}<button class="wide" data-l="edit">عدّل الأسماء</button>${s.round?`<button class="wide link" data-l="end">لعبة جديدة من الصفر</button>`:""}<button class="wide link" data-go="home">الرئيسية</button>`}
   if(s.phase==="pass"){const p=s.inRound[s.i],nx=s.inRound[s.i+1];return`${lHeader()}
-${s.shown?lRole(p,nx?`خبّيته، مرّر الجوال لـ ${esc(lName(nx))}`:"خبّيته، الكل شاف دوره")+(p!==s.out?`<button class="wide" data-l="swapW">🔄 غيّر الكلمة لأنها مكررة</button>`:""):lAsk(p)}
+${s.shown?lRole(p,nx?`خبّيته، مرّر الجوال لـ ${esc(lName(nx))}`:"خبّيته، الكل شاف دوره")+`<button class="wide" data-l="swapW">🔄 غيّر الكلمة لأنها مكررة</button>`:lAsk(p)}
 <p class="mute" style="text-align:center">${s.i+1} من ${s.inRound.length}</p>`}
   if(s.phase==="talk"){
     if(s.peek)return`${lHeader()}${s.shown?lRole(s.peek,"خبّيته"):lAsk(s.peek)+`<button class="wide link" data-l="peekBack">رجوع</button>`}`;
@@ -428,21 +427,23 @@ const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="currentColo
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const pointsHtml=`<ul style="padding-inline-start:20px;margin:6px 0"><li>جوا السالفة وصوّت على الدخيل: <b>+1</b></li><li>الدخيل ما انكشف: <b>+2</b></li><li>الدخيل خمّن الكلمة: <b>+2</b></li></ul>`;
 
+function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
+<li data-room>المضيف يسوي غرفة ويعطيكم الكود، وكل واحد يدخل من جواله باسمه.</li>
+<li>المضيف يختار الفئة، وكل جوال يطلع فيه الكلمة، إلا واحد يطلع له «أنت الدخيل».</li>
+<li>تسولفون جولتين، كل واحد يقول كلمة لها علاقة، وبعدها كل واحد يضغط «جاهز».</li>
+<li>لما الكل يجهز، تصوتون من جوالاتكم على مين الدخيل.</li>
+<li>ينكشف الدخيل، ويحاول يخمن الكلمة من 8 خيارات.</li>
+<li>لو الكلمة مكررة، المضيف يضغط <b>🔄 غيّر الكلمة لأنها مكررة</b> وتجي كلمة ثانية على طول بنفس الجولة.</li></ol>
+<h2 data-room style="margin-top:12px">جوال واحد؟</h2><p data-room>ما عندكم نت كلكم؟ اختاروا «جوال واحد للكل»، اكتبوا أسماءكم، والجوال يدور عليكم: كل واحد يشوف دوره ويخبيه ويمرره للي بعده، وبعدين تصوتون بنفس الجوال.</p>
+<h2 style="margin-top:12px">النقاط</h2>${pointsHtml}`}
+
 function vHome(){const last=ls.get("bs_last",null),hs=ls.get("bs_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 ${Look.hero("الدخيل",{lead:"كل واحد من جواله. واحد بس ما يدري وش السالفة."})}
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 <button class="wide" id="bLocal">${P&&P.round?"📱 كمّل لعبة الجوال الواحد":"📱 جوال واحد للكل، بدون نت"}</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
-<div class="card"><h2>طريقة اللعب</h2><ol style="padding-inline-start:20px;margin:6px 0">
-<li>المضيف يسوي غرفة ويعطيكم الكود، وكل واحد يدخل من جواله باسمه.</li>
-<li>المضيف يختار الفئة، وكل جوال يطلع فيه الكلمة، إلا واحد يطلع له «أنت الدخيل».</li>
-<li>تسولفون جولتين، كل واحد يقول كلمة لها علاقة، وبعدها كل واحد يضغط «جاهز».</li>
-<li>لما الكل يجهز، تصوتون من جوالاتكم على مين الدخيل.</li>
-<li>ينكشف الدخيل، ويحاول يخمن الكلمة من 8 خيارات.</li>
-<li>لو الكلمة مكررة، المضيف يضغط <b>🔄 غيّر الكلمة لأنها مكررة</b> وتجي كلمة ثانية على طول بنفس الجولة.</li></ol>
-<h2 style="margin-top:12px">جوال واحد؟</h2><p>ما عندكم نت كلكم؟ اختاروا «جوال واحد للكل»، اكتبوا أسماءكم، والجوال يدور عليكم: كل واحد يشوف دوره ويخبيه ويمرره للي بعده، وبعدين تصوتون بنفس الجوال.</p>
-<h2 style="margin-top:12px">النقاط</h2>${pointsHtml}</div>`}
+<div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}</div>`}
 
 function vCreate(){return`
 <div class="top"><button class="link" data-go="home">رجوع</button></div>
@@ -476,9 +477,10 @@ ${s.mm?`<div class="card" style="text-align:center"><h2>🎲 غرفة عشوائ
 
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
-function roleCard(){const s=st,isOut=s.out===me.pid;return isOut?`
-<div class="card reveal out lk-rays pop" id="tapHide"><div>${Look.say()}<div class="big out-t">أنت الدخيل</div><p>الفئة: <b>${CATS[s.cat].n}</b></p><p class="mute">اندمج معهم وحاول تعرف الكلمة. اضغط عشان تخفي.</p></div></div>`:`
-<div class="card reveal pop" id="tapHide"><div><p class="mute">${CATS[s.cat].n}</p><div class="big">${esc(CATS[s.cat].w[s.word])}</div><p class="mute">أنت جوا السالفة. اضغط عشان تخفي.</p></div></div>`}
+// بطاقة الدور: نفس اللون والرسمة والترتيب للكل، والفرق بالكتابة بس، عشان ضوء الشاشة على الوجه ما يفضح الدخيل
+function roleHtml(s,isOut,o={}){const c=CATS[s.cat];return`
+<div class="card reveal role lk-rays pop"${o.id?` id="${o.id}"`:""}><div>${Look.say()}${o.nm?`<p>${o.nm}</p>`:""}<div class="big out-t">${isOut?"أنت الدخيل":esc(c.w[s.word])}</div><p>الفئة: <b>${c.n}</b></p><p class="mute">${isOut?"اندمج معهم وحاول تعرف الكلمة":"أنت جوا السالفة، لا تفضحها"}</p>${o.id?`<p class="mute">اضغط عشان تخفي</p>`:""}</div></div>`}
+function roleCard(id="tapHide"){return roleHtml(st,st.out===me.pid,{id})}
 
 function vRoles(){if(st.mm)return mmRoles();const s=st,inr=s.inRound.includes(me.pid),r=s.round,n=s.inRound.filter(p=>s.ready[p]).length;
 if(!inr)return`${header()}<div class="card wait"><div class="big" style="font-size:32px">الجولة بادية</div><p class="mute">بتدخل معهم من الجولة الجاية</p></div>${playersCard()}`;
@@ -571,7 +573,7 @@ window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}
 
 // البداية
 // جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
-const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("bs"):null;
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("bs",rulesHtml):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
 else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("bs_me",me);if(PT.host){const hs=ls.get("bs_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
