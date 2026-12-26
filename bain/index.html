@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141118">
+<title>بين بين</title>
+<meta name="description" content="لعبة مقياس للجلسات: واحد يشوف الهدف السري بين شيئين متعاكسين، ويلمّح لفريقه عشان يحركون المؤشر له. فريقين أو كل واحد لحاله، من 3 لاعبين.">
+<link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="ألعاب الاستراحة">
+<meta property="og:title" content="بين بين · ألعاب الاستراحة">
+<meta property="og:description" content="لعبة مقياس للجلسات: واحد يشوف الهدف السري بين شيئين متعاكسين، ويلمّح لفريقه عشان يحركون المؤشر له. فريقين أو كل واحد لحاله، من 3 لاعبين.">
+<meta property="og:url" content="https://playestraha.com/bain/">
+<meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/room.css?v=6e1b15bf">
+<link rel="stylesheet" href="../shared/fx.css?v=979b3345">
+<link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
+<link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
+<link rel="stylesheet" href="../shared/stage.css?v=f0021fb1">
+<style>
+:root{--vio:#9a1f8f;--viod:#66105f;--ol:#2e0530;--sb:#3b0a40;--vt:#ffd9f8;--rgb:154,31,143;--rt:#19b5d1;--lt:#ff8420}
+/* المقياس: نص دايرة. 0 على اليمين و180 على اليسار، والغطا يلف ويكشف الهدف */
+.dw{position:relative;margin:0 calc(50% - 50vw) 12px;padding:14px 12px 12px;overflow:hidden;isolation:isolate;border-block:4px solid var(--line);background:var(--sb)}
+.dw>.bgi{position:absolute;inset:0;z-index:-1;width:100%;height:100%;object-fit:cover;object-position:50% 70%;opacity:.8}
+.dial{display:block;width:100%;max-width:470px;margin:0 auto;overflow:visible;filter:drop-shadow(0 8px 0 rgba(0,0,0,.35))}
+.dial.can{touch-action:none;cursor:grab}.dial.can:active{cursor:grabbing}.dial:focus-visible{outline:4px solid var(--gold);outline-offset:4px;border-radius:20px}
+.dial text{font:800 21px NumP,sans-serif;text-anchor:middle;dominant-baseline:central;fill:#1d1a16;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+.dial.open .nm{animation:nmi .3s .8s both}@keyframes nmi{from{opacity:0}}
+.dial .nd,.dial .cv{transform-box:view-box;transform-origin:200px 206px}.dial .nd{transition:transform .28s cubic-bezier(.3,1.3,.5,1)}.dial.drag .nd{transition:none}
+.dial .cv{transform:rotate(0)}.dial.open .cv{transform:rotate(180deg)}
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:470px;margin:10px auto 0}
+.ends div{display:flex;align-items:center;justify-content:center;gap:7px;min-height:58px;padding:6px 10px;border:3px solid #1d1a16;border-radius:18px;font:400 clamp(19px,5.6vw,25px)/1.15 var(--head);color:#1d1a16;text-align:center;overflow-wrap:anywhere}
+.ends div:first-child{background:var(--rt);box-shadow:inset 0 -5px 0 #0e8ba3}.ends div:last-child{background:var(--lt);box-shadow:inset 0 -5px 0 #cf5f08}.ends i{flex:none;font:900 19px/1 system-ui}
+.clu{position:relative;margin:4px 0 20px;padding:9px 16px 13px;text-align:center;background:#fff;color:#1d1a16;border:3px solid #1d1a16;border-radius:24px;box-shadow:0 5px 0 var(--vio)}
+.clu small{display:block;font-weight:800;color:#6a5d48}.clu b{display:block;font:400 clamp(30px,9.4vw,46px)/1.2 var(--head);overflow-wrap:anywhere}
+.clu::after{content:"";position:absolute;bottom:-15px;left:50%;width:22px;height:22px;margin-left:-11px;background:#fff;border:solid #1d1a16;border-width:0 3px 3px 0;transform:rotate(45deg)}
+.lk3{display:grid;grid-template-columns:64px 1fr 64px;gap:10px;margin-top:4px}.lk3 .go{margin:0}.lk3 button:not(.go){font:900 25px/1 system-ui;padding:0;min-height:64px}
+.sds{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.sds button{min-height:112px;border-radius:22px;--d:7px;color:#1d1a16;font:400 27px/1.15 var(--head)}.sds small{display:block;font:800 15px/1.35 var(--body);margin-top:4px}
+.sds button:first-child{background:var(--rt)}.sds button:last-child{background:var(--lt)}
+.res{text-align:center;margin:0 0 12px;padding:10px 14px 12px;border:3px solid var(--line);border-radius:24px;background:var(--vio);box-shadow:inset 0 -7px 0 var(--viod),0 6px 0 var(--line);color:#fff}.res.z{background:#4a4152;box-shadow:inset 0 -7px 0 #352e3c,0 6px 0 var(--line)}
+.res .big{font-size:clamp(36px,11vw,54px);line-height:1.15}.res p{margin:3px 0 0;font-weight:800}.res .gt{display:block}
+.say{text-align:center;font-weight:800;margin:10px 0}.say.hot{font-size:19px}
+.gl{border-radius:22px;overflow:hidden;margin:12px 0;background:var(--card);border:3px solid var(--line);box-shadow:0 6px 0 var(--line)}
+.gl div{display:flex;align-items:center;gap:10px;padding:8px 12px;font-weight:800}.gl div+div{border-top:2px dashed var(--thin)}.gl .me{background:rgba(var(--rgb),.45)}.gl i{flex:none;width:22px;height:22px;border-radius:50%;border:3px solid #fff}.gl span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gl small{color:var(--mute);font-weight:700}.gl em{font:800 18px/1 NumP,sans-serif;direction:ltr;background:var(--ok);color:#fff;border-radius:99px;padding:6px 11px}.gl em.z{background:var(--soft);color:var(--mute)}
+.goal{text-align:center;font-weight:800;margin:-4px 0 10px;color:var(--mute)}.goal b{color:var(--gold)}
+@media(prefers-reduced-motion:no-preference){.dial.open .cv{animation:cvo .95s .25s cubic-bezier(.5,0,.2,1) both}@keyframes cvo{0%{transform:rotate(0)}18%{transform:rotate(-7deg)}100%{transform:rotate(180deg)}}
+  .dial .lt{animation:blt 1.4s steps(2) infinite}.dial .lt:nth-child(2n){animation-delay:-.7s}@keyframes blt{50%{fill:#b98a12}}
+  .res{animation:rsi .5s 1.05s cubic-bezier(.2,.9,.3,1.4) both}@keyframes rsi{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}}
+@media(prefers-reduced-motion:reduce){.dial .nd{transition:none}}
+@media(max-height:700px){.dw{padding-top:8px}.dial{max-width:380px}.ends div{min-height:46px}.clu b{font-size:29px}.sds button{min-height:88px}}
+.hush .ch-btn{display:none}
+</style>
+<script src="../shared/gsap.min.js?v=ff86cb55"></script>
+<script src="../shared/arena.js?v=31d74756"></script>
+<script src="../shared/fx.js?v=aded90b5"></script>
+</head>
+<body>
+<main id="app"><h1 class="c">بين بين</h1><p class="mute c">جاري التحميل…</p></main>
+<script src="../party/mqtt.min.js?v=eb38fa97"></script>
+<script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
+<script src="../shared/party.js?v=b7123ea9"></script>
+<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/room.js?v=cf397005"></script>
+<script src="../shared/rounds.js?v=4580a730"></script>
+<script src="../shared/stage.js?v=952d6d8b"></script>
+<script src="scales.js?v=5ec36e9a"></script>
+<script src="game.js?v=49efd9a8"></script>
+</body>
+</html>
