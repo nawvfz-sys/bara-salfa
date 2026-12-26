@@ -37,14 +37,17 @@ setInterval(flush,60000);addEventListener("online",flush);setTimeout(flush,1500)
 const INFO={};
 const keyOf=o=>o.g+"|"+(o.id||hash(o.q));
 // الخيارات حسب السؤال. خيار الصعوبة ما يطلع للي ما فيه أقل منه أو أعلى منه
+// [النوع، الإيموجي، العنوان، سطر يشرحه، لونه]
 function opts(o){const r=[],no=o.no||[];
-  if(!no.includes("wrong")&&o.a!=null&&o.a!=="")r.push(["wrong","❌","الجواب غلط"]);
-  if(!no.includes("bad"))r.push(["bad","👎","السؤال سيء"]);
-  if(PTS.includes(o.p)){if(o.p>200)r.push(["easy","😴",`أسهل من ${o.p} نقطة`]);if(o.p<600)r.push(["hard","🥵",`أصعب من ${o.p} نقطة`])}
-  else if(LV[o.lv]){const n=o.ln||LV[o.lv];if(o.lv>1)r.push(["easy","😴",`أسهل من مستوى «${n}»`]);if(o.lv<3)r.push(["hard","🥵",`أصعب من مستوى «${n}»`])}
+  if(!no.includes("wrong")&&o.a!=null&&o.a!=="")r.push(["wrong","❌","الجواب غلط","الجواب الصح شي ثاني","#e2462f"]);
+  if(!no.includes("bad"))r.push(["bad","👎","السؤال سيء","مو واضح، أو فيه خطأ، أو ما له طعم","#8b5cf6"]);
+  const pts=PTS.includes(o.p),n=pts?o.p+" نقطة":LV[o.lv]?"مستوى «"+(o.ln||LV[o.lv])+"»":"",lo=pts?o.p>200:o.lv>1,hi=pts?o.p<600:o.lv<3;
+  if(n&&lo)r.push(["easy","😴","أسهل من "+n,pts?"يستاهل نقاط أقل":"مستواه أسهل من كذا","#2f9be2"]);
+  if(n&&hi)r.push(["hard","🥵","أصعب من "+n,pts?"يستاهل نقاط أكثر":"مستواه أصعب من كذا","#f08a24"]);
   return r}
 const said=(o,d)=>{const x=opts(o).find(y=>y[0]===d);return x?x[2]:""};
-const label=k=>{const o=INFO[k],d=done[k];return d&&said(o,d)?`✓ بلّغت: ${esc(said(o,d))}`:"⚠️ بلّغ عن السؤال"};
+// الإيموجي على يسار الكلام (آخر السطر بالعربي)
+const label=k=>{const o=INFO[k],d=done[k];return d&&said(o,d)?`<span>بلّغت: ${esc(said(o,d))}</span><i aria-hidden="true">✓</i>`:`<span>بلّغ عن السؤال</span><i aria-hidden="true">🚩</i>`};
 
 function btn(o){
   if(!o||!o.g||!o.q)return"";
@@ -58,15 +61,18 @@ function send(k,d){
   queue=queue.filter(y=>!(y.g===o.g&&y.q===o.q)).concat({g:o.g,id:String(o.id||hash(o.q)).slice(0,40),q:o.q,a:o.a==null?"":String(o.a),c:o.c||"",p,d,u:me,m:o.m==="tv"?"tv":"room"}).slice(-100);ls.set("rpt_q",queue);
   window.FX&&FX.track("بلاغ سؤال · "+o.g+" · "+d);flush();
   document.querySelectorAll(".rpt-b").forEach(b=>{if(b.dataset.rpt===k)b.innerHTML=label(k)});
-  close();toast("سجلنا بلاغك، شكراً 🫡");
+  close();toast("وصلنا بلاغك، شكراً لك 🫡");
 }
 
 let sheet=null,back=null;
 function open(k){
   const o=INFO[k];if(!o)return;close();back=document.activeElement;
   sheet=document.createElement("div");sheet.className="rpt-bg";
-  sheet.innerHTML=`<div class="rpt-s" role="dialog" aria-modal="true" aria-labelledby="rpt-h"><h3 id="rpt-h">وش المشكلة في السؤال؟</h3><p class="rpt-q">${esc(o.q)}${o.a!=null&&o.a!==""&&!(o.no||[]).includes("wrong")?`<br><small>الجواب: ${esc(o.a)}</small>`:""}</p>
-<div class="rpt-o">${opts(o).map(([d,i,t])=>`<button type="button" data-rpd="${d}" class="${done[k]===d?"on":""}">${i} ${esc(t)}</button>`).join("")}</div><button type="button" class="rpt-x" data-rpd="">إلغاء</button></div>`;
+  const ans=o.a!=null&&o.a!==""&&!(o.no||[]).includes("wrong");
+  sheet.innerHTML=`<div class="rpt-s" role="dialog" aria-modal="true" aria-labelledby="rpt-h"><div class="rpt-hd"><h3 id="rpt-h">وش المشكلة في السؤال؟</h3><button type="button" class="rpt-c" data-rpd="" aria-label="سكّر">✕</button></div>
+<div class="rpt-q"><p>${esc(o.q)}</p>${ans?`<p class="rpt-a"><small>الجواب</small> ${esc(o.a)}</p>`:""}</div>
+<div class="rpt-o">${opts(o).map(([d,i,t,sub,c])=>`<button type="button" data-rpd="${d}" style="--c:${c}" class="${done[k]===d?"on":""}"><span><b>${esc(t)}</b><small>${esc(sub)}</small></span><i aria-hidden="true">${done[k]===d?"✓":i}</i></button>`).join("")}</div>
+${done[k]?`<p class="rpt-n">بلاغك الحين: ${esc(said(o,done[k]))}. تقدر تغيّره</p>`:""}<button type="button" class="rpt-x" data-rpd="">إلغاء</button></div>`;
   sheet.dataset.k=k;document.body.append(sheet);const f=sheet.querySelector("[data-rpd]");f&&f.focus();
 }
 function close(){if(!sheet)return;sheet.remove();sheet=null;if(back&&back.isConnected)try{back.focus()}catch(e){}back=null}
@@ -86,18 +92,32 @@ function toast(t){let el=document.querySelector(".rpt-t");if(!el){el=document.cr
 
 let styled=false;
 function css(){if(styled)return;styled=true;const s=document.createElement("style");s.textContent=`
-.rpt-w{text-align:center;margin:6px 0}
-.rpt-w button.rpt-b{display:inline-block;width:auto;margin:0;background:transparent;border:2px solid rgba(247,239,226,.35);border-radius:999px;box-shadow:none;color:var(--mute,#b9b3c7);font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:4px 14px;cursor:pointer;text-decoration:none}
-.rpt-bg{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px}
-.rpt-s{background:var(--card,#2a2340);color:var(--ink,#fff);border:3px solid #f7efe2;border-radius:20px;width:100%;max-width:420px;padding:16px;text-align:center;box-shadow:0 6px 0 rgba(0,0,0,.35);max-height:90vh;overflow:auto}
-.rpt-s h3{margin:0 0 6px;font-size:1.25em}
-.rpt-q{margin:0 0 12px;opacity:.9;font-size:.95em;line-height:1.5}.rpt-q small{opacity:.8}
-.rpt-o{display:grid;gap:8px}
-.rpt-s .rpt-o button,.rpt-s button.rpt-x{font:inherit;font-weight:800;min-height:48px;border-radius:14px;cursor:pointer;width:100%;margin:0;box-shadow:none}
-.rpt-s .rpt-o button{background:#f7efe2;color:#1d1630;border:3px solid #1d1630;text-decoration:none}
-.rpt-s .rpt-o button.on{background:var(--acc,#ffc93c)}
-.rpt-s button.rpt-x{background:none;border:0;color:inherit;opacity:.85;margin-top:6px;text-decoration:underline}
-.rpt-t{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:10000;background:#1d1630;color:#fff;border:2px solid #f7efe2;border-radius:999px;padding:10px 18px;font-weight:800;max-width:90vw;text-align:center}
+.rpt-w{text-align:center;margin:8px 0 4px}
+.rpt-w button.rpt-b{display:inline-flex;align-items:center;gap:8px;width:auto;margin:0;background:rgba(0,0,0,.22);border:2px solid rgba(247,239,226,.28);border-radius:999px;box-shadow:none;color:var(--ink,#fff);opacity:.85;font:inherit;font-size:14px;font-weight:700;min-height:38px;padding:4px 16px;cursor:pointer;text-decoration:none;transition:opacity .15s,border-color .15s}
+.rpt-w button.rpt-b:hover{opacity:1;border-color:#f7efe2}
+.rpt-w button.rpt-b i{font-style:normal;font-size:15px}
+.rpt-bg{position:fixed;inset:0;z-index:9999;background:rgba(8,6,20,.6);display:flex;align-items:flex-end;justify-content:center;padding:12px;animation:rpt-f .18s ease-out}
+.rpt-s{position:relative;background:var(--card,#2a2340);color:var(--ink,#fff);border:3px solid #f7efe2;border-radius:24px;width:100%;max-width:440px;padding:18px 16px 12px;text-align:start;box-shadow:0 8px 0 #f7efe2,0 18px 40px rgba(0,0,0,.45);max-height:88vh;overflow:auto;margin-bottom:8px;animation:rpt-u .24s cubic-bezier(.2,.9,.3,1.2)}
+.rpt-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.rpt-s h3{margin:0;font:400 23px/1.3 Lalezar,Tajawal,sans-serif;color:var(--ink,#fff)}
+.rpt-s button.rpt-c{flex:none;width:38px;height:38px;min-height:0;padding:0;margin:0;border-radius:50%;border:2px solid rgba(247,239,226,.35);background:rgba(0,0,0,.2);color:inherit;font:700 16px/1 sans-serif;box-shadow:none;cursor:pointer}
+.rpt-q{background:rgba(0,0,0,.25);border-radius:16px;padding:12px 14px;margin:0 0 14px;border-inline-start:5px solid #ffc93c}
+.rpt-q p{margin:0;font-weight:700;font-size:16px;line-height:1.6}
+.rpt-q .rpt-a{margin-top:6px;font-weight:800;color:#7ee0a1}.rpt-q .rpt-a small{color:var(--ink,#fff);opacity:.65;font-weight:700;margin-inline-end:4px}
+.rpt-o{display:grid;gap:10px}
+.rpt-s .rpt-o button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin:0;min-height:62px;padding:8px 14px;border-radius:16px;cursor:pointer;text-align:start;font:inherit;text-decoration:none;background:#f7efe2;color:#1d1630;border:3px solid #1d1630;box-shadow:inset 0 -5px 0 rgba(29,22,48,.14);transition:transform .08s}
+.rpt-s .rpt-o button:active{transform:translateY(2px);box-shadow:inset 0 -2px 0 rgba(29,22,48,.14)}
+.rpt-s .rpt-o button span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.rpt-s .rpt-o button b{font-size:17px;font-weight:800;line-height:1.35}
+.rpt-s .rpt-o button small{font-size:13px;font-weight:600;opacity:.7;line-height:1.35}
+.rpt-s .rpt-o button i{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;font-style:normal;font-size:22px;background:color-mix(in srgb,var(--c) 22%,#fff);border:2px solid var(--c)}
+.rpt-s .rpt-o button.on{background:color-mix(in srgb,var(--c) 18%,#f7efe2);border-color:var(--c)}
+.rpt-s .rpt-o button.on i{background:var(--c);color:#fff;font-weight:900}
+.rpt-n{margin:10px 0 0;text-align:center;font-size:13px;opacity:.75}
+.rpt-s button.rpt-x{display:block;width:100%;min-height:44px;margin:6px 0 0;padding:0;background:none;border:0;box-shadow:none;color:inherit;opacity:.75;font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.rpt-t{position:fixed;left:50%;top:20px;white-space:nowrap;transform:translateX(-50%);z-index:10000;background:#1d1630;color:#fff;border:2px solid #f7efe2;border-radius:999px;padding:10px 18px;font-weight:800;max-width:90vw;text-align:center;box-shadow:0 4px 0 #f7efe2}
+@keyframes rpt-u{from{transform:translateY(40px);opacity:0}}@keyframes rpt-f{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){.rpt-bg,.rpt-s{animation:none}}
 `;document.head.append(s)}
 
 window.Report={btn,flush};
