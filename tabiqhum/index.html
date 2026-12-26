@@ -116,6 +116,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/report.js?v=1b3fb1de"></script>
 <script>
 {
 // الأسئلة: كل واحد يكتب أول جواب يجي في باله، والهدف إن جوابك يطابق جواب الأغلبية
@@ -686,7 +687,7 @@ function resCard(){const s=st,inr=s.inRound.includes(me.pid),diff=s.rt==="diff";
   const msg=!g?"ما جاوبت":diff&&g.x&&!o?"المضيف ما حسب جوابك":diff?(o?`${o===1?"طابقت لاعب واحد":o===2?"طابقت لاعبين":`طابقت ${ar(o)} ${o<11?"لاعبين":"لاعب"}`}، خسرتها`:"محد جاوب مثلك، أحسنت!"):(o?o===1?"وافقك لاعب واحد":o===2?"وافقك لاعبين":`وافقك ${ar(o)} ${o<11?"لاعبين":"لاعب"}`:"محد جاوب مثلك");
   return`<div class="card res pop ${d>0?"jack":""}">${d>0?COINS:""}<h2>${d>0?(diff?"اختلفت!":"تطابق!"):"ما ضبطت"}</h2><div class="big">${plus(d)}</div><p>${msg}</p></div>`}
 
-function vReveal(){const s=st,last=s.round>=s.total;return`${header()}${qCard()}
+function vReveal(){const s=st,last=s.round>=s.total;return`${header()}${qCard()}${window.Report?Report.btn({g:"tabiqhum",q:QS[s.q],no:["wrong"]}):""}
 ${resCard()}
 ${groupsHtml("reveal")}
 ${scoreCard()}

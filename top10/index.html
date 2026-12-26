@@ -161,6 +161,7 @@ ol li{margin:4px 0}
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/report.js?v=1b3fb1de"></script>
 <script>
 {
 // ===== القوائم =====
@@ -856,6 +857,7 @@ function winnerHtml(){const s=st,rows=Object.entries(s.scores).filter(r=>r[1]>0)
 function vDone(){const s=st,n=Object.keys(s.found).length,over=gameOver(s);return`${header()}${over?winnerHtml():""}${mmNote()}
 <div class="card qcard pop"${n||over?"":" data-nowin"}><span class="badge">انكشف ${n} من 10</span><div class="q">${esc(lst().q)}</div><p class="src">${esc(lst().s)}</p></div>
 <ul class="board">${boardHtml()}</ul>
+${window.Report?Report.btn({g:"top10",q:lst().q,a:lst().items.map(it=>it.label).join("، ").slice(0,200),c:lst().c}):""}
 ${isHost&&!s.mm?hostPlayTools():""}
 ${(()=>{const wrong=s.log.map((e,j)=>({...e,j})).filter(e=>!e.ok&&!e.dup&&!e.to);return wrong.length&&isHost&&!s.mm?`<details class="card"><summary>تخمينات غلط (${wrong.length})، لو فيه وحدة صح احسبها</summary><ul class="log">${wrong.reverse().map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(st.one?keyName(e.k):nameOf(e.p))}</b><span>«${esc(e.g)}»</span><button class="x" data-fix="${e.j}">احسبها صح</button></li>`).join("")}</ul></details>`:""})()}
 ${scoreCard(s.set.teams?"ترتيب الفرق":"الترتيب")}${s.set.teams?playerBoard("ترتيب اللاعبين"):""}

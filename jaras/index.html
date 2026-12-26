@@ -143,6 +143,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/report.js?v=1b3fb1de"></script>
 <script>
 {
 // ===== بنك الأسئلة =====
@@ -6564,10 +6565,12 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
  const pmsg=s.paused?`<div class="msg info">⏸ المؤقت واقف، خذوا راحتكم بالنقاش</div>`:"";
  return`${header()}${scoreBar()}${qCard(false)}${smsg}${pmsg}${triesHtml()}${mid}${locks}${kmsg}${pause}${hostAnswer()}${host}${swap}${hostEnd()}`}
 
+// بلاغ على السؤال (shared/report.js): الجواب غلط، سيء، أو صعوبته ما تناسب مستواه
+function repHtml(){const c=st.cur,qq=c&&QB[c.q];return qq&&window.Report?Report.btn({g:"jaras",id:c.q,q:qq.q,a:qq.a,c:qq.c,lv:qq.lv,ln:["","سهل","متوسط","صعب"][qq.lv],m:st.tv?"tv":"room"}):""}
 function vReveal(){const s=st,c=s.cur,r=c.res||{},last=s.qi>=s.list.length-1;
  const msg=r.t!=null?`<div class="msg ok pop">${r.p?esc(nameOf(r.p))+" جاب الجواب! ":""}+1 لـ${esc(tName(r.t))}</div>`:`<div class="msg no pop">${r.to?"خلص الوقت ⏰ ":""}محد جاوب صح</div>`;
  const lost=s.order.filter(t=>c.minus&&c.minus[t]),lmsg=lost.length?`<div class="msg no" style="font-size:16px">${lost.map(t=>esc(tName(t))+minus(c,t)).join("، ")}</div>`:"";
- return`${header()}${scoreBar()}${qCard(true)}${triesHtml()}${msg}${lmsg}${mmNote()}
+ return`${header()}${scoreBar()}${qCard(true)}${repHtml()}${triesHtml()}${msg}${lmsg}${mmNote()}
 ${s.mm?"":isHost?`<button class="go" id="bNext">${last?"شوف النتيجة 🏆":"السؤال اللي بعده"}</button>`:`<p class="mute dots" style="text-align:center;">ننتظر ${esc(nameOf(s.host))} ${last?"يعرض النتيجة":"يجيب السؤال اللي بعده"}</p>`}
 ${isHost&&!s.mm?adjustCard():""}${hostEnd()}`}
 

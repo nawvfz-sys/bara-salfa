@@ -50,7 +50,8 @@
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script src="../shared/room.js?v=179b6b0d"></script>
-<script src="../shared/rounds.js?v=4580a730"></script>
+<script src="../shared/report.js?v=1b3fb1de"></script>
+<script src="../shared/rounds.js?v=71ecf832"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=4875b3b6"></script>
 <script>
@@ -76,7 +77,8 @@ Z.bind(Rounds.start({ui:Z.ui,
     ["target","كل ما قربت أخذت أكثر","بالضبط له 5 نقاط، وتنقص لين صفر كل ما بعدت."],
     ["crown","الأقرب ياخذ زيادة","أقرب واحد من الكل له نقطة فوق نقاطه."],
     ["/team","لحالك أو فريقين","في الفرق تتشاورون، والقائد يرسل، ويتبدل كل سؤال."]]),
-  prep(H,R){const q=D.q[R.pick("q",Rounds.pool(H))];H.qq={q:q[2],u:q[4]||"",c:q[0],k:kind(q)};R.S.x=+q[3]},
+  prep(H,R){const q=D.q[R.pick("q",Rounds.pool(H))];H.qq={q:q[2],u:q[4]||"",c:q[0],k:kind(q),lv:q[1]};R.S.x=+q[3]},
+  rpt:s=>({q:s.qq.q,a:(s.qq.k==="y"?String(s.rv.x):fmt(s.rv.x))+(s.qq.u?" "+s.qq.u:""),c:s.qq.c,lv:s.qq.lv}),
   valid:(H,p,v)=>typeof v==="number"&&isFinite(v)&&Math.abs(v)<1e15?v:undefined,
   score(H,R,a){
     const x=R.S.x,l=H.inr.filter(p=>a[p]!==undefined).map(p=>({p,v:a[p],d:Math.abs(a[p]-x)})).sort((m,n)=>m.d-n.d),p={};
