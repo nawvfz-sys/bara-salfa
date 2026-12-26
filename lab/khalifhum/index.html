@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#a58bff">
+<title>خالفهم · تجربة</title>
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/fx.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--bg:#a58bff;--acc:#ff4d6d;--bgd:#1a1233}
+.q{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(28px,8vw,40px);line-height:1.3;text-align:center;margin:6px 0}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.opts button{min-height:120px;font-size:24px;font-family:Lalezar,Tajawal,sans-serif;font-weight:400}
+.opts button:nth-child(1){background:#ff4d6d;color:#fff}.opts button:nth-child(2){background:#2f6fe2;color:#fff}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.res .col{border:3px solid var(--line);border-radius:18px;padding:10px;background:var(--card);text-align:center}
+.res .col.min{outline:4px solid var(--ok);outline-offset:2px}
+.res .n{font-family:Lalezar,sans-serif;font-size:46px;line-height:1}
+.res ul{list-style:none;padding:0;margin:6px 0 0;font-weight:700}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../../shared/fx.js"></script>
+<script src="../kit.js"></script>
+<script>
+const Q=[["شاهي","قهوة"],["كبسة","مندي"],["بحر","برّ"],["صيف","شتاء"],["سهر","نوم بدري"],["سيارة أوتوماتيك","قير عادي"],["آيفون","أندرويد"],["بيتزا","برقر"],["كورة","بلوت"],["مسلسل","فيلم"],["سفر داخلي","سفر خارجي"],["كنافة","بسبوسة"],["فطور","عشاء"],["بيت في المدينة","مزرعة"],["مطر","شمس"],["تويتر","سناب"],["قطط","كلاب"],["حلو","مالح"],["تمر سكري","تمر خلاص"],["رياضة الصبح","رياضة الليل"],["شاورما لحم","شاورما دجاج"],["جيم","مشي"],["قراءة كتاب","بودكاست"],["رحلة جبل","رحلة صحراء"],["بلايستيشن","إكس بوكس"],["جوال كبير","جوال صغير"],["تطبخ","تطلب"],["مكيف بارد مرة","مكيف عادي"],["أول الصف بالسينما","آخر الصف"],["رسائل صوتية","رسائل كتابة"],["شتاء الرياض","صيف أبها"],["عصير برتقال","عصير مانجو"],["قهوة عربية","قهوة مختصة"],["شوكولاتة","آيسكريم"],["الهلال","النصر"],["الاتحاد","الأهلي"],["موسيقى عالية","هدوء"],["صحن رز","صحن مكرونة"],["تصحى بدري","تنام متأخر"],["دايت","أكل براحتك"],["تسوق أونلاين","تسوق بالمول"],["فندق","شقة"],["طيارة","سيارة"],["أحمر","أزرق"],["أفلام رعب","أفلام كوميدي"],["البحر الأحمر","الخليج العربي"],["مطعم جديد","مطعمك المعتاد"],["شاي أحمر","شاي حليب"],["تخطط لكل شي","تمشيها على البركة"],["حفلة كبيرة","جلسة صغيرة"],["تتكلم كثير","تسمع أكثر"],["صباح","مساء"],["فول","تميس"],["مكالمة","رسالة"],["سيارة جديدة","سفرة حلوة"],["ثلج","رمل"],["عشاء برا","عشاء بالبيت"],["لعبة ورق","لعبة جوال"],["كرك","موكا"],["ثوب","بنطلون"],["تشجيع بالملعب","تشجيع بالبيت"],["ساعة ذكية","ساعة عادية"],["خيمة","كرفان"],["أكل حار","أكل بارد"],["ميرندا","سفن أب"],["قصة حب","قصة أكشن"],["تعرف المستقبل","تغيّر الماضي"],["قدرة الطيران","قدرة الاختفاء"],["تسكن جنب البحر","تسكن جنب الجبل"],["مندي دجاج","مندي لحم"]];
+let S={};
+K.game({id:"khalifhum",title:"خالفهم",emoji:"🐟",tag:"حظ وتفكير",min:3,
+ how:["يطلع سؤال فيه خيارين.","كل واحد يختار بالسر، والجوال يدور عليكم.","اللي يطلعون الأقلية ياخذون نقطة، يعني لازم تخالف الأغلبية!","إذا تساووا، محد ياخذ شي."],
+ settings:[{k:"rounds",label:"عدد الأسئلة",opts:[[5,"٥"],[10,"١٠"],[15,"١٥"]],def:10}],
+ start(){S={r:0,deck:K.deck("khalifhum",Q)};nq()}});
+function nq(){S.r++;S.q=S.deck.next();S.v=[];S.i=0;ask()}
+function hdr(){return `${K.gamebar(`سؤال ${S.r} من ${K.cfg.rounds}`)}<div class="card"><div class="q">${K.esc(S.q[0])} ولا ${K.esc(S.q[1])}؟</div><p class="c mute">اختار اللي تتوقع إن أقل ناس بيختارونه</p></div>`}
+function ask(){K.show(hdr()+K.pass(K.P[S.i].n,"vIn",`باقي ${K.P.length-S.i}`))}
+K.act.vIn=()=>K.show(`${hdr()}<p class="c"><b>${K.esc(K.P[S.i].n)}</b>، اختار بالسر</p><div class="opts"><button data-a="vote" data-v="0">${K.esc(S.q[0])}</button><button data-a="vote" data-v="1">${K.esc(S.q[1])}</button></div>`);
+K.act.vote=(v)=>{S.v[S.i]=+v;S.i++;K.buzz(30);if(S.i<K.P.length)ask();else res()};
+function res(){const g=[[],[]];S.v.forEach((x,i)=>g[x].push(i));const m=g[0].length===g[1].length?-1:g[0].length<g[1].length?0:1;
+ if(m>=0&&g[m].length)g[m].forEach(i=>K.P[i].p++);K.fx("drum");
+ K.show(`${K.gamebar(`سؤال ${S.r} من ${K.cfg.rounds}`)}<h2 class="c">${m<0?"تعادل! محد ياخذ شي":g[m].length===0?"محد خالف 😅":"الأقلية تفوز 🐟"}</h2>
+ <div class="res">${[0,1].map(k=>`<div class="col ${k===m&&g[k].length?"min":""}"><b>${K.esc(S.q[k])}</b><div class="n">${g[k].length}</div><ul>${g[k].map(i=>`<li>${K.esc(K.P[i].n)}${k===m?" +١":""}</li>`).join("")}</ul></div>`).join("")}</div>
+ ${K.sb({noTurn:1})}<button class="go" data-a="${S.r>=+K.cfg.rounds?"fin":"nx"}">${S.r>=+K.cfg.rounds?"النتيجة 🏆":"السؤال اللي بعده ←"}</button>`)}
+K.act.nx=nq;K.act.fin=()=>K.end();
+
+</script>
+</body>
+</html>
