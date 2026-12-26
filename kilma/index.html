@@ -51,7 +51,7 @@
 <script src="../shared/party.js?v=b7123ea9"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=cf397005"></script>
+<script src="../shared/room.js?v=179b6b0d"></script>
 <script src="../shared/rounds.js?v=4580a730"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="words.js?v=9450e598"></script>
@@ -73,7 +73,7 @@ function turn(H,R){
   const ps=H.players.map(x=>x.pid),i=ps.indexOf(H.g);H.g=here(H,ps,i<0?H.gi:i+1);H.gi=ps.indexOf(H.g);word(H,R)}
 function word(H,R){R.S.w=R.pick("w",WORDS.map((_,i)=>i));H.w=null;H.clues=null;H.guess=null;H.res=null;H.td=null;H.hk=0;H.delta={};H.per=mates(H).length<3&&(tms(H)||H.players.length===3)?2:1;R.open("clue",H.set.tc,others(H))}
 // كلمة وحدة، بحروف، وما فيها الكلمة السرية
-function bad(t,w){const a=Room.words(t);if(!a.length)return"اكتب كلمة";if(a.length>1)return"كلمة وحدة بس";const x=norm(t),y=norm(w);
+function bad(t,w){const a=Room.words(t);if(!a.length)return"اكتب كلمة";if(a.length>1)return"كلمة وحدة بس";if(/[a-z]/i.test(t))return"اكتب التلميح بالعربي";const x=norm(t),y=norm(w);
   if(x===y||x.length>2&&y.length>2&&(x.includes(y)||y.includes(x)&&x.length>=y.length-1))return"ما يصير تكتب الكلمة نفسها أو جزء منها";return""}
 // مين يقدر يحسب تخمين قريب: الفريق الثاني، أو المضيف لو كلنا فريق. ولو المضيف هو اللي خمّن، أي واحد غيره
 const judge=(H,p)=>p!==H.g&&(tms(H)?tm(H,p)!==H.tt:p===H.host||H.g===H.host);

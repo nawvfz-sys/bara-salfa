@@ -416,7 +416,8 @@ ${s.played&&s.played.length?`<div class="played">${s.played.map(id=>`<span>${esc
   return h;
 }
 
-Party.on(()=>{if(view==="room"){clearTimeout(joinT);err="";const a=document.activeElement;if(a&&a.dataset&&a.dataset.tn!=null)return;render()}});
+let quiet=0; // حفظ اسم الفريق ما يعيد رسم الصفحة، عشان ما تضيع الضغطة اللي بعده
+Party.on(()=>{if(quiet)return;if(view==="room"){clearTimeout(joinT);err="";const a=document.activeElement;if(a&&a.dataset&&a.dataset.tn!=null)return;render()}});
 
 let wasIn=false; // دخلت الشلة فعلا؟ يتصفّر مع كل دخول جديد، عشان اللي طلع بنفسه ورجع ما تطلع له «المضيف طلّعك»
 function enterRoom(){wasIn=false;view="room";err="";render();clearTimeout(joinT);if(!Party.isHost&&!Party.state)findGame(Party.code);
@@ -432,7 +433,8 @@ app.addEventListener("submit",e=>{e.preventDefault();
     if(c.length!==5){err="الكود خمس أرقام";return render()}if(!n){err="اكتب اسمك";return render()}
     Party.setName(n);Party.join(c);enterRoom()}
 });
-app.addEventListener("change",e=>{const t=e.target.dataset&&e.target.dataset.tn;if(t!=null)Party.teamName(+t,e.target.value)});
+app.addEventListener("change",e=>{const t=e.target.dataset&&e.target.dataset.tn;if(t==null)return;quiet=1;try{Party.teamName(+t,e.target.value)}finally{quiet=0}
+  const L=Party.state&&Party.state.league;if(L&&L.tn)e.target.value=L.tn[t]});
 app.addEventListener("click",e=>{
   const b=e.target.closest("button");if(!b)return;const id=b.id;
   if(id==="bNew")return go("create");

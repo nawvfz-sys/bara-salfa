@@ -248,6 +248,7 @@ function cfgCheck(s){
   else if(mt<1)err="لازم يكون فيه خاين واحد على الأقل";
   else if(sp>n)err=`الأدوار (${sp}) أكثر من اللاعبين (${n})`;
   else if(mt>=n-mt)err="الخونة كثير، لازم يكونون أقل من الباقين";
+  else if(mt>=n-1-mt)err="الخونة كثير: أول ليلة تخلص اللعبة قبل ما تصوّتون. نقّص واحد";
   return{n,sp,mt,cit:Math.max(0,n-sp),err};
 }
 function suggest(){
@@ -645,7 +646,7 @@ ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<but
 function vOver(){const s=st,w=s.winner,R=s.reveal||{},J=s.revealJ||{},myT=inGameMe()?team(R[me.pid]):null;
 const title={m:"الخونة فازوا",t:"أهل الديرة فازوا"}[w]||(s.stopped?"الهوست أنهى اللعبة":"انتهت");
 return`${header()}
-${Look.win({t:title,s:myT&&!s.stopped?myT===w?"مبروك، فزت!":"خسرت هالمرة":"",art:{m:"ghadr_win",t:"gguard"}[w]||"ghadr",c:{m:"#a3221f",t:"#2d7a6b"}[w]})}
+${Look.win({t:title,s:(w?{m:"صار عدد الخونة مثل عدد الباقين، فما عاد ينفع التصويت",t:"ما بقى ولا واحد من الخونة"}[w]+". ":"")+(myT&&!s.stopped?myT===w?"مبروك، فزت!":"خسرت هالمرة":""),art:{m:"ghadr_win",t:"gguard"}[w]||"ghadr",c:{m:"#a3221f",t:"#2d7a6b"}[w]})}
 ${s.news&&s.phase==="over"&&!s.verdict?`<div class="card news">${newsLines(s.news).map(l=>`<p>${l}</p>`).join("")}</div>`:""}
 <h2>مين كان مين</h2>${playersCard(null,{only:s.inGame,nokick:true,role:p=>R[p],joined:p=>J[p]})}
 ${winsCard()}

@@ -1795,7 +1795,7 @@ ${playersCard(p=>s.done[p])}
 ${s.mm?hostEnd():isHost?`${canForce(s)?`<button class="wide" id="bForce">كمّلوا بدون الباقين</button>`:""}<button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر<small style="display:block;font-size:14px;font-weight:600">يجي منتج ثاني بنفس رقم السؤال، وما تتغير النقاط</small></button><button class="wide link" id="bFinish">أنهِ اللعبة وشوفوا النتيجة</button>`:""}`}
 
 function rankHtml(){const s=st,none=s.inRound.filter(p=>s.ans[p]==null),price=QS[s.q][2];
-  if(!s.rank.length)return`<div class="card wait"><p class="mute" style="margin:0">محد خمّن هالمرة</p></div>`;
+  if(!s.rank.length)return`<div class="card wait"><p class="mute" style="margin:0">محد خمّن هالمرة، والسعر كان</p><div class="big">${fmt(price)} <small>ريال</small></div></div>`;
   return`<div class="card"><h2>مين الأقرب؟</h2><ul class="board">${s.rank.map(r=>{const diff=r.v-price;
    const cls=r.pl<0?"out":r.pl<3?"p"+r.pl:"";
    return`<li class="${cls} pop"><span class="rkn">${r.pl>=0?ar(r.pl+1):"✕"}</span><span class="who">${esc(nameOf(r.p))}${r.p===me.pid?'<span class="you">أنت</span>':""}${r.b?`<span class="bonus">${r.b}</span>`:""}</span><span class="gv">${fmt(r.v)}</span>
@@ -1843,7 +1843,7 @@ function vReveal(){const s=st,q=QS[s.q],d=s.delta[me.pid],inr=s.inRound.includes
 const age=revealAge(),aft=(x=0)=>`style="animation-delay:${SW-age+x}ms"`;
 const msg=!inr?"":!mine?"ما خمّنت":mine.pl<0?"تعدّيت السعر":mine.far?(mine.pl===0?"أنت الأقرب، بس بعيد مرة عن السعر":"تخمينك بعيد مرة عن السعر"):mine.pl===0?"أنت الأقرب! 🎯":`ترتيبك ${ar(mine.pl+1)}`;return`${header()}
 <div class="qcard"><span class="badge">${esc(CATS[q[3]])}</span><div class="qname" style="font-size:clamp(24px,7vw,32px)">${esc(q[0])}</div><p class="qdesc">كم سعره؟ المؤشر بيوقف على السعر الحقيقي…</p></div>
-${s.rank.length?lineHtml(age):""}
+${lineHtml(age)}
 <div class="after" ${aft()}>
 ${inr?`<div class="card res ${d?"":"zero"}"><p class="mute" style="margin:0">${msg}</p><div class="big">${plus(d||0)}</div></div>`:""}
 ${rankHtml()}

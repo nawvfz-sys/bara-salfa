@@ -559,11 +559,14 @@ function endRound(){H.phase="done";if(!H.set.rounds||gameOver(H))window.FX&&FX.t
 function addP(p,pts){H.ps=H.ps||{};H.pd=H.pd||{};H.ps[p]=(H.ps[p]||0)+pts;H.pd[p]=(H.pd[p]||0)+pts}
 // تخطي القائمة: نرجع نقاط هالجولة ونجيب قائمة ثانية بنفس رقم الجولة
 function skipList(){
+  // وقت «للمتعة» المنافسة خلصت: نقاط الجولة تبقى، والقائمة الجديدة جولة جديدة
+  if(H.fun){H.phase="done";H.skipped=H.skipped||[];if(!H.skipped.includes(H.lq))H.skipped.push(H.lq);if(gameOver(H))return endRound(),commit();
+    const r=H.round;startRound(LISTS[H.li].c);if(H.round===r){H.phase="play";return}H.swapF=H.round;return commit()}
   for(const k in H.delta)H.scores[k]=(H.scores[k]||0)-H.delta[k];
   for(const p in H.pd||{})H.ps[p]=(H.ps[p]||0)-H.pd[p];
   // القائمة اللي تخطيناها ما ترجع مرة ثانية في نفس اللعبة
   H.skipped=H.skipped||[];if(!H.skipped.includes(H.lq))H.skipped.push(H.lq);
-  const r=H.round,cat=LISTS[H.li].c;H.round--;startRound(cat);if(H.round<r)H.round=r;H.swapR=H.round;commit();
+  const r=H.round,cat=LISTS[H.li].c;H.round--;startRound(cat);if(H.round<r)H.round=r;H.swapR=H.round;H.swapF=0;commit();
 }
 // القوائم المسموحة: حسب الفئة، وبدون قوائم الكورة لو اللعبة للبنات، وبدون اللي تخطيناها
 function listOk(i,c){if(H.set.who==="girls"&&LISTS[i].b)return false;return c==="all"||String(c).split(",").includes(LISTS[i].c)}
@@ -579,7 +582,7 @@ function pickIds(catOv){
   H.skipped=[];return all.filter(i=>listOk(i,H.set.cat));
 }
 function gameOver(s){return !!(s.set.rounds&&s.round>=s.set.rounds&&s.phase==="done")}
-function newGame(){H.scores={};H.delta={};H.ps={};H.pd={};H.round=0;H.skipped=[];H.swapR=0;startRound()}
+function newGame(){H.scores={};H.delta={};H.ps={};H.pd={};H.round=0;H.skipped=[];H.swapR=H.swapF=0;startRound()}
 function startRound(catOv){
 window.FX&&FX.track&&FX.track("توب ١٠ · بدأ اللعب",H.code);
   const s=H.set;
@@ -704,7 +707,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>الإجابة الصح تنكشف عند الكل، ونقاطها نفس رقمها: رقم 10 يعطيك <b>10 نقاط</b>، ورقم 1 يعطيك نقطة.</li>
 <li><b>بالدور:</b> كل فريق (أو لاعب) ياخذ تخمين واحد بدوره. الغلط أو خلصان الوقت يحسب عليه ✗، وثلاث ✗ يطلع من الجولة.</li>
 <li><b>سباق:</b> الكل يكتب بنفس الوقت، وأول واحد يجيب الإجابة ياخذ نقاطها. الغلط يوقفك 3 ثواني.</li>
-<li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح.</li><li>ما عجبتكم القائمة؟ المضيف يضغط «🔄 غيّر القائمة لأنها مكررة» وتطلع قائمة ثانية على طول، وما تنحسب جولة ولا تنحسب نقاطها، والقائمة اللي تخطيتوها ما ترجع لكم بنفس اللعبة.</li><li><b>المضيف حكم:</b> لو اختاره المضيف، ما يلعب مع أي فريق، وتطلع عنده القائمة كاملة. اللعيبة يقولون إجاباتهم بصوت عالي (أو يكتبونها)، والمضيف يضغط الإجابة الصح عشان تنكشف عند الكل وتنحسب للفريق.</li><li>قبل ما تبدون، المضيف يختار مين بيلعب (شباب أو بنات، والبنات بدون قوائم الكورة) وكم جولة.</li></ol>`}
+<li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح.</li><li>ما عجبتكم القائمة؟ المضيف يضغط «🔄 غيّر القائمة لأنها مكررة» وتطلع قائمة ثانية على طول، وما تنحسب جولة ولا تنحسب نقاطها. إلا لو كنتم تكمّلون للمتعة، تبقى نقاطكم. والقائمة اللي تخطيتوها ما ترجع لكم بنفس اللعبة.</li><li><b>المضيف حكم:</b> لو اختاره المضيف، ما يلعب مع أي فريق، وتطلع عنده القائمة كاملة. اللعيبة يقولون إجاباتهم بصوت عالي (أو يكتبونها)، والمضيف يضغط الإجابة الصح عشان تنكشف عند الكل وتنحسب للفريق.</li><li>قبل ما تبدون، المضيف يختار مين بيلعب (شباب أو بنات، والبنات بدون قوائم الكورة) وكم جولة.</li></ol>`}
 
 function vHome(){const last=ls.get("t10_last",null),hs=ls.get("t10_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 ${Look.hero("توب 10",{lead:"خمّنوا القائمة من جوالاتكم. كل ما كانت الإجابة أصعب، نقاطها أكثر."})}
@@ -808,6 +811,7 @@ function updPlay(){
     else if(e.dup)m=`<div class="msg dup pop">${who}: «${esc(e.g)}» ${e.full?"صح، بس خاناتها انملت بغيرها. جرب غيرها":"انقالت قبل، حدد أكثر أو جرب غيرها"}</div>`;
     else m=`<div class="msg no pop">${who}: «${esc(e.g)}» مو في القائمة ✗</div>`;
   }else if(Object.keys(L.pend).length)m=`<div class="msg info dots">نرسل تخمينك</div>`;
+  else if(s.swapF&&s.swapF===s.round)m=`<div class="msg info pop">🔄 قائمة جديدة، ونقاط الجولة اللي قبلها باقية لكم</div>`;
   else if(s.swapR&&s.swapR===s.round)m=`<div class="msg info pop">🔄 المضيف غيّر القائمة لأنها مكررة، ما تنحسب جولة</div>`;
   $("pMsg").innerHTML=m;
   // اللوحة
@@ -820,13 +824,17 @@ function updPlay(){
   tick();
 }
 // المضيف عنده زر «شيل» جنب الاسم، فمساحة الاسم عنده أقل
+// صف التعادل اللي ما انكشف: نعرض اسم من الأسماء الباقية بدل «نادي فاز ببطولتين»
+const missed=(s,i)=>{const its=LISTS[s.li].items,it=its[i];if(!it.g)return esc(it.label);
+  const same=its.map((x,j)=>j).filter(j=>its[j].g&&its[j].label===it.label),left=it.mem.map((m,c)=>c).filter(c=>!same.some(j=>s.found[j]&&s.found[j].c===c)),k=same.filter(j=>!s.found[j]).indexOf(i),c=left[k];
+  if(c==null)return esc(it.label);const nm=it.mem[c][0];return esc(nm)+(it.label.includes(nm)?" (تعادل)":` <small style="font-weight:600;opacity:.8">${esc(it.label)}</small>`)};
 const lgc=(li,i,f)=>isHost&&!st.mm||disp(li,i,f).length>12?" lg":"";
 function boardHtml(){const s=st,done=s.phase!=="play";return Array.from({length:10},(_,i)=>{const f=s.found[i];
   if(f&&f.x)return`<li class="got rm${lgc(s.li,i,f)}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by">انشالت من ${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))}</span></li>`;
   if(f){const rmB=isHost&&!s.mm&&(s.phase==="play"||s.phase==="done")?`<button class="rmb${L.rmSure===i?" sure":""}" data-rmv="${i}" aria-label="شيل الإجابة">${L.rmSure===i?"متأكد؟ تنخصم":"✗ شيل"}</button>`:"";
     return`<li class="got${L.flash[i]?" new":""}${lgc(s.li,i,f)}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by" style="background:${keyColor(f.k)}">${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))} ${f.np?"🎉":"+"+(i+1)}</span>${rmB}</li>`}
   if(!done&&isJ(s,me.pid)&&!s.one)return`<li class="jd${L.jpick===i?" pick":""}"><button data-jrev="${i}" aria-label="اكشف ${esc(disp(s.li,i))}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i))}</span><span class="pt">اكشف</span></button></li>`;
-  if(done)return`<li class="miss"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i))}</span></li>`;
+  if(done)return`<li class="miss"><span class="rk">${i+1}</span><span class="it">${missed(s,i)}</span></li>`;
   return`<li class="hid"><span class="rk">${i+1}</span><span class="it" aria-label="مخفية"></span><span class="pt">${s.fun&&!s.set.funPts?"":"+"+(i+1)}</span></li>`}).join("")}
 // قائمة الإجابات المخفية تطلع مع «احسبها صح»، فالمضيف اللي يلعب معهم ينتظر لين تخلص الجولة
 function canFix(){return isHost&&!st.mm&&(st.phase!=="play"||isJ(st,me.pid)&&!st.one)}
@@ -838,7 +846,7 @@ function hostPlayTools(){const s=st;let h="";
     if(turns)h+=`<button class="wide" id="bJNo" style="background:var(--acc,#e2462f);color:#fff">✗ جواب غلط على ${esc(keyName(k))}</button>`}
   if(L.fix!=null&&s.log[L.fix]&&canFix()){const e=s.log[L.fix];const left=[...Array(10).keys()].filter(i=>s.found[i]==null);
     h+=`<div class="card"><h2 style="font-size:22px">«${esc(e.g)}» من ${esc(nameOf(e.p))}، وش يقصد؟</h2><p class="mute">هذي الإجابات اللي ما انكشفت. اختار وحدة وتنحسب له.</p><div class="fix">${left.map(i=>`<button data-acc="${i}">${i+1}. ${esc(disp(s.li,i))}</button>`).join("")}</div><button class="wide link" id="bFixX">إلغاء</button></div>`}
-  if(s.phase==="play")h+=`${s.mm?"":`<button class="wide" id="bSkipL">🔄 غيّر القائمة لأنها مكررة</button>`}<div class="seg">${s.set.mode==="turns"&&!s.fun?`<button id="bSkip">تخطّى الدور</button>`:""}<button id="bStop">أنهِ الجولة واكشف</button></div>`;
+  if(s.phase==="play")h+=`${s.mm||s.fun&&s.set.rounds&&s.round>=s.set.rounds?"":`<button class="wide" id="bSkipL">🔄 غيّر القائمة لأنها مكررة</button>`}<div class="seg">${s.set.mode==="turns"&&!s.fun?`<button id="bSkip">تخطّى الدور</button>`:""}<button id="bStop">أنهِ الجولة واكشف</button></div>`;
   return h}
 function tick(){if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=sec;const low=sec<=10;tm.classList.toggle("low",low);if(tb){const tot=+$("pTurn").dataset.total||1;tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}}
 setInterval(tick,250);

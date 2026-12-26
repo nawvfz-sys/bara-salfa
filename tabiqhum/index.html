@@ -484,7 +484,7 @@ function score(){
   if(H.mode!=="teams"){
     if(!diff){H.big=mx>=2&&sz.filter(n=>n===mx).length===1?sz.indexOf(mx):-1;
       H.groups.forEach((g,i)=>g.p.forEach(p=>{d[p]=(g.p.length-1)+(i===H.big?1:0)}))}
-    else H.groups.forEach(g=>{if(g.p.length===1)d[g.p[0]]=2});
+    else H.groups.forEach(g=>{if(g.p.length===1&&!g.x)d[g.p[0]]=2});
     for(const p in d)H.scores[p]=(H.scores[p]||0)+d[p];
   }else{
     for(let t=0;t<H.nt;t++){
@@ -493,7 +493,7 @@ function score(){
         pts=even(pts,ms.length);
         if(ms.length>=2&&ms.every(p=>gOf[p]!=null)&&new Set(ms.map(p=>gOf[p])).size===1){pts++;H.bonus[t]=1}}
       else if(ms.some(mate))H.bust[t]=1;
-      else{ms.forEach(p=>{if(gOf[p]!=null&&sz[gOf[p]]===1){d[p]=1;pts++}});pts=even(pts,ms.length)}
+      else{ms.forEach(p=>{if(gOf[p]!=null&&sz[gOf[p]]===1&&!H.groups[gOf[p]].x){d[p]=1;pts++}});pts=even(pts,ms.length)}
       H.tdelta[t]=pts;H.tscores[t]=(H.tscores[t]||0)+pts;
     }
   }
@@ -663,15 +663,15 @@ ${!s.mm&&isHost?`<button class="wide" id="bForce">اكشف الإجابات ال
 function groupsHtml(mode){const s=st;const big=mode==="reveal"?s.big:-1,diff=s.rt==="diff";
   const none=s.inRound.filter(p=>!s.ans[p]);
   return s.groups.map((g,i)=>{const host=mode==="judge"&&isHost,raws=new Set(g.p.map(p=>s.ans[p]));
-    const clash=mode==="reveal"&&diff&&g.p.length>1;
-    return`<div class="grp ${host?"host":""} ${host&&L.sel===i?"sel":""} ${i===big?"top1":""} ${clash?"clash":""} pop" ${host?`data-g="${i}" role="button" tabindex="0"`:""}><span class="n">${ar(g.p.length)}</span><div class="body"><div class="lbl">${mode==="reveal"&&[...g.k].length<=9?Array.from({length:Math.min(3,g.p.length)},()=>reel(esc(g.k))).join(""):reel(esc(g.k),"wide")}${i===big?'<span class="crown">الأكثر</span>':""}${clash?'<span class="crown">تطابقوا ✕</span>':""}</div>
+    const clash=mode==="reveal"&&diff&&g.p.length>1,no=diff&&g.p.length===1&&g.x;
+    return`<div class="grp ${host?"host":""} ${host&&L.sel===i?"sel":""} ${i===big?"top1":""} ${clash?"clash":""} pop" ${host?`data-g="${i}" role="button" tabindex="0"`:""}><span class="n">${ar(g.p.length)}</span><div class="body"><div class="lbl">${mode==="reveal"&&[...g.k].length<=9?Array.from({length:Math.min(3,g.p.length)},()=>reel(esc(g.k))).join(""):reel(esc(g.k),"wide")}${i===big?'<span class="crown">الأكثر</span>':""}${clash?'<span class="crown">تطابقوا ✕</span>':""}${no?'<span class="crown">ما ينحسب ✕</span>':""}</div>
 <div class="who">${g.p.map(p=>{const raw=raws.size>1?` <span class="raw">«${esc(s.ans[p])}»</span>`:"";const nm=dot(p)+esc(nameOf(p))+(p===me.pid?" (أنت)":"");
-  return host&&g.p.length>1?`<button data-det="${esc(p)}" aria-label="افصل ${esc(nameOf(p))}">${nm}${raw}</button>`:`<span>${nm}${raw}${mode==="reveal"?`<b>${plus(s.delta[p]||0)}</b>`:""}</span>`}).join("")}</div></div></div>`}).join("")
+  return host&&g.p.length>1?`<button data-det="${esc(p)}" aria-label="افصل ${esc(nameOf(p))}">${nm}${raw}</button>`:`<span>${nm}${raw}${mode==="reveal"?`<b>${plus(s.delta[p]||0)}</b>`:""}</span>`}).join("")}</div></div>${host&&diff&&g.p.length===1?`<button class="x" style="align-self:center;flex:none" data-no="${i}" aria-pressed="${!!g.x}">${g.x?"احسبها":"ما ينحسب"}</button>`:""}</div>`}).join("")
   +(none.length?`<p class="mute">ما جاوبوا: ${none.map(p=>esc(nameOf(p))).join("، ")}</p>`:"");
 }
 
 function vJudge(){const s=st;return`${header()}${qCard()}
-${isHost?`<div class="card" style="padding:14px"><b>رتّب الإجابات</b><p class="mute" style="margin:4px 0 0">إذا فيه إجابتين معناهم واحد (مثل «ماك» و«ماكدونالدز»)، اضغط على وحدة وبعدها على الثانية عشان تندمج. واضغط اسم لاعب عشان تفصله.</p></div>`
+${isHost?`<div class="card" style="padding:14px"><b>رتّب الإجابات</b><p class="mute" style="margin:4px 0 0">إذا فيه إجابتين معناهم واحد (مثل «ماك» و«ماكدونالدز»)، اضغط على وحدة وبعدها على الثانية عشان تندمج. واضغط اسم لاعب عشان تفصله.${s.rt==="diff"?" وإذا فيه جواب ما له علاقة بالسؤال اضغط «ما ينحسب».":""}</p></div>`
 :`<div class="card wait" style="padding:14px"><p class="mute dots" style="margin:0">${esc(nameOf(s.host))} يراجع الإجابات المتشابهة</p></div>`}
 ${groupsHtml("judge")}
 ${isHost?`<button class="go" id="bScore">احسب النقاط</button><button class="wide link" id="bUndo">رجّع مثل ما كانت</button>`:""}${hostEnd()}`}
@@ -679,11 +679,11 @@ ${isHost?`<button class="go" id="bScore">احسب النقاط</button><button c
 function resCard(){const s=st,inr=s.inRound.includes(me.pid),diff=s.rt==="diff";
   if(isTeams()){const t=tOf(me.pid);if(!s.players.some(x=>x.pid===me.pid))return"";const v=s.tdelta?.[t]||0;
     const ms=s.inRound.filter(p=>tOf(p)===t);
-    const msg=diff?(s.bust?.[t]?"تطابق اثنين من فريقكم، الفريق ياخذ 0 💥":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم جوابهم ما طابق أحد`:"كل جواباتكم طابقت أحد من الفرق الثانية")
+    const msg=diff?(s.bust?.[t]?"تطابق اثنين من فريقكم، الفريق ياخذ 0 💥":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم جوابهم ما طابق أحد`:s.groups.some(g=>g.x&&g.p.length===1&&ms.includes(g.p[0]))?"جواباتكم طابقت غيركم أو ما انحسبت":"كل جواباتكم طابقت أحد من الفرق الثانية")
       :(s.bonus?.[t]?"الفريق كله جاوب نفس الجواب! وعليها +1 زيادة":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم طابقوا بعض`:"محد طابق زميله في الفريق");
     return`<div class="card res pop ${v>0?"jack":""}" style="border-color:${TEAMS[t].c}">${v>0?COINS:""}<p class="mute" style="margin:0">${tName(t)}</p><div class="big">${plus(v)}</div><p style="margin:0">${msg}</p></div>`}
   if(!inr)return"";const d=s.delta[me.pid]||0,g=s.groups.find(g=>g.p.includes(me.pid)),o=g?g.p.length-1:0;
-  const msg=!g?"ما جاوبت":diff?(o?`${o===1?"طابقت لاعب واحد":o===2?"طابقت لاعبين":`طابقت ${ar(o)} ${o<11?"لاعبين":"لاعب"}`}، خسرتها`:"محد جاوب مثلك، أحسنت!"):(o?o===1?"وافقك لاعب واحد":o===2?"وافقك لاعبين":`وافقك ${ar(o)} ${o<11?"لاعبين":"لاعب"}`:"محد جاوب مثلك");
+  const msg=!g?"ما جاوبت":diff&&g.x&&!o?"المضيف ما حسب جوابك":diff?(o?`${o===1?"طابقت لاعب واحد":o===2?"طابقت لاعبين":`طابقت ${ar(o)} ${o<11?"لاعبين":"لاعب"}`}، خسرتها`:"محد جاوب مثلك، أحسنت!"):(o?o===1?"وافقك لاعب واحد":o===2?"وافقك لاعبين":`وافقك ${ar(o)} ${o<11?"لاعبين":"لاعب"}`:"محد جاوب مثلك");
   return`<div class="card res pop ${d>0?"jack":""}">${d>0?COINS:""}<h2>${d>0?(diff?"اختلفت!":"تطابق!"):"ما ضبطت"}</h2><div class="big">${plus(d)}</div><p>${msg}</p></div>`}
 
 function vReveal(){const s=st,last=s.round>=s.total;return`${header()}${qCard()}
@@ -762,6 +762,7 @@ app.addEventListener("click",e=>{
   if(id==="bForce"&&H.phase==="answer"){toJudge();return commit()}
   if(id==="bSwap"&&H.phase==="answer"){H.q=pickQ();resetRound();H.note={id:uid(),t:"🔄 المضيف غيّر السؤال لأنه مكرر"};L.ansSent[H.round]=null;L.edit={};delete L.draft[H.round];L.q=H.q;toast(H.note.t);return commit()}
   if(d.det!=null&&H.phase==="judge"){detach(d.det);L.sel=-1;return commit()}
+  if(d.no!=null&&H.phase==="judge"){const g=H.groups[+d.no];if(g)g.x=g.x?0:1;L.sel=-1;return commit()}
   if(d.g!=null&&H.phase==="judge"){const i=+d.g;if(L.sel<0){L.sel=i;return render()}if(L.sel===i){L.sel=-1;return render()}merge(L.sel,i);L.sel=-1;window.FX&&FX.sound("good");return commit()}
   if(id==="bUndo"&&H.phase==="judge"){H.groups=JSON.parse(JSON.stringify(H.orig));L.sel=-1;return commit()}
   if(id==="bScore"&&H.phase==="judge"){score();return commit()}
