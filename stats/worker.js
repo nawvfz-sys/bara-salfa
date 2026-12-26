@@ -10,8 +10,7 @@ const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 async function get(env, path, q) {
   for (let i = 0; i < 3; i++) {
     await wait(300 + i * 1500); // حدهم 4 طلبات في الثانية
-    // الفواصل تنرسل زي ما هي، لأن %2C تطوّل الرابط وGoatCounter يرفض اللي فوق 8 كيلوبايت (صارت لما وصلت الساعة 700 اسم)
-    const r = await fetch(API + path + "?" + String(new URLSearchParams(q)).replaceAll("%2C", ","), { headers: { Authorization: "Bearer " + env.GC_KEY, "Content-Type": "application/json" } });
+    const r = await fetch(API + path + "?" + new URLSearchParams(q), { headers: { Authorization: "Bearer " + env.GC_KEY, "Content-Type": "application/json" } });
     if (r.ok) return r.json();
     if (r.status !== 429 && r.status < 500) throw new Error("goatcounter " + path + " " + r.status);
   }
@@ -66,7 +65,7 @@ export default {
     const live = Date.parse(meta.live || iso(cur));
     // كل ساعة ما اكتملت قراءتها، لو تعطل مرة يكمل من وين وقف
     for (let h = Math.max(live, Math.floor(Date.parse(meta.last || iso(at)) / HOUR) * HOUR - (at - cur < 6e5 ? HOUR : 0)), i = 0; h <= cur && i < 3; h += HOUR, i++) {
-      await save(env, iso(h), Math.min(at, h + HOUR), await readHour(env, h)); // اللي فات ينحسب على ساعته، مو على وقت القراءة
+      await save(env, iso(h), at, await readHour(env, h));
       if (h === cur || dayOf(h) !== dayOf(cur)) await saveSizes(env, dayOf(h), at);
     }
     await set("last", iso(at));
