@@ -152,6 +152,35 @@ function bot(){
       if(G==="darb"){
         const g=all("#app g.can");if(g.length)return claim(sig+"pk")?K("pk",[4,8],()=>pick(g).dispatchEvent(new MouseEvent("click",{bubbles:true}))):null;
         return btn('[data-c="buzz"]',[4,14])}
+      if(G==="wazzi3"){
+        if(s.phase!=="play"||R.sent!==undefined)return null;
+        a=btn('#app [data-c="ok"]',[1,3]);if(a)return a;
+        // يحطها كلها على خيار، أو يقسمها على خيارين أو ثلاثة. ودايما يبقى خيار فاضي
+        return one('#app [data-c="put"]')&&K("put",[3,12],()=>{const tap=q=>{const b=one('#app '+q);b&&b.click()},o=[0,1,2,3].filter(j=>j!==x.x).sort(()=>Math.random()-.5);
+          const l=(luck(.7)?[x.x,...o]:o).slice(0,1+rnd(3)).sort(()=>Math.random()-.5);tap('[data-c="clr"]');
+          l.forEach((j,n)=>{tap(`[data-c="st"][data-i="${n===l.length-1?3:1+rnd(2)}"]`);tap(`[data-c="put"][data-i="${j}"]`)})})}
+      if(G==="koora"&&window.Koora){
+        const Q=window.Koora,q=s.q,mo=((s.pl||[])[s.rd]||{}).m,t=(s.players.find(p=>p.pid===me)||{}).team,f=one("#kf #ki"),nm=k=>(Q.PL.find(p=>p.k===k)||{}).n;
+        if(!q)return null;
+        // معه إنسان في فريقه؟ يعطيه وقته قبل ما يلعب الدور عنه
+        const hum=s.players.some(p=>p.team===t&&!/🤖/.test(p.name)),tn=(d,h)=>hum?h:d,n0=picks[sig]||0,type=(k,d,v,o)=>K(k+n0,d,()=>{picks[sig]=n0+1;send(f,v())},o);
+        a=all('#app [data-c="o"]');if(a.length)return K("o",[2,(s.dur||12)*.7],()=>(luck(.6)&&a.find(b=>+b.dataset.i===q.x)||pick(a)).click());
+        if(mo==="rank"){const b=btn('#app [data-c="rs"]',[1,2]);if(b)return b;const n=all('#app .rk [data-c="rk"].on').length,l=all('#app .rk [data-c="rk"]:not(.on)');
+          return l.length?K("rk"+n,n?[.6,2]:[3,8],()=>(luck(.75)&&l.find(b=>+b.dataset.i===q.x[n])||pick(l)).click()):null}
+        if(s.phase==="judge")return all('#app [data-c="jd"]').length&&claim(sig+"jd")?K("jd",tn([3,6],[10,14]),()=>one(`#app [data-c="jd"][data-v="${luck(.7)?1:0}"]`).click()):null;
+        if(s.phase!=="play"||R.sent!==undefined)return null;
+        if(mo==="xo"){if(t!==q.turn||!claim(sig+"xo"))return null;
+          if(!f){a=all('#app [data-c="xc"]');return a.length?K("xc",tn([3,7],[14,18]),()=>pick(a).click()):null}
+          const i=R.L.xc,c2=[q.r[i/3|0],q.c[i%3]],l=Q.PL.filter(p=>!q.u.includes(p.k)&&c2.every(z=>p.b.includes(z)||p.c===z));
+          return type("xn",[2,5],()=>(luck(.8)&&l.length?pick(l):pick(Q.PL)).n)}
+        if(mo==="bid"){if(t!==q.turn||!claim(sig+"bd"))return null;const L=Q.BD[q.i].a;
+          if(q.st==="bid"){const u=all('#app [data-c="up"]'),z=one('#app [data-c="no"]');return u.length||z?K("bd",tn([2,6],[11,15]),()=>(z&&(!u.length||luck(q.cur/L.length*1.6))?z:pick(u.slice(0,3))).click()):null}
+          const l=L.filter((_,i)=>!q.g.includes(i));return f&&l.length?type("nm",[1.5,luck(.2)?12:6],()=>pick(l)[0]):null}
+        if(!f)return null;
+        if(mo==="fee"){const v=+(typeof FEES==="string"?FEES.trim().split("\n")[q.i].split("|")[4]:50);return type("fee",[3,12],()=>around(v||5,.6))}
+        if(mo==="lineup"){const F=Q.LU[q.i].r.flat(),l=q.h.filter(i=>!q.g[i]);return l.length?type("ln",[6,20],()=>luck(.6)?F[pick(l)][0]:pick(Q.PL).n):null}
+        const who=mo==="zoom"?Q.PIC(q.i):mo==="career"?q.k:mo==="whoami"?Q.WH[q.i][0]:"";
+        return who?type("who",[7,24],()=>luck(.65)?nm(who):pick(Q.PL).n):null}
       // القاعدة العامة: أي لعبة ثانية أو جديدة
       if(!host&&R.sent===undefined){const o=all("#app [data-c]").filter(b=>!/^(mv|shuf|edit|flip|right|cut|sk|give|dec|cat|del|add|nl|nr|pass)$/.test(b.dataset.c));
         if(o.length)return K("any"+(picks[sig]||0),[2,8],()=>{picks[sig]=(picks[sig]||0)+1;pick(o).click()});

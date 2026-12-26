@@ -20,8 +20,10 @@ const HOST=()=>{const app=document.querySelector("#app"),vis=e=>e.getClientRects
   const v=q("[data-vote]");if(v.length&&!v.some(on))return pick(v).click();
   const d={};q('[data-c="s"]').forEach(b=>(d[b.dataset.i]=d[b.dataset.i]||[]).push(b));for(const k in d)if(!d[k].some(on))return pick(d[k]).click();
   if(q("#cIn")[0]&&!q("[data-num]").some(on))return q("[data-num]")[0].click();
-  if(q("#bRev")[0]===undefined&&q("[data-w]").length&&!q("[data-w].sel").length&&!q("#cIn").length)return pick(q("[data-w]")).click();
+  if(q("#bRev")[0]===undefined&&q("[data-w]:not([data-live])").length&&!q("[data-w].sel").length&&!q("#cIn").length)return pick(q("[data-w]")).click();
   const f=q("form input")[0];if(f&&!/عدّل/.test(f.form.textContent)){const n=/numeric|decimal/.test(f.inputMode);q("form input").forEach((i,j)=>{i.value=n?"50":pick(["قلم","سيف","فيل","نهر"])+(j?"ات":"");i.dispatchEvent(new Event("input",{bubbles:true}))});return f.form.requestSubmit()}
+  const st3=q('[data-c="st"][data-i="3"]')[0],ok3=q('[data-c="ok"]')[0];if(st3){if(ok3)return ok3.click();st3.click();return pick(q('[data-c="put"]')).click()}
+  const o4=q('.op [data-c="o"]');if(o4.length)return pick(o4).click();
   const b=q('#bReady,#bNight,#bRev,#bNext,#bVote,#bNightGo,#bOver,#bScore,[data-h="next"],#bGo2,[data-a="ok"],[data-guess],[data-win],[data-c="a"],[data-c="send"],[data-c="put"],[data-c="ok"],[data-c="sd"],[data-c="vote"],[data-c="pal"],[data-c="bid"],[data-c="me"],[data-c="rdy"],[data-c="inc"],[data-c="right"]')[0]||(Math.random()<.12&&q("[data-pick]")[0])||(Math.random()<.06&&q("#bOk,#bStage,#bReveal,#bNone,#bFunNo")[0]);if(b)return b.click();
   const s=q("#bStart")[0],o=q("g.can")[0];if(o&&Math.random()<.2)return o.dispatchEvent(new MouseEvent("click",{bubbles:true}));
   const no=window.__started;if(s&&no)return s.click()};
@@ -36,6 +38,8 @@ const HOST=()=>{const app=document.querySelector("#app"),vis=e=>e.getClientRects
   await w(5500);const joined=await p.evaluate(()=>(document.querySelector("#app").innerText.match(/🤖/g)||[]).length);if(OUT)await p.screenshot({path:`${OUT}/${game}-lobby.png`});
   if(game==="talmiha"){await p.click("#bCaps").catch(()=>{})}
   if(game==="bara")await p.click("[data-cat]:not([disabled]) >> nth=1");if(game==="mafia"||game==="ghadr")await p.click("#bSuggest");
+  if(game==="wazzi3"){await p.click('[data-cfg=n][data-v="5"],[data-set=n][data-v="5"]').catch(()=>{});}
+  if(game==="koora")for(const k of(process.env.MODES||"quiz,xo,bid").split(","))await p.click(`[data-cfg=tog][data-v="${k}"]`);
   const st=p.locator("#bStart,[data-h=begin],[data-h=start]").first();let started=game==="bara"?1:await st.click({timeout:9000}).then(()=>1,()=>0);
   const seen=[],t0=Date.now();let done=0,stall=Date.now(),last="",shot=0,who={};
   while(started&&Date.now()-t0<SEC*1000){await p.evaluate(HOST).catch(()=>{});await w(500);
