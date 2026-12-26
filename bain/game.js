@@ -5,6 +5,7 @@
 const SC=window.BN_SCALES,U=Rounds,ZONE=[[5,4],[14,3],[23,2]],COLS=["#ff4fa3","#2f6fe2","#ff8420","#1f9d55","#7b3fe4","#e2462f","#12b5cf","#f2b705"];
 const pts=d=>{for(const[w,p]of ZONE)if(Math.abs(d)<=w)return p;return 0};
 const Z=Stage({name:"بين بين",tagl:"لمّح لهم وين الهدف، وخلهم يحركون المؤشر له",players:"اللعيبة",ready:n=>`مؤشرك جاهز يا ${n}`,cd:"m_yellow",bar:"m_yellow",q:"دور",cup:"/cup",win:"قاري الأفكار",wins:"يقرأون أفكار بعض"});
+const lil=n=>/^ال/.test(n)?"لل"+n.slice(2):"لـ"+n;
 const tms=s=>U.teams(s),tm=(s,p)=>U.tOf(s,p),onl=(H,l)=>l.filter(p=>!(H.off||[]).includes(p));
 const all=s=>s.players.map(x=>x.pid);
 // اللي يحركون المؤشر: فريق اللي يلمّح، أو الكل لو كل واحد لحاله
@@ -23,7 +24,7 @@ function fin(H,R,g){
   const x=R.S.x,d={};H.x=x;const st=H.stat,add=(o,p,n)=>{o[p]=(o[p]||0)+n};
   if(!H.clue)H.rv={none:1,l:[]};
   else if(tms(H)){const n=pts(H.pos-x),o=1-H.tt,right=g&&n<4&&(x>H.pos?"l":"r")===g.v;H.td[H.tt]=n;if(right)H.td[o]=1;H.ts=H.ts.map((v,i)=>v+H.td[i]);
-    H.rv={n,sd:g?g.v:null,ok:right?1:0,l:[]};d[H.g]=n;if(g&&n<4)g.who.forEach(p=>{if((x>H.pos?"l":"r")===R.S.a[p]){add(st.s,p,1);d[p]=1}});for(const p in d)H.ps[p]=(H.ps[p]||0)+d[p];H.delta=d}
+    H.rv={n,sd:g?g.v:null,tie:g&&g.tie||null,ok:right?1:0,l:[]};d[H.g]=n;if(g&&n<4)g.who.forEach(p=>{if((x>H.pos?"l":"r")===R.S.a[p]){add(st.s,p,1);d[p]=1}});for(const p in d)H.ps[p]=(H.ps[p]||0)+d[p];H.delta=d}
   else{const l=H.inr.filter(p=>R.S.a[p]!==undefined).map(p=>({p,v:R.S.a[p],n:pts(R.S.a[p]-x)})).sort((a,b)=>Math.abs(a.v-x)-Math.abs(b.v-x)),n=l.length?Math.round(l.reduce((s,r)=>s+r.n,0)/l.length):0;
     l.forEach(r=>{d[r.p]=r.n;if(r.n===4)add(st.b,r.p,1)});d[H.g]=n;H.rv={n,l};R.add(d)}
   if(H.clue){const c=st.c[H.g]=st.c[H.g]||[0,0];c[0]+=H.rv.n;c[1]++;const near=tms(H)?Math.abs(H.pos-x):H.rv.l.length?H.rv.l.reduce((s,r)=>s+Math.abs(r.v-x),0)/H.rv.l.length:99;
@@ -34,8 +35,9 @@ const over=s=>tms(s)?s.round%2===0&&Math.max(...s.ts)>=s.set.goal&&s.ts[0]!==s.t
 // التلميح: شي من الواقع، مو رقم ولا مكان على المقياس ولا كلمة من طرفيه
 const PLACE=["يمين","يسار","وسط","نص","منتصف","شمال"].map(Room.norm);
 function bad(t,q){const w=Room.words(t);if(!w.length)return"اكتب تلميح";
-  if(/%|٪/.test(t)||w.every(x=>/^\d+$/.test(x)))return"بدون أرقام، لمّح بشي نعرفه";
-  const n=w.map(Room.norm);if(n.some(x=>PLACE.includes(x)))return"لا تقول وين المكان، لمّح بشي نعرفه";
+  if(/[%٪\d٠-٩]/.test(t))return"بدون أرقام، لمّح بشي نعرفه";
+  // «بالنص» و«للحار»: نشيل الحرف اللي قبل الكلمة ونفحصها بعد
+  const n=w.flatMap(x=>[x,x.replace(/^و?[بلكف]ال/,""),x.replace(/^و?لل/,""),x.length>4?x.replace(/^[وبلكف]/,""):x]).map(Room.norm);if(n.some(x=>PLACE.includes(x)))return"لا تقول وين المكان، لمّح بشي نعرفه";
   const e=SC[q].flatMap(x=>Room.words(x)).map(Room.norm).filter(x=>x.length>2);if(n.some(x=>e.includes(x)))return"لا تستخدم كلمة من المقياس نفسه";return""}
 
 /* ---------- المقياس ---------- */
@@ -78,7 +80,7 @@ RR=Room.start({
   rules:Z.how([["target","هدف سري","مقياس بين شيئين متعاكسين، مثل «بارد» و«حار». واحد بس يشوف وين الهدف."],
     ["hint","تلميح واحد","يلمّح بشي مكانه على المقياس عند الهدف. الهدف قريب من الحار؟ يقول «قهوة»."],
     ["m_red","حركوا المؤشر","تناقشوا وحركوه وثبّتوه. بالنص 4 نقاط، وتنقص إلى 3 ثم 2 كل ما بعدتوا."],
-    ["arrows","يمين ولا يسار؟","الفريق الثاني يخمّن الهدف يمين المؤشر أو يساره، ولو صح ياخذ نقطة. إلا لو جات بالنص."]]),
+    ["arrows","يمين ولا يسار؟","الفريق الثاني يخمّن الهدف يمين المؤشر أو يساره، ولو صح ياخذ نقطة. إلا لو جات بالنص."]])+`<p class="mute"><b>كل واحد لحاله:</b> كل لاعب له مؤشره بالسر وياخذ نقاطه لحاله، واللي يلمّح ياخذ متوسط نقاطهم.</p>`,
   head:s=>s.phase==="done"?"النتيجة":tms(s)?`الدور ${s.round}`:`${s.round} من ${s.total}`,
   init(H){H.set={mode:"teams",goal:10,loops:1,tc:60,tg:60};H.ts=[0,0];H.players.forEach(x=>{x.team=0})},
   join(H,p){H.players.find(x=>x.pid===p).team=U.small(H)},
@@ -112,11 +114,11 @@ RR=Room.start({
       if(!c)return fin(H,R);H.clue=c;return R.open("dial",H.set.tg,gs(H))}
     if(H.phase==="dial")return tms(H)?lock(H,R):fin(H,R);
     // الأكثرية تحكم، ولو تعادلوا ناخذ جواب أول واحد أرسل
-    if(H.phase==="side"){const who=Object.keys(H.done),l=who.filter(p=>R.S.a[p]==="l").length,r=who.length-l;fin(H,R,who.length?{v:l===r?R.S.a[who[0]]:l>r?"l":"r",who}:null)}},
+    if(H.phase==="side"){const who=Object.keys(H.done),l=who.filter(p=>R.S.a[p]==="l").length,r=who.length-l;fin(H,R,who.length?{v:l===r?R.S.a[who[0]]:l>r?"l":"r",who,tie:l===r?who[0]:null}:null)}},
   next(H,R){if(H.phase!=="reveal")return;if(over(H))return R.show("done");H.round++;turn(H,R)},
   view(s,R){
     const my=R.me.pid,e=R.esc,nm=p=>e(R.nameOf(p)),T=tms(s),t=tm(s,my),gv=s.g===my,mate=T&&t===s.tt,wait=x=>`<p class="sent dots">${x}</p>`;
-    const top=T?U.tug(s,R)+(s.phase==="done"?"":`<p class="goal">الفوز عند <b>${s.set.goal}</b>${s.phase!=="reveal"&&s.round%2===0&&s.ts[1-s.tt]>=s.set.goal&&s.ts[1-s.tt]>s.ts[s.tt]?` · آخر فرصة لـ${U.TN[s.tt]}!`:""}</p>`):s.total<=15?`<div class="pps" aria-hidden="true">${Array.from({length:s.total},(_,i)=>`<i class="${i+1<s.round?"on":i+1===s.round?"now":""}"></i>`).join("")}</div>`:"";
+    const top=T?U.tug(s,R)+(s.phase==="done"?"":`<p class="goal">الفوز عند <b>${s.set.goal}</b>${s.phase!=="reveal"&&s.round%2===0&&s.ts[1-s.tt]>=s.set.goal&&s.ts[1-s.tt]>s.ts[s.tt]&&s.ts[1-s.tt]-s.ts[s.tt]<=4?` · آخر فرصة ${lil(U.TN[s.tt])}!`:""}</p>`):s.total<=15?`<div class="pps" aria-hidden="true">${Array.from({length:s.total},(_,i)=>`<i class="${i+1<s.round?"on":i+1===s.round?"now":""}"></i>`).join("")}</div>`:"";
     const secret=gv?R.peek().x:null,tools=o=>R.hostTools(Object.assign({swap:"غيّر المقياس لأنه مكرر"},o)),sw=o=>canSw(s)?tools(o):R.isHost&&o&&o.force?`<button class="wide" data-h="force">${o.force}</button>`:"";
     const prog=()=>`<div class="done8">${s.inr.map(p=>`<span class="${s.done[p]?"y":""}">${s.done[p]?"✓ ":""}${nm(p)}</span>`).join("")}</div>`;
     if(s.phase==="clue"){
@@ -133,11 +135,11 @@ RR=Room.start({
         +(can?`<div class="lk3"><button data-c="nr" aria-label="شوي يمين">→</button><button class="go" data-c="put">ثبّت مؤشري</button><button data-c="nl" aria-label="شوي يسار">←</button></div>`:gv?`<p class="say hot">لا تتكلم ولا تأشّر 🤐</p>`:wait(R.inRound?"ثبّت مؤشرك، ننتظر الباقين":"بتدخل معهم الدور الجاي"))+prog()+sw({force:half?"كمّلوا بدون الباقين":""})}
     if(s.phase==="side"){const can=t!==s.tt&&R.inRound&&R.sent===undefined&&!s.done[my],b=(v,x,q)=>`<button data-c="sd" data-v="${v}">${x}<small>أقرب لـ«${q}»</small></button>`;
       return top+board(s,{x:secret,by,clue,nd:[{v:s.pos,c:"#e2462f"}]})+Z.tb(s,R)
-        +(can?`<p class="say hot">الهدف وين عن المؤشر؟</p><div class="sds">${b("r","→ يمينه",SC[s.q][0])}${b("l","يساره ←",SC[s.q][1])}</div>`:t!==s.tt?wait(R.sent?`اخترت ${R.sent==="r"?"يمينه":"يساره"}، ننتظر فريقك`:"فريقك يختار"):`<p class="say hot">ثبّتوا المؤشر! ${U.tag(1-s.tt)} يخمّنون يمينه ولا يساره</p>`)+(t!==s.tt?prog():"")}
+        +(can?`<p class="say hot">الهدف وين عن المؤشر؟</p>${s.inr.length%2?"":`<p class="mute mid">اتفقوا على جهة وحدة. لو تعادلتم ناخذ اللي اختار أول</p>`}<div class="sds">${b("r","→ يمينه",SC[s.q][0])}${b("l","يساره ←",SC[s.q][1])}</div>`:t!==s.tt?wait(R.sent?`اخترت ${R.sent==="r"?"يمينه":"يساره"}، ننتظر فريقك`:"فريقك يختار"):`<p class="say hot">ثبّتوا المؤشر! ${U.tag(1-s.tt)} يخمّنون يمينه ولا يساره</p>`)+(t!==s.tt?prog():"")}
     if(s.phase==="reveal"){const r=s.rv,nd=r.none?[]:T?[{v:s.pos,c:"#e2462f"}]:r.l.slice().reverse().map(x=>({v:x.v,c:col(s,x.p)})),o=1-s.tt;
       const mineR=T?null:r.l.find(x=>x.p===my),n=T||gv?r.n:mineR?mineR.n:0;
       const head=r.none?`<div class="big">ما فيه تلميح ⏰</div><p>خلص الوقت على ${nm(s.g)}</p>`
-        :T?`<div class="big ${r.n?"gt gd":""}">${r.n?U.plus(r.n)+" ":""}${SAY[r.n]}</div><p>${r.n?`${U.tag(s.tt)} ${r.n===4?"قرأوا أفكار بعض":"أخذوا نقاطهم"}`:`${U.tag(s.tt)} ما أخذوا نقاط`}</p>${r.ok?`<p>${U.plus(1)} ${U.tag(o)} عرفوا إنه ${r.sd==="r"?"يمينه":"يساره"}</p>`:r.n===4?"":`<p>${U.tag(o)} ${r.sd?`قالوا ${r.sd==="r"?"يمينه":"يساره"}، غلط`:"ما خمّنوا"}</p>`}`
+        :T?`<div class="big ${r.n?"gt gd":""}">${r.n?U.plus(r.n)+" ":""}${SAY[r.n]}</div><p>${r.n?`${U.tag(s.tt)} ${r.n===4?"قرأوا أفكار بعض":"أخذوا نقاطهم"}`:`${U.tag(s.tt)} ما أخذوا نقاط`}</p>${r.ok?`<p>${U.plus(1)} ${U.tag(o)} عرفوا إنه ${r.sd==="r"?"يمينه":"يساره"}</p>`:r.n===4?"":`<p>${U.tag(o)} ${r.sd?`قالوا ${r.sd==="r"?"يمينه":"يساره"}، غلط`:"ما خمّنوا"}</p>`}${r.tie?`<p class="mute">اختلفوا بينهم بالتساوي، فأخذنا اختيار ${nm(r.tie)} لأنه أول واحد</p>`:""}`
         :`<div class="big ${n?"gt gd":""}">${n?U.plus(n)+" ":""}${gv?n?"تلميحك وصل":"محد فهمك 😅":mineR?{4:"بالنص! 🎯",3:"قريب مرة",2:"قريب",0:"بعيد 😅"}[n]:"ما ثبّت مؤشرك"}</div>${gv?"<p>متوسط نقاطهم</p>":""}`;
       return top+board(s,Object.assign({x:s.x,nd},r.none?{}:{by,clue}))+`<div class="res ${n?"":"z"}">${head}</div>`+R.next(over(s)?"النتيجة":"الدور الجاي")
         +(T||!r.l.length?"":`<div class="gl">${r.l.map(x=>`<div class="${x.p===my?"me":""}"><i style="background:${col(s,x.p)}"></i><span>${nm(x.p)}</span><em class="${x.n?"":"z"}">+${x.n}</em></div>`).join("")}<div class="${gv?"me":""}"><i style="background:#1d1a16"></i><span>${nm(s.g)} <small>لمّح</small></span><em class="${r.n?"":"z"}">+${r.n}</em></div></div>`)+(T?"":R.scores())}
