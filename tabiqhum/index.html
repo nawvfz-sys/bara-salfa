@@ -112,7 +112,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=b7123ea9"></script>
+<script src="../shared/party.js?v=061dd416"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -586,18 +586,20 @@ const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"ل�
 
 const pointsHtml=`<p style="margin:4px 0"><b>طابق</b>: تبي جوابك نفس جوابهم.</p><ul style="padding-inline-start:20px;margin:4px 0"><li>فردي: <b>+1</b> عن كل واحد جاوب مثلك، و<b>+1</b> زيادة لأكبر مجموعة إذا ما فيه تعادل.</li><li>فرق: كل لاعب طابق زميل له في الفريق = <b>+1</b> لفريقه، وإذا الفريق كله جاوب نفس الجواب <b>+1</b> زيادة.</li></ul>
 <p style="margin:10px 0 4px"><b>اختلف</b>: تبي جوابك غير عن الكل.</p><ul style="padding-inline-start:20px;margin:4px 0"><li>فردي: إذا محد جاوب مثلك <b>+2</b>، وإذا طابقت أحد <b>0</b>.</li><li>فرق: كل لاعب جوابه ما طابق أحد = <b>+1</b> لفريقه. وإذا تطابق اثنين من نفس الفريق، الفريق كله ياخذ <b>0</b> في هالسؤال.</li></ul><p style="margin:10px 0 4px">لو فريق أصغر من الثاني، نقاطه تنحسب بنسبة عدده عشان تكون عادلة.</p>`;
+function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
+<li><span data-room>المضيف يسوي غرفة، والكل يدخل بالكود من جواله. </span>المضيف يختار فردي أو فرق، وهل الأسئلة «طابق» أو «اختلف» أو منوّعة.</li>
+<li>يطلع سؤال مثل «أشهر مطعم برجر»، وكل واحد يكتب جوابه بالسر. في «طابق» اكتب اللي بيكتبونه، وفي «اختلف» اكتب شي محد بيفكر فيه.</li>
+<li>لما الكل يجاوب أو يخلص الوقت، تنكشف الإجابات متجمعة: مين جاوب مثل مين.</li>
+<li>المضيف يقدر يدمج الإجابات اللي معناها واحد، مثل «ماك» و«ماكدونالدز».</li>
+<li>بعد آخر سؤال يطلع الفايز.</li></ol>
+<h2 style="margin-top:12px">النقاط</h2>${pointsHtml}`}
+
 function vHome(){const last=ls.get("mw_last",null),hs=ls.get("mw_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 <div class="hero"><h1>طابق أو اختلف</h1>${Look.art("tabiqhum","lk-bob")}<p class="mute">سؤال واحد، وكل واحد يكتب جوابه بالسر. مرة تبي تطابقهم، ومرة تبي تختلف عنهم!</p></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
-<div class="card"><h2>طريقة اللعب</h2><ol style="padding-inline-start:20px;margin:6px 0">
-<li>المضيف يسوي غرفة، والكل يدخل بالكود من جواله. يختار فردي أو فرق، وهل الأسئلة «طابق» أو «اختلف» أو منوّعة.</li>
-<li>يطلع سؤال مثل «أشهر مطعم برجر»، وكل واحد يكتب جوابه بالسر. في «طابق» اكتب اللي بيكتبونه، وفي «اختلف» اكتب شي محد بيفكر فيه.</li>
-<li>لما الكل يجاوب أو يخلص الوقت، تنكشف الإجابات متجمعة: مين جاوب مثل مين.</li>
-<li>المضيف يقدر يدمج الإجابات اللي معناها واحد، مثل «ماك» و«ماكدونالدز».</li>
-<li>بعد آخر سؤال يطلع الفايز.</li></ol>
-<h2 style="margin-top:12px">النقاط</h2>${pointsHtml}
+<div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}
 </div>`}
 
 function vCreate(){return`
@@ -775,7 +777,7 @@ app.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.target.m
 
 // البداية
 // جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
-const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("mw"):null;
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("mw",rulesHtml):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
 else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("mw_me",me);if(PT.host){const hs=ls.get("mw_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
