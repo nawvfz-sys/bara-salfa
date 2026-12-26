@@ -704,5 +704,6 @@ else{const last=ls.get("mf_last",null),hs=ls.get("mf_host",null);
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one,hand:{net:netUp,pub,take:handTake,redo:()=>{lastResync=0;resync()},fresh:()=>pubAll(true),demote:handDemote,leave:handLeave,remove:removeP,secret:()=>({g:H.game,s:H._s,v:H.votes,l:H.lastTie})}});
 }
 </script>
+<script src="../shared/pay.js?v=42b33d46"></script>
 </body>
 </html>

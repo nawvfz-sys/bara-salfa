@@ -588,5 +588,6 @@ if(Q.get("rand")==="1")location.replace("../1v1/");
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.local,hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:p=>{if(p===H.out&&(H.phase==="roles"||H.phase==="vote")){reveal();finish(-1)}removeP(p)}}});
 }
 </script>
+<script src="../shared/pay.js?v=42b33d46"></script>
 </body>
 </html>
