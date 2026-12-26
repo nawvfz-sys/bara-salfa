@@ -54,7 +54,7 @@ label{font-weight:700;display:block;margin-top:10px}
 .winner .big{font-size:clamp(42px,12vw,62px)}
 .aw{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
 .aw div{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px;text-align:center}
-.aw b{display:block;font:24px/1.2 Lalezar,sans-serif}
+.aw b{display:block;overflow-wrap:anywhere;font:24px/1.2 Lalezar,sans-serif}
 .aw span{font-size:28px;line-height:1}
 .aw small{display:block;color:var(--mute);font-weight:700}
 .prog{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:10px 0}

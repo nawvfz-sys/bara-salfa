@@ -19,11 +19,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
+<link rel="stylesheet" href="../shared/room.css?v=6e1b15bf">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=de5ba979">
+<link rel="stylesheet" href="../shared/stage.css?v=f0021fb1">
 <style>
 :root{--vio:#a8243a;--viod:#6e1122;--ol:#360510;--sb:#42091a;--vt:#ffd8de;--rgb:168,36,58}
 .hz h1{font-size:clamp(52px,16vw,84px)}.stg.low h1{font-size:clamp(38px,11.5vw,54px)}
@@ -52,14 +52,14 @@
 <main id="app"><h1 class="c">مزاد الكلمات</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
+<script src="../shared/party.js?v=abdd134c"></script>
+<script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=bd65fcf0"></script>
-<script src="../shared/rounds.js?v=b1268607"></script>
+<script src="../shared/room.js?v=cf397005"></script>
+<script src="../shared/rounds.js?v=4580a730"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
-<script src="data.js?v=38cf8b7e"></script>
+<script src="data.js?v=7fcfe687"></script>
 <script>
 {
 const D=window.MZ_DATA,U=Rounds,MAX=50;
@@ -105,9 +105,12 @@ const RR=Room.start({
   head:s=>s.tb?"مزاد الحسم ⚔️":s.phase==="done"?"النتيجة":`${s.round} من ${s.total}`,
   init(H){H.set={kind:"mate",pm:"rand",vs:1,n:6,dur:60,bt:30};H.ts=[0,0];H.players.forEach(x=>{x.team=0})},
   join(H,p){H.players.find(x=>x.pid===p).team=U.small(H)},
+  enough:H=>[0,1].every(t=>U.mem(H,t).length>=need(H)),redo:round,
+  // بقوا 3 في «زاود عن خويك»: يكملون بالمزاد العادي، يكفيه واحد بكل فريق
+  alt:{t:"كمّلوا بالمزاد العادي",ok:H=>mate(H)&&[0,1].every(t=>U.mem(H,t).length),go(H){H.set.kind="team"}},
   left(H,p,R){
     if(H.phase==="lobby"||H.phase==="done")return;
-    if([0,1].some(t=>U.mem(H,t).length<need(H))){R.show("done");return R.note("ما بقى لاعبين كفاية")}
+    if([0,1].some(t=>U.mem(H,t).length<need(H)))return R.few();
     if(["reveal","tie"].includes(H.phase))return;
     if(H.phase==="pick"&&!H.bd.includes(p))return;
     const in1=H.bd.includes(p)||(H.pf||[]).includes(p)||H.perf===p;if(!in1)return;

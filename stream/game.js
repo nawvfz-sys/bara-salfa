@@ -18,7 +18,7 @@ const NEXT_MS=9000,BID_MS=25000,MAX_BID=50,MAX_REJ=24;
 const GAMES={
   mazad:{i:"🔨",n:"المزاد",d:"واحد ضد واحد: مين يقدر يجيب كلمات أكثر؟",c:"#ff5a4d",t:"#fff"},
   top10:{i:"🔟",n:"توب 10",d:"الشات يخمّن القائمة، والأصعب نقاطه أكثر",c:"#24c2a8",t:"#14201e",dur:90,durs:[60,90,120,180]},
-  saar:{i:"🏷️",n:"خمّن السعر",d:"الكل يكتب رقم، والأقرب يكسب",c:"#ffc93c",t:"#1d1a16",dur:45,durs:[30,45,60]},
+  saar:{i:"🏷️",n:"خمّن السعر",d:"الكل يكتب رقم، والأقرب يكسب، بس لازم يكون قريب من السعر",c:"#ffc93c",t:"#1d1a16",dur:45,durs:[30,45,60]},
   jaras:{i:"🔔",n:"الجرس",d:"أول جواب صح في الشات ياخذها",c:"#4b7bff",t:"#fff",dur:45,durs:[30,45,60]},
 };
 let set=Object.assign({tw:"",kk:"",rounds:10,auto:1,dur:{},off:{},prove:60,ko:1},ls.get("sc_set",{}));
@@ -242,7 +242,7 @@ ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go wide" i
 
 function board(){const r=Object.entries(S.sc).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);return`<aside class="card" style="margin:10px 0"><h2>الترتيب</h2>${r.length?`<ol class="lb">${r.slice(0,10).map(([u,v])=>`<li><span class="k">${r.findIndex(y=>y[1]===v)+1}</span><span class="n"><bdi>${esc(nameOf(u))}</bdi></span><span class="v">${v}</span></li>`).join("")}</ol>`:`<p class="mute">أول نقطة لسا ما راحت لأحد.</p>`}</aside>`}
 const last=()=>set.rounds&&S.round>=set.rounds;
-const nextBtn=()=>`<button class="go" id="bNext">${last()?"النتيجة النهائية":"السؤال الجاي"}</button>${S.nx?`<span class="cd">بعد <b id="nx">${Math.max(0,Math.ceil((S.nx-Date.now())/1000))}</b> ثانية</span><button id="bHold">وقّف العد</button>`:""}`;
+const nextBtn=()=>`<button class="go" id="bNext">${last()?"النتيجة النهائية":"السؤال الجاي"}</button>${S.nx?`<span class="cd">بعد <b id="nx">${Math.max(0,Math.ceil((S.nx-Date.now())/1000))}</b> ث</span><button id="bHold">وقّف العد</button>`:""}`;
 const swapBtn=`<button id="bSwap">🔄 غيّر السؤال لأنه مكرر</button>`;
 const N=u=>`<bdi>${esc(nameOf(u))}</bdi>`;
 

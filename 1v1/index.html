@@ -41,6 +41,9 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 .room{width:100%;display:flex;align-items:center;gap:12px;text-align:start;margin-top:12px;padding:8px 12px;background:var(--op);color:#fff;box-shadow:inset 0 -5px 0 var(--op2),0 var(--d) 0 var(--line)}
 .room .e{flex:none;width:54px;height:54px;border-radius:50%;border:3px solid #1d1a16;background:#fff 50% -5px/94% no-repeat}.room .x{flex:1}.room strong{display:block;font:400 23px/1.2 var(--head);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.room small{display:block;font-size:14px;font-weight:700}
 .room b{background:var(--gold);color:#1d1a16;border:2px solid #1d1a16;border-radius:99px;padding:5px 18px}
+/* قبل ما تختفي الغرفة بثانية: أخضر = صاحبها لقى خصم، أصفر = طلع */
+.room.ok,.room.gone{opacity:1;filter:none;cursor:default}.room.ok{background:var(--ok);box-shadow:inset 0 -5px 0 var(--ok2),0 var(--d) 0 var(--line)}.room.gone{background:var(--gold);color:#1d1a16;box-shadow:inset 0 -5px 0 var(--gold2),0 var(--d) 0 var(--line)}
+.room.ok small,.room.gone small,.room.ok b,.room.gone b{visibility:hidden}
 /* الانتظار */
 .wt{position:relative;width:210px;height:210px;margin:18px auto 0;display:grid;place-content:center;text-align:center}
 .wt svg{position:absolute;inset:0;transform:rotate(-90deg) scaleY(-1)}.wt circle{fill:none;stroke-width:15}.wt .t{stroke:var(--soft)}.wt .p{stroke:var(--acc);stroke-linecap:round;transition:stroke-dashoffset 1s linear}
@@ -62,9 +65,9 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 <main id="app"><h1 class="c">تحدي 1v1</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.DUEL_HUB=1</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/match.js?v=97e29522"></script>
-<script src="../shared/duel.js?v=374981b9"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
+<script src="../shared/match.js?v=aa8a7d00"></script>
+<script src="../shared/duel.js?v=0ab3ed2d"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script>
 {
@@ -76,17 +79,17 @@ function toast(t){let el=document.querySelector(".toast");if(!el){el=document.cr
 const nm=p=>{const x=D.state.players.find(y=>y.pid===p);return x?x.name:"خصمك"};
 
 /* ---------- الغرف المفتوحة ---------- */
-let B=null;
+let B=null,moving=false; // moving: صاحب غرفة دخل غرفة غيره، يعني لقى خصم
 const cleanName=n=>typeof n==="string"&&Match.clean(n.trim().slice(0,18),"name")||"لاعب";
 function lobby(on){
   if(!on){if(B){B.end();B=null}return}
   if(!B){B=Match.board({ns:D.NS,brokers:D.BROKERS,onList:drawRooms,ok:m=>D.byId(m.g)?{g:m.g,nm:cleanName(m.nm)}:null,
-    get:()=>{const s=D.state;return D.isHost&&s?{code:s.code,n:s.players.length,max:2,open:s.phase==="wait",t:s.t,g:s.g,nm:D.me.name}:null}});
+    get:()=>{const s=D.state;return D.isHost&&s?{code:s.code,n:s.players.length,max:2,open:s.phase==="wait"&&!moving,t:s.t,g:s.g,nm:D.me.name}:null}});
     setTimeout(drawRooms,4100)}
 }
 function roomsHtml(){const l=B?B.list():[];
   if(!l.length)return`<p class="mute c ${B&&B.ready()?"":"dots"}" style="margin:6px 0">${B&&B.ready()?D.isHost?"ما فيه غرف ثانية الحين.":"ما فيه غرف الحين. أنشئ غرفة، واللي بعدك يدخل عليك.":"ندوّر على غرف"}</p>`;
-  return l.map(r=>`<button type="button" class="room" data-room="${r.code}" ><span class="e" aria-hidden="true" style="background-image:url(${AR.BASE}blue.webp?v=${AR.V})"></span><span class="x"><strong>${esc(r.nm)}</strong><small>ينتظر خصم</small></span><b>ادخل</b></button>`).join("")}
+  return l.map(r=>`<button type="button" class="room${r.end?" "+r.end:""}" ${r.end?`disabled aria-label="${esc(r.nm)}: ${r.end==="ok"?"لقى خصم":"طلع"}"`:`data-room="${r.code}"`}><span class="e" aria-hidden="true" style="background-image:url(${AR.BASE}blue.webp?v=${AR.V})"></span><span class="x"><strong>${esc(r.nm)}</strong><small>ينتظر خصم</small></span><b>ادخل</b></button>`).join("")}
 function drawRooms(){const e=$("rooms");if(!e)return;const f=document.activeElement,c=f&&f.dataset.room;e.innerHTML=roomsHtml();const n=c&&e.querySelector(`[data-room="${c}"]`);if(n)n.focus({preventScroll:true})}
 // الاسم لازم قبل ما ينشئ أو يدخل
 function named(){const i=$("inName");if(!i)return!!D.me.name;const n=i.value.trim().slice(0,18);
@@ -95,7 +98,7 @@ function named(){const i=$("inName");if(!i)return!!D.me.name;const n=i.value.tri
   D.setName(n);return true}
 function create(){D.search();view="home";t0=Date.now();quitMsg=err="";D.host(D.GAMES[0].id);B&&B.tick()}
 function enter(c){if(!named())return;const go=()=>{D.search(again);again=false;quitMsg=err="";D.join(c)};
-  if(D.isHost){D.leave(go);B&&B.tick()}else go();
+  if(D.isHost){moving=true;B&&B.tick();moving=false;D.leave(go)}else go();
   B&&B.drop(c)}
 D.on({
   change(){render()},
@@ -108,13 +111,12 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.t
 /* ---------- الوقت المتوقع للانتظار ----------
    من سيرفرنا (reports/worker.js)، محسوب من آخر الغرف الفعلية. ينقرأ أول ما تفتح الصفحة ويتحدث كل 30 ثانية وقت الانتظار.
    est: null ما وصل رقم (ما نطلّع شي) | {s:ثواني} | {s:null} أغلب اللي قبله ما لقوا أحد */
-const LONG=300;let est=null,estAt=0;
+const CAP=88;let est=null,estAt=0;
 async function loadEst(){estAt=Date.now();
   try{const r=await fetch("https://rooms.playestraha.com/report");if(!r.ok)return;const j=await r.json();est=j.n>=20?{s:j.wait}:null;tick()}catch(e){}}
-// نقرّب الرقم: لأقرب 5 ثواني، وبعد دقيقة ونص بالدقايق
-function estText(){const s=est.s;if(s==null||s>LONG)return`أكثر من ${AR.num(5)} دقايق`;
-  if(s<=90){const x=Math.max(5,Math.round(s/5)*5);return`${AR.num(x)} ${x<=10?"ثواني":"ثانية"}`}
-  const m=Math.round(s/60);return m===2?"دقيقتين":`${AR.num(m)} دقايق`}
+// الرقم لأقرب 5 ثواني، وما يتعدى CAP حتى لو الإحصائية أكثر (طلب نواف)
+const estSec=()=>est.s==null||est.s>=CAP?CAP:Math.max(5,Math.round(est.s/5)*5);
+function estText(){const t=estSec(),m=Math.floor(t/60),x=t%60,sec=x?`${AR.num(x)} ${x<=10?"ثواني":"ثانية"}`:"";return m?"دقيقة"+(x?" و"+sec:""):sec}
 
 /* ---------- الشاشات ---------- */
 const quit=t=>`<button class="link" id="bQuit" data-hard="${t?1:""}">${t||"إلغاء"}</button>`;
@@ -179,8 +181,8 @@ function render(force){
   tick();
 }
 function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
-  const w=est?est.s==null?LONG:Math.min(LONG,est.s):0;$("wp").style.strokeDashoffset=w?100-Math.min(1,x/w)*100:100;
-  const h=!est?"":x>Math.max(5,w)?"طوّلت شوي، خلّك معنا":"الوقت المتوقع: "+estText(),ex=$("ex");if(ex.dataset.h!==h){ex.dataset.h=h;ex.innerHTML=h}
+  const w=est?estSec():0;$("wp").style.strokeDashoffset=w?100-Math.min(1,x/w)*100:100;
+  const h=!est?"":x>w?"لسا ندوّر لك خصم":"الوقت المتوقع: "+estText(),ex=$("ex");if(ex.dataset.h!==h){ex.dataset.h=h;ex.innerHTML=h}
   if(Date.now()-estAt>30000&&!document.hidden)loadEst()}}
 setInterval(tick,1000);
 

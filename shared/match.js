@@ -113,7 +113,7 @@
     if(pubOnly.length&&o.brokers.includes("route:hosted"))setTimeout(()=>{if(cs.some(c=>c.connected))return;
       try{const c=mqtt.connect("route:hosted",{clientId:"mm_"+rid(),clean:true,reconnectPeriod:2500,connectTimeout:8000,keepalive:30});
         c.on("connect",()=>{c.subscribe(o.ns+"mm/+",{qos:0})});c.on("message",(t,p)=>{let m;try{m=JSON.parse(p.toString())}catch(e){return}if(m&&typeof m==="object")onMsg(t.slice((o.ns+"mm/").length),m)});c.on("error",()=>{});cs.push(c)}catch(e){}},2500);
-    return{pub:(sub,obj)=>{const p=JSON.stringify(obj);cs.forEach(c=>{if(c.connected)try{c.publish(o.ns+"mm/"+sub,p,{qos:0,retain:false})}catch(e){}})},
+    return{up:()=>cs.some(c=>c.connected),pub:(sub,obj)=>{const p=JSON.stringify(obj);cs.forEach(c=>{if(c.connected)try{c.publish(o.ns+"mm/"+sub,p,{qos:0,retain:false})}catch(e){}})},
       end:()=>setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),300)};
   }
   const okAd=m=>/^\d{5}$/.test(m.code)&&typeof m.n==="number"&&typeof m.max==="number"&&typeof m.t==="number";
@@ -190,20 +190,31 @@ ${err?`<p class="mm-err">${esc(err)}</p>`:""}<p class="mm-mute">لا تكتب ا
   // ===== قائمة الغرف المفتوحة (1v1) =====
   // o: {ns,brokers,get(),ok(ad),onList(list)}. get() ترجع غرفتي {code,n,max,t,open,...} أو null.
   // الغرفة تعلن كل ٥ ثواني وترد على اللي يفتح القائمة، وتنشال لما تتقفل، أو لو سكت صاحبها ١٤ ثانية
+  // قبل ما تنشال تقعد ثانية وفيها end: "ok" صاحبها لقى خصم، "gone" طلع. إعلان القفل فيه w (1 لقى، 0 طلع)
+  const T_END=1000;
   function board(o){
-    let ads={},lastQ=0,open=null,key="";const t0=Date.now(),told=new Set();
+    let ads={},lastQ=0,open=null,key="",lastEx=Date.now();const t0=Date.now(),told=new Set(),ended={};
     const list=()=>Object.values(ads).sort((a,b)=>a.t-b.t).slice(0,30);
-    const emit=()=>{const l=list(),k=l.map(a=>a.code+a.g+a.nm).join("|");if(k!==key){key=k;o.onList(l)}};
+    const emit=()=>{const l=list(),k=l.map(a=>a.code+a.g+a.nm+(a.end||"")).join("|");if(k!==key){key=k;o.onList(l)}};
+    const finish=(c,end)=>{const a=ads[c];if(!a||a.end)return;a.end=end;setTimeout(()=>{if(ads[c]===a){delete ads[c];emit()}},T_END)};
     const net=conn(o,(sub,m)=>{
       if(sub==="q"){if(Date.now()-lastQ>800){lastQ=Date.now();tick()}return}
       if(sub!=="o"||!okAd(m))return;const me=o.get();if(me&&me.code===m.code)return;
-      if(m.open&&m.n<m.max){if(!ads[m.code]&&Object.keys(ads).length>=60)return;const a=o.ok(m);if(a)ads[m.code]={...a,code:m.code,t:m.t,seen:Date.now()}}else delete ads[m.code];
+      // الإعلان يوصل من سيرفرين، فالمتأخر منهم ما يرجّع غرفة توها تقفلت
+      if(m.open&&m.n<m.max){if(Date.now()-(ended[m.code]||0)<3000)return;if(!ads[m.code]&&Object.keys(ads).length>=60)return;const a=o.ok(m);if(a)ads[m.code]={...a,code:m.code,t:m.t,seen:Date.now()}}
+      else{ended[m.code]=Date.now();if(m.w===1||m.w===0)finish(m.code,m.w?"ok":"gone");else if(ads[m.code]&&!ads[m.code].end)delete ads[m.code]}
       emit()});
-    const shut=()=>{if(open){net.pub("o",{...open,open:false});open=null}};
+    const shut=()=>{if(open){const me=o.get();net.pub("o",{...open,open:false,w:me&&me.code===open.code&&!me.open?1:0});open=null}};
     const tick=()=>{const me=o.get();if(!me||!me.open||open&&open.code!==me.code)shut();
       if(me&&me.open){open=me;net.pub("o",me);if(!told.has(me.code)){told.add(me.code);stat("أونلاين: غرفة جديدة",me.code)}}};
     const ask=()=>net.pub("q",{q:1}),ts=[600,1700,3300].map(d=>setTimeout(()=>{ask();tick()},d));
-    const iv=setInterval(tick,5000),ex=setInterval(()=>{const now=Date.now();for(const k in ads)if(now-ads[k].seen>14000)delete ads[k];emit()},1000);
+    const iv=setInterval(tick,5000),ex=setInterval(()=>{const now=Date.now(),slept=now-lastEx>4000;lastEx=now;let quiet=false;
+      for(const k in ads){const a=ads[k];if(a.end)continue;
+        // جوالي أنا كان مقفول: نعطي الغرف 4 ثواني ترد قبل ما نقول إن صاحبها طلع
+        if(slept)a.seen=Math.max(a.seen,now-10000);
+        const age=now-a.seen;if(age>14000){if(net.up())finish(k,"gone");else delete ads[k]}
+        else if(age>9000&&a.asked!==a.seen){a.asked=a.seen;quiet=true}}
+      if(quiet)ask();emit()},1000);
     const vis=()=>{if(document.visibilityState==="visible"){ask();tick()}};
     document.addEventListener("visibilitychange",vis);addEventListener("pagehide",shut);
     return{list,tick,drop:c=>{delete ads[c];emit()},ready:()=>Date.now()-t0>4000,

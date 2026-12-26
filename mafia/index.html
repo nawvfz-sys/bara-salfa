@@ -111,9 +111,9 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <main id="app"><div class="hero"><h1>المافيا</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
+<script src="../shared/party.js?v=abdd134c"></script>
+<script src="../shared/live.js?v=18fa060e"></script>
 <script>
 {
 // ===== الأدوار =====
@@ -448,7 +448,7 @@ function setupCard(){const s=st,c=s.cfg.counts,ck=cfgCheck(s);
 const stepper=r=>`<div class="row">${face(r)}<div class="t"><b class="t-${team(r)}">${RN(r)}</b><small>${ROLES[r].d}</small></div><div class="step"><button data-dec="${r}" ${c[r]?"":"disabled"} aria-label="أقل">−</button><output>${c[r]||0}</output><button data-inc="${r}" ${(c[r]||0)>=ROLES[r].max?"disabled":""} aria-label="أكثر">+</button></div></div>`;
 const sw=(k,t,sub)=>`<div class="row"><div class="t"><b>${t}</b>${sub?`<small>${sub}</small>`:""}</div><button class="sw ${s.cfg[k]?"on":""}" data-opt="${k}" role="switch" aria-checked="${!!s.cfg[k]}" aria-label="${t}"></button></div>`;
 return`<div class="card"><div class="top"><h2 style="margin:0">أدوار الجولة</h2><button class="x" id="bSuggest">توزيع مقترح</button></div>
-<p class="mute">${ck.n} لاعب. اختار كم واحد من كل دور، والباقي مواطنين.</p>
+<p class="mute">${ck.n} ${ck.n<11?"لاعبين":"لاعب"}. اختار كم واحد من كل دور، والباقي مواطنين.</p>
 ${ORDER.map(stepper).join("")}
 <div class="row"><div class="t"><b>مواطن</b><small>يتعبى تلقائي بالباقي</small></div><div class="step"><output style="width:auto">${ck.cit}</output></div></div></div>
 <div class="card"><h2>الإعدادات</h2>

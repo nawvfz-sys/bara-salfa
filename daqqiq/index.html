@@ -19,11 +19,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/room.css?v=3f2bd39b">
+<link rel="stylesheet" href="../shared/room.css?v=6e1b15bf">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=de5ba979">
+<link rel="stylesheet" href="../shared/stage.css?v=f0021fb1">
 <style>
 :root{--vio:#0d8f86;--viod:#07605a;--ol:#02302d;--sb:#053f3b;--vt:#cffaf5;--rgb:13,143,134}
 .bd{display:grid;gap:8px;direction:ltr;margin:12px auto;max-width:430px}
@@ -50,12 +50,12 @@
 <main id="app"><h1 class="c">دقّق</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/party.js?v=6ac45bf6"></script>
-<script src="../shared/live.js?v=5929a77f"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
+<script src="../shared/party.js?v=abdd134c"></script>
+<script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=bd65fcf0"></script>
-<script src="../shared/rounds.js?v=b1268607"></script>
+<script src="../shared/room.js?v=cf397005"></script>
+<script src="../shared/rounds.js?v=4580a730"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=72cb96dc"></script>
 <script>
@@ -110,7 +110,7 @@ Z.bind(Rounds.start({ui:Z.ui,
     return s.qs.map((q,i)=>`<div class="card d3 rise"><p><b class="num">${i+1}</b>${R.esc(q.t)}</p><div class="d4">${q.o.map((x,j)=>`<button data-c="s" data-i="${i}" data-j="${j}" class="${c[i]===j?"on":o.did?"z":""}" ${o.can?"":"disabled"} aria-pressed="${c[i]===j}">${q.sw?`<i style="background:${q.sw[j]}"></i>`:""}${R.esc(x)}</button>`).join("")}</div></div>`).join("")+(o.can?`<button class="go" data-c="send" ${c.includes(-1)?"disabled":""}>أرسل الأجوبة</button>`:"")},
   result:(s,R,v)=>{const m=s.rv.a[R.me.pid],n=m?m.filter((k,i)=>k===s.rv.A[i]).length:0;return Rounds.teams(s)?`<div class="big out">${v>0?Rounds.plus(v):"0"}</div><p>فريقك جاب ${s.rv.tc[Rounds.tOf(s,R.me.pid)]} من 3</p>`:m?`<div class="big out" dir="ltr">${n}/3</div>${n===3?"<p>ذاكرة حديد! 📸</p>":""}`:""},
   rev:(s,R)=>pic(s.qq,"هذي هي الصورة")+who3(s,R)+(s.qq.ph?`<p class="cr">📷 ${R.esc(s.qq.cr[1])} · ${s.qq.cr[0]} · Wikimedia Commons</p>`:"")+s.qs.map((q,i)=>{const m=(s.rv.a[R.me.pid]||[])[i];return`<div class="card d3"><p><b class="num">${i+1}</b>${R.esc(q.t)}</p><div class="d4">${q.o.map((x,j)=>`<button disabled class="${j===s.rv.A[i]?"g":m===j?"b":"z"}">${q.sw?`<i style="background:${q.sw[j]}"></i>`:""}${j===s.rv.A[i]?"✓ ":m===j?"✗ ":""}${R.esc(x)}</button>`).join("")}</div></div>`}).join(""),
-  awards(s,R){const t=Object.entries(s.stat).sort((a,b)=>b[1]-a[1])[0];return[t&&{i:"📸",t:"ذاكرة حديد",n:R.nameOf(t[0]),d:"3 من 3 "+Rounds.cnt(t[1],["مرة وحدة","مرتين","مرات","مرة"])}]},
+  awards(s,R){const t=Object.entries(s.stat).sort((a,b)=>b[1]-a[1])[0];return[t&&{i:"📸",t:"ذاكرة حديد",n:R.nameOf(t[0]),d:"جاب 3 من 3 "+(t[1]>2?"في ":"")+Rounds.cnt(t[1],["مرة وحدة","مرتين","صور","صورة"])}]},
   click(d,b,R){const s=R.st;if(d.c==="s"){cur(s)[+d.i]=+d.j;R.render()}if(d.c==="send"&&!cur(s).includes(-1))send(s,R)},
   // اختار وما أرسل: نرسل اللي اختاره قبل يخلص الوقت
   tick(s,R){if(s.phase==="play"&&R.inRound&&R.sent===undefined&&!s.done[R.me.pid]&&R.left()<900&&cur(s).some(x=>x>=0))send(s,R)},

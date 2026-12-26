@@ -56,28 +56,36 @@
 
   /* ---------- Cloudflare: سيرفر الغرف حقنا ---------- */
   function CF(base,opt){
-    const q=[];let ws=null,room=null,subs=[],closed=false,tmr=null,ping=null,fails=0;
+    const q=[];let ws=null,room=null,subs=[],closed=false,tmr=null,ping=null,fails=0,heard=0,dead=null;
     // تأخير متزايد بين محاولات إعادة الاتصال: ٢٫٥ث ثم ٥ ثم ١٠… لين دقيقة، مع شوية عشوائية عشان ما يرجع الكل بنفس اللحظة
     const rp=opt.reconnectPeriod||2500,MAXD=60000;
     const delay=()=>{const d=Math.min(MAXD,rp*Math.pow(2,Math.min(fails,10)));return d/2+Math.random()*d/2};
     const c={connected:false};const emit=emitter(c);
+    // اتصال ميت وشكله مفتوح (تبديل واي فاي، قفل الجوال): لو السيرفر ما رد على ping خلال ٨ ثواني نسكّره ونتصل من جديد
+    function check(ms){const w=ws,t=Date.now();if(!w||w.readyState!==1)return;w.send('{"t":"ping"}');
+      clearTimeout(dead);dead=setTimeout(()=>{if(w===ws&&heard<t&&w.drop)w.drop()},ms||8000)}
+    // رجع للصفحة أو رجع النت: نتأكد من الاتصال على طول، وما ننتظر دور المحاولة الجاية
+    function back(){if(closed||!room||document.visibilityState==="hidden")return;
+      if(c.connected)check(4000);else if(tmr){clearTimeout(tmr);fails=0;open()}}
+    document.addEventListener("visibilitychange",back);addEventListener("online",back);
     function open(){
-      if(closed||!room)return;
-      ws=new WebSocket(base.replace(/\/$/,"")+"/room/"+encodeURIComponent(room));
-      const to=setTimeout(()=>{try{ws.close()}catch(e){}},opt.connectTimeout||8000);
+      if(closed||!room)return;tmr=null;
+      const w=ws=new WebSocket(base.replace(/\/$/,"")+"/room/"+encodeURIComponent(room));
+      const to=setTimeout(()=>{try{w.close()}catch(e){}},opt.connectTimeout||8000);
       ws.onopen=()=>{clearTimeout(to);fails=0;c.connected=true;
         // ping كل ٣٠ ثانية يخلي الاتصال حي، والسيرفر يرد عليه بدون ما تصحى الغرفة
-        clearInterval(ping);ping=setInterval(()=>{if(ws&&ws.readyState===1)ws.send('{"t":"ping"}')},30000);emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
-      ws.onmessage=e=>{if(e.data==='{"t":"pong"}')return;let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic)emit("message",m.topic,{toString:()=>m.p})};
-      ws.onclose=()=>{clearTimeout(to);clearInterval(ping);const was=c.connected;if(!was)fails++;c.connected=false;if(was){emit("offline");emit("close")}else emit("close");if(!closed)tmr=setTimeout(open,was?rp:delay())};
-      ws.onerror=()=>{};
+        clearInterval(ping);ping=setInterval(()=>check(),30000);emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
+      ws.onmessage=e=>{heard=Date.now();if(e.data==='{"t":"pong"}')return;let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic)emit("message",m.topic,{toString:()=>m.p})};
+      const down=()=>{if(w!==ws)return;ws=null;clearTimeout(to);clearTimeout(dead);clearInterval(ping);const was=c.connected;if(!was)fails++;c.connected=false;if(was){emit("offline");emit("close")}else emit("close");if(!closed)tmr=setTimeout(open,was?rp:delay())};
+      w.onclose=down;w.onerror=()=>{};
+      w.drop=()=>{w.onclose=w.onmessage=null;try{w.close()}catch(e){}down();if(!closed){clearTimeout(tmr);open()}};
     }
     c.subscribe=(f)=>{const add=[].concat(f);subs=[...new Set([...subs,...add])];
       if(!room){room=add[0].replace(/\/[^/]*$/,"");open();return c}
       if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:"sub",f:add}));return c};
     c.publish=(topic,p,o)=>{const s=JSON.stringify({t:"pub",topic,p:String(p),r:!!(o&&o.retain)});
       if(ws&&ws.readyState===1)ws.send(s);else{q.push(s);if(q.length>50)q.shift()}return c};
-    c.end=()=>{closed=true;clearTimeout(tmr);clearInterval(ping);c.connected=false;try{ws&&ws.close()}catch(e){}};
+    c.end=()=>{closed=true;clearTimeout(tmr);clearTimeout(dead);clearInterval(ping);c.connected=false;document.removeEventListener("visibilitychange",back);removeEventListener("online",back);try{ws&&ws.close()}catch(e){}};
     // الألعاب تشترك داخل حدث connect، فأول connect نطلقه قبل فتح الاتصال عشان نعرف الغرفة
     setTimeout(()=>emit("connect"),0);
     return c;

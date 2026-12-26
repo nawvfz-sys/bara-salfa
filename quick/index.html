@@ -76,11 +76,11 @@ form button{flex:none;min-width:86px;background:var(--acc);color:#fff;font:400 2
 <form id="pf" hidden autocomplete="off"><div class="row"><input id="pi" inputmode="decimal" maxlength="12" autocomplete="off" enterkeyhint="send" aria-label="كم السعر بالريال؟" placeholder="كم ريال؟"><button type="submit">ثبّت</button></div><p class="msg" id="pm" role="status"></p></form></main>
 <script src="../1v1/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=2cd85277"></script>
-<script src="../shared/match.js?v=97e29522"></script>
-<script src="../shared/duel.js?v=374981b9"></script>
+<script src="../rooms/client.js?v=b1ad6048"></script>
+<script src="../shared/match.js?v=aa8a7d00"></script>
+<script src="../shared/duel.js?v=0ab3ed2d"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="data.js?v=95f248b4"></script>
+<script src="data.js?v=054fee82"></script>
 <script>
 /* جولات 1v1 السريعة. ما تنفتح إلا من صفحة التحدي (1v1/)، عن طريق shared/duel.js.
    الجولات: 0 أسئلة بخيارات | 1 صورة مقرّبة | 2 خمّن السعر
@@ -133,7 +133,7 @@ function connect(){
 function pub(sub,o,retain){const p=o==null?"":JSON.stringify(o);clients.forEach(c=>{if(c.connected)c.publish(NS+code+"/"+sub,p,{qos:1,retain:!!retain})})}
 function pubState(){H.now=Date.now();pub("state",H,true)}
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
-function hello(){if(!isHost)send({k:"hello",name:me.name,sn:seen})}
+function hello(){if(!isHost)send({k:"hello",name:me.name,sn:seen,sz:POOLS.map(p=>p.length)})}
 function onMsg(sub,m){
   if(sub==="chat")return m&&window.Chat&&Chat.recv(m);
   if(sub==="act"){if(isHost&&m&&typeof m.pid==="string")hostAct(m);return}
@@ -157,7 +157,7 @@ function hostAct(a){
     if(H.players.length>=2)return;
     const n=window.uniqName(H.players,p,Match.clean(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
     H.players.push({pid:p,name:n});H.scores={};H.players.forEach(x=>H.scores[x.pid]=0);
-    H.plan=makePlan(a.sn);H.k=0;H.tm={ask:ROUNDS[1].ask,z:ZSTEP};H.phase="intro";H.end=Date.now()+INTRO;return commit();
+    H.plan=makePlan(a.sn,a.sz);H.k=0;H.tm={ask:ROUNDS[1].ask,z:ZSTEP};H.phase="intro";H.end=Date.now()+INTRO;return commit();
   }
   if(!inG||H.phase!=="ask"||a.i!==H.k)return;
   const s=step(H),R=ROUNDS[s.r],real=Date.now()-(H.end-R.ask);
@@ -174,13 +174,15 @@ function hostAct(a){
   A[p]={v:a.v,e};H.done[p]=1;
   if(H.players.every(x=>H.done[x.pid]))reveal();else commit();
 }
-function pick(r,theirs){
+// اللي صفحته أقدم قوائمه أقصر، فما نختار إلا من اللي عند الاثنين. أول نسخة ما كانت ترسل الطول، وكانت 127 سؤال و93 صورة و154 منتج
+const OLD=[127,93,154];
+function pick(r,theirs,size){
   const n=ROUNDS[r].count,a=new Set(seen[r]),b=new Set(Array.isArray(theirs)?theirs:[]);
-  return shuffle(POOLS[r].map((_,i)=>i)).sort((x,y)=>(a.has(x)+b.has(x))-(a.has(y)+b.has(y))).slice(0,n);
+  return shuffle(POOLS[r].map((_,i)=>i).slice(0,size>0?size:OLD[r])).sort((x,y)=>(a.has(x)+b.has(x))-(a.has(y)+b.has(y))).slice(0,n);
 }
-function makePlan(sn){
-  sn=Array.isArray(sn)?sn:[];
-  return ROUNDS.flatMap((R,r)=>pick(r,sn[r]).map((id,n)=>Object.assign({r,id,n},r===0?{o:shuffle([0,1,2,3])}:{})));
+function makePlan(sn,sz){
+  sn=Array.isArray(sn)?sn:[];sz=Array.isArray(sz)?sz:[];
+  return ROUNDS.flatMap((R,r)=>pick(r,sn[r],sz[r]).map((id,n)=>Object.assign({r,id,n},r===0?{o:shuffle([0,1,2,3])}:{})));
 }
 function ask(){A={};pend=null;H.done={};H.res=null;H.phase="ask";H.end=Date.now()+ROUNDS[step(H).r].ask;commit()}
 function next(){
@@ -190,6 +192,13 @@ function next(){
   ask();
 }
 const worth=s=>s.r===2&&s.n===ROUNDS[2].count-1?PT*2:PT;
+// خصمي ما عاد يلحقني؟ في آخر جولة بس: الفرق أكبر من كل النقاط الباقية، حتى لو أخذها كلها. duel.js يقصّر انتظاره لو انقطع
+function oppLost(){
+  const s=st&&!ended&&st.plan&&["intro","ask","show"].includes(st.phase)&&step(st);if(!s||s.r!==ROUNDS.length-1)return false;
+  const rest=st.plan.slice(st.phase==="show"?st.k+1:st.k).reduce((n,x)=>n+worth(x),0);
+  return(st.scores[me.pid]||0)-(st.scores[opp().pid]||0)>rest;
+}
+if(window.Duel)Duel.on({lost:oppLost});
 function reveal(){
   const s=step(H),pts={},ids=H.players.map(x=>x.pid);ids.forEach(p=>pts[p]=0);
   if(s.r===0)ids.forEach(p=>{const a=A[p];if(a&&s.o[a.v]===0)pts[p]=10+Math.max(0,Math.min(10,Math.ceil(10*(1-(a.e-1000)/(ROUNDS[0].ask-1000)))))});
