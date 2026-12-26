@@ -14,6 +14,7 @@ CREATE TABLE IF NOT EXISTS player_reports (
 CREATE TABLE IF NOT EXISTS duel_log (
   id TEXT NOT NULL, ev TEXT NOT NULL, device TEXT NOT NULL, side TEXT,
   mid TEXT, game TEXT, games INTEGER, at TEXT NOT NULL,
+  os TEXT, why TEXT, -- نوع الجوال، وسبب gone: close سكّر الصفحة | away طلع من المتصفح | net انقطع نته
   PRIMARY KEY (id, ev, device)
 ) WITHOUT ROWID;
 -- لوقت الانتظار المتوقع: آخر الغرف بدون ما نقرأ الجدول كله

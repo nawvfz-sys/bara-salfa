@@ -7,7 +7,7 @@
      state (محفوظة، من القائد) {sid,seq,code,host,phase,players,g,game,gcode,log,pts,again,left,ms}   g = لعبة الغرفة
        phase: wait ينتظر خصم | go عد قبل اللعبة | game يلعبون | final النتيجة
      act   (من الخصم) hello | leave | again | claim (القائد انقطع والخصم أخذ الفوز)
-     hb    نبضة كل 4 ثواني من الاثنين، عشان نعرف لو أحد انقطع
+     hb    نبضة كل 4 ثواني من الاثنين، عشان نعرف لو أحد انقطع. {p,t} وفيها h:1 لو الصفحة مو ظاهرة (طلع من المتصفح أو قفل الجوال)، وx:1 لو سكّر الصفحة
      full  الغرفة اكتملت
      chat  الشات، نفسه في صفحة التحدي وصفحة اللعبة */
 (function(){
@@ -16,6 +16,8 @@
   const T_GO=6000,T_WARN=15000,T_GONE=50000,T_RES=9000;
   // المقطوع خسارته مضمونة (اللعبة تقول لنا بـ cb.lost): مهلة أقصر، والتنبيه يطلع بعد نبضة ضايعة
   const T_SURE=10000,T_SWARN=6000;
+  // سكّر الصفحة: ننتظره شوي لو كان يحدّثها أو رجع، والتنبيه يطلع بعد لحظة عشان التحديث السريع ما يطلّعه
+  const T_BYE=15000,T_BWARN=3000;
   // طور واحد للكل، عشان اللاعبين قليلين وما يتوزعون على ألعاب. طور جديد = سطر هنا وصفحة بنفس الاسم
   const GAMES=[
     {id:"quick",i:"⚡",n:"3 جولات سريعة",d:"أسئلة، صورة مقرّبة، وخمّن السعر",k:"qk",c:"#ffc93c",t:"#1d1a16",set:()=>{}},
@@ -42,7 +44,7 @@
   if(!me.name)for(const k of["pr","jr","b6","t10","bs"]){const o=ls.get(k+"_me");if(o&&o.name){me.name=o.name;break}}
   ls.set("du_me",me);
 
-  let code=null,isHost=false,H=null,st=null,rv=0,clients=[],cb={},leaving=false,oppAt=Date.now(),dead=false,joinT=0,folT=0,lastTick=Date.now(),lastBeat=0,echoAt=0;
+  let code=null,isHost=false,H=null,st=null,rv=0,clients=[],cb={},leaving=false,oppAt=Date.now(),dead=false,joinT=0,folT=0,lastTick=Date.now(),lastBeat=0,echoAt=0,byeAt=0,byeT=0,oppHb=null,closing=false;
   const call=(k,...a)=>{try{cb[k]&&cb[k](...a)}catch(e){console.error(e)}};
   const opp=()=>st&&(st.players.find(x=>x.pid!==me.pid)||null);
   const inIt=()=>!!st&&st.players.some(x=>x.pid===me.pid);
@@ -62,9 +64,11 @@
      كل بحث له رقم، وكل تحدي له رقم (sid-mn) يعرفه الجوالين. الاثنين يبلّغون، والسيرفر يحسب كل رقم مرة وحدة.
      البلاغ ينحفظ بالجوال وينعاد لين يستلمه السيرفر، فقطع النت أو تحديث الصفحة ما يضيّعه ولا يكرره.
      search أنشأ غرفة أو ضغط على غرفة | found لقى خصم | pair تقابلوا | start بدأت أول لعبة | done كمّلوا | quit انسحاب أو انقطاع بعد البداية
-     room غرفة جديدة ورقمها sid | close صاحبها ألغاها قبل يدخل أحد | tap ضغط على غرفة | miss ما قدر يدخلها | r1 r2 r3 الجولة اللي وصلوها | gone انتهى بانقطاع مو انسحاب
+     room غرفة جديدة ورقمها sid | close صاحبها ألغاها قبل يدخل أحد | tap ضغط على غرفة | miss ما قدر يدخلها | r1 r2 r3 الجولة اللي وصلوها | gone انتهى بانقطاع مو انسحاب، ومعه السبب w: close سكّر الصفحة، away طلع من المتصفح أو قفل الجوال وما رجع، net انقطع نته
+     مع كل بلاغ نوع الجوال o، عشان نعرف لو نوع منها ينقطع أكثر
      متصفحات التجربة (webdriver) ما تنعد، ولو قابلت لاعب حقيقي تعلّم التحدي test عشان ما ينحسب */
   const LIVE=location.hostname==="playestraha.com",BOT=!!navigator.webdriver;
+  const UA=navigator.userAgent,OS=/Android/i.test(UA)?"android":/iPhone|iPad|iPod/.test(UA)||/Mac/.test(UA)&&navigator.maxTouchPoints>1?"ios":"pc";
   let qBusy=false;
   function cnt(id,e,x){
     if(!LIVE||!id||BOT&&e!=="test")return;
@@ -74,7 +78,7 @@
   }
   async function flushQ(){
     if(qBusy||!LIVE)return;const q=(ls.get("du_q")||[]).slice(0,20);if(!q.length)return;qBusy=true;let ok=false;
-    try{const now=Date.now(),r=await fetch("https://rooms.playestraha.com/report",{method:"POST",keepalive:true,body:JSON.stringify({k:"duel",u:me.pid,v:q.map(x=>Object.assign({},x,{t:undefined,ago:Math.max(0,now-x.t)}))})});
+    try{const now=Date.now(),r=await fetch("https://rooms.playestraha.com/report",{method:"POST",keepalive:true,body:JSON.stringify({k:"duel",u:me.pid,o:OS,v:q.map(x=>Object.assign({},x,{t:undefined,ago:Math.max(0,now-x.t)}))})});
       ok=r.status!==429&&r.status<500;
       if(ok){const d=new Set(q.map(x=>x.id+x.e));ls.set("du_q",(ls.get("du_q")||[]).filter(x=>!d.has(x.id+x.e)))}
     }catch(x){}
@@ -113,11 +117,13 @@
   }
   function disconnect(){const cs=clients;clients=[];cs.forEach(c=>{try{c.end(true)}catch(e){}})}
   function pub(sub,o,retain){const p=o==null?"":JSON.stringify(o);clients.forEach(c=>{if(c.connected)c.publish(NS+code+"/"+sub,p,{qos:1,retain:!!retain})})}
-  function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
+  // وقت الرسالة وهل الصفحة ظاهرة، عشان الخصم يعرف السبب لو انقطعنا
+  const mark=()=>({t:Date.now(),h:document.hidden?1:undefined});
+  function send(a){a.pid=me.pid;Object.assign(a,mark());if(isHost)hostAct(a);else pub("act",a)}
   function hello(){if(code&&!isHost&&!dead)send({k:"hello",name:me.name})}
 
   function onMsg(sub,m){
-    if(sub==="hb"){if(m&&m.p===me.pid)echoAt=Date.now();if(m&&opp()&&m.p===opp().pid){oppAt=Date.now();if(isHost&&H&&H.phase==="final")pubState()}return}
+    if(sub==="hb"){if(m&&m.p===me.pid)echoAt=Date.now();if(m&&opp()&&m.p===opp().pid){heard(m);if(isHost&&H&&H.phase==="final")pubState()}return}
     if(sub==="chat")return m&&window.Chat&&Chat.recv(m);
     if(sub==="full")return!isHost&&m&&m.p===me.pid&&!inIt()?miss():undefined;
     if(sub==="act"){if(isHost&&m&&typeof m.pid==="string")hostAct(m);return}
@@ -129,7 +135,7 @@
     if(st&&st.sid===m.sid&&m.seq<=st.seq)return;
     // كل سيرفر يحفظ آخر حالة وصلته، فنرمي القديمة حتى بعد تحميل صفحة جديدة
     if(!st&&seen&&seen.sid===m.sid&&m.seq<seen.seq)return;
-    st=m;rv=performance.now();oppAt=Date.now();ls.set("du_seen",{sid:m.sid,seq:m.seq});
+    st=m;rv=performance.now();oppAt=Date.now();byeAt=0;if(m.hb)oppHb=m.hb;ls.set("du_seen",{sid:m.sid,seq:m.seq});
     if(inIt()){clearTimeout(joinT);ls.set("du_last",{code,host:false,t:Date.now()})}
     else hello();
     statFound();count();keepEnd();call("change");
@@ -140,17 +146,17 @@
   const live0=s=>["go","game"].includes(s.phase);
 
   /* ---------- القائد ---------- */
-  function pubState(){H.ms=H.endAt?Math.max(0,H.endAt-Date.now()):0;pub("state",H,true)}
+  function pubState(){H.ms=H.endAt?Math.max(0,H.endAt-Date.now()):0;H.hb=mark();pub("state",H,true)}
   function commit(){H.seq++;st=H;count();rv=performance.now();pubState();ls.set("du_host",H);ls.set("du_last",{code,host:true,t:Date.now()});call("change");if(!HUB)follow()}
   function phase(p,ms){H.phase=p;H.endAt=ms?Date.now()+ms:0}
   function hostAct(a){
     if(!H)return;const p=a.pid,mine=H.players.some(x=>x.pid===p),other=H.players.find(x=>x.pid!==H.host);
-    if(mine&&p!==me.pid)oppAt=Date.now();
+    if(mine&&p!==me.pid){oppAt=Date.now();byeAt=0;if(a.t)oppHb=a}
     if(a.k==="hello"){
       if(mine)return pubState();
       if(H.players.length>1||H.phase!=="wait")return pub("full",{p});
       const n=window.uniqName(H.players,p,Match.clean(String(a.name||"").trim().slice(0,18),"name")||"لاعب");
-      H.players.push({pid:p,name:n});H.mn=(H.mn||0)+1;H.on=0;oppAt=Date.now();
+      H.players.push({pid:p,name:n});H.mn=(H.mn||0)+1;H.on=0;oppAt=Date.now();byeAt=0;oppHb=a.t?a:null;
       choose();
       stat("لقى خصم");commit();statFound();return call("found");
     }
@@ -192,27 +198,40 @@
   const cut=now=>navigator.onLine===false||!netUp()||!!echoAt&&now-echoAt>10000&&now-echoAt<120000;
   // المهلة القصيرة قريبة من وقت اكتشاف قطع النت عندي، فما نعتمدها إلا ونبضتي أنا راجعة من السيرفر قبل شوي
   const sureLoss=()=>{try{return live()&&!!cb.lost&&!!echoAt&&Date.now()-echoAt<5500&&!!cb.lost()}catch(e){return false}};
-  const gone=now=>now-oppAt>T_GONE||now-oppAt>T_SURE&&sureLoss();
+  // سكّر الصفحة وما رجع. لو نتي أنا مو مأكد أو اللعبة خلصت ما نستعجل
+  const byeGone=now=>!!byeAt&&now-byeAt>T_BYE&&!!echoAt&&now-echoAt<5500&&!D.end;
+  const gone=now=>now-oppAt>T_GONE||now-oppAt>T_SURE&&sureLoss()||byeGone(now);
+  // نبضة الخصم. الرسايل توصل من أكثر من سيرفر، فنبضة أقدم من «سكّرت الصفحة» ما تعني إنه رجع
+  function heard(m){
+    if(m.t&&m.t<=byeT)return;
+    oppAt=Date.now();oppHb=m;if(m.x){byeAt=oppAt;byeT=m.t}else byeAt=0;
+  }
+  // نسخة قديمة ما ترسل وقتها ولا حالتها، فما نعرف السبب
+  const why=()=>byeAt?"close":!oppHb||!oppHb.t?undefined:oppHb.h?"away":"net";
+  function beat(x){lastBeat=Date.now();pub("hb",{p:me.pid,...mark(),x})}
   setInterval(()=>{
     const now=Date.now();
     // الجوال كان مقفول أو النت عندي أنا مقطوع: ما نحسبها على الخصم
     if(now-lastTick>4000)echoAt=0;
-    if(now-lastTick>4000||cut(now)){if(!cutAt)cutAt=now;oppAt=now}else cutAt=0;lastTick=now;
+    if(now-lastTick>4000||cut(now)){if(!cutAt)cutAt=now;oppAt=now;if(byeAt)byeAt=now}else cutAt=0;lastTick=now;
     if(!code||leaving)return;
-    if(st&&opp()&&now-lastBeat>4000&&!dead){lastBeat=now;pub("hb",{p:me.pid})}
-    if(live()&&gone(now)){if(begun(st)&&st.on)cnt(st.sid+"-"+st.mn,"gone",{n:st.log.length});if(isHost)drop(opp().pid);else hostGone();return}
+    if(st&&opp()&&now-lastBeat>4000&&!dead)beat();
+    if(live()&&gone(now)){if(begun(st)&&st.on)cnt(st.sid+"-"+st.mn,"gone",{n:st.log.length,w:why()});if(isHost)drop(opp().pid);else hostGone();return}
     if(isHost&&H)hostTick();
     warn();
   },500);
   setInterval(()=>{if(code&&!isHost&&netUp()&&!inIt())hello()},3000);
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){oppAt=lastTick=Date.now();lastBeat=0;if(code&&!isHost)hello()}});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){oppAt=lastTick=Date.now();if(byeAt)byeAt=oppAt;lastBeat=0;if(code&&!isHost)hello()}
+    else if(code&&live()&&!leaving&&!closing&&!dead)beat()});
+  // ينتقل بين صفحة التحدي واللعبة: leaving، ومو تسكير
+  addEventListener("pagehide",()=>{closing=true;if(code&&live()&&!leaving&&!dead)beat(1)});
   addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
   let wEl=null,cutAt=0;
   function warn(){
-    const ms=Date.now()-oppAt,off=cutAt&&Date.now()-cutAt>5000,sure=ms>T_SWARN&&sureLoss(),on=live()&&(off||sure||ms>T_WARN),n=Math.max(0,Math.ceil(((sure?T_SURE:T_GONE)-ms)/1000));
+    const ms=Date.now()-oppAt,off=cutAt&&Date.now()-cutAt>5000,sure=ms>T_SWARN&&sureLoss(),bye=!!byeAt&&Date.now()-byeAt>T_BWARN&&!D.end,on=live()&&(off||sure||bye||ms>T_WARN),n=Math.max(0,Math.ceil(Math.min((sure?T_SURE:T_GONE)-ms,bye?T_BYE-(Date.now()-byeAt):1/0)/1000));
     if(!on){if(wEl)wEl.hidden=true;return}
     if(!wEl){wEl=document.createElement("div");wEl.setAttribute("role","status");wEl.className="du-warn";document.body.append(wEl)}
-    wEl.hidden=false;wEl.textContent=off?"📵 نتك مقطوع، نحاول نرجعك. لو طوّلت تخسر التحدي":`📵 ${EN(opp().name)} انقطع. لو ما رجع خلال ${n} ${n>2&&n<11?"ثواني":"ثانية"} تفوز بالتحدي`;
+    wEl.hidden=false;wEl.textContent=off?"📵 نتك مقطوع، نحاول نرجعك. لو طوّلت تخسر التحدي":`${bye?`🚪 ${EN(opp().name)} سكّر الصفحة`:`📵 ${EN(opp().name)} انقطع`}. لو ما رجع خلال ${n} ${n>2&&n<11?"ثواني":"ثانية"} تفوز بالتحدي`;
   }
 
   /* ---------- التنقل ---------- */
