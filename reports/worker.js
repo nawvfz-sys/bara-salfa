@@ -3,7 +3,7 @@
      {"g":"sitmiya","id":"cap-3","q":"نص السؤال","a":"الجواب","c":"cap","p":400,"d":"easy|hard","u":"رقم الجهاز العشوائي","m":"tv|room"}
    d: easy = أسهل من نقاطه، hard = أصعب من نقاطه.
      {"k":"player","g":"saar","u":"جهاز المبلّغ","t":"جهاز اللاعب","n":"اسمه","w":"talk|name|spam|info","m":["آخر رسايله"],"r":"كود الغرفة"}
-     {"k":"duel","u":"رقم الجهاز","v":[{"id":"رقم البحث أو التحدي","e":"search|room|close|tap|miss|found|pair|start|r1|r2|r3|done|quit|gone|test","s":"h|g","ago":ملي ثانية,"m":"رقم التحدي","g":"أول لعبة","n":عدد الألعاب}]}
+     {"k":"duel","u":"رقم الجهاز","o":"android|ios|pc","v":[{"id":"رقم البحث أو التحدي","e":"search|room|close|tap|miss|found|pair|start|r1|r2|r3|done|quit|gone|test","s":"h|g","ago":ملي ثانية,"m":"رقم التحدي","g":"أول لعبة","n":عدد الألعاب,"w":"مع gone بس: close|away|net"}]}
    كل جهاز له بلاغ واحد لكل سؤال، ولو بلّغ مرة ثانية يتحدث. ما فيه قراءة للبلاغات من هنا: القراءة من قاعدة D1 مباشرة.
    GET /report يرجّع {"wait":ثواني|null,"n":عدد الغرف}: وقت الانتظار المتوقع في 1v1. */
 const cors = (o) => ({ "Access-Control-Allow-Origin": o, "Access-Control-Allow-Headers": "content-type", "Access-Control-Allow-Methods": "GET, POST", "Vary": "Origin" });
@@ -52,13 +52,14 @@ export default {
     const { success } = await env.LIMIT.limit({ key: (r?.k === "duel" ? "d:" : "") + (req.headers.get("CF-Connecting-IP") || "x") });
     if (!success) return res(429, "slow_down");
     if (r?.k === "duel") {
-      const u = str(r.u, 20), ID = (x) => typeof x === "string" && /^[a-z0-9]{6,20}(-\d{1,3})?$/.test(x), now = Date.now();
+      const u = str(r.u, 20), ID = (x) => typeof x === "string" && /^[a-z0-9]{6,20}(-\d{1,3})?$/.test(x), now = Date.now(), os = ["android", "ios", "pc"].includes(r.o) ? r.o : null;
       const v = (Array.isArray(r.v) ? r.v : []).slice(0, 20).filter((x) => x && ID(x.id) && ["search", "room", "close", "tap", "miss", "found", "pair", "start", "r1", "r2", "r3", "done", "quit", "gone", "test"].includes(x.e));
       if (!/^[a-z0-9]{6,20}$/.test(u) || !v.length) return res(400, "bad_report");
       // المفتاح (id, ev, device): نفس البلاغ لو تكرر ينترك
-      const q = env.DB.prepare("INSERT OR IGNORE INTO duel_log (id,ev,device,side,mid,game,games,at) VALUES (?,?,?,?,?,?,?,?)");
+      const q = env.DB.prepare("INSERT OR IGNORE INTO duel_log (id,ev,device,side,mid,game,games,at,os,why) VALUES (?,?,?,?,?,?,?,?,?,?)");
       await env.DB.batch(v.map((x) => q.bind(x.id, x.e, u, x.s === "h" ? "h" : "g", ID(x.m) ? x.m : null, str(x.g, 20) || null,
-        Number.isInteger(x.n) && x.n >= 0 && x.n < 20 ? x.n : null, new Date(now - Math.min(Math.max(Number(x.ago) || 0, 0), 7 * 864e5)).toISOString())));
+        Number.isInteger(x.n) && x.n >= 0 && x.n < 20 ? x.n : null, new Date(now - Math.min(Math.max(Number(x.ago) || 0, 0), 7 * 864e5)).toISOString(),
+        os, x.e === "gone" && ["close", "away", "net"].includes(x.w) ? x.w : null)));
       return res(200, "ok");
     }
     if (r?.k === "player") {

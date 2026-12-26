@@ -159,7 +159,7 @@ ol li{margin:4px 0}
 <script src="../shared/party.js?v=abdd134c"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/duel.js?v=0ab3ed2d"></script>
+<script src="../shared/duel.js?v=d79b4787"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script>
 {
@@ -473,7 +473,7 @@ setInterval(()=>{
 // ===== محرك المضيف =====
 function newHost(name){
   code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("توب ١٠ · غرفة جديدة");
-  H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,set:{who:"boys",rounds:5,mode:"turns",teams:2,cat:"all",tTurn:45,tRace:90,judge:0},skipped:[],
+  H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,set:{who:"boys",rounds:5,mode:"turns",teams:2,cat:"all",tTurn:45,tRace:90,judge:0,fun:0,funPts:0},skipped:[],
      players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},li:-1,found:{},log:[],scores:{},delta:{},order:[],cur:0,strikes:{},deadline:0,left:0};
 }
 function newOne(){newHost("الليدر");H.one=1;H.set.judge=1;H.set.mode="turns";H.set.teams=2;fixTeams();window.FX&&FX.track&&FX.track("توب ١٠ · شاشة وحدة")}
@@ -513,19 +513,20 @@ function hostAct(a){
     const g=String(a.g||"").trim().slice(0,40);if(!g)return;const gs=mc(g);
     const k=H.one?H.order[H.cur]:keyOf(H,p);if(!k||!H.one&&!H.players.some(x=>x.pid===p))return;
     const turns=H.set.mode==="turns";
-    if(turns&&(H.order[H.cur]!==k))return;
-    if((H.strikes[k]||0)>=STRIKES)return;
+    if(H.fun===1)return;
+    if(!H.fun){if(turns&&(H.order[H.cur]!==k))return;
+    if((H.strikes[k]||0)>=STRIKES)return}
     seenN.add(a.n);
     const res=findItem(g,H.li,H.found);
     if(res&&res.avail){
-      H.found[res.i]={p,k,c:res.c,ap:H.one?null:p,w:norm(g)};const pts=res.i+1;H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.one)addP(p,pts);
-      H.log.push({p,k,g:gs,n:a.n,ok:1,i:res.i,c:res.c});
-      if(Object.keys(H.found).length>=10)endRound();else if(turns)advance();
+      const pts=fpts(res.i);H.found[res.i]={p,k,c:res.c,ap:H.one?null:p,w:norm(g),...(H.fun?{fun:1}:{}),...(pts?{}:{np:1})};H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.one)addP(p,pts);
+      H.log.push({p,k,g:gs,n:a.n,ok:1,i:res.i,c:res.c,...(pts?{}:{np:1})});
+      if(Object.keys(H.found).length>=10)endRound();else if(turns&&!H.fun)advance();
     }else if(res){
       H.log.push({p,k,g:gs,n:a.n,dup:1,i:res.i,...(res.full?{full:1}:{})});
     }else{
       H.log.push({p,k,g:gs,n:a.n,ok:0});
-      if(turns){H.strikes[k]=(H.strikes[k]||0)+1;advance()}
+      if(turns&&!H.fun){H.strikes[k]=(H.strikes[k]||0)+1;advance()}
     }
     if(H.log.length>60)H.log=H.log.slice(-60);
     return commit();
@@ -546,8 +547,14 @@ function advance(){
   // المقطوع (أو الفريق اللي كله مقطوع) يتعدّاه الدور لين يرجع، إلا لو الكل مقطوع
   const gone=k=>{const p=H.players.filter(x=>keyOf(H,x.pid)===k);return!H.one&&!H.mm&&p.length>0&&p.every(x=>(H.off||[]).includes(x.pid))};
   for(const f of[1,0])for(let s=1;s<=n;s++){const j=(H.cur+s)%n;if(f&&gone(H.order[j]))continue;if((H.strikes[H.order[j]]||0)<STRIKES){H.cur=j;H.deadline=Date.now()+H.set.tTurn*1000;return}}
+  if(funOk())return askFun();
   endRound();
 }
+// التكملة للمتعة: لما تخلص محاولات الكل وباقي إجابات، المضيف يختار يكملون أو ينكشف
+function funOk(){return !!(H.set.fun&&!H.mm&&H.set.mode==="turns"&&!H.fun&&Object.keys(H.found).length<10)}
+function askFun(){H.fun=1;H.deadline=0;L.jpick=null}
+// نقاط الإجابة: في التكملة تنحسب بس لو المضيف اختار كذا في الإعدادات
+const fpts=i=>H.fun&&!H.set.funPts?0:i+1;
 function endRound(){H.phase="done";if(!H.set.rounds||gameOver(H))window.FX&&FX.track&&FX.track("توب ١٠ · خلصت",H.code);H.deadline=0;L.fix=null;L.jpick=null}
 function addP(p,pts){H.ps=H.ps||{};H.pd=H.pd||{};H.ps[p]=(H.ps[p]||0)+pts;H.pd[p]=(H.pd[p]||0)+pts}
 // تخطي القائمة: نرجع نقاط هالجولة ونجيب قائمة ثانية بنفس رقم الجولة
@@ -582,7 +589,7 @@ window.FX&&FX.track&&FX.track("توب ١٠ · بدأ اللعب",H.code);
   let pool=ids.filter(i=>!used.includes(LISTS[i].q));
   if(!pool.length){used=used.filter(q=>!ids.some(i=>LISTS[i].q===q));pool=ids.filter(i=>i!==H.li);if(!pool.length)pool=ids;toast("خلصت قوائم هالفئة، بدينا من جديد")}
   const li=pool[rnd(pool.length)];used.push(LISTS[li].q);ls.set("t10_used",used);
-  H.round++;H.li=li;H.lq=LISTS[li].q;H.found={};H.log=[];H.strikes={};H.delta={};H.pd={};L.fix=null;
+  H.round++;H.li=li;H.lq=LISTS[li].q;H.found={};H.log=[];H.strikes={};H.delta={};H.pd={};H.fun=0;L.fix=null;
   let keys=s.teams?(H.one?[...Array(s.teams).keys()]:[...new Set(playing(H).map(x=>x.team))]).sort().map(t=>"t"+t):shuffle(playing(H).map(x=>x.pid));
   const rot=(H.round-1)%keys.length;keys=keys.slice(rot).concat(keys.slice(0,rot));
   H.order=keys;H.cur=0;H.phase="play";
@@ -591,14 +598,14 @@ window.FX&&FX.track&&FX.track("توب ١٠ · بدأ اللعب",H.code);
 }
 function accept(j,i){
   const e=H.log[j];if(!e||e.ok||e.dup||H.found[i]!=null)return;
-  H.found[i]={p:e.p,k:e.k,ap:e.p};const pts=i+1;H.scores[e.k]=(H.scores[e.k]||0)+pts;H.delta[e.k]=(H.delta[e.k]||0)+pts;addP(e.p,pts);
-  e.ok=1;e.i=i;e.fix=1;if(H.set.mode==="turns"&&H.strikes[e.k])H.strikes[e.k]--;
+  const pts=fpts(i);H.found[i]={p:e.p,k:e.k,ap:e.p,...(H.fun?{fun:1}:{}),...(pts?{}:{np:1})};H.scores[e.k]=(H.scores[e.k]||0)+pts;H.delta[e.k]=(H.delta[e.k]||0)+pts;addP(e.p,pts);
+  e.ok=1;e.i=i;e.fix=1;if(!pts)e.np=1;if(H.set.mode==="turns"&&!H.fun&&H.strikes[e.k])H.strikes[e.k]--;
   if(Object.keys(H.found).length>=10&&H.phase==="play")endRound();
   L.fix=null;commit();
 }
 // المضيف يشيل إجابة انقبلت غلط: تنخصم نقاطها من الفريق (واللاعب)، وتبقى ظاهرة بالقائمة وما أحد ياخذها
 function unAccept(i){
-  const f=H.found[i];if(!f||f.x||(H.phase!=="play"&&H.phase!=="done"))return;const pts=i+1;
+  const f=H.found[i];if(!f||f.x||(H.phase!=="play"&&H.phase!=="done"))return;const pts=f.np?0:i+1;
   H.scores[f.k]=(H.scores[f.k]||0)-pts;H.delta[f.k]=(H.delta[f.k]||0)-pts;
   if(f.ap&&H.ps){H.ps[f.ap]=(H.ps[f.ap]||0)-pts;H.pd=H.pd||{};H.pd[f.ap]=(H.pd[f.ap]||0)-pts}
   f.x=1;L.rmSure=null;commit();
@@ -606,13 +613,13 @@ function unAccept(i){
 // الحكم يضغط الإجابة اللي قالوها: تنكشف عند الكل وتنحسب للفريق (أو اللاعب)
 function judgeReveal(i,k){
   if(!H||H.phase!=="play"||!H.set.judge||H.found[i]!=null||!(i>=0&&i<10)||!H.order.includes(k))return;
-  const pts=i+1;H.found[i]={k,jd:1,ap:H.set.teams?null:k};H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.set.teams)addP(k,pts);
-  H.log.push({k,jd:1,ok:1,i});L.jpick=null;
-  if(Object.keys(H.found).length>=10)endRound();else if(H.set.mode==="turns")advance();
+  if(H.fun===1)return;const pts=fpts(i);H.found[i]={k,jd:1,ap:H.set.teams?null:k,...(H.fun?{fun:1}:{}),...(pts?{}:{np:1})};H.scores[k]=(H.scores[k]||0)+pts;H.delta[k]=(H.delta[k]||0)+pts;if(!H.set.teams)addP(k,pts);
+  H.log.push({k,jd:1,ok:1,i,...(pts?{}:{np:1})});L.jpick=null;
+  if(Object.keys(H.found).length>=10)endRound();else if(H.set.mode==="turns"&&!H.fun)advance();
   if(H.log.length>60)H.log=H.log.slice(-60);commit();
 }
 function judgeWrong(){
-  if(!H||H.phase!=="play"||!H.set.judge||H.set.mode!=="turns")return;const k=H.order[H.cur];
+  if(!H||H.phase!=="play"||!H.set.judge||H.set.mode!=="turns"||H.fun)return;const k=H.order[H.cur];
   H.log.push({k,jd:1,ok:0});H.strikes[k]=(H.strikes[k]||0)+1;advance();
   if(H.log.length>60)H.log=H.log.slice(-60);commit();
 }
@@ -733,6 +740,7 @@ ${st.one?"":`<label>المضيف</label><div class="seg">${b("judge",0,"يلعب
 <label>${s.mode==="turns"?"وقت كل دور":"وقت الجولة"}</label><div class="seg">${s.mode==="turns"?b("tTurn",30,"30 ثانية")+b("tTurn",45,"45 ثانية")+b("tTurn",60,"دقيقة"):b("tRace",60,"دقيقة")+b("tRace",90,"دقيقة ونص")+b("tRace",120,"دقيقتين")}</div>
 <label>نوع القوائم <span class="mute" style="font-weight:500">(تقدر تختار أكثر من وحدة)</span></label><div class="seg">${(()=>{const sel=s.cat==="all"?[]:String(s.cat).split(","),c=(v,t)=>`<button data-set="cat" data-v="${v}" class="${(v==="all"?!sel.length:sel.includes(v))?"on":""}" aria-pressed="${v==="all"?!sel.length:sel.includes(v)}">${t}</button>`;return c("all","الكل")+Object.entries(CATS).map(([k,v])=>c(k,v)).join("")})()}</div>
 <label>التلميحات</label><div class="seg">${b("nohint",0,"تطلع")}${b("nohint",1,"بدون تلميحات")}</div><p class="mute" style="margin:4px 0 0;font-size:14px">${s.nohint?"السطر الصغير اللي تحت السؤال ما يطلع وقت اللعب، ويطلع بس لما تخلص الجولة.":"يطلع تحت السؤال سطر صغير يوضح القائمة، مثل «بدون روسيا» أو «فيها أقمار!»."}</p>
+${s.mode==="turns"?`<label>لما تخلص أخطاء الكل</label><div class="seg">${b("fun",0,"تنكشف القائمة")}${b("fun",1,"نقدر نكمّل للمتعة")}</div>${s.fun?`<label>نقاط التكملة</label><div class="seg">${b("funPts",0,"ما تنحسب")}${b("funPts",1,"تنحسب")}</div>`:""}<p class="mute" style="margin:4px 0 0;font-size:14px">${s.fun?"لما تخلص محاولات كل الفرق وباقي إجابات، يطلع للمضيف خيار يكمّلون. الكل يخمّن مع بعض بدون أخطاء ولا وقت، لين تنكشف كلها أو يوقفها المضيف.":"لما تخلص محاولات كل الفرق تخلص الجولة وتنكشف القائمة."}</p>`:""}
 ${s.teams&&!st.one?`<button class="wide" id="bShuf">وزّع الفرق عشوائي</button>`:""}</div>`}
 
 function teamPicker(){const s=st;if(!s.set.teams||isJ(s,me.pid))return"";const mine=s.players.find(x=>x.pid===me.pid);return`
@@ -745,7 +753,7 @@ function playersCard(){const s=st;const row=x=>`<li><span class="av" style="back
 
 function scoreCard(title){const s=st;const keys=new Set(Object.keys(s.scores));if(s.set.teams)TEAMS.slice(0,s.set.teams).forEach((_,i)=>keys.add("t"+i));else playing(s).forEach(x=>keys.add(x.pid));
  const rows=[...keys].filter(k=>s.set.teams?(k[0]==="t"&&k.length<=2&&+k[1]<s.set.teams):!(k[0]==="t"&&k.length<=2)).map(k=>[k,s.scores[k]||0]).sort((a,b)=>b[1]-a[1]);if(!rows.length)return"";
- const mk=myKey();return`<div class="card"><h2>${title||"النقاط"}</h2><ul class="list">${rows.map(([k,v],i)=>`<li><span class="av" style="background:${keyColor(k)};color:#fff">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(keyName(k))}${k===mk?'<span class="you">'+(s.set.teams?"فريقك":"أنت")+'</span>':""}</span>${s.delta&&s.delta[k]?`<span class="plus">+${s.delta[k]}</span>`:""}${s.phase==="play"&&s.set.mode==="turns"&&k!==s.order[s.cur]?strikesHtml(k):""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`}
+ const mk=myKey();return`<div class="card"><h2>${title||"النقاط"}</h2><ul class="list">${rows.map(([k,v],i)=>`<li><span class="av" style="background:${keyColor(k)};color:#fff">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(keyName(k))}${k===mk?'<span class="you">'+(s.set.teams?"فريقك":"أنت")+'</span>':""}</span>${s.delta&&s.delta[k]?`<span class="plus">+${s.delta[k]}</span>`:""}${s.phase==="play"&&s.set.mode==="turns"&&!s.fun&&k!==s.order[s.cur]?strikesHtml(k):""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`}
 
 function playerBoard(title){const s=st,ps=s.ps||{};const rows=playing(s).map(x=>[x.pid,ps[x.pid]||0]);for(const p in ps)if(!rows.some(r=>r[0]===p))rows.push([p,ps[p]]);rows.sort((a,b)=>b[1]-a[1]);if(!rows.length||!s.round)return"";
  const medal=["🥇","🥈","🥉"];return`<div class="card"><h2>${title}</h2><ul class="list">${rows.map(([p,v])=>{const rank=rows.findIndex(r=>r[1]===v);return`<li><span class="av" style="background:${s.set.teams?TEAMS[s.players.find(x=>x.pid===p)?.team]?.c||"#777":keyColor(p)};color:#fff">${rank<3&&v>0?medal[rank]:rank+1}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span>${s.pd&&s.pd[p]?`<span class="plus">+${s.pd[p]}</span>`:""}<span class="pts">${v}</span></li>`}).join("")}</ul></div>`}
@@ -771,14 +779,17 @@ function vPlay(){return`${header()}
 <div id="pHost"></div>
 <div id="pLog"></div>
 <div id="pScore"></div>`}
-function canGuess(){const s=st;if(s.phase!=="play")return false;if(s.one)return true;const k=myKey();if(!k||!s.players.some(x=>x.pid===me.pid))return false;if((s.strikes[k]||0)>=STRIKES)return false;return s.set.mode==="race"||s.order[s.cur]===k}
+function canGuess(){const s=st;if(s.phase!=="play")return false;if(s.one)return s.fun!==1;const k=myKey();if(!k||!s.players.some(x=>x.pid===me.pid))return false;if(s.fun)return s.fun===2;if((s.strikes[k]||0)>=STRIKES)return false;return s.set.mode==="race"||s.order[s.cur]===k}
 function timeLeft(){return Math.max(0,st.left-(performance.now()-recvAt))}
 function strikesHtml(k){const n=st.strikes[k]||0;return`<span class="strikes" aria-label="${n} أخطاء">${"✗".repeat(n)}<span style="opacity:.2">${"✗".repeat(Math.max(0,STRIKES-n))}</span></span>`}
 function updPlay(){
   const s=st,mk=myKey(),turns=s.set.mode==="turns";
   // الدور والوقت
   let t="";const total=(turns?s.set.tTurn:s.set.tRace)*1000;
-  if(turns){const k=s.order[s.cur],mine=k===mk;
+  const left=10-Object.keys(s.found).length,funP=s.set.funPts?"والنقاط تنحسب":"والنقاط ما تنحسب";
+  if(s.fun===1)t=`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">خلصت محاولات الكل ✗✗✗</div><div class="big" style="font-size:24px">باقي ${left} ${left>2?"إجابات":"إجابة"}، تكمّلون للمتعة؟</div><div class="mute" style="font-size:14px">${isHost?"اختار تحت":"ننتظر المضيف يقرر"}</div></div></div>`;
+  else if(s.fun)t=`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">تكملة للمتعة 🎉 ${funP}</div><div class="big" style="font-size:26px">الكل يخمّن، بدون أخطاء ولا وقت</div></div></div>`;
+  else if(turns){const k=s.order[s.cur],mine=k===mk;
     t=`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">الدور على</div><div class="big" style="font-size:30px;color:${keyColor(k)};filter:brightness(1.35)">${mine?(s.set.teams?"فريقك! "+esc(keyName(k)):"دورك!"):esc(keyName(k))}</div></div><div style="text-align:center"><div class="timer" id="tm"></div>${strikesHtml(k)}</div></div><div class="tbar"><i id="tb"></i></div>`;
   }else t=`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">سباق</div><div class="big" style="font-size:26px">الكل يخمّن الحين!</div></div><div class="timer" id="tm"></div></div><div class="tbar"><i id="tb"></i></div>`;
   $("pTurn").innerHTML=t;$("pTurn").dataset.total=total;
@@ -786,14 +797,14 @@ function updPlay(){
   const ok=canGuess(),inp=$("gIn"),btn=$("gBtn");$("gForm").style.display=isJ(s,me.pid)&&!s.one?"none":"";
   if(inp.disabled===ok)inp.disabled=!ok;
   const cool=turns?0:Math.max(0,Math.ceil(((L.cool||0)-Date.now())/1000));btn.disabled=!ok||cool>0;btn.textContent=cool?"انتظر "+cool:"خمّن";
-  inp.placeholder=s.one?EN(`اكتب اللي قاله ${keyName(s.order[s.cur])}`):ok?"اكتب تخمينك":(mk&&(s.strikes[mk]||0)>=STRIKES?"طلعت من هالجولة، تابع معهم":turns?"انتظر دورك":"…");
+  inp.placeholder=s.fun===1?"…":s.one?EN(s.fun?"اكتب اللي قالوه":`اكتب اللي قاله ${keyName(s.order[s.cur])}`):ok?"اكتب تخمينك":(mk&&(s.strikes[mk]||0)>=STRIKES?"طلعت من هالجولة، تابع معهم":turns?"انتظر دورك":"…");
   // رسالة آخر تخمين
   let m="";const last=[...s.log].reverse().find(e=>!e.to||turns);const mine=L.mine&&L.mine.r===s.round&&Date.now()-L.mine.at<6000?L.mine:null;const lj=[...s.log].reverse()[0];
   const e=turns?last:(lj&&lj.jd?lj:mine);
   if(e){const who=e.to||e.jd||s.one?esc(keyName(e.k)):esc(nameOf(e.p));
     if(e.jd&&!e.ok)m=`<div class="msg no pop">الحكم: غلط على ${who} ✗</div>`;
     else if(e.to)m=`<div class="msg no pop">خلص وقت ${who} ✗</div>`;
-    else if(e.ok)m=`<div class="msg ok pop">${who}: «${esc(disp(s.li,e.i,e))}» صح! رقم ${e.i+1} (+${e.i+1})</div>`;
+    else if(e.ok)m=`<div class="msg ok pop">${who}: «${esc(disp(s.li,e.i,e))}» صح! رقم ${e.i+1} ${e.np?"🎉":`(+${e.i+1})`}</div>`;
     else if(e.dup)m=`<div class="msg dup pop">${who}: «${esc(e.g)}» ${e.full?"صح، بس خاناتها انملت بغيرها. جرب غيرها":"انقالت قبل، حدد أكثر أو جرب غيرها"}</div>`;
     else m=`<div class="msg no pop">${who}: «${esc(e.g)}» مو في القائمة ✗</div>`;
   }else if(Object.keys(L.pend).length)m=`<div class="msg info dots">نرسل تخمينك</div>`;
@@ -813,20 +824,21 @@ const lgc=(li,i,f)=>isHost&&!st.mm||disp(li,i,f).length>12?" lg":"";
 function boardHtml(){const s=st,done=s.phase!=="play";return Array.from({length:10},(_,i)=>{const f=s.found[i];
   if(f&&f.x)return`<li class="got rm${lgc(s.li,i,f)}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by">انشالت من ${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))}</span></li>`;
   if(f){const rmB=isHost&&!s.mm&&(s.phase==="play"||s.phase==="done")?`<button class="rmb${L.rmSure===i?" sure":""}" data-rmv="${i}" aria-label="شيل الإجابة">${L.rmSure===i?"متأكد؟ تنخصم":"✗ شيل"}</button>`:"";
-    return`<li class="got${L.flash[i]?" new":""}${lgc(s.li,i,f)}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by" style="background:${keyColor(f.k)}">${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))} +${i+1}</span>${rmB}</li>`}
+    return`<li class="got${L.flash[i]?" new":""}${lgc(s.li,i,f)}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i,f))}</span><span class="by" style="background:${keyColor(f.k)}">${esc(f.p&&!s.one?nameOf(f.p):keyName(f.k))} ${f.np?"🎉":"+"+(i+1)}</span>${rmB}</li>`}
   if(!done&&isJ(s,me.pid)&&!s.one)return`<li class="jd${L.jpick===i?" pick":""}"><button data-jrev="${i}" aria-label="اكشف ${esc(disp(s.li,i))}"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i))}</span><span class="pt">اكشف</span></button></li>`;
   if(done)return`<li class="miss"><span class="rk">${i+1}</span><span class="it">${esc(disp(s.li,i))}</span></li>`;
-  return`<li class="hid"><span class="rk">${i+1}</span><span class="it" aria-label="مخفية"></span><span class="pt">+${i+1}</span></li>`}).join("")}
+  return`<li class="hid"><span class="rk">${i+1}</span><span class="it" aria-label="مخفية"></span><span class="pt">${s.fun&&!s.set.funPts?"":"+"+(i+1)}</span></li>`}).join("")}
 // قائمة الإجابات المخفية تطلع مع «احسبها صح»، فالمضيف اللي يلعب معهم ينتظر لين تخلص الجولة
 function canFix(){return isHost&&!st.mm&&(st.phase!=="play"||isJ(st,me.pid)&&!st.one)}
 function hostPlayTools(){const s=st;let h="";
-  if(s.phase==="play"&&isJ(s,me.pid)&&!s.one){const turns=s.set.mode==="turns",k=s.order[s.cur];
+  if(s.phase==="play"&&s.fun===1)return`<div class="card"><h2 style="font-size:22px">خلصت محاولات الكل</h2><p class="mute">تكمّلون باقي القائمة للمتعة؟ الكل يخمّن مع بعض بدون أخطاء ولا وقت، ${s.set.funPts?"والنقاط تنحسب.":"والنقاط ما تنحسب."}</p><button class="wide" id="bFunGo">🎉 كمّلوا للمتعة</button><button class="wide link" id="bFunNo">لا، اكشف القائمة</button></div>`;
+  if(s.phase==="play"&&isJ(s,me.pid)&&!s.one){const turns=s.set.mode==="turns"&&!s.fun,k=s.order[s.cur];
     if(L.jpick!=null&&s.found[L.jpick]==null)h+=`<div class="card"><h2 style="font-size:22px">«${esc(disp(s.li,L.jpick))}» مين قالها؟</h2><div class="teams">${s.order.map(o=>`<button data-jto="${esc(o)}" style="background:${keyColor(o)}">${esc(keyName(o))}</button>`).join("")}</div><button class="wide link" id="bJX">إلغاء</button></div>`;
     else h+=`<div class="msg info">أنت الحكم 👀 القائمة كاملة عندك بس. ${turns?`لو ${esc(keyName(k))} قال إجابة صح اضغط عليها، ولو غلط اضغط ✗.`:"لما أحد يقول إجابة صح اضغط عليها واختار مين قالها."}</div>`;
     if(turns)h+=`<button class="wide" id="bJNo" style="background:var(--acc,#e2462f);color:#fff">✗ جواب غلط على ${esc(keyName(k))}</button>`}
   if(L.fix!=null&&s.log[L.fix]&&canFix()){const e=s.log[L.fix];const left=[...Array(10).keys()].filter(i=>s.found[i]==null);
     h+=`<div class="card"><h2 style="font-size:22px">«${esc(e.g)}» من ${esc(nameOf(e.p))}، وش يقصد؟</h2><p class="mute">هذي الإجابات اللي ما انكشفت. اختار وحدة وتنحسب له.</p><div class="fix">${left.map(i=>`<button data-acc="${i}">${i+1}. ${esc(disp(s.li,i))}</button>`).join("")}</div><button class="wide link" id="bFixX">إلغاء</button></div>`}
-  if(s.phase==="play")h+=`${s.mm?"":`<button class="wide" id="bSkipL">🔄 غيّر القائمة لأنها مكررة</button>`}<div class="seg">${s.set.mode==="turns"?`<button id="bSkip">تخطّى الدور</button>`:""}<button id="bStop">أنهِ الجولة واكشف</button></div>`;
+  if(s.phase==="play")h+=`${s.mm?"":`<button class="wide" id="bSkipL">🔄 غيّر القائمة لأنها مكررة</button>`}<div class="seg">${s.set.mode==="turns"&&!s.fun?`<button id="bSkip">تخطّى الدور</button>`:""}<button id="bStop">أنهِ الجولة واكشف</button></div>`;
   return h}
 function tick(){if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=sec;const low=sec<=10;tm.classList.toggle("low",low);if(tb){const tot=+$("pTurn").dataset.total||1;tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}}
 setInterval(tick,250);
@@ -905,10 +917,12 @@ app.addEventListener("click",e=>{
     if(k==="teams"){H.set.teams=v;H.scores={};H.delta={};H.ps={};H.pd={};if(v){H.players.forEach(x=>x.team=-1);shuffleTeams()}toast("تصفرت النقاط لأن الفرق تغيرت")}else H.set[k]=v;return commit()}
   if(id==="bShuf"){shuffleTeams();return commit()}
   if(id==="bStart"){H.delta={};if(gameOver(H))return newGame();return startRound()}
-  if(id==="bSkip"&&H.phase==="play"){advance();return commit()}
+  if(id==="bFunGo"&&H.phase==="play"&&H.fun===1){H.fun=2;return commit()}
+  if(id==="bFunNo"&&H.phase==="play"&&H.fun===1){endRound();return commit()}
+  if(id==="bSkip"&&H.phase==="play"&&!H.fun){advance();return commit()}
   if(id==="bSkipL"&&H.phase==="play"&&!H.mm)return skipList();
   if(id==="bStop"&&H.phase==="play"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}endRound();return commit()}
-  if(d.jrev!=null){const i=+d.jrev;if(H.phase!=="play")return;if(H.set.mode==="turns")return judgeReveal(i,H.order[H.cur]);L.jpick=i;return render()}
+  if(d.jrev!=null){const i=+d.jrev;if(H.phase!=="play"||H.fun===1)return;if(H.set.mode==="turns"&&!H.fun)return judgeReveal(i,H.order[H.cur]);L.jpick=i;return render()}
   if(d.jto!=null&&L.jpick!=null)return judgeReveal(L.jpick,d.jto);
   if(id==="bJX"){L.jpick=null;return render()}
   if(id==="bJNo")return judgeWrong();
