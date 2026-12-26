@@ -332,7 +332,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
   if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`;return}
   // بعد ما يخلص سكربت اللعبة كله: المضيف اللي يحدّث الصفحة يرجع لنص اللعبة على طول، والشاشة تحتاج أشياء معرّفة تحت Room.start
   queueMicrotask(()=>{
-  const PT=window.Party?Party.game(G.key):null,h=location.hash.replace(/\D/g,"");
+  const PT=window.Party?Party.game(G.key,()=>G.rules):null,h=location.hash.replace(/\D/g,"");
   const last=ls.get(K("last"),null),hs=ls.get(K("host"),null),fresh=last&&Date.now()-(last.t||0)<12*3600e3;
   if(PT){me.pid=PT.pid;me.name=PT.name;ls.set(K("me"),me);
     if(PT.host){if(hs&&hs.code===PT.code&&hs.phase!=="ended")resumeHost(hs);else{newHost(PT.name,PT.code);enterHost()}}else enterPlayer(PT.code,true)}

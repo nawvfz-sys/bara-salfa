@@ -122,7 +122,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=b7123ea9"></script>
+<script src="../shared/party.js?v=061dd416"></script>
 <script src="../shared/tv.js?v=49595533"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script>
@@ -1549,7 +1549,7 @@ const tn=t=>"فريق "+TEAMS[t].n;
 const tchip=t=>`<span style="color:${TEAMS[t].c};font-weight:800">${tn(t)}</span>`;
 
 function rulesHtml(){const one=view==="room"&&st&&st.one;return`<ol style="padding-inline-start:20px;margin:6px 0">
-<li>${one?"اكتبوا أسماءكم وانقسموا فريقين. كل دور الجوال يروح للي عليه الدور.":"المضيف يسوي غرفة، والباقين يدخلون بالكود من جوالاتهم، وتنقسمون فريقين."}</li>
+<li>${one?"اكتبوا أسماءكم وانقسموا فريقين. كل دور الجوال يروح للي عليه الدور.":'<span data-room>المضيف يسوي غرفة، والباقين يدخلون بالكود من جوالاتهم، و</span>تنقسمون فريقين.'}</li>
 <li>كل دور، واحد من الفريق <b>يمثّل</b> اللي طالع على جواله، وفريقه يخمّن بصوت عالي قبل ما يخلص الوقت.</li>
 <li>الممثل <b>ولا كلمة</b>: لا يتكلم ولا يهمس ولا يحرّك شفايفه بالحروف، ولا يأشر على شي بالمكان.</li>
 <li>مسموح يأشر بأصابعه عدد الكلمات ورقم الكلمة اللي يمثّلها، و«تشبه» بشد أذنه.</li>
@@ -1738,7 +1738,7 @@ function leave(){send({k:"leave"});ls.del("wk_last");setTimeout(disconnect,500);
 
 // البداية
 // جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
-const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("wk"):null;
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("wk",rulesHtml):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
 else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("wk_me",me);if(PT.host){const hs=ls.get("wk_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
