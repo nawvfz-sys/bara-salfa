@@ -76,7 +76,7 @@ const ok=(c,m)=>{console.log((c?"✓ ":"✗ ")+m);if(!c)fails++};
     const sizes=[[1920,1080],[1280,720],[1024,768],[390,844],[2560,1080]];
     for(const[a,b]of sizes){await t.setViewportSize({width:a,height:b});
       await send({tag:"السؤال 10 من 10",kick:"إلكترونيات",big:L,sub:L,cnt:[13,20,"خمّن"],ms:20000,dur:30000,ppl:N});await w(1500);await shot(t,"fit-ask-"+a);await fit(t,"20 لاعب "+a+"×"+b);
-      await send({big:L,price:{v:"25,999",u:"ريال",wait:0},rows:N.map(p=>({...p,x:"25,999 ريال · قريب مرة",v:"+3"}))});await w(700);await fit(t,"ترتيب 20 "+a+"×"+b)}
+      await send({big:L,line:{v:25999,u:"ريال",wait:0,p:N.map((x,i)=>({...x,v:9000+i*1700}))},rows:N.map(p=>({...p,x:"25,999 ريال · قريب مرة",v:"+3"}))});await w(700);await fit(t,"ترتيب 20 "+a+"×"+b)}
     await send({big:"<img src=x onerror=window.X=1>",img:'x" onerror="window.X=1',bg:"../../x",ppl:[{n:"<b>هلا</b>",f:"9",r:"<script>"}]});await w(600);ok(!await t.evaluate(()=>window.X)&&!await t.locator(".nm b").count(),"الكلام ينعرض نص، ما فيه حقن")}
   console.log(fails?`فشل ${fails}`:"كل شي نجح");await br.close();process.exit(fails?1:0);
 })().catch(e=>{console.log("FAIL",e.message);process.exit(1)});

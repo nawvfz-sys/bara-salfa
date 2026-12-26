@@ -151,6 +151,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
 <script src="../shared/party.js?v=b7123ea9"></script>
+<script src="../shared/tv.js?v=49595533"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
@@ -3909,7 +3910,7 @@ function newHost(name){
 }
 function newTV(){newHost("الليدر");H.tv=1;H.set.judge=1;fixTeams();window.FX&&FX.track(GAME+" · شاشة وحدة")}
 function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;if(st===H)recvAt=performance.now();pub("state",H,true)}
-function commit(){window.Party&&Party.fix(H,"sitmiya");H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();ls.set("b6_host",H);ls.set("b6_last",{code,host:true,t:Date.now()});afterState();render()}
+function commit(){window.Party&&Party.fix(H,"sitmiya");H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();window.TV&&TV.push();ls.set("b6_host",H);ls.set("b6_last",{code,host:true,t:Date.now()});afterState();render()}
 const teamOf=(s,p)=>{const x=s.players.find(y=>y.pid===p);return x&&x.team>=0?x.team:null};
 const myTeam=()=>st?teamOf(st,me.pid):null;
 function teamCounts(){const c=Array(H.set.teams).fill(0);H.players.forEach(x=>{if(x.team>=0&&x.team<H.set.teams)c[x.team]++});return c}
@@ -4197,7 +4198,7 @@ function needMsg(s){return new Set(s.players.filter(x=>x.team>=0).map(x=>x.team)
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st;return`${header()}
 ${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p style="margin-bottom:0">اعرض الشاشة على التلفزيون، وقسّموا نفسكم فرق، واختاروا الفئات.</p></div><button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
 ${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
-${teamPicker()}${playersCard()}${isHost&&!s.tv?settingsCard():""}
+${window.TV?TV.card():""}${teamPicker()}${playersCard()}${isHost&&!s.tv?settingsCard():""}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
 function lastMsg(){const l=st.last;if(!l)return"";const q=QB[l.q];
@@ -4267,7 +4268,7 @@ function tick(){if(!st||view!=="room"||st.phase!=="play")return;const tm=$("tm")
   const tot=(st.cur.stage?st.set.ts:st.set.tq)*1000;tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}
 setInterval(tick,250);
 
-const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
+const VIEWS={home:vHome,create:vCreate,join:vJoin,room:()=>vRoom()+(window.TV?TV.foot(st):"")};
 let lastKey="";
 function render(){
   const room=view==="room"&&st,k=view+"|"+(room?st.phase+"."+st.game+"."+doneN(st):"");
@@ -4364,6 +4365,19 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 // روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
 if(Q.get("rand")==="1")location.replace("../1v1/");
 window.__b6={CATS,QB,hintOf};
+// شاشة العرض: اللوحة والسؤال والنقاط. الجواب ما يروح لها إلا بعد ما ينكشف للكل
+function tvView(s){
+  const ph=s.phase,c=s.cur,T=TEAMS.slice(0,s.set.teams),on=["board","play"].includes(ph)?answering(s):-1,teams=TV.teams(s,T,ph==="lobby"?null:s.scores,{on,x:t=>{const a=(s.aids||{})[t];return ph!=="lobby"&&s.set.aid&&a?["d","h"].filter(k=>a[k]).map(k=>k==="d"?"✌️":"💡").join(" "):""}});
+  if(ph==="over")return{...TV.teamWin(s.order.map(t=>({...T[t],v:s.scores[t]||0}))),k:"over"+s.game,teams};
+  if(ph==="lobby"||!s.board)return{k:"lobby",join:1,sub:needMsg(s)?"":"ننتظر المضيف يبدأ اللعب",teams};
+  const n=s.board.length*VAL.length,v={k:[ph,s.game,ph==="board"?"":c.q].join(),tag:`باقي ${n-doneN(s)} من ${n}`,teams,wide:1};
+  if(ph==="board"){const l=s.last,q=l&&QB[l.q];
+    return Object.assign(v,{big:`الدور على ${tName(turnTeam(s))}`,sub:s.arm?"✌️ السؤال الجاي دبل! الصح بالضعف والغلط يخصم":q?`${l.t!=null?`+${l.v} لـ${tName(l.t)}`:"محد جاوب صح"} · الجواب: ${q.a}`:"اختاروا الفئة والنقاط",bd:{v:VAL,c:s.board.map(r=>({e:CAT[r.c].e,n:CAT[r.c].n,s:VAL.map((_,i)=>{const x=r.s[i];return!x?0:x==="x"?"x":tCol(+x[1])})}))}})}
+  const qq=QB[c.q];Object.assign(v,{kick:`${CAT[qq.c].e} ${CAT[qq.c].n} · ${VAL[c.l]}${c.dbl?" ✌️ دبل":""}`,big:qq.q});
+  if(ph==="judge")return Object.assign(v,{ans:qq.a,sub:"مين جاوب صح؟"});
+  if(s.paused)v.pau=1;else if(s.deadline){v.ms=Math.max(1,s.deadline-Date.now());v.dur=(c.stage?s.set.ts:s.set.tq)*1000;v.ring=1}
+  return Object.assign(v,{sub:c.stage?`الفرصة الثانية: ${tName(answering(s))}`:`${tName(answering(s))} يجاوب`,lines:c.hint?["💡 "+hintOf(c.q)]:[]})}
+window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"sitmiya",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm&&!H.tv,view:tvView});
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.tv,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:p=>{H.players=H.players.filter(x=>x.pid!==p)}}});
 }
 </script>

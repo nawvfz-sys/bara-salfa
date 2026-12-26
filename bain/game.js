@@ -163,6 +163,21 @@ RR=Room.start({
     if(d.c==="ok"){mine(s);R.send({k:"ok",key:s.key,v:Math.round(M.v)})};
     if(d.c==="put"){mine(s);R.submit(Math.round(M.v))}
     if(d.c==="sd")R.submit(d.v)},
+  // الهدف ومؤشر كل واحد لحاله ما يجون للشاشة إلا بعد الكشف. مؤشر الفريق واحد والكل يشوفه وهو يتحرك
+  tv(s){const ph=s.phase,T=tms(s),nm=p=>TV.names(s,[p]),bg="bain/art/stage",act=["clue","dial","side"].includes(ph),f=p=>p===s.g&&ph!=="lobby"?{r:"يلمّح"}:act&&ph!=="clue"&&s.inr.includes(p)&&!(T&&ph==="dial")?{s:s.done[p]?1:0}:T&&ph==="dial"&&gs(s).includes(p)?{s:s.ok[p]?1:0}:{};
+    const side=T?{teams:U.tvTeams(s,{on:!act?-1:ph==="side"?1-s.tt:s.tt,f})}:{ppl:TV.ppl(s,all(s),f)};
+    if(ph==="lobby")return T?{teams:side.teams.map(t=>Object.assign(t,{v:null}))}:{};
+    if(ph==="done")return T?U.tvEnd(s,bg):TV.win(s,s.scores,{});
+    const q=SC[s.q],v={k:ph+s.key+s.round,tag:T?`الدور ${s.round} · الفوز عند ${s.set.goal}`:`الدور ${s.round} من ${s.total}`,bg,...side},d=(nd,x)=>({a:q[0],b:q[1],nd,...(x==null?{}:{x})}),red="#e2462f";
+    if(s.end)Object.assign(v,{ms:Math.max(1,s.end-Date.now()),dur:s.dur*1000});
+    if(ph==="clue")return Object.assign(v,{kick:`${nm(s.g)} يشوف الهدف`,big:"يفكر بتلميح 🤔",dial:d([])});
+    if(s.clue)Object.assign(v,{kick:`تلميح ${nm(s.g)}`,big:s.clue});
+    if(ph==="dial")return Object.assign(v,T?{dial:d([{v:s.pos,c:red}])}:{dial:d([]),cnt:[s.inr.filter(p=>s.done[p]).length,s.inr.length,"ثبّت مؤشره"]});
+    if(ph==="side")return Object.assign(v,{dial:d([{v:s.pos,c:red}]),sub:`${U.TN[1-s.tt]} يخمّنون: الهدف يمين المؤشر ولا يساره؟`});
+    const r=s.rv,o=1-s.tt;if(r.none)return Object.assign(v,{big:"ما فيه تلميح ⏰",dial:d([],s.x)});
+    if(T)return Object.assign(v,{dial:d([{v:s.pos,c:red}],s.x),ansK:SAY[r.n],ans:r.n?`+${r.n} ${U.TN[s.tt]}`:"",sub:[r.n?"":`${SAY[0]} ${U.TN[s.tt]} ما أخذوا نقاط`,r.ok?`+1 ${U.TN[o]} عرفوا إنه ${r.sd==="r"?"يمينه":"يساره"}`:""].filter(Boolean).join(" · ")});
+    const w=r.l.slice().reverse();
+    return Object.assign(v,{dial:d(w.map(x=>({v:x.v,c:col(s,x.p)})),s.x),ppl:null,rows:[...r.l.map(x=>({...TV.one(s,x.p),v:"+"+x.n,x:{4:"بالنص! 🎯",3:"قريب مرة",2:"قريب",0:"بعيد 😅"}[x.n],c:col(s,x.p),hi:x.n===4?1:0})),{...TV.one(s,s.g),v:"+"+r.n,x:"لمّح، وله المتوسط"}]})},
   mute:(s,R)=>s.g===R.me.pid&&["clue","dial","side"].includes(s.phase)?"أنت تلمّح! الشات يفتح لك بعد الكشف":""
 });
 const col=(s,p)=>COLS[Math.max(0,s.players.findIndex(x=>x.pid===p))%8];

@@ -20,6 +20,7 @@
      hero(R)            (اختياري) بداية الصفحة الرئيسية بدل logo والاسم
      top(t)             (اختياري) عنوان شاشتي «سوّ غرفة» و«ادخل»، grid(st,R) قائمة اللاعبين، waiting(st,R) بطاقة انتظار المضيف
      morph:1            (اختياري) تحديث الشاشة بدون رسمها من جديد. العنصر اللي عليه data-live ما ينلمس داخله
+     tv(st,R)           (اختياري) وش ينعرض على شاشة العرض لكل مرحلة، شوف shared/tv.js. بس الأشياء اللي يجوز الكل يشوفها، ولا شي من R.S
      click(d,b,R)       ضغطة على زر داخل اللعبة. submit(form,R) إرسال نموذج
    })
 
@@ -168,7 +169,7 @@ function start(G){
   function newHost(name,c){code=c||String(10000+rnd(90000));isHost=true;R.S={a:{}};L.sent={};track("غرفة جديدة");
     H={sid:uid(),gid:uid(),seq:0,code,host:me.pid,phase:"lobby",key:"",round:0,set:{},players:[{pid:me.pid,name}],names:{[me.pid]:name},inr:[],done:{},scores:{},delta:{},ko:[],end:0,dur:0,played:0};
     G.init(H,R)}
-  function commit(){if(!H)return;if(H.phase==="done")track("خلصت");window.Party&&Party.fix(H,G.id);H.seq++;H.now=Date.now();H.sx=seal(R.S,H.sid);st=H;pubState();ls.set(K("host"),H);ls.set(K("last"),{code,host:true,t:Date.now()});render()}
+  function commit(){if(!H)return;if(H.phase==="done")track("خلصت");window.Party&&Party.fix(H,G.id);H.seq++;H.now=Date.now();H.sx=seal(R.S,H.sid);st=H;pubState();window.TV&&TV.push();ls.set(K("host"),H);ls.set(K("last"),{code,host:true,t:Date.now()});render()}
   function hostAct(a){if(!H)return;const p=a.pid;
     if(a.k==="hello"){
       if(H.ko.includes(p)){if(!a.j)return;H.ko=H.ko.filter(x=>x!==p)}
@@ -240,7 +241,7 @@ function start(G){
   function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";el.setAttribute("role","status");document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3200)}
   function nameOf(p){const s=st||H;return s&&((s.names||{})[p]||(s.players.find(x=>x.pid===p)||{}).name)||"لاعب"}
   const header=()=>`<div class="top"><span class="tag">غرفة ${esc(st.code)}</span>${G.head&&st.phase!=="lobby"?`<span class="tag">${G.head(st,R)}</span>`:""}</div>`;
-  const foot=()=>isHost?`<div class="mid"><button class="link" data-h="out">اطلع وسلّم الغرفة لغيرك</button> · <button class="link" data-h="end">إنهاء الغرفة</button></div>`:`<div class="mid"><button class="link" data-h="leave">اطلع من الغرفة</button></div>`;
+  const foot=()=>isHost?`${window.TV&&st.phase!=="lobby"?TV.card():""}<div class="mid"><button class="link" data-h="out">اطلع وسلّم الغرفة لغيرك</button> · <button class="link" data-h="end">إنهاء الغرفة</button></div>`:`<div class="mid"><button class="link" data-h="leave">اطلع من الغرفة</button></div>`;
   function players(){const s=st;if(G.grid)return G.grid(s,R);return`<div class="card"><h2>اللعيبة (${s.players.length})</h2><ul class="list">${s.players.map((x,i)=>`<li><span class="av">${x.pid===s.host?"👑":i+1}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}</span>${isHost&&x.pid!==me.pid?`<button class="x" data-give="${esc(x.pid)}" aria-label="سلّم الغرفة لـ${esc(x.name)}">👑 سلّمه</button><button class="x" data-kick="${esc(x.pid)}" aria-label="طلّع ${esc(x.name)}">طلّع</button>`:""}</li>`).join("")}</ul></div>`}
   const canResume=()=>{const l=ls.get(K("last"),null),h=ls.get(K("host"),null);return l&&(l.host?h&&h.phase!=="ended":true)?l:null};
   const V={
@@ -258,7 +259,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
       const link=location.origin+location.pathname+"#"+s.code,ok=s.players.length>=MIN,why=!ok?G.few&&G.few(s)||`تحتاجون ${MIN===2?"لاعبين اثنين":MIN+" لاعبين"} على الأقل`:G.block&&G.block(s,R)||"";
       return`${header()}${isHost?`<div class="card mid"><p class="mute" style="margin:0">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare" data-h="copy">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend" data-h="share">أرسل</button>`:""}</div></div>
 <div class="card"><h2>الإعدادات</h2>${G.settings(s,R)}${why?`<p class="err">${why}</p>`:""}<button class="go" data-h="start" ${why?"disabled":""}>${s.played?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
-      :G.waiting?G.waiting(s,R):`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}${G.lobby?G.lobby(s,R):""}${players()}${foot()}`}
+      :G.waiting?G.waiting(s,R):`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}${G.lobby?G.lobby(s,R):""}${window.TV?TV.card():""}${players()}${foot()}`}
   };
   // نفس الشاشة وتغيّر فيها شي بسيط: نعدّل اللي تغيّر بس، عشان الحركة والأزرار ما تنرسم من جديد (G.morph)
   function morph(a,b){
@@ -343,6 +344,12 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
   });
   const active=()=>view==="room"&&!!st&&st.phase!=="ended";
   window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active,room:()=>view==="room"?code||"":"",g:G.id,people:()=>null,noSend:()=>G.mute&&st?G.mute(st,R):""});
+  // شاشة العرض: اللوبي والانتظار والفوز جاهزة هنا، والباقي من G.tv
+  function tvView(s){const ids=s.players.map(x=>x.pid),g=G.tv&&s.phase!=="wait"&&G.tv(s,R)||{};
+    if(s.phase==="wait")return{k:"wait",join:1,tag:"وقفنا اللعبة ⏸",sub:`${s.wo?"انقطع":"طلع"} ${s.wn||"لاعب"}، وعددكم ما يكفي. أول ما يرجع أو يدخل أحد تكملون بنفس النقاط`,ppl:TV.ppl(s,ids)};
+    if(s.phase==="lobby")return Object.assign({k:"lobby",join:1,sub:s.players.length<MIN?"":"ننتظر المضيف يبدأ اللعب",ppl:TV.ppl(s,ids)},g);
+    return Object.assign({k:s.phase+(s.key||"")+(s.round||"")},s.phase==="done"?TV.win(s,s.scores):{},g)}
+  window.TV&&TV.attach({g:G.id,H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended",view:tvView});
   window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active});
   return R;
 }

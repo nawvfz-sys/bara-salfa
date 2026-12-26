@@ -166,7 +166,7 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/tv.js?v=3a247fc6"></script>
+<script src="../shared/tv.js?v=49595533"></script>
 <script>
 {
 const CATS=["بقالة وتموينات", "حلويات وسناكات ومشروبات", "مطاعم ووجبات", "قهوة ومقاهي", "سيارات", "جوالات وإلكترونيات", "ألعاب فيديو واشتراكات", "عطور وتجميل", "ملابس وأحذية وساعات", "أثاث وأجهزة منزلية", "ذهب وفخامة", "سفر وطيران وترفيه", "خدمات ورسوم وفواتير", "رياضة", "أطفال ومدرسة", "حيوانات أليفة"];
@@ -1944,10 +1944,10 @@ window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}
 // شاشة العرض: السؤال ومين خمّن، والتخمينات والسعر بعد الكشف بس
 function tvView(s){
   const q=QS[s.q],v={k:s.phase+s.round+"."+s.q,tag:s.round&&s.phase!=="lobby"?`السؤال ${s.round} من ${s.total}`:""},ids=s.players.map(x=>x.pid);
-  if(s.phase==="answer")return Object.assign(v,{kick:CATS[q[3]],big:q[0],sub:q[1],lines:s.rule==="under"?["⚠️ الأقرب يكسب، بس لا تتعدى السعر"]:[],ms:left(),dur:s.dur*1000,
+  if(s.phase==="answer")return Object.assign(v,{kick:CATS[q[3]],big:q[0],sub:q[1],line:{idle:1},lines:s.rule==="under"?["⚠️ الأقرب يكسب، بس لا تتعدى السعر"]:[],ms:left(),dur:s.dur*1000,
     cnt:[s.inRound.filter(p=>s.done[p]).length,s.inRound.length,"خمّن"],ppl:TV.ppl(s,ids,p=>s.inRound.includes(p)?{s:s.done[p]?1:0}:{r:"يدخل السؤال الجاي"})});
   if(s.phase==="reveal"){const pr=QS[s.q][2],none=s.inRound.filter(p=>s.ans[p]==null);
-    return Object.assign(v,{kick:"كم سعره؟",big:q[0],sub:q[1],price:{v:fmt(pr),u:"ريال",wait:SW},
+    return Object.assign(v,{kick:"كم سعره؟",big:q[0],sub:q[1],line:{v:pr,u:"ريال",wait:SW,p:s.rank.map(r=>({...TV.one(s,r.p),v:r.v}))},
       rows:[...s.rank.map(r=>({...TV.one(s,r.p),x:fmt(r.v)+" ريال"+(r.b?" · "+r.b:r.pl<0?" · تعدّى السعر":r.far?" · بعيد مرة":""),v:r.pts?"+"+r.pts:"0",hi:r.pl===0&&r.pts>0?1:0})),...none.map(p=>({...TV.one(s,p),x:"ما خمّن",v:"0"}))]})}
   const rows=Object.entries(s.scores).sort((a,b)=>b[1]-a[1]).map(([p,n])=>({...TV.one(s,p),v:n})),top=rows.length?rows[0].v:0,w=rows.filter(r=>r.v===top);
   if(s.phase==="done")return Object.assign(v,{tag:"النتيجة",win:top>0?{t:w.length>1?"تعادل!":"فاز "+w[0].n,s:w.length>1?w.map(r=>r.n).join(" و"):"يعرف أسعار السوق زين 🛒",pod:rows}:{t:"محد جاب نقاط",s:"الأسعار غلبتكم هالمرة",art:"shared/look-art/saar"},rows:rows.map(r=>({...r,hi:top>0&&r.v===top?1:0}))});
