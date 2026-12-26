@@ -1619,6 +1619,7 @@ function vReady(){const s=st,r=role(),dn=esc(nameOf(s.desc));return`${header()}$
 ${stage(`${Look.say()}${roleTag()}
 <p class="next">الدور على فريق ${TEAMS[s.team].n}</p>
 <div class="big star">${s.one?"عطوا الجوال لـ "+dn:r==="desc"?"أنت تمثّل!":dn+" يمثّل"}</div>
+${(L=>L?`<p class="last">⚠️ ${r==="desc"?"ولا جوال من فريقك متصل. إذا هم قدامك ابدأ، وإذا طلعوا انتظرهم":"ولا جوال ثاني من فريق "+esc(TEAMS[s.team].n)+" متصل، تأكدوا إنهم موجودين"}</p>`:"")(!s.one&&!teamPlayers(s,s.team).some(x=>x.pid!==s.desc&&!(s.off||[]).includes(x.pid)))}
 ${r==="desc"?`<p>قف قدام فريقك وخبّ الجوال عنهم. اضغط ابدأ وشوف البطاقة، ومثّلها بدون ولا كلمة.${s.one?" وواحد من الفريق الثاني يمسك لك الجوال ويراقبك.":""}</p><button class="go" id="bGo2">ابدأ ${ar(s.set.t)} ثانية</button>`
  :r==="guess"?`<p>جهّزوا نفسكم وطالعوا ${dn}، وقولوا كل شي يجي في بالكم بصوت عالي.</p>`
  :`<p>بتطلع لك نفس البطاقة. لو ${dn} تكلّم أو همس اضغط «تكلّم!».</p>`}

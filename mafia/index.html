@@ -245,6 +245,7 @@ function cfgCheck(s){
   else if(mt<1)err="لازم يكون فيه مافيا واحد على الأقل";
   else if(sp>n)err=`الأدوار (${sp}) أكثر من اللاعبين (${n})`;
   else if(mt>=n-mt)err="المافيا كثير، لازم يكونون أقل من الباقين";
+  else if(mt>=n-1-mt)err="المافيا كثير: أول ليلة تخلص اللعبة قبل ما تصوّتون. نقّص واحد";
   return{n,sp,mt,cit:Math.max(0,n-sp),err};
 }
 function suggest(){
@@ -578,7 +579,7 @@ ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<but
 function vOver(){const s=st,w=s.winner,R=s.reveal||{},myT=inGameMe()?team(R[me.pid]):null;
 const title={m:"المافيا فازوا",t:"المواطنين فازوا",j:"المهرج فاز! ضحك عليكم"}[w]||(s.stopped?"الهوست أنهى اللعبة":"انتهت");
 return`${header()}
-${Look.win({t:title,s:myT&&w?myT===w?"مبروك، فزت!":"خسرت هالمرة":"",art:{m:"mafia_win",t:"mjail",j:"mjes"}[w]||"mafia",c:{m:"#a51d28",t:"#24705a",j:"#a86a00"}[w]})}
+${Look.win({t:title,s:(w?{m:"صار عدد المافيا مثل عدد الباقين، فما عاد ينفع التصويت",t:"ما بقى ولا واحد من المافيا",j:"صوّتوا عليه وطلعوه، وهذا اللي يبيه"}[w]+". ":"")+(myT&&w?myT===w?"مبروك، فزت!":"خسرت هالمرة":""),art:{m:"mafia_win",t:"mjail",j:"mjes"}[w]||"mafia",c:{m:"#a51d28",t:"#24705a",j:"#a86a00"}[w]})}
 ${s.news&&s.phase==="over"&&!s.verdict?`<div class="card news">${newsLines(s.news).map(l=>`<p>${l}</p>`).join("")}</div>`:""}
 <h2>مين كان مين</h2>${playersCard(null,{only:s.inGame,nokick:true,role:p=>R[p]})}
 ${winsCard()}
