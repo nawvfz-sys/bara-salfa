@@ -118,7 +118,7 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 .winner .big{font-size:clamp(44px,13vw,64px)}
 .howcard h2{color:inherit}
 .pt{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin:8px 0}
-.pt b{font:22px/1 Lalezar,sans-serif;text-align:center;min-width:2.4em;background:var(--gold);color:var(--goldi);border:2px solid var(--sh);border-radius:10px;padding:6px 6px 4px}
+.pt>b{font:22px/1 Lalezar,sans-serif;text-align:center;min-width:2.4em;background:var(--gold);color:var(--goldi);border:2px solid var(--sh);border-radius:10px;padding:6px 6px 4px}
 .ribbon{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:2px 0 14px}
 .ribbon span{font-size:13.5px;font-weight:800;color:var(--ink);background:var(--card);border:2px solid var(--sh);border-radius:999px;padding:2px 11px}
 /* الجوالات القصيرة: نصغّر البطاقة عشان زر «ثبّت تخميني» يبان بدون نزول */
@@ -161,7 +161,7 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=b7123ea9"></script>
+<script src="../shared/party.js?v=061dd416"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
@@ -1725,20 +1725,22 @@ const logo=`<svg viewBox="0 0 240 170" aria-hidden="true"><g stroke="#04140e" st
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
 const pointsHtml=`<div class="pt"><b>+3</b><span>الأقرب للسعر الحقيقي (والثاني <b style="display:inline;background:none;padding:0;font-size:18px">+2</b>، والثالث <b style="display:inline;background:none;padding:0;font-size:18px">+1</b>)</span><b>+2</b><span>إذا كان فرقك 5% أو أقل</span><b>+3</b><span>إذا جبت السعر بالضبط</span><b>0</b><span>إذا كان تخمينك بعيد مرة: أقل من نص السعر أو أكثر من ضعفه</span><b>0</b><span>في قاعدة «بدون ما تتعدى»: اللي يكتب أكثر من السعر</span></div>`;
 
+function rulesHtml(){return`<ol class="steps" style="margin:6px 0">
+<li data-room>المضيف يسوي غرفة، والكل يدخل بالكود من جواله.</li>
+<li>يطلع منتج أو خدمة، مثل «آيفون» أو «وجبة برجر» أو «لتر بنزين».</li>
+<li>كل واحد يكتب السعر اللي يتوقعه بالريال، بدون ما يشوف أحد جوابه.</li>
+<li>ينكشف السعر الحقيقي وترتيب الكل من الأقرب للأبعد.</li>
+<li>بعد آخر سؤال يطلع الفايز.</li></ol>
+<h2 style="margin-top:14px">النقاط</h2>${pointsHtml}
+<p class="mute" style="margin-bottom:0">الأسعار من مواقع المتاجر في السعودية وقت جمع الأسئلة (ديسمبر 2026)، وممكن تتغير.</p>`}
+
 function vHome(){const last=ls.get("pr_last",null),hs=ls.get("pr_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 ${Look.hero("خمّن السعر",{lead:"يطلع منتج من السوق السعودي، وكل واحد يكتب كم يتوقع سعره. الأقرب ياخذ النقاط!"})}
 <div class="ribbon"><span>🛒 ${ar(QS.length)} منتج</span><span>🏷️ ${ar(CATS.length)} فئة</span><span>📱 لاعبين اثنين وأكثر</span></div>
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
-<div class="card howcard"><h2>طريقة اللعب</h2><ol class="steps" style="margin:6px 0">
-<li>المضيف يسوي غرفة، والكل يدخل بالكود من جواله.</li>
-<li>يطلع منتج أو خدمة، مثل «آيفون» أو «وجبة برجر» أو «لتر بنزين».</li>
-<li>كل واحد يكتب السعر اللي يتوقعه بالريال، بدون ما يشوف أحد جوابه.</li>
-<li>ينكشف السعر الحقيقي وترتيب الكل من الأقرب للأبعد.</li>
-<li>بعد آخر سؤال يطلع الفايز.</li></ol>
-<h2 style="margin-top:14px">النقاط</h2>${pointsHtml}
-<p class="mute" style="margin-bottom:0">الأسعار من مواقع المتاجر في السعودية وقت جمع الأسئلة (ديسمبر 2026)، وممكن تتغير.</p></div>`}
+<div class="card howcard"><h2>طريقة اللعب</h2>${rulesHtml()}</div>`}
 
 function vCreate(){return`
 <div class="top"><button class="link" data-go="home">رجوع</button></div>
@@ -1923,7 +1925,7 @@ app.addEventListener("click",e=>{
 
 // البداية
 // جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
-const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("pr"):null;
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("pr",rulesHtml):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
 else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("pr_me",me);if(PT.host){const hs=ls.get("pr_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
