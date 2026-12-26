@@ -156,7 +156,7 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=b7123ea9"></script>
+<script src="../shared/party.js?v=061dd416"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
@@ -702,7 +702,7 @@ const disp=(li,i,f)=>{const it=LISTS[li].items[i];return it.g&&f&&f.c!=null?it.m
 const lst=()=>LISTS[st.li];
 
 function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
-<li>المضيف يسوي غرفة، والباقين يدخلون بالكود من جوالاتهم.</li>
+<li data-room>المضيف يسوي غرفة، والباقين يدخلون بالكود من جوالاتهم.</li>
 <li>تطلع لكم قائمة توب 10، مثل «أكثر 10 دول سكانًا»، وكل واحد يكتب تخمينه من جواله.</li>
 <li>الإجابة الصح تنكشف عند الكل، ونقاطها نفس رقمها: رقم 10 يعطيك <b>10 نقاط</b>، ورقم 1 يعطيك نقطة.</li>
 <li><b>بالدور:</b> كل فريق (أو لاعب) ياخذ تخمين واحد بدوره. الغلط أو خلصان الوقت يحسب عليه ✗، وثلاث ✗ يطلع من الجولة.</li>
@@ -948,7 +948,7 @@ window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}
 
 // البداية
 // جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
-const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("t10"):null;
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("t10",rulesHtml):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
 else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("t10_me",me);if(PT.host){const hs=ls.get("t10_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
