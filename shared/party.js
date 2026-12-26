@@ -344,12 +344,14 @@
       }catch(e){}
     },
     // تستدعيها اللعبة وقت البداية
-    game(prefix){
+    // rules: دالة ترجع شرح اللعبة (html). اللي ما له معنى داخل الجَمعة (سوّ غرفة، ادخل بالكود) عليه data-room ونخفيه
+    game(prefix,rules){
       const pc=(Q.get("party")||"").replace(/\D/g,""),gc=(Q.get("pg")||"").replace(/\D/g,"");
       if(pc.length!==5||gc.length!==5)return null;
       gamePrefix=prefix||null;
       Party.resume(pc);
-      bar();
+      howTo=rules||null;
+      bar();if(howTo)watchLobby();
       // المضيف فتح صفحة لعبة قديمة: نوديه للي الجَمعة عليها الحين
       if(isHost&&H){
         if(H.gcode===gc&&(H.phase==="starting"||H.phase==="game"))ready(gc);else follow(H);
@@ -360,6 +362,31 @@
     },
   };
 
+  /* ---------- شرح اللعبة ----------
+     اللي يجي من الجَمعة يدخل غرفة اللعبة على طول وما يمر على رئيسيتها اللي فيها الشرح.
+     فيطلع له أول ما يدخل الغرفة، مرة وحدة لكل لعبة في السهرة، ويبقى زر «📖 الشرح» في الشريط طول اللعب */
+  let howTo=null,howEl=null,howAuto=false;
+  function closeHow(){if(howEl){howEl.remove();howEl=null}}
+  function openHow(auto){
+    if(howEl||!howTo)return;howAuto=!!auto;
+    const o=howEl=document.createElement("div"),from=document.activeElement;
+    o.className="pt-how";o.tabIndex=-1;o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","طريقة اللعب");
+    o.innerHTML=`<div class="card"><h2>${byId(PAGE).i} طريقة اللعب</h2><div class="pt-howb" tabindex="0">${howTo()}</div><button type="button" class="go">فهمت، يلا</button></div>`;
+    const shut=()=>{closeHow();if(from&&from.isConnected)from.focus({preventScroll:true})};
+    o.addEventListener("click",e=>{if(e.target===o||e.target.closest(".go"))shut()});
+    o.addEventListener("keydown",e=>{if(e.key==="Escape")shut()});
+    document.body.append(o);o.focus({preventScroll:true});
+  }
+  // كل لعبة تنادي FX.change لما تتغير شاشتها، ومنها نعرف إننا في غرفة الانتظار أو اللعبة بدأت
+  function watchLobby(){
+    const F=window.FX;if(!F||!F.change)return;const old=F.change;
+    F.change=(view,s,prev,host)=>{old(view,s,prev,host);
+      if(view!=="room"||!s)return;
+      if(s.phase!=="lobby"){if(howAuto)closeHow();return}
+      const v=ls.get("pt_how",null),seen=v&&v.code===code?v.g:[];if(seen.includes(PAGE))return;
+      ls.set("pt_how",{code,g:[...seen,PAGE]});openHow(true)};
+  }
+
   /* ---------- شريط الجَمعة فوق صفحة اللعبة ---------- */
   function bar(){
     const css=document.createElement("style");
@@ -369,13 +396,22 @@
 .pt-bar button{font:800 14.5px Tajawal,sans-serif;min-height:38px;padding:4px 14px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff8cc6,#ff4fa3 45%,#e0206f);color:#fff;box-shadow:0 3px 0 #7a0f3d,0 6px 14px rgba(255,79,163,.3);cursor:pointer}
 .pt-bar button.sure{background:linear-gradient(180deg,#ffe07a,#ffcf4a 45%,#f59e0b);color:#3a2000;box-shadow:0 3px 0 #8a5200}
 .pt-bar .pt-solo{background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,255,255,.25);box-shadow:0 3px 0 #0c051e}
-.pt-bar .pt-team{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:2px 12px;font-size:13.5px}`;
+.pt-bar .pt-team{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:2px 12px;font-size:13.5px}
+.pt-bar .pt-howbtn{background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,255,255,.25);box-shadow:0 3px 0 #0c051e}
+.pt-how{position:fixed;inset:0;z-index:9994;display:grid;place-items:center;padding:14px;background:rgba(5,0,20,.8);outline:none}
+.pt-how .card{width:100%;max-width:480px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);margin:0;box-sizing:border-box;display:flex;flex-direction:column;text-align:start}
+.pt-how .card>h2{flex:none;margin:0 0 6px}
+.pt-howb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:4px}
+.pt-howb li{margin-bottom:6px}
+.pt-how .go{flex:none;width:100%;margin:12px 0 4px}
+.pt-how [data-room]{display:none}`;
     document.head.append(css);
     document.querySelectorAll(".pt-bar").forEach(x=>x.remove()); // المضيف تغيّر: نرسم الشريط من جديد
     const d=document.createElement("div");d.className="pt-bar";
     const tag=`<span class="pt-tag">🎉 الجَمعة <b>${code}</b></span>`;
     d.innerHTML=isHost?`${tag}<button type="button">↩ رجّع الكل للجَمعة</button>`:`${tag}<button type="button" class="pt-solo">↩ الجَمعة</button>`;
     document.body.prepend(d);
+    if(howTo){const q=document.createElement("button");q.type="button";q.className="pt-howbtn";q.textContent="📖 الشرح";q.addEventListener("click",()=>openHow());d.append(q)}
     // لو الفرق مثبتة من الجَمعة: نخفي أزرار تغيير الفريق ونوضح لكل واحد فريقه
     const lk=document.createElement("style");document.head.append(lk);
     const tm=document.createElement("span");tm.className="pt-team";d.firstChild.after(tm);

@@ -113,7 +113,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=f20f240d"></script>
+<script src="../shared/party.js?v=a53c0323"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script>
 {
@@ -248,6 +248,7 @@ function cfgCheck(s){
   else if(mt<1)err="لازم يكون فيه خاين واحد على الأقل";
   else if(sp>n)err=`الأدوار (${sp}) أكثر من اللاعبين (${n})`;
   else if(mt>=n-mt)err="الخونة كثير، لازم يكونون أقل من الباقين";
+  else if(mt>=n-1-mt)err="الخونة كثير: أول ليلة تخلص اللعبة قبل ما تصوّتون. نقّص واحد";
   return{n,sp,mt,cit:Math.max(0,n-sp),err};
 }
 function suggest(){
@@ -450,21 +451,23 @@ const aliveMe=()=>inGameMe()&&st.alive[me.pid];
 const narrator=()=>isHost&&!(H&&H.one)&&!st.inGame.includes(me.pid);
 const names=ps=>ps.map(p=>`<b>${esc(nameOf(p))}</b>`).join("، ");
 
-function vHome(){const last=ls.get("lg_last",null),hs=ls.get("lg_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
-${Look.hero("ليلة الغدر",{cls:"bare",lead:"بينكم خونة. كل صبح فيه دليل، وكل ليلة فيه غدر."})}
-<button class="go" id="bCreate">سوّ غرفة، أنا الهوست</button>
-<button class="wide" id="bJoin">ادخل غرفة بالكود</button>
-<button class="wide" id="bOne">📱 جوال واحد للكل، بدون نت</button>
-${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
-<div class="card"><h2>طريقة اللعب</h2><ol style="padding-inline-start:20px;margin:6px 0">
-<li>الهوست يسوي غرفة ويختار الأدوار، والكل يدخل بالكود من جواله.</li>
+function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
+<li>الهوست <span data-room>يسوي غرفة و</span>يختار الأدوار<span data-room>، والكل يدخل بالكود من جواله</span>.</li>
 <li>كل واحد يشوف دوره بالسر. الخونة يعرفون بعض.</li>
 <li><b>الليل:</b> الخونة يختارون واحد يغدرون فيه، أو يجندونه معهم مرة وحدة باللعبة. والحارس والمحقق يسوون حركاتهم.</li>
 <li><b>الصبح:</b> الجوال يعلن وش صار، ويعطيكم <b>دليل 🔎</b> عن الخونة.</li>
 <li><b>النقاش:</b> بصوت عالي ومعه مؤقت، وبعدها كل واحد يصوت من جواله مين يطلع.</li>
 <li>يفوز أهل الديرة إذا طلّعوا كل الخونة، ويفوز الخونة إذا صاروا نفس عدد الباقين.</li></ol>
 <p><b>🤝 التجنيد:</b> من الليلة الثانية، مرة وحدة باللعبة يقدر الخونة يجندون واحد بدل ما يغدرون فيه. يصير خاين معهم، ويعلن الصبح «ما مات أحد»، فما تدرون هل الحارس أنقذ أحد ولا انضم واحد منكم للخونة.</p>
-<p><b>📱 جوال واحد:</b> ما عندكم نت كلكم؟ اكتبوا الأسماء، والجوال يدور عليكم بالسر.</p></div>
+<p data-room><b>📱 جوال واحد:</b> ما عندكم نت كلكم؟ اكتبوا الأسماء، والجوال يدور عليكم بالسر.</p>`}
+
+function vHome(){const last=ls.get("lg_last",null),hs=ls.get("lg_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
+${Look.hero("ليلة الغدر",{cls:"bare",lead:"بينكم خونة. كل صبح فيه دليل، وكل ليلة فيه غدر."})}
+<button class="go" id="bCreate">سوّ غرفة، أنا الهوست</button>
+<button class="wide" id="bJoin">ادخل غرفة بالكود</button>
+<button class="wide" id="bOne">📱 جوال واحد للكل، بدون نت</button>
+${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
+<div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}</div>
 <div class="card"><h2>الأدوار</h2><ul class="list">${[...ORDER,"folk"].map(r=>`<li><span class="tag ${team(r)==="m"?"r":""}">${RN(r)}</span><span class="mute" style="flex:1">${ROLES[r].d}</span></li>`).join("")}</ul></div>`}
 
 function vCreate(){return`
@@ -645,7 +648,7 @@ ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<but
 function vOver(){const s=st,w=s.winner,R=s.reveal||{},J=s.revealJ||{},myT=inGameMe()?team(R[me.pid]):null;
 const title={m:"الخونة فازوا",t:"أهل الديرة فازوا"}[w]||(s.stopped?"الهوست أنهى اللعبة":"انتهت");
 return`${header()}
-${Look.win({t:title,s:myT&&!s.stopped?myT===w?"مبروك، فزت!":"خسرت هالمرة":"",art:{m:"ghadr_win",t:"gguard"}[w]||"ghadr",c:{m:"#a3221f",t:"#2d7a6b"}[w]})}
+${Look.win({t:title,s:(w?{m:"صار عدد الخونة مثل عدد الباقين، فما عاد ينفع التصويت",t:"ما بقى ولا واحد من الخونة"}[w]+". ":"")+(myT&&!s.stopped?myT===w?"مبروك، فزت!":"خسرت هالمرة":""),art:{m:"ghadr_win",t:"gguard"}[w]||"ghadr",c:{m:"#a3221f",t:"#2d7a6b"}[w]})}
 ${s.news&&s.phase==="over"&&!s.verdict?`<div class="card news">${newsLines(s.news).map(l=>`<p>${l}</p>`).join("")}</div>`:""}
 <h2>مين كان مين</h2>${playersCard(null,{only:s.inGame,nokick:true,role:p=>R[p],joined:p=>J[p]})}
 ${winsCard()}
@@ -764,7 +767,7 @@ app.addEventListener("click",e=>{
 });
 
 // جاي من الجَمعة: المضيف يسوي الغرفة بالكود اللي اختارته الجَمعة، والباقي يدخلونها بنفس أسمائهم
-const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("lg"):null;
+const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("lg",rulesHtml):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
 else if(PT){REAL=me.pid=PT.pid;me.name=PT.name;ls.set("lg_me",me);if(PT.host){const hs=ls.get("lg_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
