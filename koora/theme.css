@@ -83,3 +83,4 @@ button{min-width:0}.hz h1{font-size:clamp(58px,17vw,92px)}
 .car li span{min-width:0;overflow-wrap:anywhere}
 .op.two .k0{padding-left:28px}.op.two .k1{padding-right:28px}
 @media(max-width:350px){.op.two::after{width:46px;height:46px;margin:-23px;font-size:19px}}
+html{overflow-x:clip}

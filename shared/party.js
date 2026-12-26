@@ -41,13 +41,14 @@
     {id:"jawib",i:"🔮",n:"جاوب عنه",d:"تعرف خويك زين؟",min:3,k:"jw",c:"#e0348b",t:"#fff"},
     {id:"qaddir",i:"📏",n:"قدّرها",d:"الأقرب ياخذ أكثر",min:2,k:"qd",c:"#f7b04a",t:"#2b1503"},
     {id:"daqqiq",i:"🔎",n:"دقّق",d:"احفظ الصورة وجاوب",min:2,k:"dq",c:"#5b2fb8",t:"#fff"},
+    {id:"bain",i:"🧭",n:"بين بين",d:"لمّح لهم وين الهدف",min:3,k:"bn",c:"#9a1f8f",t:"#fff"},
     {id:"darb",i:"🐝",n:"خلية الحروف",d:"وصّلوا دربكم حرف حرف",min:2,k:"db",c:"#4338ca",t:"#fff"},
     {id:"koora",i:"⚽",n:"طور الكورة",d:"3 ألعاب كورة من 12",min:2,k:"kr",c:"#157a35",t:"#fff"},
   ];
   const byId=id=>GAMES.find(g=>g.id===id);
   const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad","koora"];
   // ألعاب فيها الطورين: كل واحد لحاله أو فريقين (shared/rounds.js)
-  const BOTH=["sabbaq","kilma","jawib","qaddir","talmih","daqqiq"],vsNow=(id,G)=>BOTH.includes(id)&&!!G.set&&G.set.mode==="teams";
+  const BOTH=["bain","sabbaq","kilma","jawib","qaddir","talmih","daqqiq"],vsNow=(id,G)=>BOTH.includes(id)&&!!G.set&&G.set.mode==="teams";
   const SOLO_PTS=[5,3,2];
 
   /* نتيجة اللعبة من حالة مضيفها: {kind:"solo",s:{pid:نقاط}} أو {kind:"team",t:[أ,ب],star:{pid:نقاط}} */
@@ -89,7 +90,7 @@
     switch(id){
       case"bara":return ph==="lobby"||ph==="reveal";
       case"saar":return ph==="lobby"||ph==="done"&&G.round>=G.total; // المضيف يقدر ينهيها قبل آخر سؤال
-      case"tabiqhum":case"laffiq":case"darb":case"mazad":case"koora":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
+      case"tabiqhum":case"laffiq":case"bain":case"darb":case"mazad":case"koora":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
       case"talmiha":return ph!=="play";
       case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
       case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}
@@ -332,7 +333,7 @@
         if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();const L=H.league;if(!L||!L.on||!L.locked)return;
         // الفرق مثبتة: اللعبة اللي فيها الطورين تبدأ على «فريقين»، والمضيف يقدر يغيّرها
         if(BOTH.includes(id)&&G.set&&!G.vsDef){G.vsDef=1;const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
-          if(Math.min(...c)>=(id==="jawib"||id==="kilma"?2:1))G.set.mode="teams"}
+          if(Math.min(...c)>=(id==="jawib"||id==="kilma"||id==="bain"?2:1))G.set.mode="teams"}
         const teamGame=TEAM_GAMES.includes(id)||vsNow(id,G)||id==="top10"&&G.set&&G.set.teams;
         if(teamGame&&G.players){
           if(G.set&&G.set.teams>2)G.set.teams=2;
