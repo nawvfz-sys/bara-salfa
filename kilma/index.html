@@ -102,9 +102,9 @@ Z.bind(Room.start({
   left(H,p,R){if(["lobby","done"].includes(H.phase))return;
     if(tms(H)?[0,1].some(t=>U.mem(H,t).length<2):H.players.length<3)return R.few();
     if(p!==H.g||!["clue","check","guess"].includes(H.phase))return;H.g=null;turn(H,R);R.note("اللي يخمّن طلع، والدور على اللي بعده")},
-  // اللي يخمّن قال «راجع لكم»، أو نته مقطوع من 20 ثانية: ما ينتظرونه، والدور على اللي بعده
+  // اللي يخمّن قال «راجع لكم»، أو نته مقطوع: ما ينتظرونه، والدور على اللي بعده
   away(H,p,R){if(p===H.g&&["clue","check","guess"].includes(H.phase)){turn(H,R);R.note("اللي يخمّن طلع شوي، والدور على اللي بعده")}},
-  every(H,R){const bad=H.phase==="guess"&&(H.off||[]).includes(H.g);if(!bad){gOff=0;return}gOff=gOff||Date.now();if(Date.now()-gOff<20000)return;gOff=0;
+  every(H,R){const bad=H.phase==="guess"&&(H.off||[]).includes(H.g);if(!bad){gOff=0;return}gOff=gOff||Date.now();if(Date.now()-gOff<6000)return;gOff=0;
     const n=R.nameOf(H.g);if(others(H).every(p=>(H.off||[]).includes(p)))return;turn(H,R);R.note(`نت ${n} مقطوع، والدور على اللي بعده`);return true},
   sub(H,p,v,R){
     if(H.phase==="clue"){const w=WORDS[R.S.w],n=foes(H).includes(p)?1:H.per;if(!Array.isArray(v))return;const o=v.slice(0,n).map(t=>String(t||"").trim().slice(0,18)).filter(t=>t&&!bad(t,w));if(!o.length||o.length===2&&same(o[0],o[1]))return;return o}
