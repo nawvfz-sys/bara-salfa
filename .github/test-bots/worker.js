@@ -1,8 +1,9 @@
 /* رابط تجربة على Cloudflare: يعرض فرع واحد من المستودع، وله سيرفر غرف خاص فيه، ويحقن فيه اللاعبين الوهميين (bots.js).
-   لرابط جديد: غيّر REF لفرعك، وارفعه باسم estraha-كذا-test مع binding اسمه ROOMS على الكلاس Room.
+   estraha-screen-test هو الرابط العام: REF="main"، فأي شي ينزل في الموقع يطلع فيه لحاله خلال دقيقة أو دقيقتين.
+   لرابط جديد لفرع: غيّر REF لفرعك، وارفعه باسم estraha-كذا-test مع binding اسمه ROOMS على الكلاس Room.
    لا ترفعه على عنوان الموقع الأساسي أبدا. */
 import { DurableObject } from "cloudflare:workers";
-const REF="claude/project-thread-4f9imq",RAW="https://raw.githubusercontent.com/nawvfz-sys/bara-salfa/";
+const REF="main",RAW="https://raw.githubusercontent.com/nawvfz-sys/bara-salfa/";
 const MIME={html:"text/html; charset=utf-8",js:"text/javascript; charset=utf-8",css:"text/css; charset=utf-8",svg:"image/svg+xml",png:"image/png",jpg:"image/jpeg",webp:"image/webp",woff2:"font/woff2"};
 const MAX_MSG=256*1024,MAX_CONN=64,EMPTY_MS=5*60e3,ROOM_RE=/^[a-z0-9]{2,20}\/v\d+\/[A-Za-z0-9_-]{1,40}$/;
 // الغرف لسيرفر رابط التجربة، وسكربت الوهميين أول شي في الصفحة، و__ev (داخل الوهمي بس) عشان يعرف حالة اللعبة والأجوبة

@@ -236,7 +236,7 @@ function panel(){
   let host=null;
   const css=`#bots{direction:rtl;font-family:Tajawal,system-ui,sans-serif}#bots *{box-sizing:border-box}
 #bots button{font:800 16px Tajawal,system-ui,sans-serif;min-height:44px;margin:0;padding:6px 12px;border:0;border-radius:12px;background:#e9ebf2;color:#15171f;box-shadow:none;width:auto;cursor:pointer;transform:none;text-shadow:none}
-#bots .bt-tab{position:fixed;right:0;top:38%;z-index:9800;border-radius:14px 0 0 14px;background:#15171f;color:#fff;border:2px solid #7cf0c0;border-right:0;padding:4px 8px;font-size:20px;line-height:1.1;display:grid;place-items:center}
+#bots .bt-tab{position:fixed;left:0;top:38%;z-index:9800;border-radius:0 14px 14px 0;background:#15171f;color:#fff;border:2px solid #7cf0c0;border-left:0;padding:4px 8px;font-size:20px;line-height:1.1;display:grid;place-items:center}
 #bots .bt-tab b{font-size:14px;color:#7cf0c0}
 #bots .bt-ov{position:fixed;inset:0;z-index:9810;background:rgba(5,6,12,.6)}
 #bots .bt-sh{position:fixed;left:0;right:0;bottom:0;z-index:9811;max-width:520px;margin:0 auto;max-height:80vh;overflow:auto;background:#fff;color:#15171f;border-radius:22px 22px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}
