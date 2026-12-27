@@ -133,7 +133,7 @@ var B={
     W=W.toFixed(0);H=H.toFixed(0);
     return'<svg class="hx" style="--h:'+(o.s?19:34)+'" viewBox="0 0 '+W+" "+H+'"><rect x="22" y="2" width="'+(W-44)+'" height="40" rx="12" fill="#0e7490"/><rect x="22" y="'+(H-42)+'" width="'+(W-44)+'" height="40" rx="12" fill="#0e7490"/><rect x="2" y="30" width="48" height="'+(H-60)+'" rx="12" fill="#c8361f"/><rect x="'+(W-50)+'" y="30" width="48" height="'+(H-60)+'" rx="12" fill="#c8361f"/>'+h+"</svg>"},
   // لوحة الفئات والنقاط: الخانة 0 باقية، أو لون الفريق اللي أخذها، أو x
-  bd:function(o){var c=arr(o.c,8),val=arr(o.v,8);return'<div class="qb" style="grid-template-columns:repeat('+c.length+',minmax(0,1fr))">'+c.map(function(x,i){return'<div><h3><i>'+esc(x.e)+"</i>"+esc(x.n)+"</h3>"+val.map(function(n,j){var s=arr(x.s,8)[j];return'<span class="t'+(s?" dn":"")+(nw("b"+i+"."+j,s||0)?" new":"")+'"'+(s&&s!=="x"?' style="background:'+hex(s)+'"':"")+">"+(s?s==="x"?"—":"✓":num(n))+"</span>"}).join("")+"</div>"}).join("")+"</div>"},
+  bd:function(o){var c=arr(o.c,8),val=arr(o.v,8);return'<div class="qb" style="grid-template-columns:repeat('+c.length+',minmax(0,1fr))">'+c.map(function(x,i){return'<div><h3'+(x.p?' class="p">'+pic(x.p,"")+"<b>":"><i>"+esc(x.e)+"</i><b>")+esc(x.n)+"</b></h3>"+val.map(function(n,j){var s=arr(x.s,8)[j];return'<span class="t'+(s?" dn":"")+(nw("b"+i+"."+j,s||0)?" new":"")+'"'+(s&&s!=="x"?' style="background:'+hex(s)+'"':"")+">"+(s?s==="x"?"—":"✓":num(n))+"</span>"}).join("")+"</div>"}).join("")+"</div>"},
   // خيارات: g 1 الصح و0 الغلط بعد الكشف، n كم واحد اختارها، p وجوههم
   opts:function(l){l=arr(l,16);var tf=l.length===2,m=l.length>4;return'<div class="ops'+(m?" m":"")+'">'+l.map(function(o,i){return'<div class="op'+(o.g===1?" g":o.g===0?" b":"")+'" style="--b:'+(m?"#3b3150":tf?["#1f8f52","#c8361f"][i]:CO[i%4])+";--i:"+i+'">'+(tf||m?"":"<i>"+LT[i]+"</i>")+"<span>"+(o.g===1?"✓ ":"")+esc(o.t)+"</span>"+(o.n!=null&&!arr(o.p).length?num(o.n):"")+(arr(o.p,1).length?'<em>'+fcs(o.p,4)+"</em>":"")+"</div>"}).join("")+"</div>"},
   // قائمة توب 10: t للي انكشفت بس
@@ -174,7 +174,7 @@ function teams(){
   return'<div class="tms" style="--f:'+(big>6||l.length>2?2.1:2.7)+'">'+l.map(function(t,i){return'<div class="te'+(t.on?" on":"")+'" style="--b:'+hex(t.c)+'"><div class="h"><b>'+esc(t.n)+"</b>"+(t.v!=null?'<b class="num'+(nw("s"+i,t.v)?" new":"")+'">'+esc(t.v)+"</b>":"")+"</div>"+(t.x?"<p>"+esc(t.x)+"</p>":"")+(arr(t.m,20).length?'<ul>'+arr(t.m,20).map(function(p){return'<li class="'+(p.s===1?"y":p.s===0?"w":"")+(p.off?" of":"")+(nw("m"+i+p.n,p.s==null?2:p.s)?" new":"")+'">'+face(p)+"<span>"+esc(p.n)+"</span>"+(p.s===1?"<i>✓</i>":"")+"</li>"}).join("")+"</ul>":"")+"</div>"}).join("")+"</div>"}
 function main(){
   if(v.win)return win();if(v.join)return lobby();
-  var h=(v.kick?'<div class="kick">'+esc(v.kick)+"</div>":"")+(v.who?B.who(v.who):"")+(v.big?big(v.big):"");
+  var h=(v.kick?'<div class="kick'+(v.kp?" kp":"")+'">'+pic(v.kp,"")+esc(v.kick)+"</div>":"")+(v.who?B.who(v.who):"")+(v.big?big(v.big):"");
   ORD.forEach(function(k){if(v[k]==null||v[k]==="")return;
     h+=k==="sub"?'<p class="sub">'+esc(v.sub)+"</p>":k==="img"?pic(v.img,"pic"+(v.imgb?" xl":"")):k==="art"?pic(v.art,"cut"):k==="lines"?arr(v.lines,5).map(function(t){return'<p class="ln">'+esc(t)+"</p>"}).join(""):B[k](v[k])});
   var b=arr(v.bars,12);if(b.length){var mx=Math.max.apply(null,b.map(function(x){return+x.v||0}).concat(1));
