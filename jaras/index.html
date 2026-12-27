@@ -57,9 +57,6 @@ label{font-weight:700;display:block;margin-top:8px}
 .seg button{flex:1 1 auto;min-height:46px;padding:6px 10px;font-size:16px;box-shadow:none;border-width:2px}
 .seg button.on{background:var(--ink);color:var(--card)}
 .hint{color:var(--mute);font-size:14.5px;margin:-2px 0 10px;line-height:1.5}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin:6px 0}
-.chips button{min-height:42px;padding:4px 12px;font-size:15.5px;box-shadow:none;border-width:2px;border-radius:999px}
-.chips button.on{background:var(--gold);color:#121a33}
 /* شريط النقاط */
 .sb{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:12px 0}
 .sb>div{border:3px solid var(--line);border-radius:16px;padding:6px 8px;color:#fff;text-align:center;box-shadow:3px 3px 0 var(--line);position:relative}
@@ -80,7 +77,7 @@ label{font-weight:700;display:block;margin-top:8px}
 .tile:disabled{opacity:1}
 .tile.can:disabled{opacity:1}
 /* السؤال */
-.qmeta{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
+.qmeta{align-items:center;display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:6px}
 body.tv main{max-width:900px}body.tv .q{font-size:clamp(32px,6.5vw,60px)}body.tv .ans{font-size:clamp(30px,6vw,52px)}body.tv .sb .pts{font-size:40px}body.tv .sb b{font-size:18px}
 .q{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(27px,7.6vw,38px);line-height:1.3;text-align:center;margin:6px 0 4px}
 .ans{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(26px,7vw,34px);text-align:center;background:#1f9d55;color:#fff;border-radius:16px;padding:8px 12px;margin:10px 0 4px;line-height:1.3}
@@ -130,7 +127,9 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
+<link rel="stylesheet" href="../shared/cats.css?v=83814469">
 <script src="../shared/fx.js?v=0b1af0df"></script>
+<script src="../shared/cats.js?v=d2677593"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="jaras"></script>
 </head>
@@ -7035,9 +7034,6 @@ function settingsCard(){const s=st.set,n=nCats(st),b=(k,v,t)=>`<button data-set=
 <div class="card"><h2>الإعدادات</h2>
 <label>عدد الأسئلة بالجولة</label><div class="seg">${[10,15,20,25,30].map(v=>b("q",v,AR(v))).join("")}</div>
 ${h(`${s.q>10?AR(s.q)+" سؤال":"10 أسئلة"}، 30% منها سهلة والباقي متوسطة. تقريبًا ${(m=>m>10?AR(m)+" دقيقة":AR(m)+" دقايق")(Math.round(s.q*.75))}.`)}
-<label>الفئات <span class="mute">(${s.cats.length?`اخترت ${AR(s.cats.length)}`:"عشوائي"})</span></label>
-${h(s.cats.length?"كل الأسئلة بتجي من الفئات اللي اخترتها بس. اضغط على الفئة مرة ثانية تشيلها.":`اضغط على الفئات اللي تبونها، والأسئلة بتجي منها بس. لو ما اخترت شي، نختار لكم ${n===1?"فئة عشوائية":n===2?"فئتين عشوائيتين":AR(n)+(n>10?" فئة عشوائية":" فئات عشوائية")}.`)}
-<div class="chips">${CATS.map(c=>`<button data-cat="${c.id}" class="${s.cats.includes(c.id)?"on":""}" aria-pressed="${s.cats.includes(c.id)}">${s.cats.includes(c.id)?"✓ ":""}${c.e} ${esc(c.n)}</button>`).join("")}</div>
 <label>ترتيب الأسئلة</label><div class="seg">${b("mix",1,"مخلوطة")}${b("mix",0,"فئة فئة")}</div>
 ${h(s.mix?"الأسئلة من كل الفئات مخلوطة. تبدأ بالسهلة وبعدها المتوسطة.":"تخلص أسئلة الفئة الأولى، وبعدها الفئة اللي بعدها. كل فئة تبدأ بالسهل وبعده المتوسط.")}
 <label>وقت الجواب بعد الجرس</label><div class="seg">${b("ta",5,"5 ث")}${b("ta",7,"7 ث")}${b("ta",10,"10 ث")}${b("ta",15,"15 ث")}${b("ta",0,"بدون")}</div>
@@ -7051,6 +7047,9 @@ ${h(s.neg?"الجواب الغلط ينقص نقطة من الفريق، فلا 
 <label>عدد الفرق</label><div class="seg">${b("teams",2,"فريقين")}${b("teams",3,"3 فرق")}${b("teams",4,"4 فرق")}</div>
 ${st.tv?"":`<label>المضيف</label><div class="seg">${b("judge",0,"يلعب مع فريق")}${b("judge",1,"حكم بس")}</div>
 ${h(s.judge?"المضيف ما يلعب مع أي فريق، والجواب يطلع عنده واضح عشان يحكم.":"المضيف لاعب في فريق، والجواب مخفي عنده تحت زر، يفتحه بس وقت الحكم.")}`}
+<label>الفئات <span class="mute">(${s.cats.length?`اخترت ${AR(s.cats.length)}`:"عشوائي"})</span></label>
+${h(s.cats.length?"كل الأسئلة بتجي من الفئات اللي اخترتها بس. اضغط على الفئة مرة ثانية تشيلها.":`اضغط على الفئات اللي تبونها، والأسئلة بتجي منها بس. لو ما اخترت شي، نختار لكم ${n===1?"فئة عشوائية":n===2?"فئتين عشوائيتين":AR(n)+(n>10?" فئة عشوائية":" فئات عشوائية")}.`)}
+<div class="cg">${CATS.map(c=>`<button data-cat="${c.id}" class="${s.cats.includes(c.id)?"on":""}" aria-pressed="${s.cats.includes(c.id)}">${Cats.in(c.n)}</button>`).join("")}</div>
 <button class="wide" id="bShuf">وزّع الفرق عشوائي</button></div>`}
 
 function teamPicker(){const s=st,mine=s.players.find(x=>x.pid===me.pid);if(!mine||mine.team<0)return"";return`
@@ -7078,7 +7077,7 @@ function adjustCard(){const s=st;return`<details class="card" ${L.adj?"open":""}
 function timeLeft(){return Math.max(0,st.left-(performance.now()-recvAt))}
 function qCard(showAns){const s=st,c=s.cur,qq=QB[c.q],cat=CAT[qq.c];
  const lbl=s.phase==="buzz"?"وقت الجواب":c.lock.length?duel()?c.lock.includes(myTeam())?"فرصة خصمك":"فرصتك!":"فرصة سرقة!":"الجرس مفتوح";
- return`<div class="card qcard"><div class="qmeta"><span class="tag">${cat.e} ${esc(cat.n)}</span><span class="tag">${["","سهل","متوسط","صعب"][qq.lv]}</span></div>
+ return`<div class="card qcard"><div class="qmeta">${Cats.img(cat.n,"sm")}<span class="tag">${esc(cat.n)}</span><span class="tag">${["","سهل","متوسط","صعب"][qq.lv]}</span></div>
 <div class="q">${esc(qq.q)}</div>${showAns?`<div class="ans">${esc(qq.a)}</div>`:""}
 ${(s.phase==="play"||s.phase==="buzz")&&(s.left||s.paused)?`<div class="turn" style="margin-top:6px"><span class="mute" id="tl">${lbl}</span><span class="timer" id="tm"></span></div><div class="tbar"><i id="tb"></i></div>`:""}</div>`}
 
@@ -7250,7 +7249,7 @@ function tvView(s){
   const ph=s.phase,c=s.cur,qq=c&&QB[c.q],T=TEAMS.slice(0,s.set.teams),nm=p=>TV.names(s,[p]),el=ph==="play"?eligibleOf(s):[],teams=TV.teams(s,T,ph==="lobby"?null:s.scores,{on:ph==="buzz"?c.buzz.t:-1,x:t=>["play","buzz"].includes(ph)&&c.lock.includes(t)?"✗ الجرس مقفول"+(c.minus&&c.minus[t]?" (-1)":""):""});
   if(ph==="over")return{...TV.teamWin(s.order.map(t=>({...T[t],v:s.scores[t]||0}))),k:"over"+s.game,rows:TV.rank(s,Object.fromEntries(s.players.filter(x=>x.team>=0).map(x=>[x.pid,(s.ps||{})[x.pid]||0])))};
   if(!qq||ph==="lobby")return{k:"lobby",join:1,sub:needMsg(s)?"":"ننتظر المضيف يبدأ اللعب",teams};
-  const v={k:[ph,s.game,s.qi,c.q,c.lock.length].join(),tag:`السؤال ${s.qi+1} من ${s.list.length}`,kick:CAT[qq.c].e+" "+CAT[qq.c].n,big:qq.q,teams};
+  const v={k:[ph,s.game,s.qi,c.q,c.lock.length].join(),tag:`السؤال ${s.qi+1} من ${s.list.length}`,kp:Cats.path(CAT[qq.c].n),kick:CAT[qq.c].n,big:qq.q,teams};
   if(ph==="reveal"){const r=c.res||{};return Object.assign(v,{ans:qq.a,sub:r.t!=null?`${r.p?nm(r.p)+" جاب الجواب! ":""}+1 لـ${tName(r.t)}`:(r.to?"خلص الوقت ⏰ ":"")+"محد جاوب صح"})}
   if(s.paused)v.pau=1;else if(s.deadline){v.ms=Math.max(1,s.deadline-Date.now());v.dur=(ph==="buzz"?s.set.ta:c.lock.length?Math.max(5,Math.round(s.set.tq/2)):s.set.tq)*1000}
   if(ph==="buzz"){const b=c.buzz;return Object.assign(v,{who:{...(b.p?TV.one(s,b.p):{n:tName(b.t)}),k:"🔔 ضغط الجرس",c:tCol(b.t),t:T[b.t].n,b:1}})}
