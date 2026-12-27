@@ -52,11 +52,12 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
+<script src="../shared/party.js?v=4971f6da"></script>
+<script src="../shared/tv.js?v=a031fce9"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script src="../shared/report.js?v=c7c113aa"></script>
-<script src="../shared/room.js?v=2ef35200"></script>
+<script src="../shared/room.js?v=7892abe8"></script>
 <script>
 {
 // الجملة فيها ____ مكان الجواب | الجواب الحقيقي | كتابات ثانية تنقبل | كذبات جاهزة لو اللعيبة قليلين
@@ -432,6 +433,14 @@ ${R.isPlayer?`<p class="mid" style="font-size:20px"><b>نقاطك هالجولة
     if(truthy(BANK[s.q],t)){i.value="";R.L.drafts={};if(knew===s.key)return R.toast("هذا الجواب الحقيقي! اكتب كذبة غيره");knew=s.key;mine={k:s.key,t:"",r:s.round,g:s.gid};R.send({k:"knew",key:s.key});window.FX&&FX.sound("win");return R.render()}
     mine={k:s.key,t,r:s.round,g:s.gid};R.ls.set("lf_mine",mine);edit="";R.submit(t)},
   click(d,b,R){if(d.c==="vote")R.submit(+d.i);if(d.c==="edit"){edit=R.st.key;R.L.drafts={};R.render();const i=R.$("inA");if(i){i.value=mine.t||"";i.focus()}}},
+  // وقت الكتابة نعرض مين أرسل بس، وبالتصويت الأجوبة بدون أصحابها
+  tv(s){if(s.phase==="lobby"||s.phase==="done")return;
+    const b=BANK[s.q],ids=s.players.map(x=>x.pid),r=s.phase==="reveal",v={k:s.phase+s.key+s.round,tag:`الجولة ${s.round} من ${s.set.total}`,kick:mult(s)>1?"الجولة الأخيرة، النقاط دبل ×2":s.phase==="vote"?"وش الحقيقة؟":r?"الحقيقة":"لفّقوا جواب يصدقونه",big:b.q.replace("____",r?`«${b.a}»`:"______")};
+    if(r){const l=s.map.map((m,i)=>({...m,v:Object.keys(s.votes).filter(p=>s.votes[p]===i)})).filter(m=>m.tr||m.v.length||m.by.length).sort((x,y)=>(x.tr||0)-(y.tr||0)||x.v.length-y.v.length);
+      return Object.assign(v,{cards:l.map(m=>({t:m.t,x:m.tr?"الحقيقة"+(s.knew.length?"، وكتبها من البداية "+TV.names(s,s.knew):""):m.by.length?"كذبة "+TV.names(s,m.by):"كذبة من الموقع",g:m.tr?1:0,p:TV.ppl(s,m.v)})),rows:TV.rank(s,s.scores,s.delta)})}
+    if(s.end)Object.assign(v,{ms:Math.max(1,s.end-Date.now()),dur:s.dur*1000});
+    if(s.phase==="vote")v.cards=s.opts.map(t=>({t}));
+    return Object.assign(v,{cnt:[s.inr.filter(p=>s.done[p]).length,s.inr.length,s.phase==="vote"?"صوّت":"كتب"],ppl:TV.ppl(s,ids,p=>s.inr.includes(p)?{s:s.done[p]?1:0}:{})})},
   mute:s=>s.phase==="write"||s.phase==="vote"?"الشات يفتح بعد الكشف، عشان محد يحرق":""
 });
 }

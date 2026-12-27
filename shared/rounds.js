@@ -18,6 +18,7 @@
      q(s,R)        بطاقة السؤال، in(s,R) مكان الجواب، rev(s,R) شاشة الكشف، phase(s,R) شاشة مرحلة before
      click,submit,mute,awards(s,R),result(s,R)
      rpt(s,R)      (اختياري) زر بلاغ على السؤال بعد الكشف: يرجّع {id,q,a,lv,no} مثل Report.btn، والصفحة تحمّل shared/report.js
+     tv(s,R)       شاشة العرض: يرجع اللي يخص اللعبة في play وreveal ومرحلة before (shared/tv.js). العد والفرق والترتيب والنهاية جاهزة هنا
      ui            (اختياري) شكل خاص للعبة: hero(R), settings(s,R,قطع), lobby(s,R), cd(s,R,ms), timer(s,R), tie(s,R), finale(s,R), move(s,app)
    })
    غيّر السؤال: زر المضيف يطلع لحاله. الغرف هذي كلها غرف أصحاب بكود. */
@@ -25,6 +26,7 @@
 "use strict";
 const A=window.Arena,CD=3000,TN=["الأحمر","الأزرق"];
 window.Party&&Party.names&&Party.names(TN); // أسماء فرق الجَمعة
+const TC=[{n:TN[0],c:"#e2462f"},{n:TN[1],c:"#2f6fe2"}]; // لون الفريقين على شاشة العرض
 const num=(v,c)=>A.num(v,c),fmt=n=>(+n).toLocaleString("en-US",{maximumFractionDigits:2});
 // الحركات الدايمة تكمل من نفس مكانها حتى لو انرسمت الشاشة من جديد
 const spin=()=>`<div class="rays" style="animation-delay:-${(Date.now()/1000%90).toFixed(1)}s"></div>`;
@@ -51,6 +53,10 @@ const UI={num,fmt,bst,art,teams,tOf,mem,small,deal,tag,plus,cnt,TN,
   teamClick(d,R){if(d.c==="shuf"&&R.isHost){deal(R.H,R);R.commit();return true}
     if(d.c==="mv"){const t=tOf(R.st,d.team);R.send({k:"team",p:d.team,t:t?0:1});return true}},
   board(s,R){const ps=s.ps||{};return`<div class="card"><h2>نقاط اللاعبين</h2><ul class="list">${s.players.filter(x=>x.pid!==s.pr).map(x=>[x,ps[x.pid]||0]).sort((a,b)=>b[1]-a[1]).map(([x,v],i)=>`<li><span class="av">${i+1}</span><span class="nm">${R.esc(x.name)}${x.pid===R.me.pid?'<span class="you">أنت</span>':""}</span>${x.team===0||x.team===1?tag(x.team):""}<span class="pts">${fmt(v)}</span></li>`).join("")}</ul></div>`},
+  // شاشة العرض: عمود الفرق، ونهاية ألعاب الفرق
+  tvTeams:(s,o)=>TV.teams(s,TC,s.ts,o),
+  tvEnd(s,bg){const[a,b]=s.ts,w=a===b?-1:a>b?0:1;
+    return{tag:"النتيجة",bg,win:{t:w<0?"تعادل!":"فاز "+TN[w]+"!",s:w<0?"":TV.names(s,mem(s,w)),pod:[0,1].sort((x,y)=>s.ts[y]-s.ts[x]).map(t=>({n:TN[t],c:TC[t].c,v:s.ts[t]}))},rows:TV.rank(s,Object.fromEntries(s.players.filter(x=>x.pid!==s.pr).map(x=>[x.pid,(s.ps||{})[x.pid]||0])))}},
   // نهاية اللعبة: منصة للأفراد، أو الفريق الفايز
   finale(s,R,G,img){
     const e=R.esc;
@@ -168,6 +174,18 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
       if(s.phase==="done"){A.rise(A.all(app,".pod>div"),{y:120,stagger:.18,duration:.6});A.pop(A.all(app,".bst .big"),{delay:.2})}
       X.move&&X.move(s,app,R);G.after&&G.after(s,R)},
     submit(f,R){G.submit&&G.submit(f,R)},
+    // شاشة العرض. نعطيها أشياء محددة بالاسم، ولا شي من R.S
+    tv(s,R){
+      const tm=teams(s),g=isGold(s),ids=pr(s).map(x=>x.pid),inr=s.inr||[],f=p=>(s.phase==="play"||s.phase===s.mid)&&inr.includes(p)?{s:s.done[p]?1:0}:{};
+      const v={k:[s.phase,s.key,s.round,s.tb||0,s.phase==="cd"?s.goAt:""].join(),tag:s.tb?"جولة حسم":`السؤال ${s.round} من ${s.total}`,bg:G.id+"/art/stage"};
+      if(tm)v.teams=UI.tvTeams(s,{f,not:p=>p===s.pr,x:t=>s.phase==="reveal"&&s.td[t]?"+"+fmt(s.td[t])+" هالسؤال":""});else v.ppl=TV.ppl(s,ids,f);
+      if(s.phase==="lobby")return tm?{teams:v.teams.map(t=>Object.assign(t,{v:null}))}:{};
+      if(s.phase==="cd")return Object.assign(v,{dark:1,cd:1,ms:Math.max(1,s.goAt-Date.now()),kick:g?"سؤال الذهب ⭐":s.tb?"جولة حسم ⚔️":v.tag,big:g?"النقاط دبل ×2":"استعدوا!",sub:s.tb&&s.who&&!tm?s.who.map(R.nameOf).join(" ضد "):G.cap&&tm&&s.cap?"القائد يرسل عن فريقه: "+TV.names(s,s.cap.filter(Boolean)):"",art:G.tvArt},G.tvPre?{pre:G.tvPre(s)}:{});
+      if(s.phase==="tie")return Object.assign(v,{dark:1,tag:"جولة حسم",art:G.tvArt,big:"تعادل! ⚔️",sub:tm?"الفريقين متساوين، وسؤال واحد يحسمها":TV.names(s,s.who)+" متساوين، وسؤال يحسمها"});
+      if(s.phase==="done"){return tm?UI.tvEnd(s,v.bg):TV.win(s,s.scores)}
+      if(s.phase==="play"||s.phase===s.mid){if(s.end)v.ms=Math.max(1,s.end-Date.now()),v.dur=s.dur*1000;if(s.phase==="play")v.cnt=[inr.filter(p=>s.done[p]).length,inr.length,"جاوب"]}
+      if(s.phase==="reveal"&&!tm){v.rows=TV.rank(s,Object.fromEntries(ids.map(p=>[p,s.scores[p]||0])),s.delta);delete v.ppl}
+      const o=G.tv?G.tv(s,R):{};if(g)o.kick="سؤال الذهب ×2"+(o.kick?" · "+o.kick:"");return Object.assign(v,o)},
     click(d,b,R){
       if(UI.teamClick(d,R))return;
       if(d.c==="cat"&&R.isHost&&R.H.phase==="lobby"){const c=R.H.set.cats;R.H.set.cats=!d.v?[]:c.includes(d.v)?c.filter(x=>x!==d.v):[...c,d.v];return R.commit()}
