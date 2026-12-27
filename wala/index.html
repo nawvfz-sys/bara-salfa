@@ -105,7 +105,7 @@ body:has(.acts,.flag) .ch-btn{display:none}
 .ctag{display:block;width:max-content;max-width:100%;margin:2px auto 0;background:var(--soft);border:2px solid var(--line);border-radius:999px;padding:1px 14px;font-weight:800;font-size:15px}
 .hint{text-align:center;color:var(--mute);font-weight:700;font-size:15px;margin:0}
 .word.long{font-size:clamp(30px,9vw,44px)}
-.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}.cats button{min-height:54px;font-size:17px;box-shadow:none;border-width:2px}.cats button.on{background:var(--ink);color:var(--card)}.cats button:first-child{grid-column:1/-1}
+main .cg{grid-template-columns:repeat(2,minmax(0,1fr))}
 details summary{cursor:pointer;font-weight:800;padding:6px 0}
 .role{text-align:center;font-weight:800;font-size:16px;border-radius:999px;padding:4px 12px;margin:0 auto 8px;width:max-content;max-width:100%;color:#fff}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}.shake{animation:sh .45s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}}
@@ -113,7 +113,9 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=497923e2">
+<link rel="stylesheet" href="../shared/cats.css?v=83814469">
 <script src="../shared/fx.js?v=0b1af0df"></script>
+<script src="../shared/cats.js?v=d2677593"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="wala"></script>
 </head>
@@ -1913,7 +1915,7 @@ function scoreBar(){const s=st,mt=teamOf(s,me.pid),hl=s.phase==="play"||s.phase=
 
 function settingsCard(){const s=st.set,b=(k,v,t)=>`<button data-set="${k}" data-v="${v}" class="${String(s[k])===String(v)?"on":""}">${t}</button>`;return`
 <div class="card"><h2>الإعدادات</h2>
-<label>نوع البطاقات</label><div class="cats">${b("cat",-1,"🎲 منوع")}${CATS.map((c,i)=>b("cat",i,CATI[i]+" "+esc(c))).join("")}</div>
+<label>نوع البطاقات</label><div class="cg">${CATS.map((c,i)=>b("cat",i,Cats.in(c))).join("")}${b("cat",-1,"<span>🎲 منوع</span>").replace("<button","<button data-all")}</div>
 <label>وقت كل دور</label><div class="seg">${b("t",60,"دقيقة")}${b("t",90,"دقيقة ونص")}${b("t",120,"دقيقتين")}</div>
 <label>التخطّي في الدور</label><div class="seg">${b("skips",-1,"بلا حد")}${b("skips",3,"3 مرات")}${b("skips",1,"مرة وحدة")}</div>
 <label>نلعب لين نوصل</label><div class="seg">${b("target",10,"10")}${b("target",15,"15")}${b("target",25,"25")}${b("target",0,"مفتوح")}</div>
