@@ -236,8 +236,8 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.PARTY_LOBBY=1</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=203af3e3"></script>
-<script src="../shared/tv.js?v=b981e768"></script>
+<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/tv.js?v=f9fd567c"></script>
 <script>
 {
 const app=document.getElementById("app");
@@ -451,7 +451,7 @@ app.addEventListener("click",e=>{
   if(b.dataset.g){app.querySelectorAll(".games button").forEach(x=>x.disabled=true);b.classList.add("busy");const pp=b.querySelector("p");if(pp)pp.textContent="تنفتح عند الكل…";return Party.pick(b.dataset.g)}
   if(b.dataset.kick){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="طلّعه"}},4000);return}return Party.kick(b.dataset.kick)}
   if(b.dataset.give){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}const p=b.dataset.give,n=(Party.state.players.find(x=>x.pid===p)||{}).name;if(Party.give(p))toast("سلّمت الجَمعة لـ"+n);return}
-  if(id==="bGiveOut"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return Party.give(null,true)}
+  if(id==="bGiveOut")return pickHeir();
   if(id==="bLgOn")return Party.leagueOn(true);
   if(id==="bLgOff"){err="";return Party.leagueOn(false)}
   if(id==="bLgShuf"){err="";return Party.shuffleTeams()}
@@ -468,6 +468,14 @@ app.addEventListener("click",e=>{
     const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}a.remove();ok?done():toast("انسخ الرابط من فوق")};
     navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
 });
+
+// المضيف بيطلع: يختار مين يمسك الجَمعة بداله
+function pickHeir(){
+  const d=document.createElement("div"),ps=Party.state.players.filter(p=>p.pid!==Party.me.pid);d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","مين يمسك الجَمعة بدالك؟");
+  d.style.cssText="position:fixed;inset:0;z-index:9995;background:rgba(5,0,20,.8);display:grid;place-items:center;padding:16px;overflow:auto";
+  d.innerHTML=`<div class="card" style="width:100%;max-width:380px;text-align:center"><h2>مين يمسك الجَمعة بدالك؟</h2>${ps.map(p=>`<button type="button" class="wide" data-p="${esc(p.pid)}">👑 ${esc(p.name)}</button>`).join("")}<button type="button" class="link" data-x="1">رجوع</button></div>`;
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)return d.remove(),void Party.give(b.dataset.p,true);if(e.target===d||e.target.closest("[data-x]"))d.remove()});
+  document.body.append(d);d.querySelector("button").focus()}
 
 // اللاعب اللي طلّعه المضيف يرجع للبداية
 Party.on(s=>{if(!s||Party.isHost||view!=="room")return;const inn=s.players.some(p=>p.pid===Party.me.pid);

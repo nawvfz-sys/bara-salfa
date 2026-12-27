@@ -52,12 +52,12 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=203af3e3"></script>
-<script src="../shared/tv.js?v=b981e768"></script>
-<script src="../shared/live.js?v=21046c72"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script src="../shared/report.js?v=c7c113aa"></script>
-<script src="../shared/room.js?v=d12ac529"></script>
+<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/tv.js?v=f9fd567c"></script>
+<script src="../shared/live.js?v=14ac159e"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
+<script src="../shared/room.js?v=b4f4cb7d"></script>
 <script>
 {
 // الجملة فيها ____ مكان الجواب | الجواب الحقيقي | كتابات ثانية تنقبل | كذبات جاهزة لو اللعيبة قليلين
@@ -257,7 +257,7 @@ const BANK=`
 الصمغ السريع (سوبر قلو) انكشف أول مرة وهم يحاولون يصنعون ____|منظار سلاح|منظار;مناظير;منظار بندقية;عدسات تصويب;منظار تصويب|شامبو;علك;طلاء أظافر
 مزارعين التوت البري يعرفون الحبة الزينة إذا ____|نطّت|تنط;تقفز;ترتد;تنطط|غرقت;طقّت;لصقت بالجدار
 «كيكة الشوكولاتة الألمانية» ما لها دخل بألمانيا، اسمها جاي من ____|رجل|اسم رجل;شخص;اسم شخص;رجل اسمه جيرمان;سام جيرمان|قطار;فندق;حصان سباق
-جائزة ساخرة راحت لدكتور ما ملّ 35 سنة وهو يحسب كل شهر كم طال ____|ظفر إبهامه|ظفر;الظفر;ظفر اصبعه;ظفر يده|خشمه;أذنه;شعر أذنه
+جائزة ساخرة راحت لدكتور ما ملّ 35 سنة وهو يحسب كل شهر كم طال ____|ظفر إبهامه|ظفر;الظفر;ظفر اصبعه;ظفر يده;أظافره;أظافر;الأظافر;أظافر يده;ظفره|خشمه;أذنه;شعر أذنه
 علماء لقوا إن النباتات العطشانة أو المقصوصة تطلع ____|طقطقة|أصوات;صوت;فرقعة;صوت طقطقة;صراخ|عرق;ريحة بصل;فقاعات
 عالم أثبت إن سمكة التراوت تقدر «تسبح» ضد التيار حتى وهي ____|ميتة|ميته;ميّتة;بدون حياة|نايمة;بدون ذيل;مقلوبة
 باحثين فحصوا جثث في المشرحة عشان يعدّون ____|شعر الأنف|شعر الخشم;شعر أنوفهم;شعر المنخر|شعر الحواجب;تجاعيد الجبهة;أسنان العقل
@@ -401,6 +401,8 @@ Room.start({
   head:s=>`الجولة ${s.round} من ${s.set.total}`,
   init(H){H.set={total:7,tw:60,tv:30}},
   settings:(s,R)=>`<label>عدد الجولات</label>${R.seg("total",[[5,"5"],[7,"7"],[10,"10"]])}<label>وقت الكتابة</label>${R.seg("tw",[[45,"45 ث"],[60,"دقيقة"],[90,"90 ث"],[0,"بدون"]])}`,
+  // لسا فيه أحد متصل يكتب أو يصوّت: زر الكشف يتأكد أول
+  sureForce:H=>H.inr.some(p=>!H.done[p]&&!(H.off||[]).includes(p)),
   enough:H=>H.players.length>2,redo:ask,
   left(H,p,R){if(!["lobby","done"].includes(H.phase)&&H.players.length<3)R.few()},
   begin(H,R){H.round=1;H.stat={r:{},f:{}};ask(H,R)},

@@ -25,6 +25,6 @@ const ok=(c,m)=>{console.log((c?"✓ ":"✗ ")+m);if(!c)bad++},w=ms=>new Promise
   await h.click("[data-tv=on]");await see("سعد","انفتحت مرة ثانية بنفس الكود");
   await h.click("#bLgOn");await h.click("#bLgLock");await h.click("#bLgLock");await see("النتيجة التراكمية","فرق الجَمعة على الشاشة");await shot(t,"league");
   await h.click("#bFinal");await see("نتيجة السهرة","النتيجة النهائية على الشاشة");await shot(t,"final");await h.click("#bFinalBack");await see("كود الجَمعة","كمّلوا اللعب");
-  await h.click("#bGiveOut");await h.click("#bGiveOut");await w(4000);const nh=(await a.$(".tvc"))?a:d;ok(await nh.$(".tvc"),"المضيف الجديد عنده الشاشة");
+  await h.click("#bGiveOut");await h.click("[role=dialog] [data-p]");await w(4000);const nh=(await a.$(".tvc"))?a:d;ok(await nh.$(".tvc"),"المضيف الجديد عنده الشاشة");
   await nh.click("[data-g=saar]");await see("خمّن السعر","الشاشة كملت مع المضيف الجديد",25000);
 }catch(e){ok(0,e.message.slice(0,400))}await br.close();console.log(bad?bad+" غلط":"كل شي نجح");process.exit(bad?1:0)})()
