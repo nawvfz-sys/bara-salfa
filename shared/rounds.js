@@ -118,7 +118,7 @@ function start(G){
       G.left&&G.left(H,p,R,t=>again(H,R,t))},
     away(H,p,R){G.left&&G.left(H,p,R,t=>again(H,R,t))},
     settings(s,R){const st=s.set;
-      const chips=()=>`<div class="chips"><button data-c="cat" data-v="" class="${st.cats.length?"":"on"}">الكل</button>${cats.map(c=>`<button data-c="cat" data-v="${c[0]}" class="${st.cats.includes(c[0])?"on":""}" aria-pressed="${st.cats.includes(c[0])}">${c[1]} ${c[2]}</button>`).join("")}</div>`;
+      const chips=()=>`<div class="cg"><button data-c="cat" data-v="" data-all class="${st.cats.length?"":"on"}"><span>الكل</span></button>${cats.map(c=>`<button data-c="cat" data-v="${c[0]}" class="${st.cats.includes(c[0])?"on":""}" aria-pressed="${st.cats.includes(c[0])}">${Cats.in(c[2])}</button>`).join("")}</div>`;
       if(X.settings)return X.settings(s,R,{chips,nDef,dDef,catN:st.cats.length?cnt(st.cats.length,["فئة وحدة","فئتين","فئات","فئة"]):"كلها"});
       return`<label>طريقة اللعب</label>${R.seg("mode",[["solo","كل واحد لحاله"],["teams","فريقين"]])}${G.extra?G.extra(s,R):""}
 ${G.noN&&G.noN(s)?"":`<label>عدد الأسئلة</label>${R.seg("n",nDef[1].map(v=>[v,v]))}`}

@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6d0a16">
-<title>مثّلها</title>
-<meta name="description" content="لعبة مثّلها للجلسات: مثّل الكلمة لفريقك بدون ولا كلمة. مسلسلات، السعودية، ثقافة، أمثال.">
+<title>مثّلها: لعبة تمثيل الكلمات بدون كلام | ألعاب الاستراحة</title>
+<meta name="description" content="لعبة مثّلها للجلسات: مثّل الكلمة لفريقك بدون ولا كلمة. مسلسلات، السعودية، ثقافة، أمثال. من 4 لاعبين، بغرفة وكود أو جوال واحد للكل، وبدون تحميل.">
+<link rel="canonical" href="https://playestraha.com/wala/">
 <link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="مثّلها · ألعاب الاستراحة">
-<meta property="og:description" content="لعبة مثّلها للجلسات: مثّل الكلمة لفريقك بدون ولا كلمة. مسلسلات، السعودية، ثقافة، أمثال.">
+<meta property="og:description" content="لعبة مثّلها للجلسات: مثّل الكلمة لفريقك بدون ولا كلمة. مسلسلات، السعودية، ثقافة، أمثال. من 4 لاعبين، بغرفة وكود أو جوال واحد للكل، وبدون تحميل.">
 <meta property="og:url" content="https://playestraha.com/wala/">
 <meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
@@ -105,7 +106,7 @@ body:has(.acts,.flag) .ch-btn{display:none}
 .ctag{display:block;width:max-content;max-width:100%;margin:2px auto 0;background:var(--soft);border:2px solid var(--line);border-radius:999px;padding:1px 14px;font-weight:800;font-size:15px}
 .hint{text-align:center;color:var(--mute);font-weight:700;font-size:15px;margin:0}
 .word.long{font-size:clamp(30px,9vw,44px)}
-.cats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 10px}.cats button{min-height:54px;font-size:17px;box-shadow:none;border-width:2px}.cats button.on{background:var(--ink);color:var(--card)}.cats button:first-child{grid-column:1/-1}
+main .cg{grid-template-columns:repeat(2,minmax(0,1fr))}
 details summary{cursor:pointer;font-weight:800;padding:6px 0}
 .role{text-align:center;font-weight:800;font-size:16px;border-radius:999px;padding:4px 12px;margin:0 auto 8px;width:max-content;max-width:100%;color:#fff}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}.shake{animation:sh .45s}@keyframes sh{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}}
@@ -113,7 +114,9 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=497923e2">
+<link rel="stylesheet" href="../shared/cats.css?v=83814469">
 <script src="../shared/fx.js?v=0b1af0df"></script>
+<script src="../shared/cats.js?v=d2677593"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="wala"></script>
 </head>
@@ -124,7 +127,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/party.js?v=e99489b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=14ac159e"></script>
+<script src="../shared/live.js?v=726ddb6d"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -1619,7 +1622,66 @@ const RAW=`# مسلسلات
 اللي ما يطيع يضيع
 إذا فات الفوت ما ينفع الصوت
 امسك قردك لا يجيك أقرد منه
-أنا وأخوي على ولد عمي`;
+أنا وأخوي على ولد عمي
+# مسلسلات
+الإرهاب والكباب
+آسف على الإزعاج
+مطب صناعي
+ظرف طارق
+بلبل حيران
+غبي منه فيه
+سمير وشهير وبهير
+رمضان مبروك أبو العلمين
+أحدب نوتردام
+الساحر أوز
+هروب اضطراري
+# السعودية
+حارس المدرسة يقفل الباب
+خض اللبن
+صخرة الفيل
+مقام إبراهيم
+الحجر الأسود
+المطوف يقود المعتمرين
+بياع الحبحب على الطريق
+الصقار وطيره
+خبز التنور
+دلة تنكب على الزولية
+# ثقافة
+المرجيحة
+أرخميدس في حوض الموية
+حورية البحر
+فرانكشتاين
+دراكولا
+الحاوي والكوبرا
+النحات
+الميكانيكي تحت السيارة
+الجراح في العملية
+الأرنب والسلحفاة
+البومة
+البطة
+السرطان البحري
+الفراشة تطلع من الشرنقة
+قنبلة موقوتة
+# أمثال
+من فمك أدينك
+يعطي الحلق للي ما له أذان
+يصب الزيت على النار
+يدور إبرة في كومة قش
+يقتل القتيل ويمشي في جنازته
+العصا لمن عصى
+يقدم رجل ويأخر رجل
+يمسك العصا من النص
+يغرد خارج السرب
+طباخ السم يذوقه
+الأعور في بلاد العميان ملك
+من لقى أحبابه نسى أصحابه
+لا ترمي حجر في البير اللي تشرب منه
+لا في العير ولا في النفير
+ينفخ في رماد
+الصيت ولا الغنى
+جنة من غير ناس ما تنداس
+ما ضاع حق وراه مطالب
+عين الحسود فيها عود`;
 const CATS=[],CARDS=[];
 {let cat=-1;RAW.split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l[0]==="#"){const n=l.slice(1).trim();cat=CATS.indexOf(n);if(cat<0)cat=CATS.push(n)-1;return}CARDS.push({w:l,c:cat})})}
 // اسم الفئة على البطاقة، وكلمة توضح وش نوعها
@@ -1854,7 +1916,7 @@ function scoreBar(){const s=st,mt=teamOf(s,me.pid),hl=s.phase==="play"||s.phase=
 
 function settingsCard(){const s=st.set,b=(k,v,t)=>`<button data-set="${k}" data-v="${v}" class="${String(s[k])===String(v)?"on":""}">${t}</button>`;return`
 <div class="card"><h2>الإعدادات</h2>
-<label>نوع البطاقات</label><div class="cats">${b("cat",-1,"🎲 منوع")}${CATS.map((c,i)=>b("cat",i,CATI[i]+" "+esc(c))).join("")}</div>
+<label>نوع البطاقات</label><div class="cg">${CATS.map((c,i)=>b("cat",i,Cats.in(c))).join("")}${b("cat",-1,"<span>🎲 منوع</span>").replace("<button","<button data-all")}</div>
 <label>وقت كل دور</label><div class="seg">${b("t",60,"دقيقة")}${b("t",90,"دقيقة ونص")}${b("t",120,"دقيقتين")}</div>
 <label>التخطّي في الدور</label><div class="seg">${b("skips",-1,"بلا حد")}${b("skips",3,"3 مرات")}${b("skips",1,"مرة وحدة")}</div>
 <label>نلعب لين نوصل</label><div class="seg">${b("target",10,"10")}${b("target",15,"15")}${b("target",25,"25")}${b("target",0,"مفتوح")}</div>

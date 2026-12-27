@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141118">
-<title>أسرع إجابة</title>
-<meta name="description" content="لعبة أسئلة سريعة للجلسات: سؤال وأربع خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. فردي أو فريقين، وتقدرون تكتبون أسئلتكم.">
+<title>أسرع إجابة: مسابقة أسئلة وخيارات جماعية | ألعاب الاستراحة</title>
+<meta name="description" content="لعبة أسئلة سريعة للجلسات: سؤال وأربع خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. فردي أو فريقين، وتقدرون تكتبون أسئلتكم. مجانية وبدون تحميل.">
+<link rel="canonical" href="https://playestraha.com/sabbaq/">
 <link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="أسرع إجابة · ألعاب الاستراحة">
-<meta property="og:description" content="لعبة أسئلة سريعة للجلسات: سؤال وأربع خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. فردي أو فريقين، وتقدرون تكتبون أسئلتكم.">
+<meta property="og:description" content="لعبة أسئلة سريعة للجلسات: سؤال وأربع خيارات على كل جوال، والأسرع ياخذ نقاط أكثر. فردي أو فريقين، وتقدرون تكتبون أسئلتكم. مجانية وبدون تحميل.">
 <meta property="og:url" content="https://playestraha.com/sabbaq/">
 <meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
@@ -25,6 +26,8 @@
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
 <link rel="stylesheet" href="../shared/stage.css?v=86916c26">
 <link rel="stylesheet" href="theme.css?v=1dd959d6">
+<link rel="stylesheet" href="../shared/cats.css?v=83814469">
+<script src="../shared/cats.js?v=d2677593"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
 <script src="../shared/fx.js?v=0b1af0df"></script>
@@ -37,12 +40,12 @@
 <script src="../shared/report.js?v=c7c113aa"></script>
 <script src="../shared/party.js?v=e99489b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=14ac159e"></script>
+<script src="../shared/live.js?v=726ddb6d"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script src="../shared/room.js?v=b4f4cb7d"></script>
-<script src="../shared/rounds.js?v=1c90b0b8"></script>
+<script src="../shared/rounds.js?v=96a8e2cc"></script>
 <script src="../shared/stage.js?v=d2e471c3"></script>
-<script src="data.js?v=606faa21"></script>
+<script src="data.js?v=6972845f"></script>
 <script>
 {
 // السؤال | الصح | ثلاث خيارات غلط
@@ -341,7 +344,7 @@ Z.bind(Rounds.start({ui,
     else{const wide=!H.set.cats.length&&!H.set.diff;q=BANK[R.pick("q",[...(wide?all.slice(0,N0):[]),...Rounds.pool(H).map(i=>i+N0)])]}
     R.S.why=q.why||"";
     if(q.tf!==undefined){R.S.x=q.tf;H.qq={q:q.q,c:["صح","خطأ"],tf:1,my:q.my}}
-    else{const o=R.shuffle([0,1,2,3]),c=q.k&&D.cats.find(z=>z[0]===q.k);R.S.x=o.indexOf(0);H.qq={q:q.q,c:o.map(i=>q.c[i]),k:c?c[1]+" "+c[2]:"",lv:q.d||0,my:q.my}}},
+    else{const o=R.shuffle([0,1,2,3]),c=q.k&&D.cats.find(z=>z[0]===q.k);R.S.x=o.indexOf(0);H.qq={q:q.q,c:o.map(i=>q.c[i]),k:c?c[2]:"",lv:q.d||0,my:q.my}}},
   // بلاغ على السؤال، إلا الأسئلة اللي كتبها اللاعبين
   rpt:s=>s.qq.my?null:{q:s.qq.q,a:s.qq.c[s.rv.x],lv:s.qq.lv},
   // الوقت من جوال اللاعب نفسه عشان بطء النت ما يظلمه، وما يصير أقل من المعقول
@@ -351,7 +354,7 @@ Z.bind(Rounds.start({ui,
     l.sort((m,k)=>k.y-m.y||m.ms-k.ms);H.rv={x,n,l,why:R.S.why||""};
     if(!Rounds.teams(H))return{p};
     return{p,t:[0,1].map(t=>{const m=H.inr.filter(q=>Rounds.tOf(H,q)===t&&(a[q]||!idle(H,q)));return m.length?Math.round(m.reduce((s,q)=>s+p[q],0)/m.length):0})}},
-  q:(s,R)=>`<div class="qq ${Rounds.isGold(s)?"g2":""}">${Rounds.isGold(s)?`<span class="x2">سؤال الذهب ×2</span>`:""}${s.qq.tf?`<span class="cat">صح أو خطأ؟</span>`:s.qq.k?`<span class="cat">${s.qq.k}</span>`:""}<span>${R.esc(s.qq.q)}</span>${s.phase==="reveal"&&s.rv.why?`<small>${R.esc(s.rv.why)}</small>`:""}</div>`,
+  q:(s,R)=>`<div class="qq ${Rounds.isGold(s)?"g2":""}">${Rounds.isGold(s)?`<span class="x2">سؤال الذهب ×2</span>`:""}${s.qq.tf?`<span class="cat">صح أو خطأ؟</span>`:s.qq.k?`<span class="cat">${Cats.img(s.qq.k,"sm")} ${R.esc(s.qq.k)}</span>`:""}<span>${R.esc(s.qq.q)}</span>${s.phase==="reveal"&&s.rv.why?`<small>${R.esc(s.rv.why)}</small>`:""}</div>`,
   in(s,R,o){if(shown!==s.key){shown=s.key;t0=performance.now()}const v=R.sent;if(v&&s.qq.c[v.i]!==undefined)return`<div class="card did"><div class="big">تم! ✓</div><b class="a ${s.qq.tf?"ch"+(1-v.i):"c"+v.i}">${s.qq.tf?"":SH[v.i]+". "}${R.esc(s.qq.c[v.i])}</b></div>`;return btns(s,R,{can:o.can,cls:()=>o.did?"dim":""})},
   result:(s,R,v)=>{const m=s.rv.l.find(x=>x.p===R.me.pid),k=s.rv.l.filter(x=>x.y).findIndex(x=>x.p===R.me.pid);return Rounds.teams(s)?`<div class="big out">${Rounds.plus(v)}</div><p>لفريقك${m&&m.y?`، وجوابك صح في ${sec(m.ms)} ث`:""}</p>`:v>0?`<div class="big out">${Rounds.plus(v)}</div><p>${k===0?"أسرع واحد! ⚡":`جاوبت في ${sec(m.ms)} ث`}</p>`:""},
   rev(s,R){const v=(s.rv.l.find(x=>x.p===R.me.pid)||{}).i,g=s.rv.l.filter(x=>x.y);
@@ -364,7 +367,7 @@ Z.bind(Rounds.start({ui,
     if(my.length>=50)return R.toast("وصلت 50 سؤال، احذف بعضها");my.push({q,c});save();[0,1,2,3,4].forEach(i=>{R.$("mq"+i).value=""});R.L.drafts={};if(R.H){R.H.my=my.length;R.commit()}R.toast("انحفظ السؤال ✓");const i=R.$("mq0");i&&i.focus()},
   tvArt:"sabbaq/art/bolt",
   tv(s){const q=s.qq,r=s.phase==="reveal"&&s.rv,l=r?r.l.filter(x=>x.y):[];
-    return Object.assign({kick:q.tf?"صح أو خطأ؟":q.k||"",big:q.q,opts:q.c.map((t,i)=>r?{t,g:i===r.x?1:0,p:TV.ppl(s,r.l.filter(x=>x.i===i).map(x=>x.p))}:{t})},r?{sub:l.length?`⚡ الأسرع: ${TV.names(s,[l[0].p])} في ${sec(l[0].ms)} ث`:"محد عرفها!",lines:r.why?[r.why]:[]}:{})},
+    return Object.assign({kp:!q.tf&&q.k?Cats.path(q.k):"",kick:q.tf?"صح أو خطأ؟":q.k||"",big:q.q,opts:q.c.map((t,i)=>r?{t,g:i===r.x?1:0,p:TV.ppl(s,r.l.filter(x=>x.i===i).map(x=>x.p))}:{t})},r?{sub:l.length?`⚡ الأسرع: ${TV.names(s,[l[0].p])} في ${sec(l[0].ms)} ث`:"محد عرفها!",lines:r.why?[r.why]:[]}:{})},
   tick(s,R){
     const r=s.phase==="play"&&document.querySelector(".pw");if(!r)return;const T=s.dur*1000,ms=R.left(),v=r.dataset.t,el=v?+v:T-ms,p=document.querySelector("[data-pts]");
     r.classList.toggle("hot",ms<5500);r.style.setProperty("--p",Math.max(0,1-el/T).toFixed(3));if(p)p.textContent=worth(s,el)},

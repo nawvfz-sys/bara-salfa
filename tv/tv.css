@@ -86,6 +86,11 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 /* فئات ونقاط */
 .qb{display:grid;grid-gap:calc(var(--u)*.7);width:100%}.qb h3{margin:0 0 calc(var(--u)*.5);font:400 calc(var(--u)*1.7)/1.15 Lalezar,Tajawal,sans-serif;height:calc(var(--u)*6);overflow:hidden}
 .qb h3 i{display:block;font-style:normal;font-size:calc(var(--u)*2.3);line-height:1.2}
+.qb b{font-weight:400}
+.qb .p{position:relative;height:calc(var(--u)*9);border:calc(var(--u)*.28) solid var(--ol);border-radius:calc(var(--u)*1);color:#fff}
+.qb .p img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.qb .p b{position:absolute;left:0;right:0;bottom:0;padding:calc(var(--u)*1.6) calc(var(--u)*.3) calc(var(--u)*.4);background:linear-gradient(rgba(6,14,22,0),rgba(6,14,22,.9) 60%)}
+.mn .kp{display:flex;align-items:center;border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*.5) calc(var(--u)*.5) calc(var(--u)*.5) calc(var(--u)*1.8)}.kp img{width:calc(var(--u)*7.5);height:calc(var(--u)*5);object-fit:cover;border:calc(var(--u)*.28) solid var(--ol);border-radius:calc(var(--u)*1);margin-left:calc(var(--u)*1.2)}
 .qb .t{display:grid;place-items:center;height:calc(var(--u)*4.4);margin-bottom:calc(var(--u)*.6);border:calc(var(--u)*.28) solid var(--ol);border-radius:calc(var(--u)*1);background:var(--yel);color:var(--ol);font-size:calc(var(--u)*2.2);font-weight:800}
 .qb .dn{background:rgba(0,0,0,.12);color:#fff}
 
