@@ -150,9 +150,9 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=4971f6da"></script>
+<script src="../shared/party.js?v=98cf6d52"></script>
 <script src="../shared/tv.js?v=a031fce9"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../shared/live.js?v=21046c72"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -4353,7 +4353,7 @@ window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}
 const PT=typeof mqtt!=="undefined"&&window.Party?Party.game("b6",rulesHtml):null;
 const h=location.hash.replace(/\D/g,"");
 if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل اللعبة. حدّث الصفحة.</p></div>`}
-else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("b6_me",me);if(PT.host){const hs=ls.get("b6_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code);clearTimeout(L.joinT)}}
+else if(PT){me.pid=PT.pid;me.name=PT.name;ls.set("b6_me",me);if(PT.host){const hs=ls.get("b6_host",null);if(hs&&hs.code===PT.code&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}else{newHost(PT.name);code=H.code=PT.code;enterAsHost()}}else{enterAsPlayer(PT.code,(ls.get("b6_last",null)||{}).code!==PT.code);clearTimeout(L.joinT)}}
 else if(h.length===5){code=h;history.replaceState(null,"",location.pathname+location.search);if(me.name)enterAsPlayer(h,true);else go("join")}
 else{const last=ls.get("b6_last",null),hs=ls.get("b6_host",null);
   if(last&&last.host&&hs&&hs.v===2&&hs.phase!=="ended"){H=hs;code=H.code;isHost=true;enterAsHost()}

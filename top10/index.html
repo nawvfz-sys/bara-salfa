@@ -156,9 +156,9 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=4971f6da"></script>
+<script src="../shared/party.js?v=98cf6d52"></script>
 <script src="../shared/tv.js?v=a031fce9"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../shared/live.js?v=21046c72"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -535,7 +535,10 @@ function hostAct(a){
   if(a.k==="leave"){removeP(p);return commit()}
 }
 function removeP(p){
+  const k=H.set.teams?keyOf(H,p):null;
   H.players=H.players.filter(x=>x.pid!==p);
+  // آخر واحد بالفريق طلع والدور عليهم: ينتقل للفريق اللي بعده
+  if(k&&H.phase==="play"&&!H.mm&&!H.fun&&H.set.mode==="turns"&&H.order[H.cur]===k&&!H.players.some(x=>keyOf(H,x.pid)===k))return advance();
   if(H.phase==="play"&&!H.set.teams&&H.order.includes(p)){
     const i=H.order.indexOf(p),wasCur=i===H.cur;H.order.splice(i,1);
     if(!H.order.length)return endRound();
@@ -546,7 +549,7 @@ function removeP(p){
 function advance(){
   const n=H.order.length;
   // المقطوع (أو الفريق اللي كله مقطوع) يتعدّاه الدور لين يرجع، إلا لو الكل مقطوع
-  const gone=k=>{const p=H.players.filter(x=>keyOf(H,x.pid)===k);return!H.one&&!H.mm&&p.length>0&&p.every(x=>(H.off||[]).includes(x.pid))};
+  const gone=k=>{const p=H.players.filter(x=>keyOf(H,x.pid)===k);return!H.one&&!H.mm&&p.every(x=>(H.off||[]).includes(x.pid))};
   for(const f of[1,0])for(let s=1;s<=n;s++){const j=(H.cur+s)%n;if(f&&gone(H.order[j]))continue;if((H.strikes[H.order[j]]||0)<STRIKES){H.cur=j;H.deadline=Date.now()+H.set.tTurn*1000;return}}
   if(funOk())return askFun();
   endRound();
