@@ -69,8 +69,8 @@ function people(){
   var many=l.length>14;
   return'<ul class="ps" style="--c:'+(two?2:1)+";--f:"+(many?2.7:two?3.4:4.4)+";--n:"+(many?1.45:two?1.6:2.1)+";--g:"+(many?.6:.9)+'">'+h+"</ul>"}
 function rows(){
-  var l=arr(v.rows,20);if(!l.length)return"";var two=l.length>7,many=l.length>14;
-  return'<ul class="ps" style="--c:'+(two?2:1)+";--f:"+(many?2.7:two?3:4.2)+";--n:"+(many?1.4:two?1.5:2)+";--g:"+(many?.6:.8)+'">'+l.map(function(p){return'<li class="p '+(p.hi?"hi":"")+'">'+face(p)+'<div><div class="nm">'+esc(p.n)+"</div>"+(p.x?"<small>"+esc(p.x)+"</small>":"")+(p.c?'<i class="cl" style="background:'+hex(p.c)+'"></i>':"")+'</div><span class="v">'+esc(p.v)+"</span></li>"}).join("")+"</ul>"}
+  var l=arr(v.rows,20);if(!l.length)return"";var two=l.length>(v.tr?4:7),many=l.length>(v.tr?4:14);
+  return'<ul class="ps" style="'+(v.tr?"margin-top:calc(var(--u)*1.2);":"")+'--c:'+(two?2:1)+";--f:"+(many?2.7:two?3:4.2)+";--n:"+(many?1.4:two?1.5:2)+";--g:"+(many?.6:.8)+'">'+l.map(function(p){return'<li class="p '+(p.hi?"hi":"")+'">'+face(p)+'<div><div class="nm">'+esc(p.n)+"</div>"+(p.x?"<small>"+esc(p.x)+"</small>":"")+(p.c?'<i class="cl" style="background:'+hex(p.c)+'"></i>':"")+'</div><span class="v">'+esc(p.v)+"</span></li>"}).join("")+"</ul>"}
 function big(t){var n=String(t||"").length;return'<div class="big" style="--fs:'+(n>70?3.4:n>40?4.4:n>22?5.4:6.6)+'">'+esc(t)+"</div>"}
 function lobby(){
   var a="";try{var u=new URL(v.url);if(u.origin===location.origin){var q=qrcode(0,"M");q.addData(u.href);q.make();var n=q.getModuleCount(),d="",x,y;
@@ -187,7 +187,7 @@ function draw(){
   var g=GAMES[v.g],key=v.g+"|"+v.k,fresh=key!==scene;if(fresh){scene=key;sceneAt=Date.now();clearTimeout(rollT);mnH=sdH=""}
   app.style.setProperty("--hc",g.c);
   var wait=v.line&&v.line.wait?Math.max(0,Math.min(9000,+v.line.wait)-(Date.now()-sceneAt)):0;
-  var side=v.rows?'<div data-late'+(wait?' style="visibility:hidden"':"")+">"+rows()+"</div>":teams()||people(),bg=v.bg||g.a;
+  var side=v.rows?'<div data-late'+(wait?' style="visibility:hidden"':"")+">"+(v.tr?teams():"")+rows()+"</div>":teams()||people(),bg=v.bg||g.a;
   // الخلفية والإطار ما ينرسمون من جديد إلا لو تغيّر المشهد، عشان ما ترمش الشاشة
   if(fresh||shell!=="g"){shell="g";app.innerHTML=pic(bg,"bgi")+'<div class="shade"></div><div class="fr in"><div class="hd"></div><div class="bd"><section class="mn"></section><aside class="sd"></aside></div></div>'}
   var $=function(s){return app.querySelector(s)};
