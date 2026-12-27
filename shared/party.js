@@ -9,7 +9,8 @@
 
    الرسائل (party/v1/<كود>/...):
      state (محفوظة، من المضيف) {sid,seq,code,host,hostName,phase:"lobby"|"game",game,gcode,gen,players:[{pid,name}],played:[]}
-     act   (من اللاعبين)       {k:"hello",pid,name} | {k:"leave",pid}
+     act   (من اللاعبين)       {k:"hello",pid,name,j} | {k:"leave",pid}
+     state.ko=[pid]  اللي طلّعهم المضيف: ما يرجعون لحالهم، بس لو كتبوا الكود من جديد (j)
 
    النتيجة التراكمية (اختيارية): المضيف يقسم الشلة فريقين ويثبتهم، وبعدها الفرق ما تتغير.
      state.league={on,locked,tn:[اسم,اسم],teams:{pid:0|1},p:{pid:نقاط},t:[نقاط,نقاط],names:{pid:اسم},log:[],counted:[]}
@@ -114,7 +115,7 @@
   const curG=Q.get("pg")||"";
   let gamePrefix=null;
 
-  let code=null,isHost=false,H=null,st=null,clients=[],subs=[],leaving=false;
+  let code=null,isHost=false,H=null,st=null,clients=[],subs=[],leaving=false,back=false;
   const emit=()=>subs.forEach(f=>{try{f(st)}catch(e){}});
 
   /* ---------- نقل الجَمعة: لو طلع المضيف أو اختفى، غيره يمسكها ----------
@@ -161,7 +162,7 @@
   const netUp=()=>clients.some(c=>c.connected);
   let onT,folT;
   function onNet(){clearTimeout(onT);onT=setTimeout(()=>{if(isHost&&H)pub("state",H,true);else hello()},150)}
-  function hello(){if(code&&!isHost&&!leaving)pub("act",{k:"hello",pid:me.pid,name:me.name})}
+  function hello(){if(code&&!isHost&&!leaving)pub("act",{k:"hello",pid:me.pid,name:me.name,j:back?1:0})}
   // لو ما لقينا اسمنا بالقائمة نسلم مرة ثانية
   setInterval(()=>{if(code&&!isHost&&netUp()&&(!st||!st.players.some(p=>p.pid===me.pid)))hello()},4000);
 
@@ -180,6 +181,13 @@
       if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
       if(!st&&sn&&sn.code===code&&sn.sid===m.sid&&m.seq<sn.seq)return;
       if(!st||m.host!==st.host){hbAt=Date.now();byeAt=0}
+      const inn=(m.players||[]).some(x=>x.pid===me.pid);if(inn)back=false;
+      // المضيف طلّعني: أطلع من الجَمعة واللعبة سوا. صفحة الجَمعة تعرض الكلام بنفسها
+      if(!inn&&!back&&(m.ko||[]).includes(me.pid)){
+        ls.del("pt_last");ls.del("pt_gen");clearTimeout(folT);st=m;
+        if(PAGE==="lobby")return emit();
+        try{sessionStorage.setItem("pt_out","1")}catch(e){}
+        const q=keep(new URLSearchParams()).toString();return nav(base+"party/"+(q?"?"+q:""))}
       st=m;ls.set("pt_seen",{code,sid:m.sid,seq:m.seq,name:((m.players||[]).find(x=>x.pid===me.pid)||{}).name});ls.set("pt_last",{code,host:false});emit();
       // ننتظر شوي قبل ننتقل، عشان لو فيه حالة أحدث جاية من سيرفر ثاني ناخذها هي
       clearTimeout(folT);folT=setTimeout(()=>follow(st),600);
@@ -195,13 +203,21 @@
   function commit(){H.seq++;st=H;pub("state",H,true);ls.set("pt_host",H);ls.set("pt_last",{code,host:true});emit()}
   function hostAct(a){
     if(!H)return;const p=a.pid;
-    if(a.k==="hello"){const name=(window.uniqName||((a,b,n)=>n))(H.players,p,String(a.name||"").trim().slice(0,18)||"لاعب");
+    if(a.k==="hello"){
+      if((H.ko||[]).includes(p)){if(!a.j)return;H.ko=H.ko.filter(x=>x!==p)}
+      const name=(window.uniqName||((a,b,n)=>n))(H.players,p,String(a.name||"").trim().slice(0,18)||"لاعب");
       const ex=H.players.find(x=>x.pid===p);
       if(ex){if(ex.name===name)return pub("state",H,true);ex.name=name}
       else{if(H.players.length>=30)return;H.players.push({pid:p,name})}
       balance();return commit()}
     if(a.k==="leave"){const n=H.players.length;H.players=H.players.filter(x=>x.pid!==p||p===H.host);if(H.players.length!==n)commit()}
   }
+
+  function expel(pid){H.players=H.players.filter(x=>x.pid!==pid);H.ko=[...(H.ko||[]).filter(x=>x!==pid),pid].slice(-30);commit()}
+  // المضيف طرد أحد من داخل اللعبة: يطلع من الجَمعة بعد. نحفظ اللي شفناهم، عشان اللي رجع بالكود ما ينطرد مرة ثانية
+  function koSync(G){const k=Array.isArray(G.ko)?G.ko:Array.isArray(G.out)?G.out:[],w=ls.get("pt_ko",null),was=w&&w.g===curG?w.k:[];
+    if(k.join()===was.join())return;ls.set("pt_ko",{g:curG,k});
+    k.forEach(p=>{if(!was.includes(p)&&p!==H.host&&H.players.some(x=>x.pid===p))expel(p)})}
 
   // اللي ما له فريق ينحط في الفريق الأصغر
   function balance(){const L=H&&H.league;if(!L||!L.on)return;const c=[0,0];
@@ -289,7 +305,8 @@
       H={sid:uid(),seq:0,code,host:me.pid,hostName:me.name,phase:"lobby",game:null,gcode:null,gen:0,players:[{pid:me.pid,name:me.name}],played:[]};
       connect();commit();window.FX&&FX.track&&FX.track("الجَمعة · جَمعة جديدة");
     },
-    join(c){code=String(c);isHost=false;st=null;H=null;connect();hello();window.FX&&FX.track&&FX.track("الجَمعة · لاعب دخل",c)},
+    // again: كتب الكود بنفسه، فيرجع حتى لو المضيف طلّعه قبل
+    join(c,again){code=String(c);back=!!again||(ls.get("pt_last",null)||{}).code!==code;isHost=false;st=null;H=null;connect();hello();window.FX&&FX.track&&FX.track("الجَمعة · لاعب دخل",c)},
     // يرجع للجَمعة المحفوظة (بعد تحديث الصفحة أو الرجوع من لعبة). true لو رجع
     resume(c){
       const last=ls.get("pt_last",null),hs=ls.get("pt_host",null);
@@ -307,7 +324,8 @@
     joinGame(){if(st&&(st.phase==="game")&&byId(st.game)){setGen(st.gen);nav(gameURL(st))}},
     // يسلّم الجَمعة لغيره. leave: ويطلع. بدون اسم تروح لأول واحد
     give(pid,leave){return give(pid||heir(),leave)},
-    kick(pid){if(!isHost||!H||pid===H.host)return;H.players=H.players.filter(x=>x.pid!==pid);commit()},
+    kick(pid){if(!isHost||!H||pid===H.host)return;expel(pid)},
+    get kicked(){return!!st&&!isHost&&!back&&(st.ko||[]).includes(me.pid)&&!st.players.some(x=>x.pid===me.pid)},
     leave(){if(isHost&&H){pub("state",null,true);ls.del("pt_host")}else pub("act",{k:"leave",pid:me.pid});
       ls.del("pt_last");setTimeout(disconnect,500);code=null;isHost=false;H=null;st=null;emit()},
     /* ---------- النتيجة التراكمية ---------- */
@@ -329,7 +347,7 @@
     // تستدعيها اللعبة في كل commit عند المضيف: تثبت الفرق وتحفظ آخر نتيجة
     fix(G,id){
       try{
-        if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();const L=H.league;if(!L||!L.on||!L.locked)return;
+        if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();koSync(G);const L=H.league;if(!L||!L.on||!L.locked)return;
         // الفرق مثبتة: اللعبة اللي فيها الطورين تبدأ على «فريقين»، والمضيف يقدر يغيّرها
         if(BOTH.includes(id)&&setOf(id,G)&&!G.vsDef){G.vsDef=1;const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
           if(Math.min(...c)>=(id==="jawib"||id==="kilma"||id==="bain"?2:1))setOf(id,G).mode="teams"}

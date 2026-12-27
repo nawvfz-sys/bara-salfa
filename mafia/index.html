@@ -112,8 +112,8 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=e4ea8d87"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../shared/party.js?v=1526926b"></script>
+<script src="../shared/live.js?v=21046c72"></script>
 <script src="../shared/tv.js?v=7e82a67f"></script>
 <script>
 {
@@ -557,7 +557,8 @@ ${P?detLog(P):""}${godCard()}
 ${playersCard(null,{only:s.inGame,nokick:true,died:first?died:[]})}
 ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<button class="go" id="bVote">ابدأ التصويت</button>`):""}`}
 
-function vVote(){const s=st,alive=s.inGame.filter(p=>s.alive[p]),n=alive.filter(p=>s.votes[p]).length,cands=s.cands||alive,mine=L.voteSent[s.vk]||(myP()?.vk===s.vk?myP().vote:null);
+function vVote(){{const v=L.voteSent[st.vk];if(v&&v!=="-"&&!st.alive[v])delete L.voteSent[st.vk]} // اللي صوّت له طلع، يصوّت من جديد
+const s=st,alive=s.inGame.filter(p=>s.alive[p]),n=alive.filter(p=>s.votes[p]).length,cands=s.cands||alive,mine=L.voteSent[s.vk]||(myP()?.vk===s.vk?myP().vote:null);
 const tie=s.revote?`<div class="card pop" style="border-color:var(--gold)"><b>تعادل!</b> صوتوا مرة ثانية بين: ${cands.map(p=>esc(nameOf(p))).join("، ")}</div>`:"";
 const status=`<div class="card wait"><p class="mute dots">صوّت ${n} من ${alive.length}</p></div>${whoDone(alive,p=>s.votes[p])}`;
 if(narrator())return`${header()}${tie}<h2>التصويت</h2>${status}${godCard()}<button class="wide link" id="bForce">اكشف بالأصوات اللي وصلت</button>`;
