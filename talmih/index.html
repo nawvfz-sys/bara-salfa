@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=f0021fb1">
+<link rel="stylesheet" href="../shared/stage.css?v=86916c26">
 <style>
 :root{--vio:#1f5fd6;--viod:#123a8c;--ol:#0a1f4d;--sb:#0d2250;--vt:#d6e4ff;--rgb:31,95,214}
 /* لوحة المحقق: كل تلميح ظرف مختوم يفتح في وقته */
@@ -37,20 +37,21 @@
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
-<script src="../shared/fx.js?v=aded90b5"></script>
+<script src="../shared/fx.js?v=0b1af0df"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">التلميحات</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=2ef35200"></script>
-<script src="../shared/rounds.js?v=4580a730"></script>
-<script src="../shared/stage.js?v=952d6d8b"></script>
-<script src="data.js?v=9b218185"></script>
+<script src="../rooms/client.js?v=f3553426"></script>
+<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/tv.js?v=f9fd567c"></script>
+<script src="../shared/live.js?v=14ac159e"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
+<script src="../shared/room.js?v=b4f4cb7d"></script>
+<script src="../shared/rounds.js?v=9a464b4e"></script>
+<script src="../shared/stage.js?v=d2e471c3"></script>
+<script src="data.js?v=ea24e312"></script>
 <script>
 {
 const D=window.TL_DATA,CAT=Object.fromEntries(D.cats.map(c=>[c[0],c]));
@@ -78,6 +79,9 @@ Z.bind(Rounds.start({ui:Z.ui,
   in:(s,R,o)=>o.can?`<form class="card" data-auto="1"><label for="inA" style="margin:0">حلّيت القضية؟ لك محاولة وحدة</label><input id="inA" data-keep="h${s.key}" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="اكتب جوابك"><button class="go" type="submit">هذا جوابي</button></form>`:R.sent?`<div class="qq" style="min-height:0"><small>جوابك</small>${R.esc(R.sent.t)}</div>`:"",
   submit(f,R){const t=R.$("inA").value.trim();if(!t)return;R.submit({t,ms:Math.round(el(R.st,R))})},
   rev:(s,R)=>`<div class="anb"><small>الجواب</small><b>${R.esc(s.rv.x)}</b></div><div class="rows">${s.rv.l.map(x=>`<div class="rw ${x.y?"y":"n"}">${x.y?Z.mk(s,x.p):Z.off()}<span>${R.esc(R.nameOf(x.p))}<small>«${R.esc(x.t)}» بعد ${Rounds.cnt(x.n,["تلميح واحد","تلميحين","تلميحات","تلميح"])}</small></span>${R.isHost?`<button class="x" data-c="flip" data-p="${x.p}" data-v="${x.y?0:1}">${x.y?"احسبها غلط":"احسبها صح"}</button>`:""}<em class="${x.y?"":"z"}">+${x.s*(Rounds.isGold(s)?2:1)}</em></div>`).join("")||`<p class="mute mid">محد جاوب</p>`}</div>`,
+  tvArt:"talmih/art/glass",
+  tv(s,R){const r=s.phase==="reveal"&&s.rv,n=r?5:shown(s,el(s,R));
+    return Object.assign({kick:s.qq.c,env:s.qq.h.map((h,i)=>i<n?h:0)},r?{ans:r.x,cards:r.l.slice(0,8).map(x=>({t:x.t,x:TV.names(s,[x.p]),g:x.y?1:0}))}:{sub:`الصح الحين بـ ${(6-n)*(Rounds.isGold(s)?2:1)}`})},
   tick(s,R){if(s.phase!=="play")return;const n=shown(s,el(s,R)),k=s.key+n;if(this.k===k)return;const f=this.k&&this.k.startsWith(s.key);this.k=k;R.render();if(f){window.FX&&FX.sound("whoosh");const h=document.querySelectorAll(".h");window.Arena.pop([h[n-1]],{scale:.8,duration:.4})}}
 }));
 }

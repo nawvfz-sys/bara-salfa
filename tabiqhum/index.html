@@ -103,7 +103,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=61dac2db">
-<script src="../shared/fx.js?v=aded90b5"></script>
+<script src="../shared/fx.js?v=0b1af0df"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="tabiqhum"></script>
 </head>
@@ -111,11 +111,12 @@ label{font-weight:700;display:block;margin-top:8px}
 <main id="app"><div class="hero"><h1>طابق أو اختلف</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../rooms/client.js?v=f3553426"></script>
+<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/tv.js?v=f9fd567c"></script>
+<script src="../shared/live.js?v=14ac159e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
 // الأسئلة: كل واحد يكتب أول جواب يجي في باله، والهدف إن جوابك يطابق جواب الأغلبية
@@ -286,7 +287,39 @@ const QS=[
 "طلعتوا مشوار، مين دايم يأخركم؟","وش تاكل الساعة 3 الليل؟","وش تسوي إذا ما عجبك أكل المعزب؟","متى تطلعون أحلى دلة عندكم؟","وش يصير إذا قلت بنام بدري؟",
 "نمت العصر وصحيت المغرب، وش تحس؟","وش تسوي إذا قرصك الجوع في المحاضرة؟","وش تقول إذا قالوا وش فيك ساكت؟","مين أكثر واحد يعرف أخبار الحارة؟","وش أول سؤال لو شفت خويك متغير؟",
 "وش الموضوع المفضل عند الشيبان؟","قلت سر لخويك، متى ينتشر؟","وش تقول للي يقول لك عندي لك مشروع؟","لو فزت بمليون، مين تعلم أول؟","وش أكثر شي تكذب فيه على أهلك؟",
-"فضولي سأل عن راتبك، ردك؟","وش تقول إذا ضربت أصبع رجلك بالطاولة؟","وزغ في الغرفة، مين البطل اللي يذبحه؟","ريحة المطر جات، وش تشتهي؟"
+"فضولي سأل عن راتبك، ردك؟","وش تقول إذا ضربت أصبع رجلك بالطاولة؟","وزغ في الغرفة، مين البطل اللي يذبحه؟","ريحة المطر جات، وش تشتهي؟",
+"أطيب شي يتغمس بالطحينة","أشهر نكهة دونات","وش تحطون في ثلاجة الرحلات؟","الحطب عيا يولع، وش الحل؟","وش تقول للي يصب القهوة وانت مكتفي؟",
+"وش تلقى على مراية الحمام؟","البنشري شاف كفرك، وش بيقول؟","وش تسوي إذا لمبة البنزين ولعت والمحطة بعيدة؟","رايحين مكة بالسيارة، وش لازم معكم؟","وش يجيب الحاج معه لأهله؟",
+"قالوا لك أبها، وش يجي في بالك؟","العلا، وش أول صورة تطري عليك؟","وش تشتري إذا رحت المدينة المنورة؟","وش يطلب منك أبوك أول ما تجلس؟","مزرعة جدك، وش أحلى شي فيها؟",
+"وش تسوي إذا ديك الجيران أذن بدري؟","الشماغ له استخدامات، وش أشهرها غير اللبس؟","تنقلون عفش، وش القطعة اللي تكرهونها؟","وش تخبي تحت السرير؟","وين تحط جوالك وانت نايم؟",
+"وش تسوي إذا ريحة رجول خويك فاحت؟","وش تسوي إذا ثلج البقالة ذاب في السيارة؟","المصعد عطلان وشقتك بالدور الخامس، وش بتقول؟","دخلت محل أبو ريالين، وش بتطلع فيه؟","وش يبيعون على طريق السفر؟",
+"وش تسوي إذا ضيعت سيارتك في المواقف؟","خويك يقلد صوتك، وش تسوي فيه؟","وش تسوي إذا جاك النعاس في المجلس؟","وش أكثر شي ينقال وقت التصوير الجماعي؟","وين تروح إذا طلعت من الدوام بدري؟",
+"وش تشتري أول ما تدخل العشر الأواخر؟","وش ممكن تشتريه من الحراج؟","وش يقول الدلال في الحراج؟","وش أول شي يذكرك بزمن الطيبين؟","وش أول شي تنظفه إذا قالوا الضيوف بالطريق؟",
+"الموية انقطعت وانت مصوبن، وش الحل؟","مين يتبخر أول في المجلس؟","أخوك لبس نظارة شمسية بالليل، وش تقول له؟","وش الشي اللي أبوك ما يرميه أبدا؟","أشهر جملة لراعي التاكسي",
+"عطوك ميكروفون في عرس، وش تقول؟","اشتريت بطيخة وطلعت بيضا، مين تلوم؟","دخل الطفل المطبخ، وش أول شي يلعب فيه؟","قطوة دخلت المطبخ، وش سرقت؟","خويك قال أنا بطبخ لكم، وش بيطلع؟",
+"وش يقول اللي توه راجع من عمرة؟","وش سر الشيبان اللي يصحون قبل الفجر؟","لقيت 500 ريال في ثوب قديم، وين تروح؟","الأم تقول عندنا أكل بالبيت، وش هو الأكل؟","فيه صوت في المطبخ آخر الليل، وش أول ظنك؟",
+"تأخرت على الطيارة، وش تقول للموظف؟","وش أكثر كذبة يقولها البياع في معرض السيارات؟","ضيعت جزمتك بعد صلاة الجمعة، وش تسوي؟",
+"السطحة تأخرت ساعة، وش تقول لراعيها؟","مين اللي يخلص الماء الحار في البيت؟","وش تقول للي مغرق نفسه عطر؟","الملقوف في العيلة، وش أول سؤال يسأله؟","الخاطب متوتر يوم الشوفة، وش يصير له؟",
+"وش تقول وهم يغنون لك في عيد ميلادك؟","خروف العيد هرب، وش تسوون؟","وش تصب على اللقيمات؟","وش تقول للي يصور الأكل ومانعكم تاكلون؟","كيف يبان على اللي أكل شطة وهو مسوي قوي؟",
+"وش تقول للي يطلب ماتشا؟","ترند انتشر وتمنيت يختفي","ستوري يتكرر كل ويكند","وش يخليك تعطي واحد بلوك؟","وش تلقى في درج الأسلاك؟",
+"لعبة يغلبك فيها أبوك","رسالة من البنك توقف قلبك","كلمة تقولها وانت ما راح تسويها","إشعار تفرح إذا شفته","لقيت نمل على الحلا، وش تسوي؟",
+"وش تقول للي يسوق ببطء في المسار السريع؟","دخلت المصعد مع واحد ما تعرفه، وين تطالع؟","أخذ أحد نعالك من المسجد، وش تسوي؟","وش يختفي منه فردة دايم؟","وش تقول إذا الجرسون رجع وانت ما قررت؟",
+"الكاشير قال ما عندي صرف، وش يعطيك؟","واحد تعداك في الطابور، وش تقول؟","خويك صار يتكلم عن الأسهم، وش تقول له؟","وش تسوي عشان تبين إنك تعرف تسبح؟","ثوبك مكرمش والمشوار الحين، وش الحل؟",
+"أحد صحاك وقلت ما كنت نايم، وش كنت تسوي؟","مين يتحكم في التلفزيون في بيتكم؟","على كم تحط المكيف؟","وش تفتح بأسنانك وأمك تهاوشك؟","وش تصلحه باللزق وتقول تمام؟",
+"جهاز خرب، وش أول محاولة تصليح؟","وش تحتفظ فيه وتقول بينفعني بعدين؟","كرتون جوالك القديم، وش تسوي فيه؟","وين تحطون أكياس البقالة الزايدة؟","وش تلقى في علبة البسكوت المعدنية غير البسكوت؟",
+"وش كنت تشتري بريال؟","إعلان قديم لين الحين تحفظه","وش تكتب إذا ما تعرف الإجابة في الاختبار؟","قوقل ماب وداك غلط، وين لقيت نفسك؟","وش تكذب فيه على الدكتور؟",
+"وش تقول إذا الميزان طلع رقم ما يعجبك؟","طلعت لك حبة قبل مناسبة، وش تسوي؟","وش تقول للي حلق دقنه فجأة؟","وش يخليك تسوي نفسك نايم؟","وش تسوي إذا علقت يدك في علبة الشيبس الطويلة؟",
+"وش أول شي يسويه الأب إذا دخل غرفة الفندق؟","وش تسوي لو الواي فاي في الفندق بطيء؟","وش يسوي الأب إذا تأخرتوا عليه في السيارة؟","وش تقول للي ياخذ من بطاطسك بدون ما يستأذن؟","وش تسوي إذا ناداك واحد باسم غلط؟",
+"وش تقول للي يحرق عليك نهاية المسلسل؟",
+"شاليه جديد، مين يختار غرفته أول؟","العيال تهاوشوا في المرتبة الورا، وش السبب؟","وش تلقى في ثلاجة العزابي؟","وش أكلة العزابي المعتمدة؟","الواي فاي عندهم ضعيف، وش حجة راعي البيت؟",
+"وش تقول للي يستعير شاحنك ويطول؟","وش يخليك تلف وترجع للبيت؟","وش تتأكد منه 3 مرات قبل تنام؟","وش يشتري الأب ويقول هذا أصلي؟","أبوك شافك منسدح طول اليوم، وش بيقول؟",
+"وش تقول أمك إذا قلت لها أنا طفشان؟","وش أول شي تفقده إذا سافرت أمك؟","وش تعطيك جدتك وانت طالع؟","قلتوا نص ساعة ونرجع، متى رجعتوا؟","وش تسوي لو طلع المطعم اللي تبيه مقفل؟",
+"طولوا عليكم بالطلب وأنتم جوعانين، وش يصير؟","يدك كلها رز وجوالك يدق، وش الحل؟","ربطت الحزام والطيارة بتقلع، وش تسوي؟","وش تحط في بوكس هدية لخويك؟","وش تقول إذا جتك نفس الهدية مرتين؟",
+"وش تقول إذا انرسلت لك رسالة دوام الساعة 11 الليل؟","طلع المطر فجأة والغسيل برا، مين يركض؟","شفتوا برق ورعد، وش أول اقتراح يطلع؟","وش تسوي إذا طاح جوالك في الموية؟","وش تقول للي ياخذ جوالك ويصور نفسه؟",
+"وش تحط خلفية لجوالك؟","وش أكثر مقاطع تطلع لك في جوالك؟","وش تسمي رقم أمك في جوالك؟","لقيت شعرة في صحن المطعم، ردة فعلك؟","كسرت تحفة في مجلس خويك، وش تقول؟",
+"الشامبو خلص وانت تتروش، كيف تتصرف؟","وش أول شي يطلبه العامل إذا جا يصلح شي؟","طلعتوا من الاستراحة، وش غالبا نسيتوه؟","مين أول واحد ينام في الكشتة؟","وش تقول للي ينام وسط الفلم؟",
+"وش دور الكسلان في الكشتة؟","وش تسوون إذا خلص الغاز في البر؟","وش تقول إذا خويك طلب مطعم غالي والقطة عليكم؟","وش أول شي يشتكي منه اللي رجع من البر؟","لو دخلت مجلس ولقيت مكان واحد فاضي، وين يكون؟",
+"العزيمة الساعة 8، متى توصل؟","وش تلقى في جيب ثوب العيد آخر اليوم؟","وش تاكل مع الحليب قبل الدوام؟","خويك سافر أسبوع، وش بيسولف فيه سنة؟","وش تسوي إذا المعزب شغل لك ألبوم صوره؟"
 ];
 const NS="mawja/v1/";
 const Q=new URLSearchParams(location.search);
@@ -400,11 +433,11 @@ function shuffleTeams(){const ps=H.players.map(x=>x.pid);for(let i=ps.length-1;i
 const minP=s=>s.mode==="teams"?s.nt*2:3;
 const teamsOk=s=>{if(s.mode!=="teams")return true;const c=Array(s.nt).fill(0);s.players.forEach(x=>c[s.teams[x.pid]]++);return c.every(n=>n>=2)};
 function commit(){window.Party&&Party.fix(H,"tabiqhum");L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;
-  H.seq++;H.now=Date.now();st=H;pub("state",H,true);
+  H.seq++;H.now=Date.now();st=H;pub("state",H,true);window.TV&&TV.push();
   ls.set("mw_host",H);ls.set("mw_ans",{r:H.round,a:A});ls.set("mw_last",{code,host:true,t:Date.now()});render();
 }
 const inR=p=>H.inRound.includes(p);
-const allDone=()=>H.inRound.length>0&&H.inRound.every(x=>H.done[x]);
+const allDone=()=>H.inRound.length>0&&H.inRound.every(x=>H.done[x]||Live.away(H,x))&&H.inRound.some(x=>H.done[x]);
 function hostAct(a){
   if(!H)return;const p=a.pid;
   {const r=window.Match&&H.mm?(Match.nextAct(H,a)||Match.lobbyAct(H,a)):null;if(r==="commit")return commit();if(r==="ok")return}
@@ -642,9 +675,9 @@ ${s.mode==="teams"?`<label>عدد الفرق</label><div class="seg">${[2,3,4].m
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,ok=s.players.length>=minP(s),tok=teamsOk(s);return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
 <div class="card"><h2>الإعدادات</h2>${settings()}
-${!ok?`<p class="err">تحتاجون ${ar(minP(s))} لاعبين على الأقل${isTeams()?"، اثنين بكل فريق":""}</p>`:!tok?`<p class="err">كل فريق لازم يكون فيه لاعبين اثنين على الأقل</p>`:""}<button class="go" id="bStart" ${ok&&tok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
-:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${isTeams()?`<p>أنت في <b style="color:${TEAMS[tOf(me.pid)].c}">${tName(tOf(me.pid))}</b></p>`:""}<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
-<div class="top"><h2>اللعيبة (${ar(s.players.length)})</h2>${isHost&&isTeams()?`<button class="x" id="bShuf">🔀 وزّع الفرق</button>`:""}</div>${isHost&&isTeams()?`<p class="mute" style="margin:0">اضغط على اسم الفريق عشان تنقل اللاعب.</p>`:""}${playersCard()}${hostEnd()}`}
+${!ok?`<p class="err">${Live.need(s.players.length,minP(s))}${isTeams()?"، اثنين بكل فريق":""}</p>`:!tok?`<p class="err">كل فريق لازم يكون فيه لاعبين اثنين على الأقل</p>`:""}<button class="go" id="bStart" ${ok&&tok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
+:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${isTeams()?`<p>أنت في <b style="color:${TEAMS[tOf(me.pid)].c}">${tName(tOf(me.pid))}</b></p>`:""}${!ok?`<p>${Live.need(s.players.length,minP(s))}${isTeams()?"، اثنين بكل فريق":""}</p>`:!tok?`<p>كل فريق لازم يكون فيه اثنين على الأقل</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
+${window.TV?TV.card():""}<div class="top"><h2>اللعيبة (${ar(s.players.length)})</h2>${isHost&&isTeams()?`<button class="x" id="bShuf">🔀 وزّع الفرق</button>`:""}</div>${isHost&&isTeams()?`<p class="mute" style="margin:0">اضغط على اسم الفريق عشان تنقل اللاعب.</p>`:""}${playersCard()}${hostEnd()}`}
 
 function rtHint(){const s=st,d=s.rt==="diff";return isTeams()
   ?(d?"لا تطابق أحد، وأهم شي لا تطابق زميلك في الفريق":"حاول تكتب نفس جواب زملائك في الفريق")
@@ -653,14 +686,14 @@ function qCard(body=""){const s=st,d=s.rt==="diff";return machine(d?"اختلف"
 function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tmr"><i id="tmrb" style="width:${ms/(s.dur*1000)*100}%"></i></div>`}
 function myTeam(){if(!isTeams())return"";const t=tOf(me.pid);return`<p class="mute" style="text-align:center;margin:0">${dot(me.pid)}${tName(t)}: ${st.players.filter(x=>tOf(x.pid)===t).map(x=>esc(x.name)).join("، ")}</p>`}
 
-const kicks=()=>isHost&&!st.mm?`<details class="kicks"${L.kOpen?" open":""} data-kopen="1"><summary>طلّع لاعب</summary>${playersCard(p=>st.done[p])}</details>`:"";
+const kicks=()=>isHost&&!st.mm?`<details class="kicks"${L.kOpen?" open":""} data-kopen="1"><summary>مين جاوب</summary>${playersCard(p=>st.done[p])}</details>`:"";
 function vAnswer(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.done[p]).length;
 if(!inr)return`${header()}${qCard(reelsCard())}<div class="card wait"><p class="mute dots">يجاوبون الحين، بتدخل معهم السؤال الجاي</p></div>${kicks()}${hostEnd()}`;
 const sent=L.ansSent[r],editing=!sent||L.edit[r];return`${header()}${qCard(reelsCard())}${myTeam()}${timer()}
 ${editing?`<form id="fAns" class="card"><label for="inAns">جوابك</label><input id="inAns" maxlength="40" autocomplete="off" autocorrect="off" enterkeyhint="send" value="${esc(L.draft[r]??sent??"")}" placeholder="${s.rt==="diff"?"شي محد بيكتبه":"أول شي يجي في بالك"}"><button class="go" type="submit">${sent?"عدّل جوابي":"أرسل"}</button></form>`
 :`<div class="card mine pop"><p class="mute" style="margin:0">جوابك</p><div class="big">${esc(sent)}</div>${s.done[me.pid]?"":`<p class="mute dots">يوصل</p>`}<button class="link" id="bEdit">غيّر جوابي</button></div>`}
 <p class="count">جاوب ${ar(n)} من ${ar(s.inRound.length)}</p>
-${!s.mm&&isHost?`<button class="wide" id="bForce">اكشف الإجابات اللي وصلت</button><button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر</button>`:""}${kicks()}${hostEnd()}`}
+${!s.mm&&isHost?`<button class="wide" id="bForce">${L.sf===s.round&&Date.now()<L.sfT?"لسا فيه ناس تكتب، متأكد؟":"اكشف الإجابات اللي وصلت"}</button><button class="wide" id="bSwap">🔄 غيّر السؤال لأنه مكرر</button>`:""}${kicks()}${hostEnd()}`}
 
 function groupsHtml(mode){const s=st;const big=mode==="reveal"?s.big:-1,diff=s.rt==="diff";
   const none=s.inRound.filter(p=>!s.ans[p]);
@@ -710,7 +743,7 @@ function vRoom(){
   const v=({lobby:vLobby,answer:vAnswer,judge:vJudge,reveal:vReveal,done:vDone,ended:vEnded}[st.phase]||vLobby)();
   return st.mm&&st.nv&&window.Match&&st.phase!=="ended"?v.replace(header(),header()+Match.nextHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft(),cur:"tabiqhum",name:me.name})):v;
 }
-const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
+const VIEWS={home:vHome,create:vCreate,join:vJoin,room:()=>vRoom()+(window.TV?TV.foot(st):"")};
 let lastKey="";
 document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.kopen)L.kOpen=e.target.open},true);
 // بعد تحديث الصفحة يرجع يبان جوابي اللي أرسلته
@@ -761,7 +794,7 @@ app.addEventListener("click",e=>{
   if(d.team){H.teams[d.team]=((H.teams[d.team]||0)+1)%H.nt;return commit()}
   if(id==="bShuf"){shuffleTeams();window.FX&&FX.sound("good");return commit()}
   if(id==="bStart"){if(H.players.length<minP(H)||!teamsOk(H))return;return startGame()}
-  if(id==="bForce"&&H.phase==="answer"){toJudge();return commit()}
+  if(id==="bForce"&&H.phase==="answer"){if(H.inRound.some(p=>!H.done[p]&&!(H.off||[]).includes(p))&&!(L.sf===H.round&&Date.now()<L.sfT)){L.sf=H.round;L.sfT=Date.now()+5000;setTimeout(render,5050);return render()}toJudge();return commit()}
   if(id==="bSwap"&&H.phase==="answer"){H.q=pickQ();resetRound();H.note={id:uid(),t:"🔄 المضيف غيّر السؤال لأنه مكرر"};L.ansSent[H.round]=null;L.edit={};delete L.draft[H.round];L.q=H.q;toast(H.note.t);return commit()}
   if(d.det!=null&&H.phase==="judge"){detach(d.det);L.sel=-1;return commit()}
   if(d.no!=null&&H.phase==="judge"){const g=H.groups[+d.no];if(g)g.x=g.x?0:1;L.sel=-1;return commit()}
@@ -791,7 +824,19 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 // روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
 if(Q.get("rand")==="1")location.replace("../1v1/");
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"tabiqhum",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP,secret:()=>({r:H.round,a:A})}});
+// شاشة العرض: السؤال ومين جاوب ومين باقي، وبعد ما يجاوب الكل تطلع الإجابات مجمّعة
+function tvView(s){
+  const ph=s.phase,tm=s.mode==="teams",diff=s.rt==="diff",T=TEAMS.slice(0,s.nt),dn=ph==="answer",fl=p=>dn&&s.inRound.includes(p)?{s:s.done[p]?1:0}:{};
+  const teams=sc=>TV.teams(s,T,sc,{of:x=>tOf(x.pid),f:fl});
+  if(ph==="lobby")return{k:"lobby",join:1,sub:s.players.length>=minP(s)&&teamsOk(s)?"ننتظر المضيف يبدأ اللعب":"",...(tm?{teams:teams(null)}:{ppl:TV.ppl(s,s.players.map(x=>x.pid))})};
+  if(ph==="done")return tm?{k:"done",...TV.teamWin(T.map((x,t)=>({n:tName(t),c:x.c,v:(s.tscores||[])[t]||0}))),teams:teams(s.tscores||[])}:{k:"done",...TV.win(s,s.scores),rows:TV.rank(s,s.scores)};
+  const v={k:[ph,s.round,s.q].join(),tag:`السؤال ${s.round} من ${s.total}`,kick:diff?"اختلف! اكتب جواب محد بيفكر فيه":tm?"طابق! اكتب نفس جواب فريقك":"طابق! اكتب جواب الأغلبية",big:QS[s.q],...(tm?{teams:teams(s.tscores||[])}:dn?{ppl:TV.ppl(s,s.inRound,fl)}:{rows:TV.rank(s,s.scores,ph==="reveal"?s.delta:null)})};
+  if(dn){v.cnt=[s.inRound.filter(p=>s.done[p]).length,s.inRound.length,"جاوب"];if(s.end){v.ms=Math.max(1,s.end-Date.now());v.dur=s.dur*1000}v.art="shared/look-art/tabiqhum";return v}
+  const rv=ph==="reveal",none=s.inRound.filter(p=>!s.ans[p]);
+  v.cards=(s.groups||[]).map((g,i)=>{const cl=rv&&diff&&g.p.length>1,no=diff&&g.p.length===1&&g.x;return{t:g.k,n:g.p.length,p:TV.ppl(s,g.p),hi:rv&&i===s.big?1:0,x:cl?"تطابقوا ✕":no?"ما ينحسب ✕":rv&&i===s.big?"الأكثر 👑":"",...(cl||no?{g:0}:{})}});
+  v.lines=none.length?["ما جاوبوا: "+TV.names(s,none)]:[];if(!rv)v.sub="نراجع الإجابات المتشابهة";return v}
+window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"tabiqhum",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm,view:tvView});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,away:()=>{if(H.phase==="answer"&&allDone())toJudge()},hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP,secret:()=>({r:H.round,a:A})}});
 }
 </script>
 </body>

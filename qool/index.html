@@ -112,7 +112,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=598418a6">
-<script src="../shared/fx.js?v=aded90b5"></script>
+<script src="../shared/fx.js?v=0b1af0df"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="qool"></script>
 </head>
@@ -120,11 +120,12 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <main id="app"><div class="hero"><h1>قول بس لا تقول</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../rooms/client.js?v=f3553426"></script>
+<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/tv.js?v=f9fd567c"></script>
+<script src="../shared/live.js?v=14ac159e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -1724,7 +1725,269 @@ const RAW=`# أكل وشرب
 # مسلسلات وفن
 تصفيق: يد، كف، جمهور، حفلة، تشجيع
 كاريكاتير: رسم، جريدة، سخرية، ملامح، مبالغة
-قناع: وجه، تنكر، حفلة، لص، إخفاء`;
+قناع: وجه، تنكر، حفلة، لص، إخفاء
+# أكل وشرب
+بيبسي: غازي، علبة، كولا، مشروب، أزرق
+بليلة: حمص، رمضان، مسلوق، كمون، خل
+كوكيز: بسكوت، شوكولاتة، أمريكي، قطع، فرن
+مارشملو: أبيض، نار، طري، كشتة، حلا
+سينابون: قرفة، حلا، لفة، مول، صوص
+حلبة: ريحة، مرة، نفاس، عرق، حبوب
+دقوس: طماطم، كبسة، حار، رز، صلصة
+# أماكن ومدن
+فود ترك: عربية، أكل، سيارة، متنقل، شارع
+نافورة: ماء، جدة، حديقة، رشاش، عالية
+قبو: تحت، بيت، دور، ظلام، أرض
+سوق الذهب: محلات، صايغ، حريم، عيار، غوايش
+مطل: منظر، عالي، جبل، تصوير، تشوف
+# البيت وأغراضه
+مولد: كهرباء، ماطور، ديزل، انقطاع، إزعاج
+# سيارات ومواصلات
+شيول: حفر، تراب، أصفر، بلدية، مقاولات
+عداد: سرعة، كيلو، تاكسي، ممشى، أرقام
+# رياضة وألعاب
+اعتزال: لاعب، يترك، كبر، تكريم، نهاية
+إعارة: لاعب، نادي، مؤقت، انتقال، موسم
+كرة ذهبية: ميسي، رونالدو، جائزة، أفضل، لاعب
+ركلات ترجيح: بلنتي، تعادل، حارس، نهائي، خمس
+شوط: مباراة، دقيقة، استراحة، أول، ثاني
+# مهن وناس
+متسول: شحاذ، فلوس، إشارة، فقير، يطلب
+طفيلي: عزيمة، أكل، بلاش، دعوة، ثقيل
+نشال: سرقة، محفظة، زحمة، جيب، حرامي
+حطاب: خشب، فاس، شجر، نار، غابة
+# مناسبات وعادات
+دق خشوم: سلام، أنف، بدو، تحية، رجال
+# حيوانات وطبيعة
+دبور: نحلة، لسع، أصفر، عش، طيران
+خنفساء: حشرة، سوداء، صرصور، صغيرة، بر
+خزامى: بنفسجي، ريحة، ربيع، زهرة، بر
+مد وجزر: بحر، قمر، موج، يرتفع، ينزل
+نيزك: فضاء، سماء، صخرة، يطيح، ديناصور
+جاموس: بقرة، قرون، أسود، حليب، طين
+نمس: ثعبان، حيوان، ذكي، صغير، فرو
+# تقنية وجوالات
+بيجر: نداء، قديم، رسائل، دكتور، جوال
+كاسيت: شريط، مسجل، أغاني، قديم، قلم
+نوكيا: ثعبان، قديم، جوال، بطارية، كشاف
+تيليجرام: قنوات، رسائل، واتساب، أزرق، تطبيق
+فاكس: ورقة، إرسال، مكتب، قديم، رقم
+أريل: تلفزيون، سطح، إرسال، قديم، تشويش
+# لبس ومظهر
+بوتوكس: إبرة، تجاعيد، تجميل، شد، وجه
+زراعة شعر: تركيا، صلعة، راس، عملية، بصيلات
+تطريز: خيط، إبرة، قماش، نقشة، خياط
+خلخال: رجل، ذهب، صوت، حريم، إسوارة
+شامة: خال، نقطة، خد، سوداء، وجه
+# مدرسة وشغل
+رسوب: نجاح، اختبار، مادة، إعادة، درجات
+دروس خصوصية: معلم، فلوس، بيت، اختبار، شرح
+علاوة: راتب، زيادة، سنوية، موظف، فلوس
+ألوان: رسم، أحمر، علبة، فرشاة، خشبية
+# جسم وصحة
+تبرع بالدم: كيس، مستشفى، فصيلة، إبرة، إنقاذ
+عمى ألوان: نظر، أحمر، أخضر، عيون، يفرق
+ليزك: عيون، نظارة، عملية، نظر، تصحيح
+ترمومتر: حرارة، سخونة، قياس، فم، حمى
+حبة سوداء: بركة، علاج، عسل، زيت، شفاء
+# أشياء ومواقف
+غثيث: ثقيل، دم، مزعج، يلزق، طفش
+# تراث وثقافة
+أشعب: طمع، طفيلي، أكل، نوادر، بخيل
+المتنبي: شاعر، قصيدة، خيل، عباسي، حكمة
+شهرزاد: شهريار، ليلة، حكايات، ملك، ألف
+زرقاء اليمامة: نظر، بعيد، أشجار، عيون، قديمة
+# مسلسلات وفن
+بوكيمون: بيكاتشو، كرة، كرتون، ياباني، لعبة
+الأسد الملك: سيمبا، كرتون، ديزني، غابة، سكار
+سلاحف النينجا: كرتون، بيتزا، أربعة، فأر، مجاري
+سنافر: أزرق، كرتون، شرشبيل، صغار، فطر
+باربي: دمية، وردي، بنات، لعبة، فيلم
+# أكل وشرب
+مثلوثة: رز، مندي، دجاج، لحم، صحن
+شيش طاووق: دجاج، سيخ، مشوي، فحم، ثوم
+مربى: فراولة، خبز، سكر، فطور، علبة
+شعيرية: مكرونة، رمضان، شوربة، رفيعة، بلاليط
+محشي: ورق، كوسة، رز، باذنجان، ملفوف
+ماكدونالدز: برجر، أصفر، وجبة، أمريكي، مهرج
+# أماكن ومدن
+مضمار: سباق، خيل، جري، دائري، سيارات
+محطة قطار: سكة، تذكرة، رصيف، سفر، ركاب
+السوق الحرة: مطار، ضريبة، عطور، رخيص، سفر
+بسطة: بيع، رصيف، رمضان، بليلة، صغيرة
+# البيت وأغراضه
+تسريحة: مرآة، مكياج، غرفة، عطر، شعر
+كومدينو: سرير، درج، جنب، أباجورة، طاولة
+طفاية سجاير: دخان، رماد، زقارة، صحن، تدخين
+ناموسية: بعوض، شبك، سرير، نوم، حشرات
+أسطوانة غاز: طبخ، فرن، ثقيلة، تعبئة، انفجار
+انتركم: باب، جرس، مين، صوت، يفتح
+# سيارات ومواصلات
+قلاب: رمل، شاحنة، بطحاء، يرفع، ثقيل
+رافعة: ثقيل، بناء، ونش، فوق، عمارة
+جنزير: سيكل، سلسلة، حديد، دبابة، ربط
+# رياضة وألعاب
+جت سكي: بحر، دباب، موية، سرعة، شاطئ
+غرفة الهروب: ألغاز، قفل، وقت، مفتاح، رعب
+# مهن وناس
+بهلوان: سيرك، حبل، حركات، توازن، مهرج
+حارس شخصي: حماية، مشهور، عضلات، يمشي، أمن
+مليونير: غني، فلوس، ثروة، ريال، تاجر
+مفلس: فلوس، فقير، طفران، ديون، راتب
+عزوبي: سكن، زواج، متزوج، شقة، مطاعم
+مطوف: حج، مكة، الكعبة، حاج، دليل
+عديل: زوجة، أخت، نسيب، رجل، متزوج
+مفسر أحلام: منام، رؤيا، نوم، شيخ، تأويل
+مراسل: أخبار، قناة، مباشر، ميدان، صحفي
+# مناسبات وعادات
+بوفيه مفتوح: أكل، صحن، فندق، أنواع، تشبع
+# حيوانات وطبيعة
+توت: أحمر، أسود، شجرة، حبات، فاكهة
+ندى: صباح، قطرات، ورق، موية، رطوبة
+كهرمان: حجر، مسبحة، أصفر، شجر، غالي
+# تقنية وجوالات
+سيلفي ستيك: عصا، تصوير، جوال، طويلة، صورة
+رقم مميز: جوال، لوحة، غالي، سهل، مزاد
+ستلايت: قنوات، سطح، دش، تلفزيون، فضائي
+# لبس ومظهر
+مريلة: مطبخ، طبخ، أكل، طفل، وصخ
+بروش: دبوس، زينة، صدر، عباية، مجوهرات
+# مدرسة وشغل
+فراش: مدرسة، شاي، تنظيف، مكتب، قهوة
+دبوس: ورق، إبرة، لوحة، يشك، تعليق
+# جسم وصحة
+قابلة: ولادة، حامل، طفل، مستشفى، توليد
+قطرة: عيون، أذن، دواء، موية، خشم
+# أشياء ومواقف
+فزاعة: مزرعة، طيور، تخوف، قش، عصا
+طوابع: بريد، رسالة، هواية، جمع، لصق
+شريطية: سيارات، حراج، بيع، يشتري، ربح
+# مسلسلات وفن
+فلاش باك: ماضي، ذكريات، مشهد، فيلم، يرجع
+# أكل وشرب
+قهوة مثلجة: ستراو، بارد، لاتيه، ستاربكس، كوب
+جوز الهند: أبيض، نخلة، بسبوسة، قشر، استوائي
+جرجير: ورق، أخضر، سلطة، حار، خضار
+سبانخ: باباي، أخضر، ورق، حديد، فطاير
+مشمش: برتقالي، فاكهة، أصفر، نواة، مجفف
+# أماكن ومدن
+ملحمة: كيلو، جزار، ذبيحة، سكين، خروف
+شارع: سيارات، رصيف، حي، طريق، إسفلت
+قرية: صغيرة، مدينة، ديرة، ريف، بيوت
+سجن: حبس، قضبان، جريمة، شرطة، زنزانة
+# البيت وأغراضه
+فريزر: ثلاجة، تجميد، ثلج، بارد، لحم
+سطل: موية، غسيل، دلو، بلاستيك، ممسحة
+خرطوم: موية، رش، حديقة، طويل، فيل
+جدار: طوب، دهان، غرفة، بيت، سور
+سقف: فوق، غرفة، مروحة، لمبة، جبس
+برميل: نفط، كبير، حديد، زبالة، خزان
+# سيارات ومواصلات
+تذكرة: طيارة، سفر، سينما، دخول، حجز
+# رياضة وألعاب
+فرفيرة: ورق، هوا، تدور، أطفال، عود
+جودو: ياباني، مصارعة، حزام، كاراتيه، دفاع
+# مناسبات وعادات
+ولادة: طفل، حامل، مستشفى، توأم، أم
+معايدة: مباركين، تهنئة، سلام، رسالة، زيارة
+# حيوانات وطبيعة
+سدر: شجرة، نبق، عسل، ورق، شوك
+بَرَد: شتاء، ثلج، مطر، حبات، سماء
+حمام زاجل: رسالة، طير، بريد، قديم، رجل
+# تقنية وجوالات
+ستيكر: واتساب، ملصق، صورة، إرسال، ايموجي
+منشن: تاق، اسم، تويتر، قروب، إشعار
+راديو: إذاعة، أغاني، موجات، سيارة، أخبار
+# لبس ومظهر
+طقم: لبس، مجموعة، متناسق، أسنان، قطع
+# مدرسة وشغل
+خرامة: ورق، ثقب، ملف، فتحتين، دباسة
+دبلوم: شهادة، معهد، سنتين، بكالوريوس، ثانوي
+# جسم وصحة
+عرق: حر، رياضة، ريحة، مزيل، جسم
+# أشياء ومواقف
+كذبة بيضاء: صدق، مجاملة، نية، صغيرة، زعل
+بوصلة: شمال، اتجاه، قبلة، إبرة، ضياع
+كنز: ذهب، خريطة، قرصان، مدفون، صندوق
+شخبطة: قلم، رسم، خط، أطفال، جدار
+دمية: لعبة، عروسة، بنت، قطن، خيوط
+# تراث وثقافة
+محاورة: شعر، قلطة، شاعرين، رد، صفوف
+حصير: سجادة، فرشة، خوص، أرض، قديم
+# مسلسلات وفن
+مونتاج: فيديو، قص، تصوير، برنامج، تعديل
+شارة البداية: مسلسل، أغنية، مقدمة، كرتون، تتر
+# أكل وشرب
+كستنا: شتاء، فحم، شوي، قشر، بني
+نقانق: دجاج، لحم، فطور، صامولي، أطفال
+خميرة: عجين، خبز، انتفاخ، فرن، بودرة
+# أماكن ومدن
+تايلاند: بانكوك، سياحة، فيلة، مساج، آسيا
+جورجيا: تبليسي، سياحة، جبال، صيف، روسيا
+سيرك: مهرج، خيمة، حيوانات، بهلوان، عروض
+إسطبل: خيل، حصان، مزرعة، علف، مربط
+مزدلفة: حج، عرفة، منى، جمرات، مبيت
+غار حراء: وحي، جبل، النور، جبريل، اقرأ
+# البيت وأغراضه
+برطمان: زجاج، غطا، مخلل، مربى، حفظ
+مغرفة: شوربة، قدر، سكب، ملعقة، مطبخ
+طشت: غسيل، موية، كبير، دائري، بلاستيك
+فتاحة علب: تونة، حديد، غطا، مطبخ، قصدير
+عتبة: باب، مدخل، رجل، تعثر، درج
+# سيارات ومواصلات
+فيراري: حمرا، إيطالية، حصان، سريعة، غالية
+مرسيدس: ألمانية، نجمة، فخمة، شبح، سيارة
+حنطور: حصان، عربة، خيل، سياحة، قديم
+كداد: توصيل، أجرة، سيارة، مطار، ركاب
+إيرباق: وسادة، حادث، هوائية، دركسون، حماية
+# رياضة وألعاب
+ليغو: مكعبات، تركيب، أطفال، قطع، بناء
+صلصال: عجينة، ألوان، أطفال، تشكيل، طين
+سلايم: لزج، يتمطط، أطفال، صمغ، لعب
+مسدس موية: رش، أطفال، صيف، بلل، لعبة
+سلم وثعبان: نرد، لوح، طلوع، نزول، مربعات
+كريكت: هندي، باكستان، مضرب، كورة، خشب
+سومو: ياباني، سمين، مصارعة، دائرة، دفع
+# مناسبات وعادات
+اعتكاف: مسجد، رمضان، العشر، الأواخر، عبادة
+وضوء: صلاة، موية، غسل، طهارة، تيمم
+# حيوانات وطبيعة
+ديناصور: انقرض، ضخم، متحف، عظام، زمان
+راكون: زبالة، قناع، عيون، أمريكا، حرامي
+لاما: تفال، صوف، بيرو، جمل، رقبة
+فقمة: بحر، ثلج، شوارب، سيرك، قطب
+ريحان: نعناع، أخضر، ورق، زرع، جازان
+بذرة: زراعة، شجرة، نبتة، تربة، صغيرة
+كوكب: أرض، فضاء، المريخ، شمس، زحل
+# تقنية وجوالات
+تلسكوب: نجوم، فضاء، عدسة، قمر، بعيد
+مجهر: صغير، عدسة، مختبر، جراثيم، تكبير
+أندرويد: آيفون، سامسونج، جوال، نظام، قوقل
+# مدرسة وشغل
+عريف الفصل: طلاب، سبورة، أسماء، مسؤول، هدوء
+شريط لاصق: تلزيق، شفاف، ورق، قص، لفة
+رحلة مدرسية: باص، طلاب، طلعة، موافقة، فلوس
+# جسم وصحة
+قولون: بطن، غازات، عصبي، انتفاخ، أمعاء
+جاثوم: نوم، كابوس، شلل، صدر، حركة
+دمعة: عين، بكا، حزن، مالحة، خد
+كلية: غسيل، تبرع، حصوة، موية، اثنتين
+جبهة: وجه، راس، حواجب، فوق، عريضة
+# أشياء ومواقف
+ألماس: مجوهرات، غالي، لمعة، خاتم، حجر
+عربون: دفعة، حجز، مقدم، فلوس، بيع
+تنمر: سخرية، مدرسة، أذى، ضعيف، استهزاء
+غربة: بعد، أهل، سفر، وطن، حنين
+مظروف: رسالة، ورق، طابع، بريد، عيدية
+# تراث وثقافة
+روشان: شباك، خشب، جدة، البلد، حجازي
+مومياء: فرعون، مصر، تحنيط، قماش، تابوت
+كتاتيب: تحفيظ، قرآن، زمان، مطوع، تعليم
+# مسلسلات وفن
+زومبي: ميت، عض، وحش، رعب، فيروس
+دراكولا: دم، أنياب، مصاص، رعب، ليل
+أوسكار: جائزة، أفلام، تمثال، ذهبي، هوليوود
+قيتار: أوتار، موسيقى، عزف، آلة، غربي`;
 const CATS=[],CARDS=[];
 {let cat=-1;RAW.split("\n").forEach(l=>{l=l.trim();if(!l)return;if(l[0]==="#"){const n=l.slice(1).trim();cat=CATS.indexOf(n);if(cat<0)cat=CATS.push(n)-1;return}const i=l.indexOf(":");if(i<0)return;CARDS.push({w:l.slice(0,i).trim(),f:l.slice(i+1).split("،").map(s=>s.trim()).filter(Boolean),c:cat})})}
 
@@ -1822,9 +2085,9 @@ function newHost(name){
      players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},scores:[0,0],base:[0,0],turn:0,first:rnd(2),team:0,dn:{},
      desc:null,card:-1,cn:0,res:[],skipsUsed:0,deadline:0,left:0,ev:null,evn:0};
 }
-function newOne(){newHost("");H.one=1;H.players=[];H.names={};window.FX&&FX.track&&FX.track("قول بس لا تقول · جوال واحد")}
+function newOne(){newHost("");H.one=1;H.players=[];H.names={};for(const x of ls.get("qb_names",[])){const pid="l_"+uid();H.players.push({pid,name:x.n,team:x.t});H.names[pid]=x.n}window.FX&&FX.track&&FX.track("قول بس لا تقول · جوال واحد")}
 function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;if(st===H)recvAt=performance.now();pub("state",H,true)}
-function commit(){window.Party&&Party.fix(H,"qool");L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();ls.set("qb_host",H);ls.set("qb_last",{code,host:true});afterState();render()}
+function commit(){window.Party&&Party.fix(H,"qool");L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();window.TV&&TV.push();ls.set("qb_host",H);ls.set("qb_last",{code,host:true});afterState();render()}
 function ev(t,extra){H.evn++;H.ev={n:H.evn,t,...extra}}
 const teamOf=(s,p)=>{const x=s.players.find(y=>y.pid===p);return x?x.team:-1};
 const teamPlayers=(s,t)=>s.players.filter(x=>x.team===t);
@@ -1849,7 +2112,7 @@ function pickDesc(){
   const m=Math.min(...l.map(x=>d[x.pid]));const c=l.filter(x=>d[x.pid]===m),la=H.la=H.la||[];
   H.desc=(c.find(x=>x.pid!==la[H.team])||c[0]).pid;la[H.team]=H.desc;d[H.desc]++;
 }
-function nextTurn(){
+function nextTurn(){if(H.one)ls.set("qb_names",H.players.map(x=>({n:x.name,t:x.team})));
   const a=teamPlayers(H,0).length,b=teamPlayers(H,1).length;
   if(a<2||b<2)return toast("كل فريق يحتاج لاعبين اثنين على الأقل");
   H.turn++;window.FX&&FX.track&&FX.track("قول بس لا تقول · بدأ اللعب",H.code);H.team=(H.first+H.turn-1)%2;
@@ -2069,18 +2332,18 @@ ${st.turn?`<button class="wide link" id="bReset">صفّر النقاط وابد�
 function teamPicker(){const s=st,mine=s.players.find(x=>x.pid===me.pid);if(!mine)return"";return`
 <div class="card"><h2>اختار فريقك</h2><div class="teams">${TEAMS.map((t,i)=>`<button data-team="${i}" class="${mine.team===i?"on":""}" style="background:${t.c}">${t.n} (${ar(teamPlayers(s,i).length)})</button>`).join("")}</div></div>`}
 
-function playersCard(){const s=st;const row=x=>`<li><span class="av" style="background:${TEAMS[x.team].c}">${esc(x.name.slice(0,1))}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}${x.pid===s.host?' <span class="mute">(المضيف)</span>':""}</span>${isHost&&!s.mm&&x.pid!==me.pid?`<button class="x" data-kick="${esc(x.pid)}">طلّع</button>`:""}</li>`;
+function playersCard(){const s=st;const row=x=>`<li><span class="av" style="background:${TEAMS[x.team].c}">${esc(x.name.slice(0,1))}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}${x.pid===s.host?' <span class="mute">(المضيف)</span>':""}</span>${isHost&&!s.mm&&x.pid!==me.pid?`<button class="x" data-kick="${esc(x.pid)}">طلّع</button>`:""}${isHost&&!s.mm&&!(x.pid===s.desc&&s.phase==="ready")&&s.phase!=="play"?`<button class="x" data-mvp="${esc(x.pid)}" aria-label="انقل ${esc(x.name)} للفريق الثاني">⇄</button>`:""}</li>`;
  return`<div class="card"><h2>اللعيبة (${ar(s.players.length)})</h2>${TEAMS.map((t,i)=>{const ps=teamPlayers(s,i);return`<p style="margin:10px 0 2px;font-weight:800;color:${t.c}">${tn(i)} (${ar(ps.length)})</p><ul class="list">${ps.map(row).join("")||'<li class="mute">ما فيه أحد</li>'}</ul>`}).join("")}</div>`}
 
 function oneAdd(){const s=st;if(!isHost||!s.one)return"";return`<div class="card"><h2 style="font-size:24px">ضيف لاعب</h2><input id="inAdd" maxlength="18" autocomplete="off" placeholder="اسم اللاعب" style="margin-bottom:8px"><div class="teams">${TEAMS.map((t,i)=>`<button data-addp="${i}" style="background:${t.c}">+ ${t.n} (${ar(teamPlayers(s,i).length)})</button>`).join("")}</div></div>`}
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">${st&&st.one?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
 // وش ناقصهم قبل يبدون؟
-function needMsg(s){if(s.players.length<4)return"تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق";return[0,1].some(t=>s.players.filter(x=>x.team===t).length<2)?"كل فريق يحتاج لاعبين اثنين على الأقل":""}
+function needMsg(s){if(s.players.length<4)return s.one?"تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق":Live.need(s.players.length,4)+"، اثنين بكل فريق على الأقل";return[0,1].some(t=>s.players.filter(x=>x.team===t).length<2)?"كل فريق يحتاج لاعبين اثنين على الأقل":""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st;return`${header()}
 ${isHost&&s.one?`<div class="card"><h2>📱 جوال واحد</h2><p>اكتبوا أسماءكم تحت وكل واحد يختار فريقه (لاعبين اثنين على الأقل بكل فريق). كل دور الجوال يطلع لكم مين عليه الدور، وتعطونه الجوال.</p></div>${oneAdd()}<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
-${teamPicker()}${playersCard()}
+${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
+${window.TV?TV.card():""}${teamPicker()}${playersCard()}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
 function roleTag(){const r=role(),s=st;if(!r)return"";
@@ -2145,10 +2408,10 @@ const RL={ok:"صح +1",skip:"تخطّي",taboo:"ممنوعة −1",time:"ما ل
 function vDone(){const s=st,w=winner(),c={ok:0,taboo:0};s.res.forEach(r=>{if(c[r.r]!=null)c[r.r]++});const net=c.ok-c.taboo;return`${header()}
 ${w>=0||w===-2?Look.win({t:w<0?"تعادل!":`فاز ${tn(w)}!`,pod:[0,1].map(t=>({n:tn(t),v:s.scores[t],c:TEAMS[t].c}))}):!s.mm&&s.set.target&&s.turn%2===0&&s.scores[0]===s.scores[1]&&s.scores[0]>=s.set.target?`<div class="card win pop"><div class="big">تعادل!</div><p style="margin:4px 0 0">وصلتوا الهدف مع بعض، نكمّل لين فريق يتقدم</p></div>`:""}
 ${w>=0||w===-2?"":scoreBar()+lastTurn()}
-<div class="scr brk pop"><p>فاصل ونواصل</p><div class="big tot" dir="ltr">${net>0?"+":net<0?"−":""}${ar(Math.abs(net))}</div><p>دور ${esc(nameOf(s.desc))}، ${tn(s.team)}</p></div>
+<div class="scr brk pop"><p>فاصل ونواصل</p><div class="big tot" dir="ltr">${net>0?"+":net<0?"−":""}${ar(Math.abs(net))}</div><p>${s.players.some(x=>x.pid===s.desc)?`دور ${esc(nameOf(s.desc))}، ${tn(s.team)}`:`${esc(nameOf(s.desc))} طلع، وخلص دور ${tn(s.team)}`}</p></div>
 <div class="card pop"><h2>وش انقال على الهواء</h2>
 ${s.res.length?`<ul class="res">${s.res.map((r,j)=>`<li><span class="w">${esc(CARDS[r.i].w)}</span>${isHost&&!s.mm?`<button class="r ${r.r}" data-cyc="${j}">${RL[r.r]}</button>`:`<span class="r ${r.r}">${RL[r.r]}</span>`}</li>`).join("")}</ul>${isHost&&!s.mm?'<p class="mute" style="margin-top:8px">لو فيه شي انحسب غلط، اضغط عليه وغيّره.</p>':""}`:'<p class="mute">ما انلعبت ولا بطاقة.</p>'}</div>
-${s.mm?(s.fin?"":`<p class="mute" style="text-align:center">الدور الجاي بعد <b id="mmcd"></b> ثانية</p>`):isHost?`<button class="go" id="bStart">${w>=0?"كمّلوا اللعب":"التالي"}</button>${w>=0?`<button class="wide" id="bReset">لعبة جديدة، صفّر النقاط</button>`:""}<details class="card" id="dSet"${L.setOpen?" open":""}><summary>غيّر الإعدادات أو الفرق</summary>${settingsCard().replace(/^\s*<div class="card">/,"<div>")}</details>`
+${s.mm?(s.fin?"":`<p class="mute" style="text-align:center">الدور الجاي بعد <b id="mmcd"></b> ثانية</p>`):isHost?`${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}. تقدر تنقل لاعب من تحت بزر ⇄</p>`:""}<button class="go" id="bStart">${w>=0?"كمّلوا اللعب":"التالي"}</button>${w>=0?`<button class="wide" id="bReset">${s.one?"لعبة جديدة بنفس الأسماء":"لعبة جديدة، صفّر النقاط"}</button>`:""}<details class="card" id="dSet"${L.setOpen?" open":""}><summary>غيّر الإعدادات أو الفرق</summary>${settingsCard().replace(/^\s*<div class="card">/,"<div>")}</details>`
  :`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${w>=0?"يكمّل اللعب أو يبدأ لعبة جديدة":"يضغط التالي"}</p>`}
 ${s.mm?"":teamPicker()}${playersCard()}${st.one?oneAdd():""}${hostEnd()}`}
 function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?scoreBar():""}<button class="go" data-go="home">الرئيسية</button>`}
@@ -2164,7 +2427,7 @@ let lastSec=-1;
 function tick(){const ps=$("pSlow");if(ps)ps.hidden=!(L.pend&&L.pend.tries>1);{const cd=$("mmcd");if(cd&&st)cd.textContent=ar(Math.ceil(mmLeft()/1000))}if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=ar(sec);const low=sec<=10;tm.classList.toggle("low",low);if(tb){tb.style.width=Math.max(0,Math.min(100,ms/(st.set.t*1000)*100))+"%";tb.classList.toggle("low",low)}
   if(sec!==lastSec){lastSec=sec;if(sec>0&&sec<=5)beep(880,.07)}}
 setInterval(tick,200);
-const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
+const VIEWS={home:vHome,create:vCreate,join:vJoin,room:()=>vRoom()+(window.TV?TV.foot(st):"")};
 let lastKey="";
 function render(){
   const k=view+"|"+(st?st.phase+st.turn:"");
@@ -2222,6 +2485,7 @@ app.addEventListener("click",e=>{
     const pid="l_"+uid();H.players.push({pid,name:n,team:+d.addp});H.names[pid]=n;commit();const ib=$("inAdd");ib&&ib.focus();return}
   if(id==="bOther"){if(H.phase==="ready"){pickDesc();commit()}return}
   if(id==="bGoH"){if(H.phase==="ready")beginPlay();return}
+  if(d.mvp){const x=H.players.find(y=>y.pid===d.mvp);if(!x||H.phase==="play"||H.phase==="ready"&&x.pid===H.desc)return;x.team=1-x.team;return commit()}
   if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}removeP(d.kick);H.ko=[...(H.ko||[]).filter(x=>x!==d.kick),d.kick].slice(-20);return commit()}
   if(d.set){const k=d.set,v=+d.v;if(H.set[k]===v)return;H.set[k]=v;return commit()}
   if(id==="bShuf"){if(H.phase==="play")return;shuffleTeams();return commit()}
@@ -2253,7 +2517,19 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 // روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
 if(Q.get("rand")==="1")location.replace("../1v1/");
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>st&&st.phase==="play"&&st.desc===me.pid?null:st&&teamOf(st,me.pid)>=0?teamOf(st,me.pid):null,canAll:()=>!(st&&st.mm&&st.phase==="play"),nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one,room:()=>view==="room"?code||"":"",g:"qool",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.one,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
+// شاشة العرض: مين يوصف والوقت والعداد. الكلمة ما تروح لها إلا بعد ما يخلص الدور
+function tvView(s){
+  const ph=s.phase,T=TEAMS,c={ok:0,skip:0,taboo:0};(s.res||[]).forEach(r=>{if(c[r.r]!=null)c[r.r]++});
+  const teams=TV.teams(s,T.map((x,i)=>({n:tn(i),c:x.c})),ph==="lobby"?null:s.scores,{on:["ready","play"].includes(ph)?s.team:-1});
+  if(ph==="lobby")return{k:"lobby",join:1,sub:needMsg(s)?"":"ننتظر المضيف يبدأ اللعب",teams};
+  const last=TV.txt(lastTurn()),v={k:ph+s.turn+"."+(s.round||0),tag:s.set.target?"الهدف "+s.set.target:"",teams},who={...TV.one(s,s.desc),c:T[s.team].c,t:tn(s.team)};
+  if(ph==="ready")return Object.assign(v,{who:{...who,k:"الدور على"},big:TV.names(s,[s.desc])+" يوصف",sub:last||"جهّزوا نفسكم، يبدأ أول ما يضغط",art:"shared/look-art/qool"});
+  if(ph==="play"){if(s.deadline){v.ms=Math.max(1,s.deadline-Date.now());v.dur=s.set.t*1000;v.ring=1}
+    return Object.assign(v,{who:{...who,k:"يوصف الحين"},big:"خمّنوا!",sub:last,cards:[{t:"صح",n:c.ok,g:1},{t:"تخطّي",n:c.skip},{t:"ممنوعة",n:c.taboo,g:0}]})}
+  const w=winner(),net=c.ok-c.taboo;if(w>=0)return{k:"win"+s.turn,...TV.teamWin(T.map((x,i)=>({n:tn(i),c:x.c,v:s.scores[i]}))),teams};
+  return Object.assign(v,{kick:"خلص دور "+TV.names(s,[s.desc])+"، "+tn(s.team),big:net>0?"+"+net:net<0?"-"+-net:"ولا نقطة",sub:last,cards:s.res.map(r=>({t:CARDS[r.i].w,x:RL[r.r],...(r.r==="ok"?{g:1}:r.r==="taboo"?{g:0}:{})}))})}
+window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"qool",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm&&!H.one,view:tvView});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.one,away:p=>{if(p!==H.desc)return;if(H.phase==="play")endTurn();else if(H.phase==="ready")pickDesc()},hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
 </body>

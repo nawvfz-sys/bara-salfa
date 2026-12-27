@@ -125,6 +125,7 @@ label{font-weight:700;display:block;margin-top:12px;color:var(--mute);font-size:
 .games .talmiha{--c:#f2c14e;--t:#2a1d05}
 .games .laffiq{--c:#d6225f;--t:#fff}.games .laffiq .meta b{background:transparent}
 .games .bain{--c:#9a1f8f;--t:#fff}
+.games .wazzi3{--c:#0a7d50;--t:#fff}
 .games .kilma{--c:#f4a261;--t:#2b1a06}
 .games .mazad{--c:#173a8a;--t:#fff}.games .mazad .meta b{background:transparent}
 .games .talmih{--c:#2f8fe2;--t:#071a2c}
@@ -226,16 +227,17 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
   @keyframes tw{50%{transform:scale(.55) rotate(25deg);opacity:.6}}
 }
 </style>
-<link rel="stylesheet" href="../shared/cards.css?v=fea97142">
+<link rel="stylesheet" href="../shared/cards.css?v=d8bbabf1">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<script src="../shared/fx.js?v=aded90b5"></script>
+<script src="../shared/fx.js?v=0b1af0df"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>الجَمعة</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.PARTY_LOBBY=1</script>
-<script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
+<script src="../rooms/client.js?v=f3553426"></script>
+<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/tv.js?v=f9fd567c"></script>
 <script>
 {
 const app=document.getElementById("app");
@@ -246,7 +248,7 @@ let view="home",err="",joinCode="",joinT=null,toastT;
 // ممكن الكود يكون كود غرفة لعبة عادية مو جَمعة. ندوّره في كل الألعاب، ولو لقيناه نفتحها على طول.
 // السيرفرات العامة عندها نسخة من كل غرفة، واتصال واحد فيها يكفي لكل الألعاب
 const GNS={bara:"barasalfa/v2/",ghadr:"ghadr/v1/",jaras:"jaras/v1/",mafia:"mafiasa/v1/",qool:"qoolbas/v1/",saar:"saar/v1/",sitmiya:"sitmiya/v1/",tabiqhum:"mawja/v1/",talmiha:"shifra/v1/",top10:"top10sa/v1/",wala:"walakalma/v1/"};
-["bain","daqqiq","darb","jawib","kilma","laffiq","mazad","qaddir","sabbaq","talmih"].forEach(g=>GNS[g]=g+(/\.workers\.dev$/.test(location.hostname)?"/v9/":"/v1/"));
+["bain","daqqiq","darb","jawib","kilma","koora","laffiq","mazad","qaddir","sabbaq","talmih","wazzi3"].forEach(g=>GNS[g]=g+(/\.workers\.dev$/.test(location.hostname)?"/v9/":"/v1/"));
 let gameF=null;
 function findGame(c){
   if(gameF){if(gameF.c===c)return;gameF.end()}
@@ -400,7 +402,7 @@ ${host?`<div class="row2" style="grid-column:1/-1"><button class="go" id="bBackG
 :`<button class="go" id="bJoinGame" style="grid-column:1/-1;margin:0">ادخل اللعبة</button>`}</div>`;
   }
   if(host){
-    h+=`<div class="ticket pop"><div class="tlab">كود الجَمعة</div><div class="code">${esc(s.code)}</div><p class="mute" style="margin:0">الشلة يدخلونه مرة وحدة، وبعدها تنقلهم بين الألعاب</p><div class="roomlink">${esc(link)}</div><div class="sharerow"><button id="bShare">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">📤 أرسل</button>`:""}</div>${faces}</div>`;
+    h+=`<div class="ticket pop"><div class="tlab">كود الجَمعة</div><div class="code">${esc(s.code)}</div><p class="mute" style="margin:0">الشلة يدخلونه مرة وحدة، وبعدها تنقلهم بين الألعاب</p><div class="roomlink">${esc(link)}</div><div class="sharerow"><button id="bShare">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">📤 أرسل</button>`:""}</div>${faces}</div>${window.TV?TV.card():""}`;
     const last=s.played&&s.played[s.played.length-1];
     if(lgWait)h+=leagueCard(s,host);
     h+=`<div class="sech"><h2>اختار اللعبة</h2><span>تنفتح عند الكل مع بعض</span></div>${lgWait?'<div class="note">🔒 ثبّت الفرق أول عشان تبدأون</div>':L&&L.on?'<div class="note">🏆 النتيجة التراكمية شغالة، فنعرض بس الألعاب اللي فيها نقاط</div>':""}
@@ -431,7 +433,7 @@ app.addEventListener("submit",e=>{e.preventDefault();
   if(e.target.id==="fCreate"){const n=$("inName").value.trim().slice(0,18);if(!n)return;Party.setName(n);Party.create();enterRoom()}
   if(e.target.id==="fJoin"){const c=$("inCode").value.replace(/\D/g,""),n=$("inName").value.trim().slice(0,18);joinCode=c;
     if(c.length!==5){err="الكود خمس أرقام";return render()}if(!n){err="اكتب اسمك";return render()}
-    Party.setName(n);Party.join(c);enterRoom()}
+    Party.setName(n);Party.join(c,true);enterRoom()}
 });
 app.addEventListener("change",e=>{const t=e.target.dataset&&e.target.dataset.tn;if(t==null)return;quiet=1;try{Party.teamName(+t,e.target.value)}finally{quiet=0}
   const L=Party.state&&Party.state.league;if(L&&L.tn)e.target.value=L.tn[t]});
@@ -449,7 +451,7 @@ app.addEventListener("click",e=>{
   if(b.dataset.g){app.querySelectorAll(".games button").forEach(x=>x.disabled=true);b.classList.add("busy");const pp=b.querySelector("p");if(pp)pp.textContent="تنفتح عند الكل…";return Party.pick(b.dataset.g)}
   if(b.dataset.kick){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="طلّعه"}},4000);return}return Party.kick(b.dataset.kick)}
   if(b.dataset.give){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}const p=b.dataset.give,n=(Party.state.players.find(x=>x.pid===p)||{}).name;if(Party.give(p))toast("سلّمت الجَمعة لـ"+n);return}
-  if(id==="bGiveOut"){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return Party.give(null,true)}
+  if(id==="bGiveOut")return pickHeir();
   if(id==="bLgOn")return Party.leagueOn(true);
   if(id==="bLgOff"){err="";return Party.leagueOn(false)}
   if(id==="bLgShuf"){err="";return Party.shuffleTeams()}
@@ -467,10 +469,32 @@ app.addEventListener("click",e=>{
     navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
 });
 
+// المضيف بيطلع: يختار مين يمسك الجَمعة بداله
+function pickHeir(){
+  const d=document.createElement("div"),ps=Party.state.players.filter(p=>p.pid!==Party.me.pid);d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","مين يمسك الجَمعة بدالك؟");
+  d.style.cssText="position:fixed;inset:0;z-index:9995;background:rgba(5,0,20,.8);display:grid;place-items:center;padding:16px;overflow:auto";
+  d.innerHTML=`<div class="card" style="width:100%;max-width:380px;text-align:center"><h2>مين يمسك الجَمعة بدالك؟</h2>${ps.map(p=>`<button type="button" class="wide" data-p="${esc(p.pid)}">👑 ${esc(p.name)}</button>`).join("")}<button type="button" class="link" data-x="1">رجوع</button></div>`;
+  d.addEventListener("click",e=>{const b=e.target.closest("[data-p]");if(b)return d.remove(),void Party.give(b.dataset.p,true);if(e.target===d||e.target.closest("[data-x]"))d.remove()});
+  document.body.append(d);d.querySelector("button").focus()}
+
 // اللاعب اللي طلّعه المضيف يرجع للبداية
 Party.on(s=>{if(!s||Party.isHost||view!=="room")return;const inn=s.players.some(p=>p.pid===Party.me.pid);
-  if(wasIn&&!inn&&s.phase!=="ended"){Party.leave();history.replaceState(null,"",location.pathname+location.search);go("home");toast("المضيف طلّعك من الجَمعة")}
+  if((wasIn||Party.kicked)&&!inn&&s.phase!=="ended"){Party.leave();history.replaceState(null,"",location.pathname+location.search);go("home");toast("المضيف طلّعك من الجَمعة")}
   wasIn=inn});
+
+// شاشة التلفزيون: كود واحد للسهرة. هنا تعرض كود الجَمعة ومين دخل واللعبة الجاية والنتيجة، وكل لعبة تنفتح تكمل على نفس الشاشة
+function tvView(s){
+  const L=s.league&&s.league.on?s.league:null,TC=["#e2462f","#2f6fe2"],pts=L&&L.locked,all=s.players.map(p=>p.pid),g=Party.GAMES.find(x=>x.id===s.game),
+    teams=L?{teams:TV.teams(s,[0,1].map(t=>({n:L.tn[t],c:TC[t]})),pts?L.t:null,{of:x=>L.teams[x.pid]})}:{ppl:TV.ppl(s,all)};
+  if(s.phase==="final"&&L){const r=TV.win({...s,names:L.names},L.p),w=L.t[0]!==L.t[1]||L.t[0]?TV.teamWin([0,1].map(t=>({n:L.tn[t],c:TC[t],v:L.t[t]}))):r;return{...w,k:"fin"+s.sid,tag:"نتيجة السهرة 🏆",rows:r.rows}}
+  if(g&&(s.phase==="starting"||s.phase==="game"))return{k:"g"+s.gen,kick:s.phase==="starting"?"اللعبة الجاية":"اللعبة الشغالة",big:g.n,sub:g.d,gm:g.id,...teams};
+  const e=L&&L.log[L.log.length-1];
+  return{k:"lobby",join:1,tag:pts?"🏆 النتيجة التراكمية":"",sub:L&&!L.locked?"المضيف يقسم الفرق":s.players.length<2?"":(e?"آخر لعبة: "+gName(e.g)+" · ":"")+(s.hostName||"المضيف")+" يختار اللعبة",...teams}}
+window.TV&&typeof mqtt!=="undefined"&&window.Party&&TV.attach({g:"party",H:()=>Party.isHost?Party.state:null,st:()=>Party.state,isHost:()=>Party.isHost,commit:()=>Party.commit(),active:()=>view==="room"&&!!Party.state,view:tvView});
+Party.on(()=>window.TV&&TV.push());
+
+// انطرد وهو داخل لعبة: نقول له وش صار
+try{if(sessionStorage.getItem("pt_out")){sessionStorage.removeItem("pt_out");setTimeout(()=>toast("المضيف طلّعك من الجَمعة"),300)}}catch(e){}
 
 // البداية
 const h=location.hash.replace(/\D/g,"");

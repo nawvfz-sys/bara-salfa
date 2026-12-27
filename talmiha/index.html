@@ -169,7 +169,7 @@ ol li{margin:4px 0}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
-<script src="../shared/fx.js?v=aded90b5"></script>
+<script src="../shared/fx.js?v=0b1af0df"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="talmiha"></script>
 </head>
@@ -177,11 +177,12 @@ ol li{margin:4px 0}
 <main id="app"><div class="hero"><h1>كود نيمز</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../rooms/client.js?v=f3553426"></script>
+<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/tv.js?v=f9fd567c"></script>
+<script src="../shared/live.js?v=14ac159e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
 // ===== الكلمات =====
@@ -207,6 +208,10 @@ const WORDS=`
 وسام رتبة خزنة دولاب رف مقبض طعم مجداف دفة مرصد هودج قربة جرة فخار رخام بلاط صبغة دبابة مروحية منطاد حفارة عداد رادار سفير زعيم خطيب مؤذن إمام عطار ضابط قناص مؤلف بهلوان عصابة شاهد خصم مغامر رحالة دليل منديل حصير منقل مدخنة خلاط مصفاة صينية وليمة زنجبيل سمسم ذرة عدس قرع مانجو خوخ توت لوز قشطة سلطة ببغاء سرطان قنديل دبور حرباء جربوع قطب شفق عصر برد ظلام هاوية سهل تراب مستنقع نبع منجم ياقوت فيروز عقيق نحاس فولاذ عقدة شفرة وصية صفقة
 ترس برغي أنبوب حنفية مغسلة فيوز كبسولة حقنة عكاز لصقة دواء ميكروفون بيانو كمان بوق أسطوانة راديو هوائي محراب مصحف كعبة إحرام فانوس شوربة فطيرة كريمة زبدة دبس خميرة خس كوسة قشرة نواة لب عنقود سنبلة برعم شرنقة صدفة إسفنج محراث حصاد صومعة خندق حفرة هضبة صخرة قنبلة لغم حصن راية جيش أسطول يخت ممر عتبة برواز صورة تحفة طابع بريد طرد كرتون قبضة زر قلادة وشاح بدلة شراب ضفيرة وشم جفن فك جمجمة هيكل شريان نبض نفس زيارة قسط فاتورة رصيد رخصة رافعة طوب إسمنت دهان معدن برونز مسك عنبر نرجس مهرة عجل
 بنت ولد أخ شامة سوس برغوث صرصور وزغ نورس كركدن ركلة حبار بشارة مفك منجل مجرفة مبرد مفرق ميدان ديوان صالة قبو شرفة منخل قطعة شريحة لقمة طحينة مربى زعتر كمون ليف مضخة محبس سخان مقلاة صاج قبر مشبك دباسة براية ثقب غلاف عنوان صفحة سطر كلمة علامة لقب توقيع قرعة جائزة كمين خطة حمى زكام عطسة قشة علف دف مقام لحن قافية كشك قطيع سرب بخار بريق صدى قبيلة
+جوكر ساق جذع فص دقيق هاون مزمار حزمة بكرة دولار درهم جنيه كنيسة معبد بلدية مخفر مضيق غدير جرف قاع رئيس عمدة وكيل دلال حمال بناء فلاح عداء مصارع صراف مضيف مترجم خطاط جرو شبل نعجة غوريلا كوالا جاموس فقمة يرقة كماشة مثقاب غراء سندان منفاخ فتيل زناد غمد مقلاع سوط قيد طوق مسند دكة شماعة مكواة ياقة طرحة برقع عمامة خلخال سيخ موقد طاسة سفرة مغرفة مبشرة فتاحة سدادة زير صفيحة زنبيل سورة وضوء تيار مدار مذنب متر قيراط مسلة نحات شبر
+فيشة عدة حصالة طربوش مخلل قاعدة فرقة طاقم ميراث دين ضريبة مخالفة شرط دعوة صلاة روح هيبة سمعة كابوس ذكرى تاريخ أسبوع ثانية عمر جيل رزق سؤال إشاعة قصة خسارة عقار سعر عرض بضاعة ديكور مرتبة وجبة كبينة كهرباء صف دور قسم نسخة مادة برنامج ماركة قائمة شيك جمعية دولة جولة فوز مقاس مسافة سرعة
+تقويم عبارة حنظل حمص مكرونة سوشي مهلبية خردل كاتشب مشمش كمثرى شمام أفوكادو ملوخية سبانخ بقدونس فجل شمندر كاجو بندق فصفص بغل قندس كسلان بجعة لقلق فلامنجو هامور مرارة لثة نخاع جلطة بؤبؤ سفح دلتا رذاذ طفاية رفرف درابزين مرزاب معلق حكواتي عازف غميضة بلياردو بولينج جولف كاراتيه ماراثون حاجز ترامبولين صلصال جيتار هوية جمرك بوفيه بقشيش زفة كوشة رواية هامش
+قالب مكعب مربع نقيب لواء نائب زبون مطاط كمامة دمية رغوة زئبق زمرد جبيرة شاش مشرط لقاح معجون شامبو روج صالون مرعى نشيد شركة ربح شحم إسفلت بندقية فهرس سبيكة بلوزة مريلة بامية ملفوف جرجير سلمون سردين خنفساء قمل مشعل سقالة مفرمة سجل خانة طبقة حصة طاقة مختبر عيادة
 `.trim().split(/\s+/);
 
 const TEAMS=[{n:"الشمس",i:"☀",c:"var(--t0)",h:"#f5a524",d:"#8a5200"},{n:"القمر",i:"☾",c:"var(--t1)",h:"#4aa8ff",d:"#0d4c8c"}];
@@ -240,15 +245,18 @@ function plurals(w){
   if(c.length===5&&"اوي".includes(e))o.push(a+b+"ا"+d+"ي"+f);
   return o;
 }
+// منارة/منارتين/منارات: نشيل آخرها ونقارن
+const stem=w=>{const r=w.replace(/(تين|تان|ين|ان|ات|ون|ه)$/,"");return r.length>2?r:w};
 // كلمات اللوحات نفسها معانيها مختلفة (مطر/مطار)، فما نمنعها
 const PN=new Set(POOL.map(norm));
 function clueProblem(w,s){
   w=String(w||"").trim();
   if(!w)return"اكتب التلميح";
   if(/\s/.test(w))return"التلميح كلمة وحدة بس";
+  if(/^[\d٠-٩]+$/.test(w))return"التلميح كلمة، مو رقم";
   const n=norm(w);if(!n)return"اكتب كلمة";
   for(let i=0;i<25;i++){if(s.rev[i]!=null)continue;const b=norm(s.words[i]);if(n===b||(b.length>=3&&n.includes(b))||(n.length>=3&&b.includes(n)))return`ما ينفع، «${s.words[i]}» موجودة باللوحة`;
-    if(!PN.has(n)&&(plurals(b).includes(n)||plurals(n).includes(b)))return`ما ينفع، هذي نفس كلمة «${s.words[i]}» اللي باللوحة`}
+    if(!PN.has(n)&&(stem(n)===stem(b)||plurals(b).includes(n)||plurals(n).includes(b)))return`ما ينفع، هذي نفس كلمة «${s.words[i]}» اللي باللوحة`}
   return"";
 }
 
@@ -328,7 +336,7 @@ function newHost(name){
      cap:[null,null],words:[],kx:"",ks:0,rev:[],first:0,turn:0,stage:"clue",clue:null,left:0,clues:[],picks:{},last:null,wins:[0,0],win:null};
 }
 function pubState(){pub("state",H,true)}
-function commit(){window.Party&&Party.fix(H,"talmiha");if(H.phase==="play"){H.saw=H.saw||[];H.cap.forEach(p=>p&&!H.saw.includes(p)&&H.saw.push(p))}L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;H.seq++;st=H;KEY=dec(H);pubState();ls.set("sh_host",H);ls.set("sh_last",{code,host:true});afterState();render()}
+function commit(){window.Party&&Party.fix(H,"talmiha");if(H.phase==="play"){H.saw=H.saw||[];H.cap.forEach(p=>p&&!H.saw.includes(p)&&H.saw.push(p))}L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;H.seq++;st=H;KEY=dec(H);pubState();window.TV&&TV.push();ls.set("sh_host",H);ls.set("sh_last",{code,host:true});afterState();render()}
 const teamOf=p=>{const x=(st||H).players.find(y=>y.pid===p);return x?x.team:-1};
 function myTeam(){return st?teamOf(me.pid):-1}
 function teamSize(t){return H.players.filter(x=>x.team===t).length}
@@ -548,11 +556,11 @@ function teamCols(){const s=st,mt=myTeam(),open=s.phase!=="play";
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
 // وش ناقصهم قبل يبدون؟
-function needMsg(s){if(s.players.length<4)return"تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق";return[0,1].some(t=>s.players.filter(x=>x.team===t).length<2)?"كل فريق يحتاج لاعبين اثنين على الأقل: قائد وواحد يخمّن":""}
+function needMsg(s){if(s.players.length<4)return s.one?"تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق":Live.need(s.players.length,4)+"، اثنين بكل فريق على الأقل";return[0,1].some(t=>s.players.filter(x=>x.team===t).length<2)?"كل فريق يحتاج لاعبين اثنين على الأقل: قائد وواحد يخمّن":""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${st.win&&st.win.why==="left"?winLine():""}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:32px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
-<div class="card"><h2>الفرق</h2><p class="mute" style="margin-top:0">اختار فريقك، وكل فريق يختار قائده. لو ما اختاروا، نختار قائد عشوائي.</p>${teamCols()}
+${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:32px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
+${window.TV?TV.card():""}<div class="card"><h2>الفرق</h2><p class="mute" style="margin-top:0">اختار فريقك، وكل فريق يختار قائده. لو ما اختاروا، نختار قائد عشوائي.</p>${teamCols()}
 ${isHost?`<div class="tools" style="margin-top:10px"><button id="bShuf">وزّع الفرق عشوائي</button><button id="bCaps">قادة عشوائي</button></div>`:""}</div>
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
@@ -631,7 +639,7 @@ function vRoom(){
   const v=({lobby:vLobby,play:vPlay,done:vDone,ended:vEnded}[st.phase]||vLobby)();
   return st.mm&&st.nv&&window.Match&&st.phase!=="ended"?v.replace(header(),header()+winLine()+Match.nextHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft(),cur:"talmiha",name:me.name})):v;
 }
-const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
+const VIEWS={home:vHome,create:vCreate,join:vJoin,room:()=>vRoom()+(window.TV?TV.foot(st):"")};
 let lastKey="";
 function render(){
   const k=view+"|"+(st?st.phase+st.round:"");
@@ -717,7 +725,18 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 if(Q.get("rand")==="1")location.replace("../1v1/");
 // بدون شات «فريقي»: عشان ما أحد يغش مع فريقه بالسر، وكل رسالة يشوفها الكل
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,noSend:()=>sawKey(me.pid)?"أنت تشوف ألوان الكلمات، فما تقدر تكتب لين تخلص اللوحة 🤫":"",nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"talmiha",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
+// شاشة العرض: اللوحة نفس اللي عند اللاعبين، بدون ألوان الكلمات المخفية ولا أصوات الفريق
+function tvView(s){
+  const ph=s.phase,t=s.turn,pl=ph==="play",cap=i=>s.cap[i]&&s.players.some(x=>x.pid===s.cap[i])?TV.names(s,[s.cap[i]]):"",nmT=i=>"فريق "+TEAMS[i].n;
+  const teams=i=>TV.teams(s,TEAMS.map(x=>({n:x.i+" "+x.n,c:x.h})),i,{on:pl?t:-1,x:j=>cap(j)?"القائد: "+cap(j):""});
+  if(ph==="lobby")return{k:"lobby",join:1,sub:needMsg(s)?"":"ننتظر المضيف يبدأ اللعب",teams:teams(null)};
+  const w=s.win,cells=s.words.map((x,i)=>s.rev[i]!=null?{t:x,s:s.rev[i]}:!pl&&w&&KEY?{t:x,s:KEY[i],g:1}:{t:x});
+  if(!pl)return{k:"d"+s.round,tag:`الشمس ${s.wins[0]} · القمر ${s.wins[1]}`,kick:w?TV.txt(whyHtml(w)):"",big:w?`${TEAMS[w.t].i} فاز ${nmT(w.t)}!`:"انتهت اللوحة",cells,teams:teams(null)};
+  const lt=s.last,c=s.clue,left=[0,1].map(i=>remaining(s,KEY,i));
+  return{k:"p"+s.round,tag:"الرقم جنب الفريق: كم كلمة باقي لهم",kick:TEAMS[t].i+" دور "+nmT(t),big:s.stage==="clue"||!c?(cap(t)||"القائد")+" يفكر بتلميح…":`«${c.w}» ${c.n||"∞"}`,
+    sub:lt?`آخر كشف: ${TV.names(s,[lt.p])} كشف «${s.words[lt.i]}»، طلعت ${["لفريق الشمس ☀","لفريق القمر ☾","محايدة","القاتلة 💀"][lt.c]}`:"",cells,teams:teams(left)}}
+window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"talmiha",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm,view:tvView});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix,away:p=>{const t=H.cap.indexOf(p);if(t<0)return;const f=capFix().find(x=>x.t.includes(tName(t)));f&&f.f()},rank:(s,p)=>(teamOf(p)===teamOf(s.host)?0:2)+(s.cap.includes(p)?1:0),hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
 </body>

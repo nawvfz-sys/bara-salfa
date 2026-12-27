@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=f0021fb1">
+<link rel="stylesheet" href="../shared/stage.css?v=86916c26">
 <style>
 :root{--vio:#0d8f86;--viod:#07605a;--ol:#02302d;--sb:#053f3b;--vt:#cffaf5;--rgb:13,143,134}
 .bd{display:grid;gap:8px;direction:ltr;margin:12px auto;max-width:430px}
@@ -39,25 +39,32 @@
 .cr{font-size:12px;text-align:center;color:var(--mute);margin:0}
 /* استوديو التصوير: الكاميرا تلقط، والصورة تتعلق قدامك ثواني */
 .pol{position:relative;background:#fffaf0;border:3px solid #1d1a16;border-radius:14px;padding:12px 12px 44px;margin:30px 4px 18px;box-shadow:0 10px 26px rgba(0,0,0,.45);transform:rotate(-1.2deg)}.pol::before{content:"";position:absolute;left:50%;top:-16px;width:96px;height:30px;margin-left:-48px;background:rgba(255,210,63,.88);transform:rotate(2deg)}
+/* بعد الكشف: دايرة على مكان كل جواب، برقم سؤاله */
+.shot{position:relative}.spot{position:absolute;background:none;border:4px solid #ffd23f;border-radius:50%;box-shadow:0 0 0 2px #1d1a16,inset 0 0 0 2px #1d1a16;animation:spot .5s calc(.4s + var(--i)*.35s) both cubic-bezier(.3,1.6,.5,1)}
+.spot b,.ns b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#ffd23f;color:#1d1a16;border:2px solid #1d1a16;font:800 16px/1 Tajawal,sans-serif;font-style:normal}.spot b{position:absolute;left:50%;top:0;transform:translate(-50%,-50%)}
+.spot:nth-of-type(2) b{left:85.4%;top:14.6%}.spot:nth-of-type(3) b{left:14.6%;top:14.6%}
+.bd i{position:relative}.bd i.hit{outline:4px solid #ffd23f;outline-offset:1px}.ns{position:absolute;inset:-10px auto auto -8px;display:flex;gap:1px}.ns b{width:23px;height:23px;font-size:14px}
+@keyframes spot{from{opacity:0;transform:scale(1.8)}}@media(prefers-reduced-motion:reduce){.spot{animation:none}}
 .pol .ph{border:0;border-radius:6px;box-shadow:none;margin:0}.pol .bd{margin:0 auto;padding:10px;background:#0b3b38;border-radius:6px;max-width:none!important}.pol::after{content:attr(data-t);position:absolute;inset:auto 0 7px;text-align:center;font:400 22px/1.3 var(--head);color:#1d1a16}
 .d3{background:rgba(var(--rgb),.2)}
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
-<script src="../shared/fx.js?v=aded90b5"></script>
+<script src="../shared/fx.js?v=0b1af0df"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">دقّق</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=2ef35200"></script>
-<script src="../shared/rounds.js?v=4580a730"></script>
-<script src="../shared/stage.js?v=952d6d8b"></script>
-<script src="data.js?v=a5d96b2a"></script>
+<script src="../rooms/client.js?v=f3553426"></script>
+<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/tv.js?v=f9fd567c"></script>
+<script src="../shared/live.js?v=14ac159e"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
+<script src="../shared/room.js?v=b4f4cb7d"></script>
+<script src="../shared/rounds.js?v=9a464b4e"></script>
+<script src="../shared/stage.js?v=d2e471c3"></script>
+<script src="data.js?v=71632d1b"></script>
 <script>
 {
 const D=window.DQ_DATA,COL=[["#e8452f","أحمر"],["#3b82f6","أزرق"],["#2fae5f","أخضر"],["#ffc93c","أصفر"],["#9b6bea","بنفسجي"],["#f59331","برتقالي"]];
@@ -69,16 +76,17 @@ function scene(size){
   shuffle([...cells.keys()]).slice(0,fill).forEach((i,n)=>{const t=n<k?types[n]:any(types);cells[i]={e:t[0],n:t[1],c:rnd(6)}});
   const it=cells.filter(Boolean),by={};it.forEach(x=>{(by[x.e]=by[x.e]||{n:x.n,k:0,c:[]}).k++;by[x.e].c.push(x.c)});
   const on=Object.keys(by),off=shuffle(D.items.filter(t=>!by[t[0]])),lab=e=>e+" "+by[e].n,q=[];
-  const mk=(t,o,good,sw)=>({t,o:o.map(String),a:o.indexOf(good),sw});
-  {const e=any(on),v=by[e].k;q.push(mk(`كم مرة طلع ${lab(e)}؟`,near(v,1),v))}
-  {const one=on.filter(e=>by[e].k===1);if(one.length){const e=any(one),g=by[e].c[0],o=shuffle([g,...shuffle([0,1,2,3,4,5].filter(i=>i!==g)).slice(0,3)]);q.push({t:`وش لون المربع اللي فيه ${lab(e)}؟`,o:o.map(i=>COL[i][1]),a:o.indexOf(g),sw:o.map(i=>COL[i][0])})}}
+  // w: خانات الجواب، تنحط عليها دايرة بعد الكشف
+  const at=f=>cells.map((x,i)=>x&&f(x)?i:-1).filter(i=>i>=0),mk=(t,o,good,sw,w)=>({t,o:o.map(String),a:o.indexOf(good),sw,w});
+  {const e=any(on),v=by[e].k;q.push(mk(`كم مرة طلع ${lab(e)}؟`,near(v,1),v,0,at(x=>x.e===e)))}
+  {const one=on.filter(e=>by[e].k===1);if(one.length){const e=any(one),g=by[e].c[0],o=shuffle([g,...shuffle([0,1,2,3,4,5].filter(i=>i!==g)).slice(0,3)]);q.push({t:`وش لون المربع اللي فيه ${lab(e)}؟`,o:o.map(i=>COL[i][1]),a:o.indexOf(g),sw:o.map(i=>COL[i][0]),w:at(x=>x.e===e)})}}
   {const g=off[0].join(" ");q.push(mk("أي وحدة ما كانت في الصورة؟",shuffle([g,...shuffle(on).slice(0,3).map(lab)]),g))}
-  {const g=lab(any(on));q.push(mk("أي وحدة كانت في الصورة؟",shuffle([g,...off.slice(1,4).map(t=>t.join(" "))]),g))}
-  {const[l,y,x]=any(CORN),z=cells[(y?r-1:0)*c+(x?c-1:0)],E="كانت فاضية",g=z?lab(z.e):E,o=shuffle(on.filter(e=>!z||e!==z.e)).map(lab).slice(0,z?2:3);if(z)o.push(E);q.push(mk(`وش كان في الزاوية ${l}؟`,shuffle([g,...o]),g))}
-  {const i=rnd(6),v=it.filter(x=>x.c===i).length;q.push(mk(`كم مربع لونه ${COL[i][1]}؟`,near(v,0),v))}
+  {const e=any(on),g=lab(e);q.push(mk("أي وحدة كانت في الصورة؟",shuffle([g,...off.slice(1,4).map(t=>t.join(" "))]),g,0,at(x=>x.e===e)))}
+  {const[l,y,x]=any(CORN),zi=(y?r-1:0)*c+(x?c-1:0),z=cells[zi],E="كانت فاضية",g=z?lab(z.e):E,o=shuffle(on.filter(e=>!z||e!==z.e)).map(lab).slice(0,z?2:3);if(z)o.push(E);q.push(mk(`وش كان في الزاوية ${l}؟`,shuffle([g,...o]),g,0,[zi]))}
+  {const i=rnd(6),v=it.filter(x=>x.c===i).length;q.push(mk(`كم مربع لونه ${COL[i][1]}؟`,near(v,0),v,0,at(x=>x.c===i)))}
   return{sc:{c,cells:cells.map(x=>x&&[x.e,x.c])},q:shuffle(q).slice(0,3)}}
-const pic=(q,t)=>`<div class="pol" data-t="${t}">${shot(q)}</div>`;
-const shot=q=>q.ph?`<img class="ph" src="img/${q.ph}.webp" alt="الصورة">`:`<div class="bd" style="grid-template-columns:repeat(${q.sc.c},1fr)${q.sc.c<4?";max-width:340px":""}">${q.sc.cells.map(x=>x?`<i style="--c:${COL[x[1]][0]}">${x[0]}</i>`:`<i class="e"></i>`).join("")}</div>`;
+const pic=(q,t,w)=>`<div class="pol" data-t="${t}"><div class="shot">${shot(q,w)}${q.ph&&w?w.map((m,i)=>m?`<i class="spot" style="left:${m[0]-m[2]}%;top:${m[1]-m[3]}%;width:${m[2]*2}%;height:${m[3]*2}%;--i:${i}"><b class="num">${i+1}</b></i>`:"").join(""):""}</div></div>`;
+const shot=(q,w)=>q.ph?`<img class="ph" src="img/${q.ph}.webp" alt="الصورة">`:`<div class="bd" style="grid-template-columns:repeat(${q.sc.c},1fr)${q.sc.c<4?";max-width:340px":""}">${q.sc.cells.map((x,j)=>{const k=w?[0,1,2].filter(i=>w[i]&&w[i].includes(j)):[],b=k.length?`<span class="ns">${k.map(i=>`<b class="num">${i+1}</b>`).join("")}</span>`:"",o=k.length?" hit":"";return x?`<i class="${o}" style="--c:${COL[x[1]][0]}">${x[0]}${b}</i>`:`<i class="e${o}">${b}</i>`}).join("")}</div>`;
 // مين جاب كم من 3
 const who3=(s,R)=>`<div class="rows">${s.inr.map(p=>[p,(s.rv.a[p]||[]).filter((k,i)=>k===s.rv.A[i]).length]).sort((a,b)=>b[1]-a[1]).slice(0,8).map(([p,n])=>`<div class="rw ${n?"y":"n"}">${n?Z.mk(s,p):Z.off()}<span>${R.esc(R.nameOf(p))}${s.rv.a[p]?"":"<small>ما جاوب</small>"}</span><b dir="ltr">${n}/3</b></div>`).join("")}</div>`;
 const sel={},cur=s=>sel[s.key]=sel[s.key]||[-1,-1,-1];
@@ -94,13 +102,13 @@ Z.bind(Rounds.start({ui:Z.ui,
     ["eye","3 أسئلة عنها","كل جواب صح بنقطة."],
     ["/team","لحالك أو فريقين","جواب الفريق هو اللي اختاره أغلبكم. ولو انقسمتوا بالتساوي وفيكم من جابها، تنحسب لكم. الفريق اللي جاب أكثر ياخذ نقطة، ولو تعادلتوا كل فريق ياخذ نقطة، إلا لو محد جاب شي."]]),
   prep(H,R){const ph=H.set.src==="ph"||H.set.src==="mix"&&(H.alt=!H.alt);
-    if(ph){const p=D.ph[R.pick("p",D.ph.map((_,i)=>i))],q=R.shuffle(p.q).slice(0,3).map(([t,o])=>{const x=R.shuffle(o);return{t,o:x,a:x.indexOf(o[0])}});H.qq={ph:p.i,cr:p.c};R.S.q=q}
+    if(ph){const p=D.ph[R.pick("p",D.ph.map((_,i)=>i))],q=R.shuffle(p.q).slice(0,3).map(([t,o,w])=>{const x=R.shuffle(o);return{t,o:x,a:x.indexOf(o[0]),w}});H.qq={ph:p.i,cr:p.c};R.S.q=q}
     else{const z=scene(H.set.size);H.qq={sc:z.sc};R.S.q=z.q}},
   before(H,R){R.show("mem");H.midAt=Date.now()+H.set.mem*1000;H.end=H.midAt;H.dur=H.set.mem;H.qs=R.S.q.map(({t,o,sw})=>({t,o,sw}));return true},
   pre:s=>s.qq.ph?`<img class="pre" src="img/${s.qq.ph}.webp" alt="">`:"",
   phase:(s,R)=>`${Z.tb(s,R)}${pic(s.qq,"دقّق زين!")}`,
   valid:(H,p,v)=>Array.isArray(v)&&v.length===3&&v.every(x=>x>=-1&&x<4)&&!H.done[p]?v:undefined,
-  score(H,R,a){const A=R.S.q.map(x=>x.a),p={},rv={A,a:{}};H.miss={};
+  score(H,R,a){const A=R.S.q.map(x=>x.a),p={},rv={A,a:{},w:R.S.q.map(x=>x.w||0)};H.miss={};
     for(const x of H.inr){const v=a[x];p[x]=v?v.filter((k,i)=>k===A[i]).length:0;if(v)rv.a[x]=v;else H.miss[x]=1;if(p[x]===3)H.stat[x]=(H.stat[x]||0)+1}
     H.rv=rv;if(!Rounds.teams(H))return{p};
     rv.tc=[0,1].map(t=>A.filter((g,i)=>{const c=[0,0,0,0];for(const x in rv.a)if(Rounds.tOf(H,x)===t&&rv.a[x][i]>=0)c[rv.a[x][i]]++;const m=Math.max(...c);return m&&c[g]===m}).length);
@@ -109,8 +117,14 @@ Z.bind(Rounds.start({ui:Z.ui,
   in(s,R,o){if(!R.inRound&&!R.isPlayer)return"";const c=R.sent||cur(s);
     return s.qs.map((q,i)=>`<div class="card d3 rise"><p><b class="num">${i+1}</b>${R.esc(q.t)}</p><div class="d4">${q.o.map((x,j)=>`<button data-c="s" data-i="${i}" data-j="${j}" class="${c[i]===j?"on":o.did?"z":""}" ${o.can?"":"disabled"} aria-pressed="${c[i]===j}">${q.sw?`<i style="background:${q.sw[j]}"></i>`:""}${R.esc(x)}</button>`).join("")}</div></div>`).join("")+(o.can?`<button class="go" data-c="send" ${c.includes(-1)?"disabled":""}>أرسل الأجوبة</button>`:"")},
   result:(s,R,v)=>{const m=s.rv.a[R.me.pid],n=m?m.filter((k,i)=>k===s.rv.A[i]).length:0;return Rounds.teams(s)?`<div class="big out">${v>0?Rounds.plus(v):"0"}</div><p>فريقك جاب ${s.rv.tc[Rounds.tOf(s,R.me.pid)]} من 3</p>`:m?`<div class="big out" dir="ltr">${n}/3</div>${n===3?"<p>ذاكرة حديد! 📸</p>":""}`:""},
-  rev:(s,R)=>pic(s.qq,"هذي هي الصورة")+who3(s,R)+(s.qq.ph?`<p class="cr">📷 ${R.esc(s.qq.cr[1])} · ${s.qq.cr[0]} · Wikimedia Commons</p>`:"")+s.qs.map((q,i)=>{const m=(s.rv.a[R.me.pid]||[])[i];return`<div class="card d3"><p><b class="num">${i+1}</b>${R.esc(q.t)}</p><div class="d4">${q.o.map((x,j)=>`<button disabled class="${j===s.rv.A[i]?"g":m===j?"b":"z"}">${q.sw?`<i style="background:${q.sw[j]}"></i>`:""}${j===s.rv.A[i]?"✓ ":m===j?"✗ ":""}${R.esc(x)}</button>`).join("")}</div></div>`}).join(""),
+  rev:(s,R)=>pic(s.qq,"وهذي أماكن الأجوبة",s.rv.w)+who3(s,R)+(s.qq.ph?`<p class="cr">📷 ${R.esc(s.qq.cr[1])} · ${s.qq.cr[0]} · Wikimedia Commons</p>`:"")+s.qs.map((q,i)=>{const m=(s.rv.a[R.me.pid]||[])[i];return`<div class="card d3"><p><b class="num">${i+1}</b>${R.esc(q.t)}</p><div class="d4">${q.o.map((x,j)=>`<button disabled class="${j===s.rv.A[i]?"g":m===j?"b":"z"}">${q.sw?`<i style="background:${q.sw[j]}"></i>`:""}${j===s.rv.A[i]?"✓ ":m===j?"✗ ":""}${R.esc(x)}</button>`).join("")}</div></div>`}).join(""),
   awards(s,R){const t=Object.entries(s.stat).sort((a,b)=>b[1]-a[1])[0];return[t&&{i:"📸",t:"ذاكرة حديد",n:R.nameOf(t[0]),d:"جاب 3 من 3 "+(t[1]>2?"في ":"")+Rounds.cnt(t[1],["مرة وحدة","مرتين","صور","صورة"])}]},
+  tvArt:"daqqiq/art/cam",tvPre:s=>s.qq.ph?"daqqiq/img/"+s.qq.ph:"",
+  // الصورة تطلع وقت الحفظ والكشف بس، ووقت الأسئلة تختفي مثل الجوال
+  tv(s){const q=s.qq,im=q.ph?{img:"daqqiq/img/"+q.ph,imgb:1}:{sq:{c:q.sc.c,l:q.sc.cells.map((x,j)=>{const w=s.phase==="reveal"?s.rv.w.map((l,i)=>l&&l.includes(j)?i+1:0).filter(Boolean).join(" "):"";return x||w?[x?x[0]:"",x?COL[x[1]][0]:"",w]:null})}};
+    if(s.phase==="mem")return Object.assign({big:"دقّقوا زين!"},im);
+    if(s.phase==="play")return{big:"وش تتذكرون؟",cards:s.qs.map(x=>({t:x.t,x:x.o.join(" · ")})),cls:"col"};
+    return Object.assign({cards:s.qs.map((x,i)=>({t:`${i+1}. ${x.o[s.rv.A[i]]}`,x:x.t,g:1,p:TV.ppl(s,Object.keys(s.rv.a).filter(p=>s.rv.a[p][i]===s.rv.A[i]))})),...(q.ph?{mk:s.rv.w.map(m=>m||[])}:{}),credit:q.ph?`📷 ${q.cr[1]} · ${q.cr[0]} · Wikimedia Commons`:""},im)},
   click(d,b,R){const s=R.st;if(d.c==="s"){cur(s)[+d.i]=+d.j;R.render()}if(d.c==="send"&&!cur(s).includes(-1))send(s,R)},
   // اختار وما أرسل: نرسل اللي اختاره قبل يخلص الوقت
   tick(s,R){if(s.phase==="play"&&R.inRound&&R.sent===undefined&&!s.done[R.me.pid]&&R.left()<900&&cur(s).some(x=>x>=0))send(s,R)},
