@@ -82,7 +82,8 @@ function round(H,R){crew(H);const w=mate(H)&&H.set.pm==="pick"?[0,1].filter(t=>p
 function picked(H,R){[0,1].forEach(t=>{const l=pals(H,t),v=R.S.a[H.bd[t]];if(l.includes(v)){H.pf[t]=v;H.pk[t]=1}else if(!l.includes(H.pf[t]))H.pf[t]=l[H.ci%l.length]});topic(H,R)}
 const askBid=(H,R)=>R.open("bid",H.set.bt,[H.bd[H.bt]]);
 function sold(H,R){const t=H.bid.t;H.jd=null;
-  if(mate(H)){H.perf=H.pf[t];return R.open("go",20,[H.perf])}
+  // «زاود عن خويك»: الموضوع ينكشف للكل ويبدأ الوقت أول ما يجي الدور، بدون زر «جاهز»
+  if(mate(H)){H.perf=H.pf[t];return play(H,R)}
   const l=on(H,t);if(l.length===1){H.perf=l[0];return R.open("go",20,[H.perf])}
   R.open("who",25,l)}
 function play(H,R){H.x=R.S.x;H.cnt=0;const o=1-H.bid.t,l=on(H,o);H.jd=l.includes(H.bd[o])?H.bd[o]:l[0];R.open("perf",H.set.dur,[H.perf])}
@@ -163,9 +164,9 @@ const RR=Room.start({
       (mine?`<div class="card rise"><p class="mid b" style="margin:0">${mt?`كم يقدر ${nm(s.pf[t])} يجيب؟`:"كم نقدر نجيب؟"}</p><div class="bidr"><button data-c="dn" aria-label="أنقص">−</button><b class="num">${val}</b><button data-c="up" aria-label="أكثر">+</button></div><button class="go" data-c="bid">${s.bid?"أزاود بـ":"أفتح المزاد بـ"} ${val}</button>${s.bid?`<button class="wide" data-c="pass">${mt?"بس، خل خويه يثبتها 😏":"بس، خلهم يثبتونها 😏"}</button>`:""}</div>`
       :`<div class="sent dots">${bd?`ننتظر ${nm(cur)} يزاود أو ينسحب`:t===s.bt&&!mt?`تشاوروا، و${nm(cur)} يزاود عنكم`:`الدور على ${nm(cur)}`}</div>`)+(mt?pr():"")+tools({force:mine||s.bt!==t?"":"كمّلوا بدون ما ننتظره"})}
     if(s.phase==="who")return hud+card(s.x)+Z.stg(`${Z.img("gavel","gav")}<p>انباع! أخذ المزاد ${T(s.bid.t)} بـ</p><div class="cntr gt">${s.bid.n}</div>`,"mid")+Z.tb(s,R)+(t===s.bid.t?`<p class="mid b">مين يجاوب عنكم؟</p><button class="plus1" data-c="me">أنا لها! 💪</button>`:`<div class="sent dots">يختارون مين يجاوب</div>`)+tools();
-    if(s.phase==="go")return hud+Z.stg(`<div>${Z.mk(s,s.perf,"dvl")}${s.perf===me?`<p>${mt?`${nm(s.bd[t])} قال إنك تقدر تجيب`:"لازم تجيب"}</p><div class="cntr gt">${s.bid.n}</div>${mt?"<p>من وش؟ بتعرف لما تضغط 😈</p>":""}`:`<p>الدور على</p><div class="big gt gd">${nm(s.perf)}</div><p>لازم يجيب</p><div class="cntr gt">${s.bid.n}</div>`}</div>`,"mid")+Z.tb(s,R)+(s.perf===me?`<button class="go" data-c="rdy">جاهز، ${mt?"ورّني الموضوع":"ابدأ الوقت"}</button>`:`<p class="mute mid">${t===s.bid.t?"شجّعوه، بس لا تغششونه!":"جهزوا العد، ولا تعدون الغلط والمكرر"}</p>`)+tools();
+    if(s.phase==="go")return hud+Z.stg(`<div>${Z.mk(s,s.perf,"dvl")}${s.perf===me?`<p>لازم تجيب</p><div class="cntr gt">${s.bid.n}</div>`:`<p>الدور على</p><div class="big gt gd">${nm(s.perf)}</div><p>لازم يجيب</p><div class="cntr gt">${s.bid.n}</div>`}</div>`,"mid")+Z.tb(s,R)+(s.perf===me?`<button class="go" data-c="rdy">جاهز، ابدأ الوقت</button>`:`<p class="mute mid">${t===s.bid.t?"شجّعوه، بس لا تغششونه!":"جهزوا العد، ولا تعدون الغلط والمكرر"}</p>`)+tools();
     if(s.phase==="perf"){const n=s.bid.n,j=s.jd===me;
-      return hud+card(s.x)+Z.tb(s,R)+Z.stg(`<p>${s.perf===me?"قلها بصوت عالي!":`${nm(s.perf)} يجاوب`}</p><div class="cntr gt" dir="ltr">${s.cnt}/${n}</div>`,"mid")+
+      return hud+card(s.x)+Z.tb(s,R)+Z.stg(`<p>${s.perf===me?`${mt?`${nm(s.bd[t])} قال إنك تجيب ${n}. `:""}قلها بصوت عالي!`:`${nm(s.perf)} يجاوب`}</p><div class="cntr gt" dir="ltr">${s.cnt}/${n}</div>`,"mid")+
       (j?`<button class="plus1" data-c="inc">+1 صح</button><button class="wide" data-c="dec" ${s.cnt?"":"disabled"}>نقّص واحد</button><p class="mute mid">أنت الحكم: كل جواب صح ومو مكرر اضغط +1</p>`:s.perf===me?`<button class="wide" data-c="give">استسلم 🏳️</button><p class="mute mid">${nm(s.jd)} يعد لك</p>`:`<p class="mute mid">${nm(s.jd)} يعد${t===s.bid.t?"، ولا تغششون!":""}</p>`)+(canSw(s,R)?tools():"")}
     if(s.phase==="reveal"){const last=s.tb||s.round>=s.total,ok=s.res,B=s.bd[s.bid.t];
       return hud+Z.stg(`${ok?Z.img("coins","dvl"):Z.img(mt?"devil":"gavel","dvl")}<div class="big gt gd">${ok?"جابها! 🎉":mt?"انكب خويه! 😂":"ما جابها! 😂"}</div><p>${mt?(ok?`${nm(B)} عارف خويه ${nm(s.perf)} زين`:`${nm(B)} قال إن ${nm(s.perf)} يجيب ${s.bid.n}، ${s.fl?"والحكم قال ما كمّلها":`وجاب ${s.cnt}`}`):s.fl?`الحكم عدّل: ${nm(s.perf)} ${ok?"جاب":"ما جاب"} الـ${s.bid.n}`:`${nm(s.perf)} جاب ${s.cnt} من ${s.bid.n}`}${s.gave?" واستسلم 🏳️":""}</p><p><span class="pill">${U.plus(1)} ${U.TN[s.win]}</span></p>`,"mid")+card(s.x)+R.next(last?"النتيجة":"الجولة الجاية")+(s.jd===me?`<button class="wide" data-c="flip">${ok?"لا، ما جابها. عدّل الحكم":"لا، جابها. عدّل الحكم"}</button>`:"")}
@@ -177,7 +178,7 @@ const RR=Room.start({
     Z.ui.move(s,app);if(["bid","perf"].includes(s.phase)){A.pop(A.all(app,".qq"),{scale:.8,duration:.35});A.rise(A.all(app,".rise"))}
     if(["pick","who","go","reveal","done"].includes(s.phase))A.pop(A.all(app,".stg .big,.stg .cntr,.gav"),{duration:.5});
     if(s.phase==="reveal")window.FX&&FX.sound(s.win===tm(s,R.me.pid)?"good":"bad");
-    if(s.phase==="bid"&&s.bd[s.bt]===R.me.pid||s.phase==="pick"&&s.inr.includes(R.me.pid))window.FX&&FX.sound("tap")},
+    if(s.phase==="bid"&&s.bd[s.bt]===R.me.pid||["pick","perf"].includes(s.phase)&&s.inr.includes(R.me.pid))window.FX&&FX.sound("tap")},
   click(d,b,R){if(U.teamClick(d,R))return;const s=R.st;
     if(d.c==="up"){val++;R.render()}if(d.c==="dn"){val--;R.render()}
     if(d.c==="bid")R.submit(val);if(d.c==="pass")R.submit(0);if(d.c==="rdy")R.submit(1);
