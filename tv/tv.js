@@ -28,7 +28,8 @@ var GAMES={
   kilma:{n:"كلمة وحدة",c:"#c8692c",a:"kilma/art/card"},
   bain:{n:"بين بين",c:"#9a1f8f",a:"bain/art/card"},
   saar:{n:"خمّن السعر",c:"#148a5b",a:"shared/card-art/saar"},
-  mafia:{n:"المافيا",c:"#7c1f2b",a:"shared/card-art/mafia"}
+  mafia:{n:"المافيا",c:"#7c1f2b",a:"shared/card-art/mafia"},
+  koora:{n:"طور الكورة",c:"#157a35",a:"koora/art/card"}
 };
 var mnH="",sdH="",app=document.getElementById("tv"),clients=[],code="",v=null,last={},heard=0,dl=0,sceneAt=0,scene="",prev={},rollT=0,err="",tried=0,shell="",hiT=0,offAt=0;
 function EN(s){return String(s==null?"":s).replace(/[٠-٩]/g,function(d){return"٠١٢٣٤٥٦٧٨٩".indexOf(d)})}
@@ -142,13 +143,26 @@ var B={
   cards:function(l){l=arr(l,16);return'<div class="cds'+(l.length>6?" m":"")+'">'+l.map(function(c,i){return'<div class="cd1'+(c.g===1?" g":c.g===0?" b":"")+(c.hi?" hi":"")+'" style="--i:'+i+'">'+(c.n!=null?num(c.n):"")+"<div><b>"+esc(c.t)+"</b>"+(c.x?"<small>"+esc(c.x)+"</small>":"")+"</div>"+(arr(c.p,1).length?"<em>"+fcs(c.p,5)+"</em>":"")+"</div>"}).join("")+"</div>"},
   // مربعات دقّق
   sq:function(o){return'<div class="sq" style="grid-template-columns:repeat('+clamp(o.c,2,6)+',auto)">'+arr(o.l,24).map(function(x){return x?'<i style="background:'+hex(x[1])+'">'+esc(x[0])+"</i>":"<i></i>"}).join("")+"</div>"},
+  // صورة تبعد شوي شوي: z التكبير، وx وy مكان الوجه بالمية، وi من n وين وصلنا. الصورة ثلاث طبقات عشان تبقى واضحة وهي مقرّبة
+  zm:function(o){if(!/^[a-z0-9][\w\/-]*$/i.test(o.p||""))return"";var x=clamp(o.x,0,100),y=clamp(o.y,0,100),h="",i;
+    [["",1],["m",2.6],["n",5.1]].forEach(function(l){var k=l[1];h+='<img src="../'+o.p+l[0]+'.webp" alt="" style="width:'+f1(100/k)+"%;height:"+f1(100/k)+"%;left:"+f1(x*(1-1/k))+"%;top:"+f1(y*(1-1/k))+'%">'});
+    var b="";for(i=0;i<clamp(o.n,0,12);i++)b+="<i"+(i<o.i?' class="on"':"")+"></i>";
+    return'<div class="zm"><div class="z" data-z="'+clamp(o.z,1,9)+'" style="transform-origin:'+x+"% "+y+"%;transform:scale("+clamp(o.z,1,9)+')">'+h+'</div><div class="zb">'+b+"</div></div>"},
+  // ملعب وتشكيلة، من الهجوم للحارس: q ناقص، c لون الفريق اللي عرفه، m محد عرفه
+  pch:function(l){return'<div class="pch"><u></u>'+arr(l,6).map(function(r,y){return"<div>"+arr(r,6).map(function(p,x){var s=p.q?"q":p.c?"c":p.m?"m":"";return'<span class="'+s+(nw("p"+y+"."+x,s)?" new":"")+'"'+(p.c?' style="--c:'+hex(p.c)+'"':"")+"><i>"+(p.q?"؟":"")+"</i><b>"+(p.q?"ناقص":esc(p.t))+"</b></span>"}).join("")+"</div>"}).join("")+"</div>"},
+  // إكس أو: r الصفوف، c الأعمدة، b المربعات [الاسم، الفريق]، l الخط الفايز
+  xo:function(o){var b=arr(o.b,9),w=arr(o.l,3);return'<div class="xo"><span></span>'+arr(o.c,3).map(function(c){return"<b>"+esc(c)+"</b>"}).join("")+arr(o.r,3).map(function(r,y){return"<b>"+esc(r)+"</b>"+[0,1,2].map(function(x){var i=y*3+x,v=b[i];return'<div class="'+(v?"t"+(v[1]?1:0):"")+(w.indexOf(i)>=0?" w":"")+(nw("x"+i,v?1:0)?" new":"")+'">'+(v?"<i>"+(v[1]?"O":"X")+"</i><small>"+esc(v[0])+"</small>":"")+"</div>"}).join("")}).join("")+"</div>"},
+  // سطور مرقّمة: [رقم، كلام أو 0 لو ما طلع، قيمة]
+  clu:function(l){return'<div class="clu">'+arr(l,6).map(function(c,i){return'<div class="'+(c[1]?"up":"")+(nw("u"+i,c[1]?1:0)?" new":"")+'">'+num(c[0])+"<span>"+(c[1]?esc(c[1]):"؟")+"</span>"+(c[2]!=null?num(c[2]):"")+"</div>"}).join("")+"</div>"},
+  // مباراة: فريقين والنتيجة بينهم
+  mt:function(o){return'<div class="mt"><b>'+esc(o.a)+"</b><i>"+num(arr(o.s,2)[0])+"<u>-</u>"+num(arr(o.s,2)[1])+"</i><b>"+esc(o.b)+"</b></div>"},
   // المزايدات: كل رقم على لوحة بلون فريقه
   lad:function(l){return'<div class="lad">'+arr(l,9).map(function(x,i,a){return'<b class="num'+(i===a.length-1?" new":"")+'" style="background:'+hex(x[1])+'">'+esc(x[0])+"</b>"}).join("")+"</div>"},
   dots:function(l){return'<div class="dots">'+arr(l,40).map(function(x){return'<i class="'+(x===1?"y":x===0?"n":"")+'"></i>'}).join("")+"</div>"},
   ans:function(t){return'<div class="ans"><small>'+esc(v.ansK||"الجواب")+'</small><b>'+esc(t)+"</b></div>"},
   n:function(x){return'<div class="bn">'+num(x)+"</div>"}
 };
-var ORD=["gm","dots","art","ws","sub","img","lines","n","line","dial","cells","hex","bd","env","sq","opts","top","cards","lad","ans"];
+var ORD=["gm","dots","art","ws","sub","img","lines","n","line","dial","cells","hex","bd","env","sq","zm","pch","xo","mt","clu","cards","opts","top","lad","ans"];
 function teams(){
   var l=arr(v.teams,4);if(!l.length)return"";var big=0;l.forEach(function(t){big=Math.max(big,arr(t.m,20).length)});
   return'<div class="tms" style="--f:'+(big>6||l.length>2?2.1:2.7)+'">'+l.map(function(t,i){return'<div class="te'+(t.on?" on":"")+'" style="--b:'+hex(t.c)+'"><div class="h"><b>'+esc(t.n)+"</b>"+(t.v!=null?'<b class="num'+(nw("s"+i,t.v)?" new":"")+'">'+esc(t.v)+"</b>":"")+"</div>"+(t.x?"<p>"+esc(t.x)+"</p>":"")+(arr(t.m,20).length?'<ul>'+arr(t.m,20).map(function(p){return'<li class="'+(p.s===1?"y":p.s===0?"w":"")+(p.off?" of":"")+(nw("m"+i+p.n,p.s==null?2:p.s)?" new":"")+'">'+face(p)+"<span>"+esc(p.n)+"</span>"+(p.s===1?"<i>✓</i>":"")+"</li>"}).join("")+"</ul>":"")+"</div>"}).join("")+"</div>"}
@@ -193,8 +207,10 @@ function fit(e){var U=Math.min(innerWidth/100,innerHeight*.017778),i;if(innerWid
 function settle(ms){var k=scene;clearTimeout(rollT);rollT=setTimeout(function(){if(scene!==k)return;var e=app.querySelector("[data-lin]"),l=app.querySelector("[data-late]");
   if(e){e.className+=" on";e.querySelector(".ndl").style.animation="none"}if(l){l.style.visibility="";l.className="late"}snd("good")},ms)}
 // مؤشر «بين بين» يمشي من مكانه القديم للجديد
-var lastN=null;
-function turn(){var e=app.querySelector("[data-nd]"),t=e&&e.style.transform;if(!e){lastN=null;return}if(lastN&&lastN!==t){e.style.transform=lastN;e.getBoundingClientRect();e.style.transform=t}lastN=t}
+var lastN=null,lastZ=null;
+// الصورة المقرّبة تبعد بنعومة من آخر تكبير، والصورة الجديدة تبدا من مكانها
+function zoomOut(){var e=app.querySelector("[data-z]"),t=e&&e.style.transform,o=e&&e.firstChild.src;if(e&&lastZ&&lastZ[0]===o&&lastZ[1]!==t){e.style.transform=lastZ[1];e.getBoundingClientRect();e.style.transform=t}lastZ=e?[o,t]:null}
+function turn(){zoomOut();var e=app.querySelector("[data-nd]"),t=e&&e.style.transform;if(!e){lastN=null;return}if(lastN&&lastN!==t){e.style.transform=lastN;e.getBoundingClientRect();e.style.transform=t}lastN=t}
 function put(k,h){if(shell===k)return;shell=k;app.innerHTML=h}
 function form(){app.style.setProperty("--hc","#2f6fe2");
   put("f"+err,'<form class="st"><h1 class="o">شاشة العرض</h1><p>المضيف يضغط «📺 اعرضوا اللعبة على التلفزيون» بجواله، واكتبوا هنا الكود اللي يطلع له.</p><input id="c" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="12345" aria-label="كود الشاشة"><button>اعرض</button><p class="er">'+err+"</p></form>");
