@@ -64,6 +64,10 @@ label{font-weight:700;display:block;margin-top:8px}
 .picks button.on{background:var(--ink);color:var(--bg)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .chips button{min-height:48px;padding:6px 14px;font-size:17px;box-shadow:none;border-width:2px}
+.opts{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:10px}
+.opts span{border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-weight:700;font-size:17px}
+.opts.done span{opacity:.5}.opts.done .ok,.opts.done .no{opacity:1;color:#fff;border-color:#fff}
+.opts .ok{background:#1c7c43}.opts .no{background:#c2341f}
 .bar{display:flex;align-items:center;gap:10px;margin:8px 0}
 .bar b{width:5.5em;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bar span{height:24px;background:var(--ink);border-radius:8px;display:block}
@@ -95,7 +99,8 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=26a639c6"></script>
+<script src="../shared/party.js?v=8f05f865"></script>
+<script src="../shared/tv.js?v=dab754e7"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -206,7 +211,7 @@ function newHost(name){
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,players:[{pid:me.pid,name}],names:{[me.pid]:name},inRound:[],cat:-1,word:-1,out:null,ready:{},votes:{},guess:null,options:[],scores:{},delta:{},caught:null};
 }
 function commit(){window.Party&&Party.fix(H,"bara");
-  roomL(H.sid);H.seq++;H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;st=H;L.rv=performance.now();pub("state",H,true);
+  roomL(H.sid);H.seq++;H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;st=H;L.rv=performance.now();pub("state",H,true);window.TV&&TV.push();
   ls.set("bs_host",H);ls.set("bs_last",{code,host:true});render();
 }
 function inR(pid){return H.inRound.includes(pid)}
@@ -414,7 +419,7 @@ ${s.i>0?`<button class="wide link" data-l="vBack">رجوع، أبي أعيد ص�
   if(s.phase==="reveal"){const {cnt,mx}=tally(s),outN=esc(lName(s.out)),done=s.guess!=null;return`${lHeader()}
 <div class="card out lk-rays pop">${Look.say()}<p>الدخيل كان</p><div class="big out-t" style="font-size:52px">${outN}</div><p><b>${s.caught?"انكشف!":escWhy(s)}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
 ${!done?`<div class="card"><h2>عطوا الجوال لـ ${outN}</h2><p class="mute">${outN}، خمّن الكلمة. الفئة ${CATS[s.cat].n}:</p><div class="chips">${s.options.map(i=>`<button data-l="guess" data-g="${i}">${esc(CATS[s.cat].w[i])}</button>`).join("")}</div><button class="wide link" data-l="skip">تخطّى التخمين</button></div>`
-:`<div class="card pop" style="text-align:center"><h2>${s.guess===s.word?"خمّنها صح!":s.guess<0?"ما خمّن":"خمّن غلط"}</h2>${s.guess>=0?`<p>اختار: <b>${esc(CATS[s.cat].w[s.guess])}</b></p>`:""}</div>`}
+:`<div class="card pop" style="text-align:center"><h2>${s.guess===s.word?"خمّنها صح!":s.guess<0?"ما خمّن":"خمّن غلط"}</h2>${s.guess>=0?`<p>اختار: <b>${esc(CATS[s.cat].w[s.guess])}</b></p>`:""}<p class="mute">الكلمات اللي طلعت له:</p>${optsHtml(s)}</div>`}
 <div class="card"><h2>الأصوات</h2>${votesHtml(lName)}</div>
 ${done?scoreCard()+`<button class="go" data-l="next">الجولة الجاية</button><button class="wide link" data-l="end">لعبة جديدة من الصفر</button>`:""}`}
   return vHome();
@@ -473,7 +478,7 @@ function catPicker(){const left=c=>CATS[c].w.length-new Set(used[c]||[]).size;co
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-L.rv))})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>`:""}
 ${s.mm?`<div class="card" style="text-align:center"><h2>🎲 غرفة عشوائية</h2><p class="mute">${s.players.length>=3?(mmLeft()?`اللعب يبدأ بعد ${Match.cd(mmLeft())} ثانية`:"نبدأ الحين…"):`ننتظر اللاعبين يدخلون (نحتاج 3 على الأقل)`}</p><p class="mute" style="font-size:14px">كل واحد يكتب تلميح عن الكلمة، والدخيل ما يعرفها. بعدها تصوتون مين الدخيل.</p></div>`:isHost?catPicker():`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يختار الفئة</p></div>`}
-<h2>اللعيبة (${s.players.length})</h2>${playersCard()}${scoreCard()}${hostEnd()}`}
+${window.TV?TV.card():""}<h2>اللعيبة (${s.players.length})</h2>${playersCard()}${scoreCard()}${hostEnd()}`}
 
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
@@ -502,10 +507,12 @@ ${isHost&&!s.mm?`<button class="wide link" id="bForce">اكشف بالأصوات
 
 // كل واحد انصوّت عليه: كم صوت، ومين صوّت له تحت اسمه
 function votesHtml(nm){const s=st,{cnt,mx}=tally(s);return s.inRound.filter(p=>cnt[p]).sort((a,b)=>cnt[b]-cnt[a]).map(p=>`<div class="bar"><b>${esc(nm(p))}</b><span class="${p===s.out?"hit":""}" style="width:${Math.max(3,cnt[p]/mx*65)}%"></span><i>${cnt[p]}</i></div><p class="mute" style="margin:-4px 0 10px">صوّت عليه: ${s.inRound.filter(x=>s.votes[x]===p).map(x=>esc(nm(x))).join("، ")}</p>`).join("")||`<p class="mute">محد صوّت</p>`}
+// خيارات الدخيل قدام الكل: وهو يخمّن بدون أي علامة، وبعد ما يختار يبان اختياره والكلمة الصح
+function optsHtml(s){const done=s.guess!=null;return`<div class="opts${done?" done":""}">${s.options.map(i=>{const ok=done&&i===s.word,no=done&&i===s.guess&&!ok;return`<span${ok?' class="ok"':no?' class="no"':""}>${ok?"✓ ":no?"✗ ":""}${esc(CATS[s.cat].w[i])}</span>`}).join("")}</div>`}
 function vReveal(){const s=st,{cnt,mx}=tally(s),r=s.round,outN=esc(nameOf(s.out)),done=s.guess!=null;return`${header()}
 <div class="card out lk-rays pop">${Look.say()}<p>الدخيل كان</p><div class="big out-t" style="font-size:52px">${outN}${s.out===me.pid?" (أنت)":""}</div><p><b>${s.caught?"انكشف!":escWhy(s)}</b></p>${done?`<p>الكلمة: <b>${esc(CATS[s.cat].w[s.word])}</b></p>`:""}</div>
-${!done?(s.out===me.pid?`<div class="card"><h2>خمّن الكلمة</h2><p class="mute">الفئة ${CATS[s.cat].n}. اختار وحدة:</p><div class="chips">${s.options.map(i=>`<button data-guess="${i}" ${L.guessSent[r]!=null?"disabled":""}>${esc(CATS[s.cat].w[i])}</button>`).join("")}</div></div>`:`<div class="card wait"><p class="mute dots">ننتظر ${outN} يخمّن الكلمة</p></div>`)
-:`<div class="card pop" style="text-align:center"><h2>${s.guess===s.word?"خمّنها صح!":s.guess<0?"ما خمّن":"خمّن غلط"}</h2>${s.guess>=0?`<p>اختار: <b>${esc(CATS[s.cat].w[s.guess])}</b></p>`:""}</div>`}
+${!done?(s.out===me.pid?`<div class="card"><h2>خمّن الكلمة</h2><p class="mute">الفئة ${CATS[s.cat].n}. اختار وحدة:</p><div class="chips">${s.options.map(i=>`<button data-guess="${i}" ${L.guessSent[r]!=null?"disabled":""}>${esc(CATS[s.cat].w[i])}</button>`).join("")}</div></div>`:`<div class="card wait"><h2>${outN} يخمّن الكلمة</h2><p class="mute">هذي الكلمات اللي طلعت له. الفئة ${CATS[s.cat].n}:</p>${optsHtml(s)}<p class="mute dots" style="margin-top:14px">ننتظر اختياره</p></div>`)
+:`<div class="card pop" style="text-align:center"><h2>${s.guess===s.word?"خمّنها صح!":s.guess<0?"ما خمّن":"خمّن غلط"}</h2>${s.guess>=0?`<p>اختار: <b>${esc(CATS[s.cat].w[s.guess])}</b></p>`:""}<p class="mute">الكلمات اللي طلعت له:</p>${optsHtml(s)}</div>`}
 <div class="card"><h2>الأصوات</h2>${votesHtml(nameOf)}</div>
 ${done?scoreCard():""}${cluesCard()}
 ${s.mm?mmCd(done?"الجولة الجاية بعد":"باقي على التخمين")+hostEnd():isHost?(done?`<button class="go" id="bNext">التالي</button>`:`<button class="wide link" id="bForce">تخطّى التخمين</button>`):(done?`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ الجولة الجاية</p>`:"")}`}
@@ -519,7 +526,7 @@ function vRoom(){
   const v=({lobby:vLobby,pick:vPick,roles:vRoles,vote:vVote,reveal:vReveal,ended:vEnded}[st.phase]||vLobby)();
   return st.mm&&st.nv&&window.Match&&st.phase!=="ended"?v.replace(header(),header()+`${Match.nextHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-L.rv)),cur:"bara",name:me.name})}`):v;
 }
-const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom,local:vLocal};
+const VIEWS={home:vHome,create:vCreate,join:vJoin,room:()=>vRoom()+(window.TV?TV.foot(st):""),local:vLocal};
 let lastKey="";
 function render(){const k=view+"|"+(st?st.phase+st.round+(st.local?"/"+st.i+(st.shown?"s":"")+(st.peek||""):""):"");app.innerHTML=VIEWS[view]();if(k!==lastKey){window.FX&&FX.change(view,st,lastKey,typeof isHost!=="undefined"&&isHost);lastKey=k;scrollTo(0,0)}}
 function go(v){view=v;L.err="";render();if(v==="join"||v==="create")setTimeout(()=>{const el=(v==="join"&&!code)?$("inCode"):$("inName");el&&!el.value&&el.focus()},50)}
@@ -587,6 +594,18 @@ else{const last=ls.get("bs_last",null),hs=ls.get("bs_host",null);
 if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,5),nm=(Q.get("nm")||me.name||"").slice(0,20),h=Q.get("mmh")==="1";history.replaceState(null,"",location.pathname);
   if(c&&nm){if(h)setTimeout(()=>mmHost(c,nm),100);else setTimeout(()=>{mmJoin(c,nm);L.rdy=1;setTimeout(()=>{if(!st&&view==="room")mmFind(true)},15000)},1800)}}
 if(Q.get("rand")==="1")location.replace("../1v1/");
+// شاشة العرض: الفئة ومين جاهز ومين صوّت. الكلمة والدخيل ما يروحون لها إلا بعد الكشف
+function tvView(s){
+  const ph=s.phase,all=s.players.map(x=>x.pid),rows=s.round&&Object.keys(s.scores).length?{rows:TV.rank(s,s.scores)}:{ppl:TV.ppl(s,all)};
+  if(ph==="lobby"||ph==="pick")return s.round?{k:"pick"+s.round,tag:"بعد الجولة "+s.round,big:"وش الفئة الجاية؟",sub:TV.names(s,[s.host])+" يختار الفئة",art:"shared/look-art/bara",...rows}:{k:"lobby",join:1,sub:s.players.length>=3?"ننتظر المضيف يختار الفئة":"",...rows};
+  const R=s.inRound,v={k:ph+s.round+(s.wsw===s.round?"w":""),dark:1,tag:"الجولة "+s.round+" · الفئة: "+CATS[s.cat].n},cn=(o,t)=>[R.filter(p=>o[p]).length,R.length,t],pp=o=>TV.ppl(s,R,p=>({s:o[p]?1:0}));
+  if(ph==="roles"){const sp=R.includes(s.starter)?s.starter:R.find(p=>!(s.off||[]).includes(p))||R[0];
+    return Object.assign(v,{kick:s.wsw===s.round?"🔄 تغيّرت الكلمة، شوفوا أدواركم مرة ثانية":"واحد منكم ما يعرف الكلمة",big:"سولفوا عن الكلمة ولا تفضحونها",who:{...TV.one(s,sp),k:"يبدأ الكلام"},cnt:cn(s.ready,"جاهز"),ppl:pp(s.ready)})}
+  if(ph==="vote")return Object.assign(v,{big:"مين الدخيل؟",sub:"صوّتوا من جوالاتكم",art:"shared/look-art/bara",cnt:cn(s.votes,"صوّت"),ppl:pp(s.votes)});
+  const done=s.guess!=null,cnt=tally(s).cnt,W=CATS[s.cat].w;
+  return Object.assign(v,{k:"rev"+s.round+(done?"d":""),kick:s.caught?"انكشف!":escWhy(s),who:{...TV.one(s,s.out),k:"الدخيل كان",b:1},bars:R.filter(p=>cnt[p]).sort((a,b)=>cnt[b]-cnt[a]).map(p=>({n:TV.names(s,[p]),v:cnt[p],hi:p===s.out?1:0})),
+    ...(done?{ansK:"الكلمة",ans:W[s.word],sub:s.guess===s.word?"والدخيل خمّنها صح!":s.guess<0?"الدخيل ما خمّن":"الدخيل اختار «"+W[s.guess]+"» وغلط",rows:TV.rank(s,s.scores,s.delta)}:{sub:"باقي له فرصة: يخمّن الكلمة من جواله",ppl:TV.ppl(s,R)})})}
+window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"bara",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm&&!H.local,view:tvView});
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.local,hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:p=>{if(p===H.out&&(H.phase==="roles"||H.phase==="vote")){reveal();finish(-1)}removeP(p)}}});
 }
 </script>

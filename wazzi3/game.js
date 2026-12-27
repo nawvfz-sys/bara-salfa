@@ -97,6 +97,20 @@ RR=Room.start({
     if(s.phase==="tie")return(s.gv?Z.stg(`<p class="t1">كلكم فلّستوا!</p><div class="big gt gd">تعادل على صفر</div>${Z.img("door","cup")}<p>كل واحد ياخذ ${fmt(s.gv)}، وسؤال واحد يحسمها</p>`,"fin tie"):Z.ui.tie(s,R))+R.next("ابدأ سؤال الحسم","يبدأ سؤال الحسم");
     const g=s.stat||{hit:{},loss:{},all:{}},top=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0],h=top(g.hit),l=top(g.loss),a=top(g.all);
     return Z.ui.finale(s,R)+R.awards([h&&{i:"😎",t:"أقوى مغامرة",n:R.nameOf(h[0]),d:`حط ${short(h[1])} على خيار واحد وطلع صح`},l&&{i:"💸",t:"أكبر طيحة",n:R.nameOf(l[0]),d:`طارت ${short(l[1])} في سؤال واحد`},a&&a[1]>1&&{i:"🎲",t:"ما يعرف يوزّع",n:R.nameOf(a[0]),d:`حطها كلها على خيار واحد ${again(a[1])}`}])+R.again()+money(s,R)},
+  // شاشة العرض: المحافظ معروفة للكل، بس التوزيع والصح ما يوصلون لها إلا بعد الكشف
+  tv(s,R){
+    const ph=s.phase,sc=s.scores,ids=all(s),money=p=>sc[p]?short(sc[p]):"مفلّس",tag=s.tb?"سؤال الحسم ⚔️":`السؤال ${s.round} من ${s.total}`;
+    if(ph==="lobby")return{bg:"wazzi3/art/stage"};
+    const v={k:[ph,s.key,s.round,s.tb||0,ph==="cd"?s.goAt:""].join(),tag,bg:"wazzi3/art/stage",
+      ppl:TV.ppl(s,ids,p=>Object.assign({r:money(p)},ph==="play"&&s.inr.includes(p)?{s:s.done[p]?1:0}:{}))};
+    if(ph==="cd")return Object.assign(v,{dark:1,cd:1,ms:Math.max(1,s.goAt-Date.now()),art:"wazzi3/art/pile",kick:s.round===s.total&&!s.tb?"آخر سؤال!":"",
+      big:s.tb?s.who.map(R.nameOf).join(" ضد "):s.round===1?`${fmt(START)} لكل واحد`:`+${fmt(s.gv)} للكل`,sub:s.tb?"":"وزّعوا فلوسكم على اللي تحسونه صح"});
+    if(ph==="play")return Object.assign(v,{big:s.qq.q,box:{l:s.qq.o.map(t=>({t}))},ms:Math.max(1,s.end-Date.now()),dur:s.dur*1000,cnt:[s.inr.filter(p=>s.done[p]).length,s.inr.length,"ثبّت فلوسه"]});
+    if(ph==="reveal"){const r=s.rv,o=order(s),T=Math.max(1,...r.t),lost=p=>(r.was[p]||0)-(sc[p]||0);delete v.ppl;
+      return Object.assign(v,{big:s.qq.q,box:{wait:o.e*1000,f:D[s.qi].f,l:s.qq.o.map((t,i)=>Object.assign({t,v:r.t[i]?short(r.t[i]):"",h:Math.ceil(r.t[i]/T*5),p:Object.keys(r.b).filter(p=>r.b[p][i]).sort((x,y)=>r.b[y][i]-r.b[x][i]).map(p=>TV.one(s,p))},i===s.x?{}:{at:o.d[i]*1000}))},
+        rows:TV.rank(s,sc,null,p=>r.was[p]===undefined?"":lost(p)?`طار ${short(lost(p))}`:"ولا ريال طار 🤑").map(x=>Object.assign(x,x.v==="0"?{v:"مفلّس"}:{}))})}
+    if(ph==="tie")return Object.assign(v,{dark:1,tag:"سؤال الحسم",art:s.gv?"wazzi3/art/door":"wazzi3/art/vault",big:s.gv?"كلكم فلّستوا!":"تعادل! ⚔️",sub:s.gv?`كل واحد ياخذ ${fmt(s.gv)}، وسؤال واحد يحسمها`:TV.names(s,s.who)+" متساوين، وسؤال يحسمها"});
+    const w=TV.win(s,sc);if(!ids.some(p=>sc[p]))w.win.t="الكل فلّس!";(w.win.pod||[]).forEach(p=>p.x=short(p.v));return w},
   after(s,R){
     document.body.classList.toggle("hush",s.phase==="play"&&R.inRound); // زر الشات ما يغطي الخيارات
     const A=Arena,app=R.$("app"),k=s.gid+s.phase+s.round+(s.tb||"")+(s.key||"")+(s.phase==="cd"?s.goAt:"");if(app._k===k)return;const old=app._k;app._k=k;(app._t||[]).forEach(clearTimeout);app._t=[];

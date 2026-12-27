@@ -34,11 +34,12 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=26a639c6"></script>
+<script src="../shared/party.js?v=8f05f865"></script>
+<script src="../shared/tv.js?v=dab754e7"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=2ef35200"></script>
-<script src="../shared/rounds.js?v=4580a730"></script>
+<script src="../shared/room.js?v=7892abe8"></script>
+<script src="../shared/rounds.js?v=a40b4882"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=ff059b56"></script>
 <script>
@@ -356,6 +357,9 @@ Z.bind(Rounds.start({ui,
   submit(f,R){if(f.dataset.f!=="mq")return;const g=i=>R.$("mq"+i).value.replace(/\s+/g," ").trim(),q=g(0),c=[1,2,3,4].map(g);
     if(!q||c.some(x=>!x))return R.toast("اكتب السؤال و4 خيارات");if(new Set(c.map(Room.norm)).size<4)return R.toast("فيه خيارين مثل بعض");
     if(my.length>=50)return R.toast("وصلت 50 سؤال، احذف بعضها");my.push({q,c});save();[0,1,2,3,4].forEach(i=>{R.$("mq"+i).value=""});R.L.drafts={};if(R.H){R.H.my=my.length;R.commit()}R.toast("انحفظ السؤال ✓");const i=R.$("mq0");i&&i.focus()},
+  tvArt:"sabbaq/art/bolt",
+  tv(s){const q=s.qq,r=s.phase==="reveal"&&s.rv,l=r?r.l.filter(x=>x.y):[];
+    return Object.assign({kick:q.tf?"صح أو خطأ؟":q.k||"",big:q.q,opts:q.c.map((t,i)=>r?{t,g:i===r.x?1:0,p:TV.ppl(s,r.l.filter(x=>x.i===i).map(x=>x.p))}:{t})},r?{sub:l.length?`⚡ الأسرع: ${TV.names(s,[l[0].p])} في ${sec(l[0].ms)} ث`:"محد عرفها!",lines:r.why?[r.why]:[]}:{})},
   tick(s,R){
     const r=s.phase==="play"&&document.querySelector(".pw");if(!r)return;const T=s.dur*1000,ms=R.left(),v=r.dataset.t,el=v?+v:T-ms,p=document.querySelector("[data-pts]");
     r.classList.toggle("hot",ms<5500);r.style.setProperty("--p",Math.max(0,1-el/T).toFixed(3));if(p)p.textContent=worth(s,el)},

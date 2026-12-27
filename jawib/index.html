@@ -41,11 +41,12 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=26a639c6"></script>
+<script src="../shared/party.js?v=8f05f865"></script>
+<script src="../shared/tv.js?v=dab754e7"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=2ef35200"></script>
-<script src="../shared/rounds.js?v=4580a730"></script>
+<script src="../shared/room.js?v=7892abe8"></script>
+<script src="../shared/rounds.js?v=a40b4882"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=78ddb5cb"></script>
 <script>
@@ -84,6 +85,9 @@ Z.bind(Rounds.start({ui:Z.ui,
   result:(s,R,v)=>s.qq.p===R.me.pid&&!Rounds.teams(s)?`<div class="big out">${v>0?Rounds.plus(v):"محد يعرفك! 😅"}</div>${v>0?`<p>${s.rv.n===1?"واحد يعرفك":s.rv.n===2?"اثنين يعرفونك":s.rv.n+" يعرفونك"}</p>`:""}`:v>0&&!Rounds.teams(s)?`<div class="big out">${Rounds.plus(v)}</div><p>تعرفه زين!</p>`:"",
   rev:(s,R)=>`<div class="who">${Z.mk(s,s.qq.p)}<span>اختار «${R.esc(s.qq.c[s.rv.x])}»</span></div>`+opts(s,R,{good:s.rv.x,sel:undefined,more:i=>s.rv.by[i].length?`<span class="whos">${s.rv.by[i].map(p=>`<span>${Z.mk(s,p)}${e(R,p)}</span>`).join("")}</span>`:""})+`<p class="mid b">${s.rv.n?`${s.rv.n} من ${s.inr.length} عرفوا ${e(R,s.qq.p)}`:`محد عرف ${e(R,s.qq.p)}! 😂`}</p>`,
   awards(s,R){const l=Object.entries(s.stat).sort((a,b)=>b[1]-a[1]),t=l[0];return[t&&{i:"🔮",t:"أكثر واحد يعرفكم",n:l.filter(x=>x[1]===t[1]).slice(0,3).map(x=>R.nameOf(x[0])).join(" و"),d:Rounds.cnt(t[1],["توقع واحد صح","توقعين صح","توقعات صح","توقع صح"])}]},
+  tvArt:"jawib/art/ball",
+  tv(s){const q=s.qq,r=s.phase==="reveal"&&s.rv,n=TV.names(s,[q.p]),pk=s.phase==="pick";
+    return Object.assign({who:{...TV.one(s,q.p),k:"السؤال عن"},big:q.q,opts:q.c.map((t,i)=>r?{t,g:i===r.x?1:0,p:TV.ppl(s,r.by[i])}:{t})},r?{sub:r.n?`${r.n} من ${s.inr.length} عرفوا ${n}`:`محد عرف ${n}! 😂`}:{sub:pk?`${n} يختار جوابه بالسر 🤫`:`وش اختار ${n}؟`})},
   click(d,b,R){if(d.c==="a")R.submit({i:+d.i})},
   mute:s=>["pick","play"].includes(s.phase)?"الشات يفتح بعد كشف الجواب":""
 }));
