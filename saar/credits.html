@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>مصادر صور خمّن السعر</title>
+<style>:root{color-scheme:light dark}body{font:16px/1.6 Tajawal,system-ui,sans-serif;max-width:640px;margin:0 auto;padding:16px}ul{list-style:none;padding:0}li{display:flex;gap:12px;align-items:center;margin:12px 0}img{border-radius:8px;flex:none;background:#fff;object-fit:contain}span{min-width:0;overflow-wrap:anywhere}bdi{font-size:14px}</style>
+</head>
+<body>
+<h1>مصادر الصور</h1>
+<p>صور المنتجات من مصادر تسمح باستخدامها، وكل صورة تحتها صاحبها ورخصتها. صغّرنا الصور وغيّرنا صيغتها. والصور المكتوب عليها «تقريبية» لنفس نوع المنتج، مو للمنتج نفسه بالضبط. أسماء الشركات وعلاماتها ملك لأصحابها.</p>
+<ul id="l"></ul>
+<script src="pics.js?v=1cff69ff"></script>
+<script>
+fetch("credits.json").then(r=>r.json()).then(C=>{
+  const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  document.getElementById("l").innerHTML=Object.entries(SAAR_PICS).map(([n,p])=>{const f=p.slice(0,8),c=C[f]||["","",""];
+    return`<li id="${f}"><img src="i/${f}.webp" alt="" loading="lazy" width="64" height="64"><span>${e(n)}<br><bdi><a href="${e(c[2])}" rel="noopener">${e(c[0])}</a> · ${e(c[1])}</bdi></span></li>`}).join("")});
+</script>
+</body>
+</html>
