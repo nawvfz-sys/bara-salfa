@@ -28,7 +28,17 @@
   const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
   const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const act=()=>{try{return!!O&&!!O.active()}catch(e){return false}};
-  function beat(x){last=Date.now();try{const h=O.isHost()?1:0;O.pub(x?{p:O.me(),h,x:1}:{p:O.me(),h})}catch(e){}}
+  let left=false; // سكّر الصفحة: نبضة «مخفية» بعدها ما تمسح خبر الخروج
+  function beat(x){last=Date.now();if(x)left=true;else if(left)return;try{const m={p:O.me(),h:O.isHost()?1:0};if(x)m.x=1;else if(document.visibilityState==="hidden")m.hd=1;O.pub(m)}catch(e){}}
+  /* حالة كل لاعب للشريط الجانبي (shared/side.js). كل جوال يحسبها لحاله من النبضات: x سكّر الصفحة، hd قفل جواله أو راح لتطبيق ثاني */
+  let seen={};
+  const fresh=()=>{const n=Date.now();for(const p in seen)seen[p].t=n};
+  function status(p){const s=O.st(),v=seen[p]||{},d=v.t?Date.now()-v.t:0;
+    if(p===O.me())return off||O.hand&&!O.hand.net()?"off":(s.aw||[]).includes(p)?"away":"on";
+    if((s.aw||[]).includes(p))return"away";
+    if(v.x||(s.off||[]).includes(p)&&!(v.t&&d<3000)||p===s.host&&!off&&d>GONE)return"off";
+    return v.hd?"hid":!off&&d>BEAT*1.4?"weak":"on"}
+  function people(){if(!act())return null;const s=O.st();return s.players.map(x=>({p:x.pid,n:x.name,me:x.pid===O.me(),host:x.pid===s.host,s:status(x.pid)}))}
   const seal=(o,k)=>{const b=new TextEncoder().encode(JSON.stringify(o));let s="";b.forEach((c,i)=>s+=String.fromCharCode(c^k.charCodeAt(i%k.length)));return btoa(s)};
   const unseal=(t,k)=>{try{const s=atob(t),b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i)^k.charCodeAt(i%k.length);return JSON.parse(new TextDecoder().decode(b))}catch(e){return null}};
   const nameOf=(s,p)=>(s&&(s.names&&s.names[p]||(s.players.find(x=>x.pid===p)||{}).name))||"لاعب";
@@ -78,6 +88,8 @@
     if(sub==="state"&&O.hand){if(act())onState(m);return}
     // ألعاب room.js لها نبض مضيف خاص (hb): منه نعرف بسرعة إن جواله مقفول أو رجع
     if(sub==="hb"&&!O.hand&&!O.isHost()){const s=O.st();if(s&&m.h===s.host&&m.sid===s.sid){hbOn=1;hostSeen=Date.now()-(m.bye?HB-CLOSED:0);draw()}return}
+    if(sub==="lv"&&m.hd&&seen[m.p]&&seen[m.p].x&&Date.now()-seen[m.p].t<3000)return; // وصلت متأخرة بعد خبر الخروج
+    {const p=sub==="lv"&&!m.mv?m.p:sub==="act"&&m.k!=="leave"?m.pid:null;if(typeof p==="string")seen[p]={t:Date.now(),x:sub==="lv"&&m.x?1:0,hd:m.hd?1:0}}
     if(sub==="act"&&typeof m.pid==="string"&&beats[m.pid]){beats[m.pid]=Date.now();if(m.k!=="leave")delete gone[m.pid];return}
     if(sub!=="lv"||typeof m.p!=="string")return;
     const s=O.st();if(s&&m.p===s.host&&!O.isHost()){if(O.hand){if(m.h===0){if(!m.x)byeAt=0}else if(m.x)byeAt=Date.now();else{hostSeen=Date.now();byeAt=0}}else hostSeen=m.x?Date.now()-GONE+CLOSED:Date.now();draw();return}
@@ -90,7 +102,7 @@
   function tick(){
     if(!act()){if(el&&!el.hidden){el.hidden=true;html=""}room="";awBox();return}
     const s=O.st(),now=Date.now(),r=s.code+"|"+O.isHost();
-    if(r!==room){room=r;beats={};gone={};hostSeen=O.hand?now:0;hbOn=0;byeAt=0;last=0}
+    if(r!==room){if(room.split("|")[0]!==s.code)seen={};room=r;beats={};gone={};hostSeen=O.hand?now:0;hbOn=0;byeAt=0;last=0}
     if(now-last>=(O.hand&&O.isHost()?T.beat:BEAT))beat();
     if(O.hand)follow(now);if(!act())return;syncParty();awTick(now);
     const H=O.isHost()&&O.H();
@@ -129,10 +141,11 @@
     if(h!==html){html=h;el.innerHTML=h}el.hidden=!h;
   }
   addEventListener("offline",()=>{off=true;draw()});
-  addEventListener("online",()=>{off=false;const n=Date.now();for(const p in beats)beats[p]=n;if(hostSeen)hostSeen=n;if(act())beat();draw()});
+  addEventListener("online",()=>{off=false;const n=Date.now();for(const p in beats)beats[p]=n;fresh();if(hostSeen)hostSeen=n;if(act())beat();draw()});
+  addEventListener("pageshow",()=>{if(left){left=false;if(act())beat()}});
   // قفل الجوال ما ينحسب خروج، بس تسكير الصفحة ينحسب
   addEventListener("pagehide",()=>{if(act()){if(O.hand&&O.isHost())pubHs();beat(true)}});
-  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&act()){const n=Date.now();for(const p in beats)beats[p]=n;if(hostSeen)hostSeen=n;setTimeout(()=>act()&&beat(),1500)}});
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="hidden"){if(act())beat();return}if(act()){const n=Date.now();for(const p in beats)beats[p]=n;fresh();if(hostSeen)hostSeen=n;setTimeout(()=>act()&&beat(),1500)}});
   /* زر «سلّم الغرفة لغيرك» عند المضيف، ينضاف لحاله فوق زر إنهاء الغرفة */
   function outBtn(){
     const e=document.getElementById("bEnd")||document.getElementById("bStop"),a=document.getElementById("app");if(!O||!O.hand||!O.isHost()||!act()||document.querySelector("[data-lv-out]"))return;
@@ -237,7 +250,7 @@
     return n<grace||n<held}
   // كم غاب المضيف وجواله مقفول؟ يرجع الرقم مرة وحدة، عشان اللعبة ترجّع الوقت اللي ضاع
   function gap(){const g=gapMs;gapMs=0;return g}
-  window.Live={late,gap,
+  window.Live={late,gap,people,
     away:(H,p)=>(H.aw||[]).includes(p), // قال «راجع لكم»، فما ننتظره
     // للي ينتظرون في غرفة الانتظار: «ناقصكم 2»
     need:(n,min)=>n>=min?"":`ناقصكم ${min-n===1?"لاعب واحد":min-n===2?"لاعبين":min-n+" لاعبين"}`,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn();a&&new MutationObserver(kickBtn).observe(a,{childList:true,subtree:true});kickBtn()}},recv,give,kick,kickHtml:KB,awayHtml:AB,
