@@ -1573,7 +1573,8 @@ function resync(){syncQ();
 setInterval(()=>{if(!isHost&&st&&view==="room"){lastResync=0;resync()}},4000);
 
 // ===== محرك المضيف =====
-const RULES={near:"الأقرب يكسب",under:"الأقرب بدون ما تتعدى"};
+const RULES={near:"الأقرب يكسب",under:"الأقرب بدون ما يزيد عن السعر"};
+const RULE_WHY={near:"أقرب تخمين للسعر يكسب، حتى لو كان أعلى منه. مثال: السعر 100، اللي كتب 101 يغلب اللي كتب 95.",under:"اللي يكتب رقم أعلى من السعر ما ياخذ نقاط، حتى لو زاد ريال واحد. مثال: السعر 100، اللي كتب 95 يغلب اللي كتب 101."};
 const fmt=n=>ar((+n).toLocaleString("en-US",{maximumFractionDigits:2}));
 // يقبل «6099» و«6,099» و«12.5»
 function toNum(t){const s=String(t??"").replace(/[٠-٩]/g,d=>"0123456789"["٠١٢٣٤٥٦٧٨٩".indexOf(d)]).replace(/[٫]/g,".").replace(/[,،٬\s]/g,"");if(!/^\d+(\.\d+)?$/.test(s))return NaN;return +s}
@@ -1723,7 +1724,7 @@ let toastT;
 function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3000)}
 const logo=`<svg viewBox="0 0 240 170" aria-hidden="true"><g stroke="#04140e" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M150 56c18-30 48-38 70-24" fill="none" stroke="#fff"/><g transform="rotate(-8 120 92)"><path d="M44 40h104l58 52-58 52H44a14 14 0 0 1-14-14V54a14 14 0 0 1 14-14z" fill="#ffcf3c"/><circle cx="166" cy="92" r="11" fill="#0f4d38"/></g><circle cx="186" cy="130" r="24" fill="#e2462f"/></g><text x="92" y="116" transform="rotate(-8 120 92)" font-family="Lalezar,sans-serif" font-size="58" text-anchor="middle" fill="#04140e">؟؟</text><text x="186" y="140" font-family="Lalezar,sans-serif" font-size="26" text-anchor="middle" fill="#fff">﷼</text></svg>`;
 const nameOf=p=>(st&&(st.names?.[p]||st.players.find(x=>x.pid===p)?.name))||"لاعب";
-const pointsHtml=`<div class="pt"><b>+3</b><span>الأقرب للسعر الحقيقي (والثاني <b style="display:inline;background:none;padding:0;font-size:18px">+2</b>، والثالث <b style="display:inline;background:none;padding:0;font-size:18px">+1</b>)</span><b>+2</b><span>إذا كان فرقك 5% أو أقل</span><b>+3</b><span>إذا جبت السعر بالضبط</span><b>0</b><span>إذا كان تخمينك بعيد مرة: أقل من نص السعر أو أكثر من ضعفه</span><b>0</b><span>في قاعدة «بدون ما تتعدى»: اللي يكتب أكثر من السعر</span></div>`;
+const pointsHtml=`<div class="pt"><b>+3</b><span>الأقرب للسعر الحقيقي (والثاني <b style="display:inline;background:none;padding:0;font-size:18px">+2</b>، والثالث <b style="display:inline;background:none;padding:0;font-size:18px">+1</b>)</span><b>+2</b><span>إذا كان فرقك 5% أو أقل</span><b>+3</b><span>إذا جبت السعر بالضبط</span><b>0</b><span>إذا كان تخمينك بعيد مرة: أقل من نص السعر أو أكثر من ضعفه</span><b>0</b><span>في قاعدة «${RULES.under}»: اللي يكتب رقم أعلى من السعر، حتى لو زاد ريال واحد</span></div>`;
 
 function rulesHtml(){return`<ol class="steps" style="margin:6px 0">
 <li data-room>المضيف يسوي غرفة، والكل يدخل بالكود من جواله.</li>
@@ -1768,7 +1769,7 @@ function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bE
 function settings(){const s=st,b=(k,v,t)=>`<button data-cfg="${k}" data-v="${v}" class="${s[k]===v?"on":""}">${t}</button>`;return`
 <label>عدد الأسئلة</label><div class="seg">${[5,10,15,20].map(n=>b("total",n,ar(n))).join("")}</div>
 <label>وقت الجواب</label><div class="seg">${b("dur",20,"20 ث")}${b("dur",30,"30 ث")}${b("dur",45,"45 ث")}${b("dur",0,"بدون")}</div>
-<label>القاعدة</label><div class="seg">${Object.entries(RULES).map(([k,t])=>`<button data-rule="${k}" class="${s.rule===k?"on":""}">${t}</button>`).join("")}</div>
+<label>القاعدة</label><div class="seg">${Object.entries(RULES).map(([k,t])=>`<button data-rule="${k}" class="${s.rule===k?"on":""}">${t}</button>`).join("")}</div><p class="mute" id="ruleWhy" style="margin:6px 0 0">${RULE_WHY[s.rule]||""}</p>
 <label>الفئات</label><p class="mute" style="margin:0">ما تختار شي = كل الفئات</p><div class="chips"><button data-cat="all" class="${s.cats.length?"":"on"}">كل الفئات</button>${CATS.map((c,i)=>`<button data-cat="${i}" class="${s.cats.includes(i)?"on":""}" aria-pressed="${s.cats.includes(i)}">${esc(c)}</button>`).join("")}</div>`}
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,ok=s.players.length>=2;return`${header()}
@@ -1789,7 +1790,7 @@ function canForce(s){if(s.end)return false;const n=s.inRound.filter(p=>s.done[p]
   return n*2>s.inRound.length||n>0&&Date.now()-L.ft>=45e3}
 function vAnswer(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.done[p]).length;
 if(!inr)return`${header()}${noteHtml()}${qCard()}<div class="card wait"><p class="mute dots">يخمّنون الحين، بتدخل معهم السؤال الجاي</p></div>${playersCard(p=>s.done[p])}`;
-const sent=L.ansSent[r],editing=sent==null||L.edit[r];return`${header()}${noteHtml()}${qCard()}${s.rule==="under"?`<p class="mute" style="text-align:center;font-weight:800;margin:0 0 8px">⚠️ الأقرب يكسب، بس لا تتعدى السعر</p>`:""}${timer()}
+const sent=L.ansSent[r],editing=sent==null||L.edit[r];return`${header()}${noteHtml()}${qCard()}${s.rule==="under"?`<p class="mute" style="text-align:center;font-weight:800;margin:0 0 8px">⚠️ الأقرب يكسب، بس لو كتبت أعلى من السعر ما تاخذ نقاط</p>`:""}${timer()}
 ${editing?`<form id="fAns" class="card"><label for="inAns" style="margin:0;text-align:center">كم تتوقع سعره؟</label><div class="guess"><input id="inAns" inputmode="decimal" maxlength="14" autocomplete="off" enterkeyhint="send" value="${esc(L.draft[r]??(sent!=null?sent:""))}" placeholder="0"><span>ريال</span></div>${L.bad===r?`<p class="err" style="text-align:center;margin:6px 0">${L.big?"الرقم كبير مرة، اكتب سعر أقل":"اكتب رقم بس، مثل 25 أو 3999"}</p>`:""}<button class="go" type="submit">${sent!=null?"عدّل تخمينك":"ثبّت تخميني"}</button></form>`
 :`<div class="card mine pop"><p class="mute" style="margin:0">تخمينك</p><div class="big">${fmt(sent)} <small>ريال</small></div>${s.done[me.pid]?`<p class="mute" style="margin:2px 0 0">✓ وصل</p>`:`<p class="mute dots" style="margin:2px 0 0">يوصل</p>`}<button class="link" id="bEdit">غيّر تخمينك</button></div>`}
 <div class="card cnt"><span class="mute">خمّن</span><b>${ar(n)}</b><span class="mute">من ${ar(s.inRound.length)}</span></div>
@@ -1802,7 +1803,7 @@ function rankHtml(){const s=st,none=s.inRound.filter(p=>s.ans[p]==null),price=QS
    const cls=r.pl<0?"out":r.pl<3?"p"+r.pl:"";
    return`<li class="${cls} pop"><span class="rkn">${r.pl>=0?ar(r.pl+1):"✕"}</span><span class="who">${esc(nameOf(r.p))}${r.p===me.pid?'<span class="you">أنت</span>':""}${r.b?`<span class="bonus">${r.b}</span>`:""}</span><span class="gv">${fmt(r.v)}</span>
    <span class="meta"><span style="flex:1">${diff===0?"بالضبط 🎯":`${diff>0?"زايد":"ناقص"} ${fmt(Math.abs(diff))}`}</span><span class="plus">${plus(r.pts)}</span></span></li>`}).join("")}</ul>
-${none.length?`<p class="mute" style="margin:10px 0 0">ما خمّنوا: ${none.map(p=>esc(nameOf(p))).join("، ")}</p>`:""}${s.rule==="under"&&s.rank.some(r=>r.pl<0)?`<p class="mute" style="margin:6px 0 0">✕ = تعدّى السعر، فما ياخذ نقاط</p>`:""}${s.rank.some(r=>r.far)?`<p class="mute" style="margin:6px 0 0">اللي تخمينه أقل من نص السعر أو أكثر من ضعفه ما ياخذ نقاط</p>`:""}</div>`}
+${none.length?`<p class="mute" style="margin:10px 0 0">ما خمّنوا: ${none.map(p=>esc(nameOf(p))).join("، ")}</p>`:""}${s.rule==="under"&&s.rank.some(r=>r.pl<0)?`<p class="mute" style="margin:6px 0 0">✕ = كتب أعلى من السعر، فما ياخذ نقاط</p>`:""}${s.rank.some(r=>r.far)?`<p class="mute" style="margin:6px 0 0">اللي تخمينه أقل من نص السعر أو أكثر من ضعفه ما ياخذ نقاط</p>`:""}</div>`}
 
 // ===== كشف السعر: خط الأسعار والمؤشر اللي يتأرجح =====
 const SW=3600;                                   // مدة التأرجح قبل ما يوقف على السعر
@@ -1843,7 +1844,7 @@ function lineHtml(age){
 
 function vReveal(){const s=st,q=QS[s.q],d=s.delta[me.pid],inr=s.inRound.includes(me.pid),mine=s.rank.find(r=>r.p===me.pid),last=s.round>=s.total;
 const age=revealAge(),aft=(x=0)=>`style="animation-delay:${SW-age+x}ms"`;
-const msg=!inr?"":!mine?"ما خمّنت":mine.pl<0?"تعدّيت السعر":mine.far?(mine.pl===0?"أنت الأقرب، بس بعيد مرة عن السعر":"تخمينك بعيد مرة عن السعر"):mine.pl===0?"أنت الأقرب! 🎯":`ترتيبك ${ar(mine.pl+1)}`;return`${header()}
+const msg=!inr?"":!mine?"ما خمّنت":mine.pl<0?"كتبت أعلى من السعر، فما لك نقاط":mine.far?(mine.pl===0?"أنت الأقرب، بس بعيد مرة عن السعر":"تخمينك بعيد مرة عن السعر"):mine.pl===0?"أنت الأقرب! 🎯":`ترتيبك ${ar(mine.pl+1)}`;return`${header()}
 <div class="qcard"><span class="badge">${esc(CATS[q[3]])}</span><div class="qname" style="font-size:clamp(24px,7vw,32px)">${esc(q[0])}</div><p class="qdesc">كم سعره؟ المؤشر بيوقف على السعر الحقيقي…</p></div>
 ${lineHtml(age)}
 <div class="after" ${aft()}>
