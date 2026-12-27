@@ -18,6 +18,8 @@ const G={
     leak:(s,S,v)=>s.phase==="play"&&(S.x.some(x=>JSON.stringify({...v,ppl:0,teams:0,env:0}).includes(x))||s.qq.h.some((h,i)=>!v.env[i]&&has(v,h))||has(v,"جوابي غلط"))},
   jawib:{key:"jw",max:KICK?4:0,set:{n:2},bot:i4,leak:(s,S,v)=>["pick","play"].includes(s.phase)&&!noG(v)},
   qaddir:{key:"qd",set:{n:2},bot:(H,p,S,i)=>sub(H,p,Math.round(S.x*(1+(i-2)*.13))),late:3400,leak:(s,S,v)=>s.phase==="play"&&JSON.stringify(v.line)!=='{"idle":1}'},
+  wazzi3:{key:"wz",set:{n:3},late:8500,time:120000,bot(H,p,S,i){const w=H.scores[p],a=[0,0,0,0];if(H.phase!=="play"||!w)return null;const x=S.x,y=(x+1)%4,h=Math.floor(w/2/5000)*5000;if(H.tb?!i:i%3===0)a[x]=w;else if(i%3===1){a[x]=h;a[y]=w-h}else a[(x+2)%4]=w;return sub(H,p,a)},
+    leak:(s,S,v)=>s.phase==="play"&&(v.rows||v.box.wait||v.box.f||v.box.l.some(b=>Object.keys(b).join()!=="t"))||["cd","tie"].includes(s.phase)&&(v.box||has(v,s.qq.q))},
   daqqiq:{key:"dq",set:{n:2,mem:3},bot:(H,p,S,i)=>sub(H,p,i%2?S.q.map(x=>x.a):[0,1,2]),leak:(s,S,v)=>s.phase==="play"&&(!noG(v)||v.img||v.sq)},
   laffiq:{key:"lf",set:{total:2},bot(H,p,S,i){if(H.phase==="write")return i===3?[{k:"knew",key:H.key,pid:p},sub(H,p,"كذبة رابعة")]:sub(H,p,"كذبة "+(["أولى","ثانية","ثالثة","رابعة","خامسة","سادسة"][i]||i));const l=S.map.map((m,k)=>k).filter(k=>!S.map[k].by.includes(p));return sub(H,p,any(l))},
     leak:(s,S,v)=>s.phase==="write"&&has(v,"كذبة ")||s.phase==="vote"&&(!noG(v)||v.cards.some(c=>c.x))},
@@ -68,7 +70,7 @@ const G={
 G.wala={...G.qool,ns:"walakalma",set:{target:2,t:30}};
 const kset=l=>({m:l,n:{quiz:1,zoom:1,career:1,lineup:1,more:1,whoami:1,xo:1,link:1,fee:1,score:1,rank:1,bid:1}});
 const VAR={k1:kset(["quiz","zoom","career"]),k2:kset(["lineup","more","whoami"]),k3:kset(["xo","link","fee"]),k4:kset(["score","rank","bid"]),t:{mode:"teams"},s:{mode:"solo"},team:{kind:"team"},pick:{pm:"pick"},ph:{src:"ph"},sq:{src:"sq"},race:{mode:"race",teams:0}};
-const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","qaddir:t","daqqiq:ph","daqqiq:t","laffiq","darb","mazad","mazad:team","kilma:s","kilma:t","bain:s","bain:t","koora:k1","koora:k2","koora:k3","koora:k4","jaras","sitmiya","top10","top10:race","talmiha","tabiqhum","tabiqhum:t","qool","wala","bara","ghadr"];
+const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","qaddir:t","wazzi3","daqqiq:ph","daqqiq:t","laffiq","darb","mazad","mazad:team","kilma:s","kilma:t","bain:s","bain:t","koora:k1","koora:k2","koora:k3","koora:k4","jaras","sitmiya","top10","top10:race","talmiha","tabiqhum","tabiqhum:t","qool","wala","bara","ghadr"];
 
 async function play(br,name){
   const log=[],ok=(c,m)=>{if(!c){fails++;log.push("  ✗ "+m)}};
