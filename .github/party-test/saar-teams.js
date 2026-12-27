@@ -14,7 +14,7 @@ const ok=(c,m)=>{console.log((c?"✓ ":"✗ ")+m);if(!c)bad++},w=ms=>new Promise
   if(process.env.ONLY!=="party"){
   const h=await mk("نواف"),a=await mk("سعد"),b=await mk("ريم",{width:320,height:568}),c=await mk("عبدالرحمن الطويل"),P=[h,a,b,c];
   await h.goto(B+"saar/"+Q);await h.click("#bCreate");await h.fill("#inName","نواف");await h.click("#fCreate button[type=submit]");const code=(await h.textContent(".code")).trim();
-  await h.click("[data-mode=teams]");ok(await h.locator("#bStart").isDisabled()&&/لاعبين اثنين/.test(await h.textContent("#app")),"لاعب واحد ما يقدر يبدأ");
+  await h.click("[data-mode=teams]");ok(await h.locator("#bStart").isDisabled()&&/ناقصكم لاعب/.test(await h.textContent("#app")),"لاعب واحد ما يقدر يبدأ");
   for(const p of P.slice(1))await join(p,code);await h.waitForFunction(()=>JSON.parse(localStorage.getItem("pr_host")).players.length===4);
   let s=await H(h);ok([0,1].every(t=>s.players.filter(x=>x.team===t).length===2),"اللي يدخلون يتوزعون بالتساوي");
   const id=n=>s.players.find(x=>x.name===n).pid,tOf=n=>s.players.find(x=>x.name===n).team;

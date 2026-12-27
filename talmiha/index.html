@@ -178,11 +178,11 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=976106fd"></script>
-<script src="../shared/tv.js?v=587c6762"></script>
-<script src="../shared/live.js?v=21046c72"></script>
+<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/tv.js?v=f9fd567c"></script>
+<script src="../shared/live.js?v=14ac159e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
 // ===== الكلمات =====
@@ -245,15 +245,18 @@ function plurals(w){
   if(c.length===5&&"اوي".includes(e))o.push(a+b+"ا"+d+"ي"+f);
   return o;
 }
+// منارة/منارتين/منارات: نشيل آخرها ونقارن
+const stem=w=>{const r=w.replace(/(تين|تان|ين|ان|ات|ون|ه)$/,"");return r.length>2?r:w};
 // كلمات اللوحات نفسها معانيها مختلفة (مطر/مطار)، فما نمنعها
 const PN=new Set(POOL.map(norm));
 function clueProblem(w,s){
   w=String(w||"").trim();
   if(!w)return"اكتب التلميح";
   if(/\s/.test(w))return"التلميح كلمة وحدة بس";
+  if(/^[\d٠-٩]+$/.test(w))return"التلميح كلمة، مو رقم";
   const n=norm(w);if(!n)return"اكتب كلمة";
   for(let i=0;i<25;i++){if(s.rev[i]!=null)continue;const b=norm(s.words[i]);if(n===b||(b.length>=3&&n.includes(b))||(n.length>=3&&b.includes(n)))return`ما ينفع، «${s.words[i]}» موجودة باللوحة`;
-    if(!PN.has(n)&&(plurals(b).includes(n)||plurals(n).includes(b)))return`ما ينفع، هذي نفس كلمة «${s.words[i]}» اللي باللوحة`}
+    if(!PN.has(n)&&(stem(n)===stem(b)||plurals(b).includes(n)||plurals(n).includes(b)))return`ما ينفع، هذي نفس كلمة «${s.words[i]}» اللي باللوحة`}
   return"";
 }
 
@@ -553,10 +556,10 @@ function teamCols(){const s=st,mt=myTeam(),open=s.phase!=="play";
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
 // وش ناقصهم قبل يبدون؟
-function needMsg(s){if(s.players.length<4)return"تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق";return[0,1].some(t=>s.players.filter(x=>x.team===t).length<2)?"كل فريق يحتاج لاعبين اثنين على الأقل: قائد وواحد يخمّن":""}
+function needMsg(s){if(s.players.length<4)return s.one?"تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق":Live.need(s.players.length,4)+"، اثنين بكل فريق على الأقل";return[0,1].some(t=>s.players.filter(x=>x.team===t).length<2)?"كل فريق يحتاج لاعبين اثنين على الأقل: قائد وواحد يخمّن":""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${st.win&&st.win.why==="left"?winLine():""}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:32px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:32px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${window.TV?TV.card():""}<div class="card"><h2>الفرق</h2><p class="mute" style="margin-top:0">اختار فريقك، وكل فريق يختار قائده. لو ما اختاروا، نختار قائد عشوائي.</p>${teamCols()}
 ${isHost?`<div class="tools" style="margin-top:10px"><button id="bShuf">وزّع الفرق عشوائي</button><button id="bCaps">قادة عشوائي</button></div>`:""}</div>
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
@@ -733,7 +736,7 @@ function tvView(s){
   return{k:"p"+s.round,tag:"الرقم جنب الفريق: كم كلمة باقي لهم",kick:TEAMS[t].i+" دور "+nmT(t),big:s.stage==="clue"||!c?(cap(t)||"القائد")+" يفكر بتلميح…":`«${c.w}» ${c.n||"∞"}`,
     sub:lt?`آخر كشف: ${TV.names(s,[lt.p])} كشف «${s.words[lt.i]}»، طلعت ${["لفريق الشمس ☀","لفريق القمر ☾","محايدة","القاتلة 💀"][lt.c]}`:"",cells,teams:teams(left)}}
 window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"talmiha",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm,view:tvView});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,fix:capFix,away:p=>{const t=H.cap.indexOf(p);if(t<0)return;const f=capFix().find(x=>x.t.includes(tName(t)));f&&f.f()},rank:(s,p)=>(teamOf(p)===teamOf(s.host)?0:2)+(s.cap.includes(p)?1:0),hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
 </body>
