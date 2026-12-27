@@ -32,7 +32,7 @@ async function load(g){
   const r=await fetch(`../${g}/index.html`);if(!r.ok)throw new Error(r.status);const h=await r.text();
   const cut=(a,b)=>{const i=h.indexOf(a),j=h.indexOf(b,i+1);if(i<0||j<0)throw new Error("ما لقينا "+a);return h.slice(i,j)};
   // كود من نفس موقعنا: القوائم ومعها دوال تصحيح الجواب، مثل ما هي في اللعبة
-  if(g==="saar")D.saar=new Function(cut("const CATS=","const NS=")+";return{cats:CATS,qs:QS}")();
+  if(g==="saar")D.saar=new Function(cut("const CATS=","const NS=")+";return{cats:CATS,qs:QS}")(),D.saar.pics=await fetch("../saar/pics.js").then(r=>r.ok?r.text():"").then(t=>{const w={};new Function("window",t)(w);return w.SAAR_PICS||{}}).catch(()=>({}));
   if(g==="top10")D.top10=new Function(cut("const LISTS=[","const TEAMS=")+cut("function norm(s){","const me=").replace(/^\/\/ =.*$/gm,"")+";return{lists:LISTS,find:findItem}")();
   if(g==="jaras")D.jaras=new Function(cut("const BANK=`","const TEAMS=")+cut("function jn(s)","// المضيف يمشّي")+";return{cats:CATS,qb:QB,ok:ansOk}")();
 }
@@ -246,7 +246,8 @@ const nextBtn=()=>`<button class="go" id="bNext">${last()?"النتيجة الن
 const swapBtn=`<button id="bSwap">🔄 غيّر السؤال لأنه مكرر</button>`;
 const N=u=>`<bdi>${esc(nameOf(u))}</bdi>`;
 
-function pSaar(){const q=qSaar();if(S.ph==="q")return`<div class="q">${esc(q[0])}</div><p class="how">${esc(q[1])}</p><p class="how">اكتبوا السعر بالشات، مثل <mark>25</mark></p><p class="c mute">خمّنوا: <b id="cnt">${S.cnt}</b></p>${timer((set.dur.saar||45)*1000)}`;
+const saarPic=q=>{const p=D.saar.pics[q[0]];return p?`<div class="spic"><img src="../saar/i/${p.slice(0,8)}.webp" alt="" decoding="sync" onerror="this.parentNode.remove()">${p.length>8?"<small>صورة تقريبية</small>":""}</div>`:""};
+function pSaar(){const q=qSaar();if(S.ph==="q")return`${saarPic(q)}<div class="q">${esc(q[0])}</div><p class="how">${esc(q[1])}</p><p class="how">اكتبوا السعر بالشات، مثل <mark>25</mark></p><p class="c mute">خمّنوا: <b id="cnt">${S.cnt}</b></p>${timer((set.dur.saar||45)*1000)}`;
   return`<div class="q">${esc(q[0])}</div><div class="huge gold new">${fmt(q[2])} <small style="font-size:.4em">ريال</small></div>${S.rank.length?`<ol class="lb" style="max-width:560px;width:100%;margin:12px auto 0">${S.rank.map(r=>`<li><span class="n">${N(r.u)}</span><span>${fmt(r.v)} ريال</span><span class="v">${r.pts?plus(r.pts):"0"}</span></li>`).join("")}</ol><p class="mute c">خمّن ${S.cnt} من الشات</p>`:`<p class="how">محد خمّن</p>`}`}
 function pJaras(){const q=D.jaras.qb[S.q],c=D.jaras.cats.find(x=>x.id===q.c);const h=`<p class="c mute">${c.e||""} ${esc(c.n)} · ${plus(q.lv)}</p><div class="q">${esc(q.q)}</div>`;
   if(S.ph==="q")return h+`<p class="how">أول جواب صح في الشات ياخذها</p>${timer((set.dur.jaras||45)*1000)}`;
