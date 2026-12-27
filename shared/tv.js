@@ -29,7 +29,7 @@ const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.em
 const ls={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{v?localStorage.setItem(KEY,JSON.stringify(v)):localStorage.removeItem(KEY)}catch(e){}}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const me=Math.random().toString(36).slice(2,10);
-let O=null,cl=[],on="",seen=0,n=0,lastHi=0,idle=0;
+let synced=0,O=null,cl=[],on="",seen=0,n=0,lastHi=0,idle=0;
 const H=()=>O&&O.isHost()&&O.H()||null;
 const live=()=>{try{return!!H()&&!!O.active()}catch(e){return false}};
 const addr=()=>location.host.replace(/^www\./,"")+"/tv";
@@ -58,8 +58,10 @@ function send(){
 function loop(){
   if(!live()){if(on&&(!H()||H().phase!=="ended"||++idle>3))close();return}idle=0;
   const h=H();
+  // الجَمعة: المضيف يمكن شغّل الشاشة أو طفاها وهو داخل لعبة، فنمشي على آخر شي سواه
+  if(O.g==="party"&&!synced){synced=1;const s=ls.get();if(s&&Date.now()-s.t<FRESH&&(h.scr||0)!==s.c){h.scr=s.c;O.commit()}}
   if(h.scr===undefined){const s=ls.get();h.scr=s&&s.c&&Date.now()-s.t<FRESH?s.c:0;if(h.scr)O.commit()}
-  if(h.scr&&on!==h.scr){open(h.scr);if(!ls.get())ls.set({c:h.scr,t:Date.now()})}else if(!h.scr&&on)close();
+  if(h.scr&&on!==h.scr){open(h.scr);if(!(ls.get()||{}).c)ls.set({c:h.scr,t:Date.now()})}else if(!h.scr&&on)close();
   state()}
 function state(){const e=document.querySelector("[data-tvs]");if(!e)return;const y=Date.now()-seen<ALIVE;const t=y?"✓ الشاشة شغالة":"ننتظر الشاشة تفتح";if(e.textContent!==t){e.textContent=t;e.className=y?"y":""}}
 
@@ -78,7 +80,7 @@ function card(){
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tv]");if(!b||!live())return;const h=H(),d=b.dataset.tv;
   if(d==="open"){window.open(url(h.scr),"_blank","noopener");return}
   if(d==="on"){const s=ls.get();h.scr=s&&s.c&&Date.now()-s.t<FRESH?s.c:h.code;open(h.scr)}
-  if(d==="off"){put({wait:1,off:1,g:O.g,i:me,q:++n});h.scr=0;ls.set(null);setTimeout(()=>{if(H()&&!H().scr)close()},300)}
+  if(d==="off"){put({wait:1,off:1,g:O.g,i:me,q:++n});h.scr=0;ls.set({c:0,t:Date.now()});setTimeout(()=>{if(H()&&!H().scr)close()},300)}
   O.commit();
   // الألعاب اللي ترسم جزء من الشاشة بس: نبدّل البطاقة بنفسنا
   const x=b.isConnected&&(b.closest(".tvc")||b);if(x)x.outerHTML=card()});

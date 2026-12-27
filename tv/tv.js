@@ -7,6 +7,7 @@ var Q=new URLSearchParams(location.search);
 var BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
 // اسم اللعبة ولونها ومشهدها. اللعبة اللي مو هنا ما تنعرض
 var GAMES={
+  party:{n:"الجَمعة",c:"#c2267a",a:"shared/card-art/burst"},
   bara:{n:"الدخيل",c:"#c98a00",a:"shared/card-art/bara"},
   ghadr:{n:"ليلة الغدر",c:"#7a1f3d",a:"shared/card-art/ghadr"},
   top10:{n:"توب 10",c:"#0f8f7a",a:"shared/card-art/top10"},
@@ -74,7 +75,7 @@ function lobby(){
   var a="";try{var u=new URL(v.url);if(u.origin===location.origin){var q=qrcode(0,"M");q.addData(u.href);q.make();var n=q.getModuleCount(),d="",x,y;
     for(y=0;y<n;y++)for(x=0;x<n;x++)if(q.isDark(y,x))d+="M"+(x+3)+" "+(y+3)+"h1v1h-1z";
     a='<div class="qr"><svg viewBox="0 0 '+(n+6)+" "+(n+6)+'" shape-rendering="crispEdges"><path d="'+d+'"/></svg></div>'}}catch(e){}
-  return'<div class="jn">'+a+'<div><p>صوّروا المربع، أو افتحوا</p><p class="ad">'+esc(location.host.replace(/^www\./,""))+'</p><p>واكتبوا كود الغرفة</p><div class="cd">'+esc(v.code)+"</div></div></div>"+(v.sub?'<p class="sub">'+esc(v.sub)+"</p>":"")}
+  return'<div class="jn">'+a+'<div><p>صوّروا المربع، أو افتحوا</p><p class="ad">'+esc(location.host.replace(/^www\./,""))+'</p><p>واكتبوا كود '+(v.g==="party"?"الجَمعة":"الغرفة")+'</p><div class="cd">'+esc(v.code)+"</div></div></div>"+(v.sub?'<p class="sub">'+esc(v.sub)+"</p>":"")}
 function win(){
   var w=v.win,l=arr(w.pod,3),C=["#d99a10","#2f6fe2","#1f8f52"],o=l.length===3?[l[1],l[0],l[2]]:l,top=l.length?Math.max(1,+l[0].v||0):1;
   return big(w.t)+(w.s?'<p class="sub">'+esc(w.s)+"</p>":"")+(l.length?'<div class="pod">'+o.map(function(p){var i=l.indexOf(p);return"<div>"+(p.c?"":face(p))+'<div class="b" style="--h:'+(9+Math.max(0,+p.v||0)/top*7).toFixed(1)+";--b:"+hex(p.c,C[i])+'">'+num(p.v)+"<span>"+esc(p.n)+"</span></div></div>"}).join("")+"</div>":pic(w.art,"art"))}
@@ -87,6 +88,8 @@ function fcs(l,n){l=arr(l,24);n=n||4;return l.slice(0,l.length>n?n-1:n).map(face
 /* عناصر الشاشة الكبيرة. كل وحدة تاخذ بيانات بسيطة من المضيف، والسر ما يكون فيها أصلا */
 var CO=["#e2462f","#2f6fe2","#d99a10","#1f8f52"],PC=["#ff5a5f","#38bdf8","#a78bfa","#f472b6","#fb923c","#4ade80","#facc15","#22d3ee","#e879f9","#f87171"],LT=["أ","ب","ج","د"];
 var B={
+  // صورة لعبة من ألعابنا باسمها هنا (الجَمعة تعرض وش اللعبة الجاية)
+  gm:function(id){var g=Object.prototype.hasOwnProperty.call(GAMES,id)?GAMES[id]:null;return g?pic(g.a,"gmp"):""},
   // شخص واحد كبير: اللي يوصف، اللي ضغط الجرس
   who:function(o){return'<div class="who'+(o.b?" bz":"")+'">'+face(o)+'<div>'+(o.k?"<small>"+esc(o.k)+"</small>":"")+"<b>"+esc(o.n)+"</b>"+(o.c?'<i style="background:'+hex(o.c)+'">'+esc(o.t)+"</i>":"")+"</div></div>"},
   // سؤال يطلع كلمة كلمة. الرقم كلمة ما طلعت، وطولها بس
@@ -145,7 +148,7 @@ var B={
   ans:function(t){return'<div class="ans"><small>'+esc(v.ansK||"الجواب")+'</small><b>'+esc(t)+"</b></div>"},
   n:function(x){return'<div class="bn">'+num(x)+"</div>"}
 };
-var ORD=["dots","art","ws","sub","img","lines","n","line","dial","cells","hex","bd","env","sq","opts","top","cards","lad","ans"];
+var ORD=["gm","dots","art","ws","sub","img","lines","n","line","dial","cells","hex","bd","env","sq","opts","top","cards","lad","ans"];
 function teams(){
   var l=arr(v.teams,4);if(!l.length)return"";var big=0;l.forEach(function(t){big=Math.max(big,arr(t.m,20).length)});
   return'<div class="tms" style="--f:'+(big>6||l.length>2?2.1:2.7)+'">'+l.map(function(t,i){return'<div class="te'+(t.on?" on":"")+'" style="--b:'+hex(t.c)+'"><div class="h"><b>'+esc(t.n)+"</b>"+(t.v!=null?'<b class="num'+(nw("s"+i,t.v)?" new":"")+'">'+esc(t.v)+"</b>":"")+"</div>"+(t.x?"<p>"+esc(t.x)+"</p>":"")+(arr(t.m,20).length?'<ul>'+arr(t.m,20).map(function(p){return'<li class="'+(p.s===1?"y":p.s===0?"w":"")+(p.off?" of":"")+(nw("m"+i+p.n,p.s==null?2:p.s)?" new":"")+'">'+face(p)+"<span>"+esc(p.n)+"</span>"+(p.s===1?"<i>✓</i>":"")+"</li>"}).join("")+"</ul>":"")+"</div>"}).join("")+"</div>"}
