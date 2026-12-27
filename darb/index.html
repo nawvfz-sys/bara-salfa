@@ -58,11 +58,11 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=976106fd"></script>
-<script src="../shared/tv.js?v=587c6762"></script>
-<script src="../shared/live.js?v=21046c72"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=d12ac529"></script>
+<script src="../shared/party.js?v=e0462065"></script>
+<script src="../shared/tv.js?v=6f933e3f"></script>
+<script src="../shared/live.js?v=3831a485"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
+<script src="../shared/room.js?v=b4f4cb7d"></script>
 <script>
 {
 // #الحرف، وبعده: السؤال | الجواب | كتابات ثانية تنقبل
@@ -1802,6 +1802,8 @@ function wrong(H,R,p,t){const c=H.cur;c.tries.push({p,t,b:c.bt});c.out.push(c.bt
 function res(H,R,t,p){const c=H.cur;c.w=t;H.last=t;if(t!=null){H.board[c.i].o=t;H.turn=t;c.wp=p;if(p)H.ps[p]=(H.ps[p]||0)+1;H.path=path(H.board,t)}else H.turn=1-H.turn;ph(H,R,"res",0);H.resAt=Date.now()+(t!=null?4500:c.tries.some(x=>x.t&&!x.ok)?9000:6500)}
 function after(H,R){if(H.path){H.wins[H.last]++;H.cur=null;return ph(H,R,H.wins[H.last]>=H.set.win?"done":"rend")}H.cur=null;ph(H,R,"pick",25)}
 const has=b=>b.o==null;
+// مين فاز: الجولات، ولو وقفت اللعبة بدري الخانات. متساوين؟ محد
+const best2=s=>{const c=[0,1].map(t=>(s.board||[]).filter(b=>b.o===t).length),v=s.wins[0]!==s.wins[1]?s.wins:c;return v[0]===v[1]?null:v[0]>v[1]?0:1};
 Room.start({
   id:"darb",key:"db",name:"خلية الحروف",min:2,max:20,logo,tag:"كل خانة حرف، وكل حرف سؤال جوابه يبدأ فيه. وصّلوا دربكم من جهة لجهة قبل الفريق الثاني.",
   rules:`<ol><li>فريقين: <b>الأحمر</b> يوصّل بين اليمين واليسار، و<b>الأزرق</b> بين فوق وتحت.</li><li>الفريق اللي عليه الدور يختار حرف، ويطلع سؤال جوابه يبدأ بهالحرف.</li><li>أسرع واحد يضرب الجرس يكتب الجواب، والموقع يصححه.</li><li>لو السؤال يطلع <b>كلمة كلمة</b>، يوقف أول ما ينضرب الجرس. ولو غلط، يطلع كامل للفريق الثاني.</li><li>لو غلط، الفرصة تروح للفريق الثاني. واللي يجاوب صح ياخذ الخانة ويختار اللي بعدها.</li><li>أول فريق يكمّل دربه ياخذ الجولة.</li></ol>`,
@@ -1829,6 +1831,7 @@ Room.start({
     if(H.phase==="ask"){res(H,R,null,null);return true}
     if(H.phase==="buzz"||H.phase==="steal"){wrong(H,R,H.cur.by,null);return true}},
   left(H,p,R){if(!["lobby","done"].includes(H.phase)&&[0,1].some(t=>!H.players.some(x=>x.team===t)))return R.few();if(H.phase==="buzz"&&H.cur.by===p)wrong(H,R,p,null)},
+  away(H,p,R){if(H.phase==="buzz"&&H.cur.by===p)wrong(H,R,p,null)},
   next(H,R){if(H.phase==="res")after(H,R);else if(H.phase==="rend"){H.round++;H.turn=1-H.last;round(H,R)}},
   view(s,R){
     RR=R;const me=R.me.pid,t=tm(s,me),c=s.cur,b=c&&qOf(c),e=R.esc,nm=p=>e(R.nameOf(p)),host=R.isHost;
@@ -1844,7 +1847,7 @@ Room.start({
       return`${teams}<div class="ban pop" style="background:${c.w==null?"#475569":COL[c.w]}">${c.w==null?"محد عرفها، الخانة باقية":`الخانة للفريق ${TN[c.w]}${c.wp?`، كفو ${nm(c.wp)}`:""}`}</div>${qc(true)}${tr}${host&&c.w==null?bad.map(x=>`<button class="wide" data-c="right" data-i="${x.i}">جواب ${nm(x.p)} «${e(x.t)}» صح، احسبوه</button>`).join(""):""}${bd(false)}${host?`<button class="wide" data-h="next">كمّل</button>`:""}`}
     if(s.phase==="rend")return`${teams}<div class="ban pop" style="background:${COL[s.last]};font-size:26px">الفريق ${TN[s.last]} كمّل دربه! 🎉</div>${bd(false)}${R.next("الجولة الجاية","يبدأ الجولة الجاية")}`;
     const best=Object.entries(s.ps).sort((a,b)=>b[1]-a[1])[0];
-    return`${Look.win({t:`فاز ${TN[s.last]}`,pod:[0,1].map(i=>({n:TN[i],v:s.wins[i],c:COL[i]}))})}${bd(false)}${R.awards([best&&{i:"⭐",t:"نجم اللعبة",n:R.nameOf(best[0]),d:`جاب ${best[1]} ${best[1]>2&&best[1]<11?"خانات":"خانة"}`}])}${R.again()}`},
+    return`${Look.win({t:best2(s)==null?"تعادل!":`فاز ${TN[best2(s)]}`,pod:[0,1].map(i=>({n:TN[i],v:s.wins[i],c:COL[i]}))})}${bd(false)}${R.awards([best&&{i:"⭐",t:"نجم اللعبة",n:R.nameOf(best[0]),d:`جاب ${best[1]} ${best[1]>2&&best[1]<11?"خانات":"خانة"}`}])}${R.again()}`},
   submit(f,R){const i=R.$("inA"),t=i&&i.value.trim();if(!t)return;R.L.drafts={};i.value="";R.keep({k:"ans",n:R.st.n,t})},
   click(d,b,R){const s=R.st;
     if(d.c==="pick")R.keep({k:"pick",i:+d.i,n:s.n});
@@ -1861,7 +1864,7 @@ Room.start({
     if(s.end)Object.assign(v,{ms:Math.max(1,s.end-Date.now()),dur:s.dur*1000});
     if(ph==="pick")return Object.assign(v,{big:`${TN[s.turn]} يختار حرف`,hex:{l}});
     if(ph==="rend")return Object.assign(v,{big:`${TN[s.last]} كمّل دربه! 🎉`,hex:{l,path:s.path||[]}});
-    if(ph==="done")return{tag:"النتيجة",win:{t:"فاز "+TN[s.last]+"!",s:TV.names(s,s.players.filter(x=>x.team===s.last).map(x=>x.pid)),pod:[0,1].sort((x,y)=>s.wins[y]-s.wins[x]).map(t=>({...T2[t],v:s.wins[t]}))},rows:TV.rank(s,Object.fromEntries(s.players.map(x=>[x.pid,s.ps[x.pid]||0])))};
+    if(ph==="done")return{tag:"النتيجة",win:{t:best2(s)==null?"تعادل!":"فاز "+TN[best2(s)]+"!",s:TV.names(s,s.players.filter(x=>x.team===best2(s)).map(x=>x.pid)),pod:[0,1].sort((x,y)=>s.wins[y]-s.wins[x]).map(t=>({...T2[t],v:s.wins[t]}))},rows:TV.rank(s,Object.fromEntries(s.players.map(x=>[x.pid,s.ps[x.pid]||0])))};
     if(ph==="res")return Object.assign(v,{kick:`حرف ${c.l}`,big:b.q,ans:b.a,sub:c.w==null?"محد عرفها، الخانة باقية":`الخانة للفريق ${TN[c.w]}${c.wp?"، كفو "+nm(c.wp):""}`,hex:{l,s:1}});
     const w=b.q.split(" "),n=!s.set.ww?w.length:ph==="ask"?shown(s,s.end-Date.now()):ph==="buzz"?c.sh||w.length:w.length;
     Object.assign(v,{kick:`الجواب يبدأ بحرف ${c.l}`,ws:w.map((x,i)=>i<n?x:Math.max(1,x.length)),hex:{l,now:c.i,s:1},lines:c.tries.map(x=>`${x.p?nm(x.p):TN[x.b]}: ${x.t?`«${x.t}» ❌`:"راح وقته ⏰"}`)});

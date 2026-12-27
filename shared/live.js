@@ -14,6 +14,7 @@
      take(keep,secret)       أصير المضيف من آخر حالة وصلتني. secret هو اللي رجعته secret() عند المضيف القديم
      redo()                  (اختياري) بعد take: أعيد إرسال حركتي اللي أرسلتها والمضيف القديم غايب، لأنها ما وصلت لأحد
      fresh()                 (اختياري) أنشر الأشياء الخاصة لكل لاعب من جديد، لأن المضيف القديم رجع ونشر نسخته القديمة فوقها
+     rank(s,p)               (اختياري، بره hand) مين أولى يصير المضيف: الأصغر أول
      demote()                فيه مضيف جديد، أصير لاعب عادي
      leave()                 أطلع من الغرفة بدون ما أقفلها       remove(pid)  أشيل لاعب من H
      والطرد: زر «🚪 طرد» يطلع للمضيف فوق الشاشة في كل مراحل اللعب. يشيل اللاعب بـ hand.remove، أو kick(pid) لألعاب room.js
@@ -81,19 +82,20 @@
     if(sub!=="lv"||typeof m.p!=="string")return;
     const s=O.st();if(s&&m.p===s.host&&!O.isHost()){if(O.hand){if(m.h===0){if(!m.x)byeAt=0}else if(m.x)byeAt=Date.now();else{hostSeen=Date.now();byeAt=0}}else hostSeen=m.x?Date.now()-GONE+CLOSED:Date.now();draw();return}
     if(!O.isHost())return;
+    if(m.aw!==undefined)return setAway(m.p,m.aw);
     if(m.x)gone[m.p]=Date.now();else{beats[m.p]=Date.now();delete gone[m.p]}
     tick();
   }
   function tick(){
-    if(!act()){if(el&&!el.hidden){el.hidden=true;html=""}room="";return}
+    if(!act()){if(el&&!el.hidden){el.hidden=true;html=""}room="";awBox();return}
     const s=O.st(),now=Date.now(),r=s.code+"|"+O.isHost();
     if(r!==room){room=r;beats={};gone={};hostSeen=O.hand?now:0;hbOn=0;byeAt=0;last=0}
     if(now-last>=(O.hand&&O.isHost()?T.beat:BEAT))beat();
-    if(O.hand)follow(now);if(!act())return;syncParty();
+    if(O.hand)follow(now);if(!act())return;syncParty();awTick(now);
     const H=O.isHost()&&O.H();
     if(H&&!off){
       // ما نحكم إلا على اللي وصلت منه نبضة قبل، عشان اللي بدون جوال ما ينحسبون منقطعين
-      const was=H.off||[],list=H.players.map(x=>x.pid).filter(p=>p!==H.host&&(gone[p]?now-gone[p]>CLOSED:beats[p]?now-beats[p]>GONE:was.includes(p)));
+      const was=H.off||[],list=H.players.map(x=>x.pid).filter(p=>(H.aw||[]).includes(p)||p!==H.host&&(gone[p]?now-gone[p]>CLOSED:beats[p]?now-beats[p]>GONE:was.includes(p)));
       if(list.join()!==was.join()){H.off=list;O.commit()}
     }
     draw();
@@ -102,7 +104,7 @@
   const soon=(w,h)=>{const s=O.st();if(!h||!s)return`📵 ${w}، ننتظره يرجع`;const n=Math.ceil(h.ms/1000),who=h.p===O.me()?"تصير أنت":`${esc(nameOf(s,h.p))} يصير`;
     return n>0?`📵 ${w}. لو ما رجع ${who} المضيف بعد ${n} ثانية`:`📵 ${w}. الحين ${who} المضيف`};
   function limOf(s,pt){return byeAt&&pt&&pt!==s.host?4000:(byeAt?T.bye:s.phase==="lobby"?T.lobby:T.game)+(pt?T.step+6000:0)}
-  const heirs=(s,pt)=>s.players.map(x=>x.pid).filter(p=>p!==s.host).sort((a,b)=>(b===pt)-(a===pt)||(s.off||[]).includes(a)-(s.off||[]).includes(b));
+  const heirs=(s,pt)=>s.players.map(x=>x.pid).filter(p=>p!==s.host).sort((a,b)=>(b===pt)-(a===pt)||(s.off||[]).includes(a)-(s.off||[]).includes(b)||(O.rank?O.rank(s,a)-O.rank(s,b):0));
   function heir(){const s=O.st();if(!s)return null;const pt=window.Party&&Party.code&&Party.state?Party.state.host:null,c=heirs(s,pt);return c.length?{p:c[0],ms:limOf(s,pt)-(Date.now()-(byeAt||hostSeen))}:null}
   function draw(){
     if(!act()){if(el)el.hidden=true;return}
@@ -112,8 +114,8 @@
     else if(O.hand&&!O.isHost()&&(byeAt&&Date.now()-byeAt>CLOSED||hostSeen&&Date.now()-hostSeen>T.quiet))t=soon(byeAt?"المضيف طلع":"جوال المضيف مقفول أو نته مقطوع",heir());
     else if(!O.hand&&!O.isHost()&&hostSeen&&Date.now()-hostSeen>(hbOn?HB:GONE))t=soon("جوال المضيف مقفول أو نته مقطوع",O.heir&&O.heir());
     else{
-      const n=(s.off||[]).filter(p=>p!==me).map(p=>(s.players.find(x=>x.pid===p)||{}).name).filter(Boolean);
-      if(n.length)t="📵 غير متصل: "+esc(n.join("، "));
+      const nm=l=>esc(l.filter(p=>p!==me).map(p=>(s.players.find(x=>x.pid===p)||{}).name).filter(Boolean).join("، ")),aw=s.aw||[],a=nm(aw),n=nm((s.off||[]).filter(p=>!aw.includes(p)));
+      t=[n&&"📵 غير متصل: "+n,a&&"☕ راجعين لكم: "+a].filter(Boolean).join(" · ");
       if(O.isHost()&&O.fix)try{fixes=O.fix()||[]}catch(e){}
     }
     const h=t?`<span>${t}</span>${fixes.map((f,i)=>`<button type="button" data-lv="${i}">${esc(f.t)}</button>`).join("")}`:"";
@@ -160,7 +162,8 @@
   const KB='<button type="button" class="x" data-lv-kick="1" aria-label="اطرد لاعب من الغرفة">🚪 طرد</button>';
   const canKick=()=>{if(!O||!(O.hand||O.kick)||!O.isHost()||!act())return false;const H=O.H();return!!H&&H.phase!=="lobby"&&H.phase!=="ended"&&H.players.length>1};
   function kickBtn(){
-    const a=document.getElementById("app"),b=a.querySelector("[data-lv-kick]");if(!canKick()){b&&b.remove();return}
+    const a=document.getElementById("app"),w=a.querySelector("[data-lv-away]"),top=a.querySelector(".top");if(!canAway())w&&w.remove();else if(!w&&top)top.insertAdjacentHTML("beforeend",AB);
+    const b=a.querySelector("[data-lv-kick]");if(!canKick()){b&&b.remove();return}
     if(b)return;const t=a.querySelector(".top");if(t)t.insertAdjacentHTML("beforeend",KB)}
   function kick(p){
     const H=O&&O.isHost()&&O.H();if(!H||p===O.me()||!H.players.some(x=>x.pid===p))return false;
@@ -187,6 +190,33 @@
       shut();kick(p);draw()});
     document.body.append(d);paint()}
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lv-kick]"))askKick()});
+  /* زر «☕ راجع لكم» عند كل لاعب: يصلي أو يرد على مكالمة، واللعبة تتخطاه كأنه غير متصل، ويرجع بنفس نقاطه.
+     أسماؤهم في H.aw، وهم في H.off بعد، فكل لعبة تتخطاهم مثل ما تتخطى اللي نته مقطوع. away(p) (اختياري) في attach: دوره الحين، مشّوه */
+  const AB='<button type="button" class="x" data-lv-away="1">☕ راجع لكم</button>';
+  let want=null,wantT=0,box=null,boxK="";
+  const awKey=()=>"lv_aw_"+(window.Party&&Party.code||(O.st()||{}).code),keepAw=v=>{try{v===undefined||(v?sessionStorage.setItem(awKey(),"1"):sessionStorage.removeItem(awKey()));return sessionStorage.getItem(awKey())}catch(e){return null}};
+  const inRoom=s=>!!s&&s.players.some(x=>x.pid===O.me()),isAw=(s,p)=>(s.aw||[]).includes(p);
+  const canAway=()=>{if(!O||!(O.hand||O.kick)||!act())return false;const s=O.st();return inRoom(s)&&s.phase!=="lobby"&&s.phase!=="ended"&&s.players.length>1};
+  function setAway(p,on){const H=O.H();if(!H||!H.players.some(x=>x.pid===p)||isAw(H,p)===!!on)return;
+    H.aw=(H.aw||[]).filter(x=>x!==p&&H.players.some(y=>y.pid===x));H.off=(H.off||[]).filter(x=>x!==p);if(on){H.aw.push(p);H.off.push(p)}beats[p]=Date.now();delete gone[p];
+    if(on&&O.away)O.away(p);O.commit()}
+  function goAway(on){want=on?1:0;wantT=0;keepAw(on);
+    // المضيف: جواله هو اللي يمشّي اللعبة، فيسلّمها لواحد متصل قبل يروح
+    if(on&&O.isHost()){const H=O.H(),x=H.players.find(y=>y.pid!==O.me()&&!(H.off||[]).includes(y.pid));if(x)(O.give||give)(x.pid,false)}
+    awTick(Date.now())}
+  function awTick(now){const s=O.st();if(!inRoom(s))return awBox();
+    if(want===null&&!isAw(s,O.me())&&canAway()&&keepAw())want=1; // انتقلوا للعبة ثانية وهو لسا طالع
+    if(want!==null){if(isAw(s,O.me())===!!want)want=null;else if(now-wantT>2500){wantT=now;if(O.isHost()){setAway(O.me(),want);want=null}else try{O.pub({p:O.me(),h:0,aw:want})}catch(e){}}}
+    awBox()}
+  function awBox(ask){const s=act()&&O.st(),out=inRoom(s)&&s.phase!=="ended"&&(want===1||want===null&&isAw(s,O.me())),k=out?"out":ask?"ask":box&&boxK==="ask"&&canAway()?"ask":"";
+    if(k===boxK)return;boxK=k;if(box){box.remove();box=null}if(!k)return;
+    const b="display:block;width:100%;min-height:52px;margin:12px 0 0;padding:8px 14px;border-radius:14px;font:800 19px Tajawal,sans-serif;cursor:pointer;box-shadow:none;";
+    box=document.createElement("div");box.setAttribute("role","dialog");box.setAttribute("aria-modal","true");box.setAttribute("aria-label","راجع لكم");
+    box.style.cssText="position:fixed;inset:0;z-index:9994;background:rgba(10,6,20,.86);display:grid;place-items:center;padding:16px;direction:rtl;font-family:Tajawal,system-ui,sans-serif";
+    box.innerHTML=`<div style="width:100%;max-width:380px;box-sizing:border-box;background:#fff;color:#1d1a16;border-radius:22px;padding:22px;text-align:center"><b style="font-size:24px">${out?"☕ خذ راحتك":"☕ بتطلع شوي؟"}</b><p style="margin:8px 0 0;font-size:18px;line-height:1.6">${out?"قلنا لهم إنك راجع. اللعبة تتخطاك، ونقاطك محفوظة لين ترجع.":"بنقول لهم «راجع لكم»، واللعبة تتخطاك لين ترجع، ونقاطك ما تروح."}${!out&&O.isHost()?" وواحد ثاني يصير المضيف.":""}</p><button type="button" data-aw="${out?0:1}" style="${b}border:0;background:#1d1a16;color:#fff">${out?"رجعت 👋":"إيه، راجع لكم"}</button>${out?"":`<button type="button" data-aw="x" style="${b}border:2px solid #1d1a16;background:#fff;color:#1d1a16">لا، بكمّل ألعب</button>`}</div>`;
+    box.addEventListener("click",e=>{const x=e.target.closest("[data-aw]"),v=x&&x.dataset.aw;if(!v&&(boxK==="out"||e.target!==box))return;if(v==="0"||v==="1")return goAway(v==="1");boxK="";box.remove();box=null});
+    document.body.append(box);box.querySelector("button").focus({preventScroll:true})}
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lv-away]")&&canAway())awBox(true)});
   // المضيف طرد أحد من صفحة الجَمعة واللعبة شغالة: لما يرجع للعبة نشيله منها بعد. مرة وحدة عند فتح الصفحة
   let synced=0;
   function syncParty(){const P=window.Party,s=P&&P.code&&P.isHost&&P.state;if(synced||!s||!O.isHost()||!(O.hand||O.kick)||!O.H())return;synced=1;
@@ -207,6 +237,9 @@
   // كم غاب المضيف وجواله مقفول؟ يرجع الرقم مرة وحدة، عشان اللعبة ترجّع الوقت اللي ضاع
   function gap(){const g=gapMs;gapMs=0;return g}
   window.Live={late,gap,
+    away:(H,p)=>(H.aw||[]).includes(p), // قال «راجع لكم»، فما ننتظره
     // للي ينتظرون في غرفة الانتظار: «ناقصكم 2»
-    need:(n,min)=>n>=min?"":`ناقصكم ${min-n===1?"لاعب واحد":min-n===2?"لاعبين":min-n+" لاعبين"}`,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn();a&&new MutationObserver(kickBtn).observe(a,{childList:true,subtree:true});kickBtn()}},recv,give,kick,kickHtml:KB};
+    need:(n,min)=>n>=min?"":`ناقصكم ${min-n===1?"لاعب واحد":min-n===2?"لاعبين":min-n+" لاعبين"}`,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn();a&&new MutationObserver(kickBtn).observe(a,{childList:true,subtree:true});kickBtn()}},recv,give,kick,kickHtml:KB,awayHtml:AB,
+    // آخر نبضة وصلت من هاللاعب قديمة؟ يعني نته مقطوع حتى لو ما أكدنا بعد
+    quiet:p=>!!beats[p]&&Date.now()-beats[p]>BEAT*1.4};
 })();

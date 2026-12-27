@@ -138,12 +138,12 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=976106fd"></script>
-<script src="../shared/tv.js?v=587c6762"></script>
-<script src="../shared/live.js?v=21046c72"></script>
+<script src="../shared/party.js?v=e0462065"></script>
+<script src="../shared/tv.js?v=6f933e3f"></script>
+<script src="../shared/live.js?v=3831a485"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
 // ===== بنك الأسئلة =====
@@ -6708,7 +6708,8 @@ function award(t,p){
 }
 // اللي ضغط الجرس طلع أو انطرد وهو يجاوب: ينفتح الجرس من جديد بدون خصم
 function dropP(p){
-  H.players=H.players.filter(x=>x.pid!==p);const c=H.cur;if(H.phase!=="buzz"||!c||!c.buzz||c.buzz.p!==p)return;
+  H.players=H.players.filter(x=>x.pid!==p);unbuzz(p)}
+function unbuzz(p){const c=H.cur;if(H.phase!=="buzz"||!c||!c.buzz||c.buzz.p!==p)return;
   c.buzz=null;H.phase="play";H.paused=0;H.sw=(H.sw||0)+1;H.deadline=H.set.tq?Date.now()+(c.lock.length?stealT():H.set.tq)*1000:0}
 function wrong(){
   const c=H.cur,who=c.buzz;if(!who)return;c.lock.push(who.t);c.buzz=null;
@@ -6884,7 +6885,7 @@ function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bE
 function needMsg(s){if(noRep(s).length)return noRepT(s);return new Set(s.players.filter(x=>x.team>=0).map(x=>x.team)).size<2?"تحتاجون فريقين، وكل فريق فيه لاعب واحد على الأقل":""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-recvAt))})}${hostEnd()}`;const s=st;return`${header()}${mmNote()}
 ${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p>اعرض شاشة جوالك على التلفزيون. ومن كل فريق يدخل واحد على الأقل بالكود، ويضغط الجرس من جواله.</p></div>`:""}${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${window.TV?TV.card():""}${teamPicker()}${playersCard()}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
@@ -7072,7 +7073,7 @@ function tvView(s){
   if(ph==="buzz"){const b=c.buzz;return Object.assign(v,{who:{...(b.p?TV.one(s,b.p):{n:tName(b.t)}),k:"🔔 ضغط الجرس",c:tCol(b.t),t:T[b.t].n,b:1}})}
   return Object.assign(v,{art:"shared/look-art/jaras",sub:c.lock.length?"فرصة سرقة! "+el.map(t=>T[t].n).join(" و"):"أسرع واحد يضغط الجرس 🔔"})}
 window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"jaras",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm&&!H.tv,view:tvView});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.tv,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:dropP}});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.tv,away:unbuzz,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:dropP}});
 }
 </script>
 </body>

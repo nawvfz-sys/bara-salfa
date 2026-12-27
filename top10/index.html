@@ -156,12 +156,12 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=976106fd"></script>
-<script src="../shared/tv.js?v=587c6762"></script>
-<script src="../shared/live.js?v=21046c72"></script>
+<script src="../shared/party.js?v=e0462065"></script>
+<script src="../shared/tv.js?v=6f933e3f"></script>
+<script src="../shared/live.js?v=3831a485"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
 // ===== القوائم =====
@@ -781,7 +781,7 @@ function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:
 <div class="card"><h2>📺 شاشة وحدة</h2><p>اعرض شاشة جوالك على التلفزيون. القائمة تطلع مخفية للكل، والفرق تتناوب: الفريق اللي عليه الدور يقول تخمينه، وأنت تكتبه. الصح ينكشف على الشاشة، والغلط يحسب ✗.</p></div>
 <button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}${s.round?scoreCard():""}${hostEnd()}`;return`${header()}${mmNote()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${window.TV?TV.card():""}${teamPicker()}${playersCard()}${s.round?scoreCard():""}
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
 
@@ -991,7 +991,7 @@ function tvView(s){
   if(!s.fun&&s.deadline){v.ms=Math.max(1,s.deadline-Date.now());v.dur=(turns?s.set.tTurn:s.set.tRace)*1000}
   return v}
 window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"top10",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm&&!H.one,view:tvView});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.one,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.one,away:()=>{const k=H.order&&H.order[H.cur];if(H.phase==="play"&&H.set.mode==="turns"&&!H.fun&&H.players.filter(x=>keyOf(H,x.pid)===k).every(x=>(H.off||[]).includes(x.pid)))advance()},hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
 </body>

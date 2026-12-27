@@ -99,11 +99,11 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=976106fd"></script>
-<script src="../shared/tv.js?v=587c6762"></script>
-<script src="../shared/live.js?v=21046c72"></script>
+<script src="../shared/party.js?v=e0462065"></script>
+<script src="../shared/tv.js?v=6f933e3f"></script>
+<script src="../shared/live.js?v=3831a485"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
 const CATS=[
@@ -227,9 +227,9 @@ function hostAct(a){
     H.names[p]=name;return commit();
   }
   if(a.k==="clue"){if(!H.mm||H.phase!=="roles"||a.r!==H.round||!inR(p)||H.ready[p])return;const t=mc(String(a.t||"").trim().slice(0,30));if(!t)return;
-    (H.clues=H.clues||{})[p]=t;H.ready[p]=1;if(H.inRound.every(x=>H.ready[x]))H.phase="vote";return commit()}
-  if(a.k==="ready"){if(H.phase!=="roles"||a.r!==H.round||!inR(p)||H.ready[p])return;H.ready[p]=1;if(H.inRound.every(x=>H.ready[x]))H.phase="vote";return commit()}
-  if(a.k==="vote"){if(H.phase!=="vote"||a.r!==H.round||!inR(p)||!inR(a.t)||a.t===p||H.votes[p]===a.t)return;H.votes[p]=a.t;if(H.inRound.every(x=>H.votes[x]))reveal();return commit()}
+    (H.clues=H.clues||{})[p]=t;H.ready[p]=1;if(H.inRound.every(x=>H.ready[x]||Live.away(H,x)))H.phase="vote";return commit()}
+  if(a.k==="ready"){if(H.phase!=="roles"||a.r!==H.round||!inR(p)||H.ready[p])return;H.ready[p]=1;if(H.inRound.every(x=>H.ready[x]||Live.away(H,x)))H.phase="vote";return commit()}
+  if(a.k==="vote"){if(H.phase!=="vote"||a.r!==H.round||!inR(p)||!inR(a.t)||a.t===p||H.votes[p]===a.t)return;H.votes[p]=a.t;if(H.inRound.every(x=>H.votes[x]||Live.away(H,x)))reveal();return commit()}
   if(a.k==="bet"){if(!H.betOn||H.guess!=null||a.r!==H.round||!inR(p)||p===H.out)return;H.bets[p]=a.v?1:0;if(betDone())H.betOn=0;return commit()}
   if(a.k==="guess"){if(H.phase!=="reveal"||H.betOn||a.r!==H.round||p!==H.out||H.guess!=null||!H.options.includes(a.i))return;finish(a.i);return commit()}
   if(a.k==="leave"){removeP(p);return commit()}
@@ -241,8 +241,8 @@ function removeP(p){
   if(inR(p)&&p!==H.out){H.inRound=H.inRound.filter(x=>x!==p);delete H.ready[p];delete H.votes[p];for(const k in H.votes)if(H.votes[k]===p)delete H.votes[k];
     if(H.betOn&&betDone())H.betOn=0;
     if(!H.mm&&H.inRound.length<3&&(H.phase==="roles"||H.phase==="vote"))cancel("few");
-    else if(H.phase==="roles"&&H.inRound.every(x=>H.ready[x]))H.phase="vote";
-    else if(H.phase==="vote"&&H.inRound.every(x=>H.votes[x]))reveal();}
+    else if(H.phase==="roles"&&H.inRound.every(x=>H.ready[x]||Live.away(H,x)))H.phase="vote";
+    else if(H.phase==="vote"&&H.inRound.every(x=>H.votes[x]||Live.away(H,x)))reveal();}
 }
 function startRound(c){
 window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب",H.code);
@@ -502,7 +502,7 @@ function catPicker(){const left=c=>CATS[c].w.length-new Set(used[c]||[]).size;co
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-L.rv))})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>`:""}
-${s.mm?`<div class="card" style="text-align:center"><h2>🎲 غرفة عشوائية</h2><p class="mute">${s.players.length>=3?(mmLeft()?`اللعب يبدأ بعد ${Match.cd(mmLeft())} ثانية`:"نبدأ الحين…"):`ننتظر اللاعبين يدخلون (نحتاج 3 على الأقل)`}</p><p class="mute" style="font-size:14px">كل واحد يكتب تلميح عن الكلمة، والدخيل ما يعرفها. بعدها تصوتون مين الدخيل.</p></div>`:isHost?catPicker():`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يختار الفئة</p></div>`}
+${s.mm?`<div class="card" style="text-align:center"><h2>🎲 غرفة عشوائية</h2><p class="mute">${s.players.length>=3?(mmLeft()?`اللعب يبدأ بعد ${Match.cd(mmLeft())} ثانية`:"نبدأ الحين…"):`ننتظر اللاعبين يدخلون (نحتاج 3 على الأقل)`}</p><p class="mute" style="font-size:14px">كل واحد يكتب تلميح عن الكلمة، والدخيل ما يعرفها. بعدها تصوتون مين الدخيل.</p></div>`:isHost?catPicker():`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${s.players.length<3?`<p>${Live.need(s.players.length,3)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يختار الفئة</p>`}</div>`}
 ${window.TV?TV.card():""}<h2>اللعيبة (${s.players.length})</h2>${playersCard()}${scoreCard()}${hostEnd()}`}
 
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd">إنهاء الغرفة</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
@@ -639,7 +639,7 @@ function tvView(s){
   return Object.assign(v,{k:"rev"+s.round+(done?"d":""),kick:s.caught?"انكشف!":escWhy(s),who:{...TV.one(s,s.out),k:"الدخيل كان",b:1},bars:R.filter(p=>cnt[p]).sort((a,b)=>cnt[b]-cnt[a]).map(p=>({n:TV.names(s,[p]),v:cnt[p],hi:p===s.out?1:0})),
     ...(done?{ansK:"الكلمة",ans:W[s.word],sub:s.vo?"":s.guess===s.word?"والدخيل خمّنها صح!":s.guess<0?"الدخيل ما خمّن":"الدخيل اختار «"+W[s.guess]+"» وغلط",rows:TV.rank(s,s.scores,s.delta)}:{sub:s.betOn?"راهنوا من جوالاتكم: بيعرف الكلمة أو لا؟":"باقي له فرصة: يخمّن الكلمة من جواله",ppl:TV.ppl(s,R)})})}
 window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"bara",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm&&!H.local,view:tvView});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.local,hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.local,away:()=>{if(H.phase==="roles"&&H.inRound.every(x=>H.ready[x]||Live.away(H,x)))H.phase="vote";else if(H.phase==="vote"&&H.inRound.every(x=>H.votes[x]||Live.away(H,x)))reveal()},hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
 </body>

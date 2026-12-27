@@ -52,11 +52,11 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=976106fd"></script>
-<script src="../shared/tv.js?v=587c6762"></script>
-<script src="../shared/live.js?v=21046c72"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=d12ac529"></script>
+<script src="../shared/party.js?v=e0462065"></script>
+<script src="../shared/tv.js?v=6f933e3f"></script>
+<script src="../shared/live.js?v=3831a485"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
+<script src="../shared/room.js?v=b4f4cb7d"></script>
 <script>
 {
 // الجملة فيها ____ مكان الجواب | الجواب الحقيقي | كتابات ثانية تنقبل | كذبات جاهزة لو اللعيبة قليلين
@@ -400,6 +400,8 @@ Room.start({
   head:s=>`الجولة ${s.round} من ${s.set.total}`,
   init(H){H.set={total:7,tw:60,tv:30}},
   settings:(s,R)=>`<label>عدد الجولات</label>${R.seg("total",[[5,"5"],[7,"7"],[10,"10"]])}<label>وقت الكتابة</label>${R.seg("tw",[[45,"45 ث"],[60,"دقيقة"],[90,"90 ث"],[0,"بدون"]])}`,
+  // لسا فيه أحد متصل يكتب أو يصوّت: زر الكشف يتأكد أول
+  sureForce:H=>H.inr.some(p=>!H.done[p]&&!(H.off||[]).includes(p)),
   enough:H=>H.players.length>2,redo:ask,
   left(H,p,R){if(!["lobby","done"].includes(H.phase)&&H.players.length<3)R.few()},
   begin(H,R){H.round=1;H.stat={r:{},f:{}};ask(H,R)},

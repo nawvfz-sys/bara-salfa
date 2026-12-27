@@ -75,11 +75,12 @@ function start(G){
   const isGold=s=>!s.tb&&s.round===s.gr;
   // أرقام الأسئلة المسموحة حسب الفئات والصعوبة. لو الاختيار ضيّق مرة نوسّع الصعوبة
   function pool(H){const c=H.set.cats||[],f=d=>{const o=[];D.q.forEach((q,i)=>{if((c.length?c.includes(q[0]):!(G.noAll||[]).includes(q[0]))&&(!d||q[1]===d))o.push(i)});return o};const a=f(H.set.diff);return a.length?a:f(0)}
-  function caps(H){H.ci=(H.ci||0)+1;H.cap=[0,1].map(t=>{const m=mem(H,t).filter(p=>!(H.off||[]).includes(p)),l=m.length?m:mem(H,t);return l.length?l[H.ci%l.length]:null})}
+  // keep: نفس الجولة بسؤال ثاني، فالقائد ما يتغير إلا لو طلع
+  function caps(H,keep){if(keep&&H.cap&&[0,1].every(t=>mem(H,t).includes(H.cap[t])&&!(H.off||[]).includes(H.cap[t])))return;if(!keep)H.ci=(H.ci||0)+1;H.cap=[0,1].map(t=>{const m=mem(H,t).filter(p=>!(H.off||[]).includes(p)),l=m.length?m:mem(H,t);return l.length?l[H.ci%l.length]:null})}
   const answerers=H=>G.cap&&teams(H)?H.cap.filter(Boolean):G.who?G.who(H,can(H)):can(H);
-  function ask(H,R){
+  function ask(H,R,keep){
     H.rv=null;H.delta={};H.td=[0,0];H.fix={};H.scored=0;R.S.x=null;
-    if(G.cap&&teams(H))caps(H);
+    if(G.cap&&teams(H))caps(H,keep);
     if(G.prep(H,R)===false)return R.show("done"),false;
     R.show("cd");H.goAt=Date.now()+CD+(isGold(H)?1300:0)}
   function open(H,R){R.open("play",G.time?G.time(H):H.set.dur,answerers(H))}
@@ -93,7 +94,7 @@ function start(G){
       if(teams(H)){if(H.ts[0]===H.ts[1]){H.tb=(H.tb||0)+1;return R.show("tie")}}
       else{const l=pr(H).map(x=>x.pid),m=Math.max(0,...l.map(p=>H.scores[p]||0)),w=l.filter(p=>(H.scores[p]||0)===m);if(m>0&&w.length>1){H.who=w;H.tb=(H.tb||0)+1;return R.show("tie")}}}
     R.show("done")}
-  const again=(H,R,t)=>{if(["cd","play","reveal"].includes(H.phase)||H.phase===H.mid){ask(H,R);R.note(t)}};
+  const again=(H,R,t)=>{if(["cd","play","reveal"].includes(H.phase)||H.phase===H.mid){ask(H,R,1);R.note(t)}};
   const late=(s,R)=>{const n=(s.inr||[]).filter(p=>s.done[p]).length;return!!(G.late&&R.isHost&&s.phase==="play"&&!teams(s)&&n*2>=s.inr.length&&n<s.inr.length&&R.left()<s.dur*1000*G.late*(n*2>s.inr.length?1:.5))};
   const L={k:""},mute=G.mute||(s=>s.phase==="play"?"الشات يفتح بعد كشف الجواب":"");
 
@@ -112,6 +113,7 @@ function start(G){
       if(H.cap&&H.cap.includes(p)){const t=H.cap.indexOf(p);H.cap[t]=mem(H,t)[0]||null;if(H.key&&H.phase==="play"&&H.cap[t])H.inr.push(H.cap[t])}
       if(H.tb&&!teams(H)&&H.who.length<2&&H.phase!=="reveal")return R.show("done");
       G.left&&G.left(H,p,R,t=>again(H,R,t))},
+    away(H,p,R){G.left&&G.left(H,p,R,t=>again(H,R,t))},
     settings(s,R){const st=s.set;
       const chips=()=>`<div class="chips"><button data-c="cat" data-v="" class="${st.cats.length?"":"on"}">الكل</button>${cats.map(c=>`<button data-c="cat" data-v="${c[0]}" class="${st.cats.includes(c[0])?"on":""}" aria-pressed="${st.cats.includes(c[0])}">${c[1]} ${c[2]}</button>`).join("")}</div>`;
       if(X.settings)return X.settings(s,R,{chips,nDef,dDef,catN:st.cats.length?cnt(st.cats.length,["فئة وحدة","فئتين","فئات","فئة"]):"كلها"});
@@ -126,7 +128,7 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
     lobby:(s,R)=>X.lobby?X.lobby(s,R):teams(s)?UI.split(s,R):"",
     begin(H,R){H.ts=[0,0];H.td=[0,0];H.ps={};H.tb=0;H.who=null;H.mid=G.mid||"";H.ci=R.rnd(9);H.total=H.set.n;H.pr=null;G.begin&&G.begin(H,R);
       H.gr=H.set.gold&&H.total>=4?2+R.rnd(H.total-1):0;H.round=1;ask(H,R)},
-    swap(H,R){if(!["cd","play"].includes(H.phase)&&H.phase!==H.mid)return false;if(G.canSwap&&!G.canSwap(H,R))return false;ask(H,R);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
+    swap(H,R){if(!["cd","play"].includes(H.phase)&&H.phase!==H.mid)return false;if(G.canSwap&&!G.canSwap(H,R))return false;ask(H,R,1);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
     every(H,R){
       // القائد انقطع وما أرسل: واحد متصل من فريقه يصير القائد
       if(G.cap&&teams(H)&&H.phase==="play"&&H.cap){let ch=0;H.cap.forEach((c,t)=>{if(!c||H.done[c]||!(H.off||[]).includes(c))return;const m=mem(H,t).find(p=>!(H.off||[]).includes(p));if(m){H.cap[t]=m;H.inr=H.inr.map(p=>p===c?m:p);ch=1}});if(ch)return true}
