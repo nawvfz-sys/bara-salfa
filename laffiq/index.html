@@ -51,11 +51,12 @@
 <main id="app"><div class="hero"><h1>لفّقها</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../rooms/client.js?v=f3553426"></script>
+<script src="../shared/party.js?v=98cf6d52"></script>
+<script src="../shared/tv.js?v=a031fce9"></script>
+<script src="../shared/live.js?v=21046c72"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=2ef35200"></script>
+<script src="../shared/room.js?v=d12ac529"></script>
 <script>
 {
 // الجملة فيها ____ مكان الجواب | الجواب الحقيقي | كتابات ثانية تنقبل | كذبات جاهزة لو اللعيبة قليلين
@@ -372,6 +373,21 @@ const BANK=`
 أول جهاز تخزين لمؤسسين قوقل كان صندوقه مصنوع من ____|ليغو|ليقو;مكعبات ليغو;lego|كراتين بيتزا;خشب دولاب;علب تونة
 اسم عائلة الشريف «وودي» في فيلم Toy Story هو ____|برايد|pride;برايد|جونسون;كاوبوي;سميث
 فكرة لاصق «الفيلكرو» جت لمخترعه من شوك علق في ____|كلبه|الكلب;كلب;فرو كلبه;ملابسه;ثيابه;بنطلونه;شرابه|لحيته;خروفه;شبكة صيده
+جاك ما، صاحب «علي بابا»، قدّم على وظيفة في ____ مع 23 واحد، وانقبلوا كلهم إلا هو|كنتاكي|KFC;مطعم كنتاكي;دجاج كنتاكي|مغسلة سيارات;محل جوالات;سينما
+رسمة «البقرة الضاحكة» حقت الجبن أصلها رسمة كانت على ____|شاحنات الجيش|سيارات الجيش;شاحنات;الشاحنات;شاحنة عسكرية|طيارات الركاب;محلات الحلاقة;دفاتر المدارس
+من أسباب إن قوقل سوّت البحث بالصور إن ملايين الناس كانوا يدورون على صورة ____|فستان جينيفر لوبيز|فستان;فستان أخضر;جينيفر لوبيز|قطة زعلانة;سيارة طايرة;أكبر برجر
+رواية «هاري بوتر» الأولى رفضتها ____ دار نشر قبل ما توافق وحدة|12|اثنا عشر;اثني عشر;اثنعش;دزينة|3;40;77
+محلات «سفن إليفن» بدأت وهي تبيع ____|الثلج|ثلج;قوالب ثلج;ألواح ثلج|الجرايد;الحطب;الفحم
+شركة «كولجيت» ما بدأت بمعجون الأسنان، بدأت تبيع الصابون و____|الشموع|شموع;شمع;النشا;نشا|المكانس;العطور;الأحذية
+أول سيارات «لاندروفر» كانت خضرا لأنهم استخدموا دهان زايد من ____|الطيارات|طيارات حربية;الطائرات;طائرات;طيارة|المدارس;القوارب;القطارات
+فحم الشوي المضغوط اشتهر على يد ____، كان يسويه من بقايا خشب مصانعه|هنري فورد|فورد;صاحب فورد|مؤسس ايكيا;صاحب بيبسي;ديزني
+لو ترجع ملايين السنين، بتلقى إن أجداد الجمل العربي طلعوا أول مرة في ____|أمريكا الشمالية|أمريكا;امريكا|أستراليا;الهند;أوروبا
+الكركند (اللوبستر) يطلّع البول من ____|وجهه|راسه;الوجه;الرأس;تحت عيونه|أرجله;ظهره;ذيله
+بعض السلاحف تقدر تتنفس تحت الموية من ____|مؤخرتها|المؤخرة;مؤخرتهم;الخلف;ورا|قشرتها;رجولها;عيونها
+الكلاب البرية الأفريقية إذا بغت تطلع تصيد، تاخذ تصويت على القرار بـ____|العطاس|العطس;عطاس;تعطس|هز الذيل;التثاؤب;رفع الرجل
+الكسلان يقدر يكتم نفسه تحت الموية مدة أطول من ____|الدلفين|الدلافين;دلفين|البطة;السباح الأولمبي;الضفدع
+مؤسس «هيونداي» أول تجارة فتحها لنفسه كانت محل يبيع ____|الرز|رز;أرز;الأرز|الأحذية;السمك;الدراجات
+الحلزون الصغير اللي بالحديقة عنده آلاف ____|الأسنان|أسنان;اسنان;سنون;ضروس|العيون;الأرجل;القلوب
 `.trim().split("\n").map(l=>{const [q,a,alt,f]=l.split("|");return{q,a,alt:alt?alt.split(";"):[],f:f?f.split(";"):[]}});
 const same=Room.same,truthy=(b,t)=>[b.a,...b.alt].some(x=>Room.near(x,t));
 const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#3a0a20" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M28 38h150a16 16 0 0 1 16 16v44a16 16 0 0 1-16 16H92l-30 26 4-26H28a16 16 0 0 1-16-16V54a16 16 0 0 1 16-16z" fill="#fff"/><path d="M42 92h52" stroke="#d6225f" stroke-dasharray="1 14" stroke-width="8"/><path d="M194 74c16 0 22 7 22 13s-8 11-22 11" fill="#ffb3c9"/></g><g transform="rotate(-10 128 66)"><rect x="78" y="46" width="94" height="38" rx="8" fill="none" stroke="#d6225f" stroke-width="6"/><text x="125" y="75" font-family="Lalezar,sans-serif" font-size="29" text-anchor="middle" fill="#d6225f">صدق!</text></g></svg>`;
@@ -431,6 +447,14 @@ ${R.isPlayer?`<p class="mid" style="font-size:20px"><b>نقاطك هالجولة
     if(truthy(BANK[s.q],t)){i.value="";R.L.drafts={};if(knew===s.key)return R.toast("هذا الجواب الحقيقي! اكتب كذبة غيره");knew=s.key;mine={k:s.key,t:"",r:s.round,g:s.gid};R.send({k:"knew",key:s.key});window.FX&&FX.sound("win");return R.render()}
     mine={k:s.key,t,r:s.round,g:s.gid};R.ls.set("lf_mine",mine);edit="";R.submit(t)},
   click(d,b,R){if(d.c==="vote")R.submit(+d.i);if(d.c==="edit"){edit=R.st.key;R.L.drafts={};R.render();const i=R.$("inA");if(i){i.value=mine.t||"";i.focus()}}},
+  // وقت الكتابة نعرض مين أرسل بس، وبالتصويت الأجوبة بدون أصحابها
+  tv(s){if(s.phase==="lobby"||s.phase==="done")return;
+    const b=BANK[s.q],ids=s.players.map(x=>x.pid),r=s.phase==="reveal",v={k:s.phase+s.key+s.round,tag:`الجولة ${s.round} من ${s.set.total}`,kick:mult(s)>1?"الجولة الأخيرة، النقاط دبل ×2":s.phase==="vote"?"وش الحقيقة؟":r?"الحقيقة":"لفّقوا جواب يصدقونه",big:b.q.replace("____",r?`«${b.a}»`:"______")};
+    if(r){const l=s.map.map((m,i)=>({...m,v:Object.keys(s.votes).filter(p=>s.votes[p]===i)})).filter(m=>m.tr||m.v.length||m.by.length).sort((x,y)=>(x.tr||0)-(y.tr||0)||x.v.length-y.v.length);
+      return Object.assign(v,{cards:l.map(m=>({t:m.t,x:m.tr?"الحقيقة"+(s.knew.length?"، وكتبها من البداية "+TV.names(s,s.knew):""):m.by.length?"كذبة "+TV.names(s,m.by):"كذبة من الموقع",g:m.tr?1:0,p:TV.ppl(s,m.v)})),rows:TV.rank(s,s.scores,s.delta)})}
+    if(s.end)Object.assign(v,{ms:Math.max(1,s.end-Date.now()),dur:s.dur*1000});
+    if(s.phase==="vote")v.cards=s.opts.map(t=>({t}));
+    return Object.assign(v,{cnt:[s.inr.filter(p=>s.done[p]).length,s.inr.length,s.phase==="vote"?"صوّت":"كتب"],ppl:TV.ppl(s,ids,p=>s.inr.includes(p)?{s:s.done[p]?1:0}:{})})},
   mute:s=>s.phase==="write"||s.phase==="vote"?"الشات يفتح بعد الكشف، عشان محد يحرق":""
 });
 }

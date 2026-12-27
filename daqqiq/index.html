@@ -50,12 +50,13 @@
 <main id="app"><h1 class="c">دقّق</h1><p class="mute c">جاري التحميل…</p></main>
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../rooms/client.js?v=f3553426"></script>
+<script src="../shared/party.js?v=98cf6d52"></script>
+<script src="../shared/tv.js?v=a031fce9"></script>
+<script src="../shared/live.js?v=21046c72"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=2ef35200"></script>
-<script src="../shared/rounds.js?v=4580a730"></script>
+<script src="../shared/room.js?v=d12ac529"></script>
+<script src="../shared/rounds.js?v=a40b4882"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=a5d96b2a"></script>
 <script>
@@ -111,6 +112,12 @@ Z.bind(Rounds.start({ui:Z.ui,
   result:(s,R,v)=>{const m=s.rv.a[R.me.pid],n=m?m.filter((k,i)=>k===s.rv.A[i]).length:0;return Rounds.teams(s)?`<div class="big out">${v>0?Rounds.plus(v):"0"}</div><p>فريقك جاب ${s.rv.tc[Rounds.tOf(s,R.me.pid)]} من 3</p>`:m?`<div class="big out" dir="ltr">${n}/3</div>${n===3?"<p>ذاكرة حديد! 📸</p>":""}`:""},
   rev:(s,R)=>pic(s.qq,"هذي هي الصورة")+who3(s,R)+(s.qq.ph?`<p class="cr">📷 ${R.esc(s.qq.cr[1])} · ${s.qq.cr[0]} · Wikimedia Commons</p>`:"")+s.qs.map((q,i)=>{const m=(s.rv.a[R.me.pid]||[])[i];return`<div class="card d3"><p><b class="num">${i+1}</b>${R.esc(q.t)}</p><div class="d4">${q.o.map((x,j)=>`<button disabled class="${j===s.rv.A[i]?"g":m===j?"b":"z"}">${q.sw?`<i style="background:${q.sw[j]}"></i>`:""}${j===s.rv.A[i]?"✓ ":m===j?"✗ ":""}${R.esc(x)}</button>`).join("")}</div></div>`}).join(""),
   awards(s,R){const t=Object.entries(s.stat).sort((a,b)=>b[1]-a[1])[0];return[t&&{i:"📸",t:"ذاكرة حديد",n:R.nameOf(t[0]),d:"جاب 3 من 3 "+(t[1]>2?"في ":"")+Rounds.cnt(t[1],["مرة وحدة","مرتين","صور","صورة"])}]},
+  tvArt:"daqqiq/art/cam",tvPre:s=>s.qq.ph?"daqqiq/img/"+s.qq.ph:"",
+  // الصورة تطلع وقت الحفظ والكشف بس، ووقت الأسئلة تختفي مثل الجوال
+  tv(s){const q=s.qq,im=q.ph?{img:"daqqiq/img/"+q.ph,imgb:1}:{sq:{c:q.sc.c,l:q.sc.cells.map(x=>x?[x[0],COL[x[1]][0]]:null)}};
+    if(s.phase==="mem")return Object.assign({big:"دقّقوا زين!"},im);
+    if(s.phase==="play")return{big:"وش تتذكرون؟",cards:s.qs.map(x=>({t:x.t,x:x.o.join(" · ")})),cls:"col"};
+    return Object.assign({cards:s.qs.map((x,i)=>({t:x.o[s.rv.A[i]],x:x.t,g:1,p:TV.ppl(s,Object.keys(s.rv.a).filter(p=>s.rv.a[p][i]===s.rv.A[i]))})),credit:q.ph?`📷 ${q.cr[1]} · ${q.cr[0]} · Wikimedia Commons`:""},im)},
   click(d,b,R){const s=R.st;if(d.c==="s"){cur(s)[+d.i]=+d.j;R.render()}if(d.c==="send"&&!cur(s).includes(-1))send(s,R)},
   // اختار وما أرسل: نرسل اللي اختاره قبل يخلص الوقت
   tick(s,R){if(s.phase==="play"&&R.inRound&&R.sent===undefined&&!s.done[R.me.pid]&&R.left()<900&&cur(s).some(x=>x>=0))send(s,R)},

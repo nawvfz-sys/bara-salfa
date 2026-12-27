@@ -160,12 +160,13 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 <main id="app"><div class="hero"><h1>خمّن السعر</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../rooms/client.js?v=f3553426"></script>
+<script src="../shared/party.js?v=98cf6d52"></script>
+<script src="../shared/live.js?v=21046c72"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
+<script src="../shared/tv.js?v=a031fce9"></script>
 <script>
 {
 const CATS=["بقالة وتموينات", "حلويات وسناكات ومشروبات", "مطاعم ووجبات", "قهوة ومقاهي", "سيارات", "جوالات وإلكترونيات", "ألعاب فيديو واشتراكات", "عطور وتجميل", "ملابس وأحذية وساعات", "أثاث وأجهزة منزلية", "ذهب وفخامة", "سفر وطيران وترفيه", "خدمات ورسوم وفواتير", "رياضة", "أطفال ومدرسة", "حيوانات أليفة"];
@@ -1583,7 +1584,7 @@ function newHost(name){
   H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",round:0,total:10,dur:30,rule:"near",cats:[],players:[{pid:me.pid,name}],names:{[me.pid]:name},inRound:[],q:-1,done:{},end:0,ans:{},rank:[],delta:{},scores:{}};
 }
 function commit(){window.Party&&Party.fix(H,"saar");L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;
-  H.seq++;H.now=Date.now();st=H;pub("state",H,true);
+  H.seq++;H.now=Date.now();st=H;pub("state",H,true);window.TV&&TV.push();
   ls.set("pr_host",H);ls.set("pr_ans",{r:H.round,a:A});ls.set("pr_last",{code,host:true,t:Date.now()});render();
 }
 const inR=p=>H.inRound.includes(p);
@@ -1774,6 +1775,7 @@ function settings(){const s=st,b=(k,v,t)=>`<button data-cfg="${k}" data-v="${v}"
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,ok=s.players.length>=2;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
+${window.TV?TV.card():""}
 <div class="card"><h2>الإعدادات</h2>${settings()}
 ${ok?"":`<p class="err">تحتاجون لاعبين اثنين على الأقل</p>`}<button class="go" id="bStart" ${ok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
 :`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
@@ -1864,6 +1866,7 @@ function vRoom(){
   if(!st)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><button class="wide link" data-go="home">رجوع</button>`;
   if(!isHost&&!st.players.some(x=>x.pid===me.pid)&&st.phase!=="ended")return`${header()}<div class="card wait"><p class="mute dots">ندخلك الغرفة</p></div>`;
   const v=({lobby:vLobby,answer:vAnswer,reveal:vReveal,done:vDone,ended:vEnded}[st.phase]||vLobby)();
+  if(window.TV&&isHost&&st.phase!=="lobby"&&st.phase!=="ended")return v+TV.card();
   return st.mm&&st.nv&&window.Match&&st.phase!=="ended"?v.replace(header(),header()+Match.nextHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft(),cur:"saar",name:me.name})):v;
 }
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
@@ -1941,6 +1944,18 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 // روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
 if(Q.get("rand")==="1")location.replace("../1v1/");
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"saar",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
+// شاشة العرض: السؤال ومين خمّن، والتخمينات والسعر بعد الكشف بس
+function tvView(s){
+  const q=QS[s.q],v={k:s.phase+s.round+"."+s.q,tag:s.round&&s.phase!=="lobby"?`السؤال ${s.round} من ${s.total}`:""},ids=s.players.map(x=>x.pid);
+  if(s.phase==="answer")return Object.assign(v,{kick:CATS[q[3]],big:q[0],sub:q[1],line:{idle:1},lines:s.rule==="under"?["⚠️ الأقرب يكسب، بس لا تتعدى السعر"]:[],ms:left(),dur:s.dur*1000,
+    cnt:[s.inRound.filter(p=>s.done[p]).length,s.inRound.length,"خمّن"],ppl:TV.ppl(s,ids,p=>s.inRound.includes(p)?{s:s.done[p]?1:0}:{r:"يدخل السؤال الجاي"})});
+  if(s.phase==="reveal"){const pr=QS[s.q][2],none=s.inRound.filter(p=>s.ans[p]==null);
+    return Object.assign(v,{kick:"كم سعره؟",big:q[0],sub:q[1],line:{v:pr,u:"ريال",wait:SW,p:s.rank.map(r=>({...TV.one(s,r.p),v:r.v}))},
+      rows:[...s.rank.map(r=>({...TV.one(s,r.p),x:fmt(r.v)+" ريال"+(r.b?" · "+r.b:r.pl<0?" · تعدّى السعر":r.far?" · بعيد مرة":""),v:r.pts?"+"+r.pts:"0",hi:r.pl===0&&r.pts>0?1:0})),...none.map(p=>({...TV.one(s,p),x:"ما خمّن",v:"0"}))]})}
+  const rows=Object.entries(s.scores).sort((a,b)=>b[1]-a[1]).map(([p,n])=>({...TV.one(s,p),v:n})),top=rows.length?rows[0].v:0,w=rows.filter(r=>r.v===top);
+  if(s.phase==="done")return Object.assign(v,{tag:"النتيجة",win:top>0?{t:w.length>1?"تعادل!":"فاز "+w[0].n,s:w.length>1?w.map(r=>r.n).join(" و"):"يعرف أسعار السوق زين 🛒",pod:rows}:{t:"محد جاب نقاط",s:"الأسعار غلبتكم هالمرة",art:"shared/look-art/saar"},rows:rows.map(r=>({...r,hi:top>0&&r.v===top?1:0}))});
+  return Object.assign(v,{join:1,sub:s.players.length<2?"":"ننتظر المضيف يبدأ اللعب",ppl:TV.ppl(s,ids)})}
+window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"saar",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&!H.mm&&H.phase!=="ended",view:tvView});
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP,secret:()=>({r:H.round,a:A})}});
 }
 </script>

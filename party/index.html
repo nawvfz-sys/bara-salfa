@@ -234,8 +234,9 @@ details.rules summary{cursor:pointer;font-weight:800;color:var(--ink)}
 <main id="app"><div class="hero"><h1>الجَمعة</h1><p class="mute">جاري التحميل…</p></div></main>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.PARTY_LOBBY=1</script>
-<script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
+<script src="../rooms/client.js?v=f3553426"></script>
+<script src="../shared/party.js?v=98cf6d52"></script>
+<script src="../shared/tv.js?v=a031fce9"></script>
 <script>
 {
 const app=document.getElementById("app");
@@ -400,7 +401,7 @@ ${host?`<div class="row2" style="grid-column:1/-1"><button class="go" id="bBackG
 :`<button class="go" id="bJoinGame" style="grid-column:1/-1;margin:0">ادخل اللعبة</button>`}</div>`;
   }
   if(host){
-    h+=`<div class="ticket pop"><div class="tlab">كود الجَمعة</div><div class="code">${esc(s.code)}</div><p class="mute" style="margin:0">الشلة يدخلونه مرة وحدة، وبعدها تنقلهم بين الألعاب</p><div class="roomlink">${esc(link)}</div><div class="sharerow"><button id="bShare">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">📤 أرسل</button>`:""}</div>${faces}</div>`;
+    h+=`<div class="ticket pop"><div class="tlab">كود الجَمعة</div><div class="code">${esc(s.code)}</div><p class="mute" style="margin:0">الشلة يدخلونه مرة وحدة، وبعدها تنقلهم بين الألعاب</p><div class="roomlink">${esc(link)}</div><div class="sharerow"><button id="bShare">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">📤 أرسل</button>`:""}</div>${faces}</div>${window.TV?TV.card():""}`;
     const last=s.played&&s.played[s.played.length-1];
     if(lgWait)h+=leagueCard(s,host);
     h+=`<div class="sech"><h2>اختار اللعبة</h2><span>تنفتح عند الكل مع بعض</span></div>${lgWait?'<div class="note">🔒 ثبّت الفرق أول عشان تبدأون</div>':L&&L.on?'<div class="note">🏆 النتيجة التراكمية شغالة، فنعرض بس الألعاب اللي فيها نقاط</div>':""}
@@ -431,7 +432,7 @@ app.addEventListener("submit",e=>{e.preventDefault();
   if(e.target.id==="fCreate"){const n=$("inName").value.trim().slice(0,18);if(!n)return;Party.setName(n);Party.create();enterRoom()}
   if(e.target.id==="fJoin"){const c=$("inCode").value.replace(/\D/g,""),n=$("inName").value.trim().slice(0,18);joinCode=c;
     if(c.length!==5){err="الكود خمس أرقام";return render()}if(!n){err="اكتب اسمك";return render()}
-    Party.setName(n);Party.join(c);enterRoom()}
+    Party.setName(n);Party.join(c,true);enterRoom()}
 });
 app.addEventListener("change",e=>{const t=e.target.dataset&&e.target.dataset.tn;if(t==null)return;quiet=1;try{Party.teamName(+t,e.target.value)}finally{quiet=0}
   const L=Party.state&&Party.state.league;if(L&&L.tn)e.target.value=L.tn[t]});
@@ -469,8 +470,22 @@ app.addEventListener("click",e=>{
 
 // اللاعب اللي طلّعه المضيف يرجع للبداية
 Party.on(s=>{if(!s||Party.isHost||view!=="room")return;const inn=s.players.some(p=>p.pid===Party.me.pid);
-  if(wasIn&&!inn&&s.phase!=="ended"){Party.leave();history.replaceState(null,"",location.pathname+location.search);go("home");toast("المضيف طلّعك من الجَمعة")}
+  if((wasIn||Party.kicked)&&!inn&&s.phase!=="ended"){Party.leave();history.replaceState(null,"",location.pathname+location.search);go("home");toast("المضيف طلّعك من الجَمعة")}
   wasIn=inn});
+
+// شاشة التلفزيون: كود واحد للسهرة. هنا تعرض كود الجَمعة ومين دخل واللعبة الجاية والنتيجة، وكل لعبة تنفتح تكمل على نفس الشاشة
+function tvView(s){
+  const L=s.league&&s.league.on?s.league:null,TC=["#e2462f","#2f6fe2"],pts=L&&L.locked,all=s.players.map(p=>p.pid),g=Party.GAMES.find(x=>x.id===s.game),
+    teams=L?{teams:TV.teams(s,[0,1].map(t=>({n:L.tn[t],c:TC[t]})),pts?L.t:null,{of:x=>L.teams[x.pid]})}:{ppl:TV.ppl(s,all)};
+  if(s.phase==="final"&&L){const r=TV.win({...s,names:L.names},L.p),w=L.t[0]!==L.t[1]||L.t[0]?TV.teamWin([0,1].map(t=>({n:L.tn[t],c:TC[t],v:L.t[t]}))):r;return{...w,k:"fin"+s.sid,tag:"نتيجة السهرة 🏆",rows:r.rows}}
+  if(g&&(s.phase==="starting"||s.phase==="game"))return{k:"g"+s.gen,kick:s.phase==="starting"?"اللعبة الجاية":"اللعبة الشغالة",big:g.n,sub:g.d,gm:g.id,...teams};
+  const e=L&&L.log[L.log.length-1];
+  return{k:"lobby",join:1,tag:pts?"🏆 النتيجة التراكمية":"",sub:L&&!L.locked?"المضيف يقسم الفرق":s.players.length<2?"":(e?"آخر لعبة: "+gName(e.g)+" · ":"")+(s.hostName||"المضيف")+" يختار اللعبة",...teams}}
+window.TV&&typeof mqtt!=="undefined"&&window.Party&&TV.attach({g:"party",H:()=>Party.isHost?Party.state:null,st:()=>Party.state,isHost:()=>Party.isHost,commit:()=>Party.commit(),active:()=>view==="room"&&!!Party.state,view:tvView});
+Party.on(()=>window.TV&&TV.push());
+
+// انطرد وهو داخل لعبة: نقول له وش صار
+try{if(sessionStorage.getItem("pt_out")){sessionStorage.removeItem("pt_out");setTimeout(()=>toast("المضيف طلّعك من الجَمعة"),300)}}catch(e){}
 
 // البداية
 const h=location.hash.replace(/\D/g,"");

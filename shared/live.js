@@ -16,6 +16,7 @@
      fresh()                 (اختياري) أنشر الأشياء الخاصة لكل لاعب من جديد، لأن المضيف القديم رجع ونشر نسخته القديمة فوقها
      demote()                فيه مضيف جديد، أصير لاعب عادي
      leave()                 أطلع من الغرفة بدون ما أقفلها       remove(pid)  أشيل لاعب من H
+     والطرد: زر «🚪 طرد» يطلع للمضيف فوق الشاشة في كل مراحل اللعب. يشيل اللاعب بـ hand.remove، أو kick(pid) لألعاب room.js
      secret()                (اختياري) أشياء عند المضيف بس. تنرسل بموضوع hs مشفرة تشفير خفيف عشان ما تضيع لو اختفى */
 (function(){
   const BEAT=window.LIVE_BEAT||18000,GONE=BEAT*2.5,CLOSED=6000,HB=22000;
@@ -84,7 +85,7 @@
     const s=O.st(),now=Date.now(),r=s.code+"|"+O.isHost();
     if(r!==room){room=r;beats={};gone={};hostSeen=O.hand?now:0;hbOn=0;byeAt=0;last=0}
     if(now-last>=(O.hand&&O.isHost()?T.beat:BEAT))beat();
-    if(O.hand)follow(now);if(!act())return;
+    if(O.hand)follow(now);if(!act())return;syncParty();
     const H=O.isHost()&&O.H();
     if(H&&!off){
       // ما نحكم إلا على اللي وصلت منه نبضة قبل، عشان اللي بدون جوال ما ينحسبون منقطعين
@@ -144,6 +145,41 @@
       const p=pick;dlg.remove();dlg=null;if((a==="stay"||a==="out")&&p)give(p.pid,a==="out")});
     document.body.append(dlg);paint()}
   document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lv-out]"))ask()});
+  /* زر «🚪 طرد» عند المضيف: في كل مراحل اللعب، مو بس غرفة الانتظار (هناك الزر جنب كل اسم).
+     اللي داخل الجَمعة ينشال منها بعد، وهذا يصير لحاله في Party.fix لما يشوف اسمه في قائمة المطرودين */
+  const KB='<button type="button" class="x" data-lv-kick="1" aria-label="اطرد لاعب من الغرفة">🚪 طرد</button>';
+  const canKick=()=>{if(!O||!(O.hand||O.kick)||!O.isHost()||!act())return false;const H=O.H();return!!H&&H.phase!=="lobby"&&H.phase!=="ended"&&H.players.length>1};
+  function kickBtn(){
+    const a=document.getElementById("app"),b=a.querySelector("[data-lv-kick]");if(!canKick()){b&&b.remove();return}
+    if(b)return;const t=a.querySelector(".top");if(t)t.insertAdjacentHTML("beforeend",KB)}
+  function kick(p){
+    const H=O&&O.isHost()&&O.H();if(!H||p===O.me()||!H.players.some(x=>x.pid===p))return false;
+    const n=nameOf(H,p);(O.hand?O.hand.remove:O.kick)(p);
+    const k=Array.isArray(H.out)?"out":"ko";H[k]=[...(H[k]||[]).filter(x=>x!==p),p].slice(-20); // سؤال وجواب يسمّيها out
+    H.off=(H.off||[]).filter(x=>x!==p);delete beats[p];delete gone[p];flash(`🚪 طردت ${esc(n)}`);O.commit();return true}
+  function askKick(){
+    if(dlg||!canKick())return;let sure=null,sureT=0,key="";
+    const d=dlg=document.createElement("div"),from=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","اطرد لاعب");
+    d.style.cssText="position:fixed;inset:0;z-index:9995;background:rgba(10,6,20,.78);display:grid;place-items:center;padding:16px;overflow:auto;direction:rtl;font-family:Tajawal,system-ui,sans-serif";
+    const b="min-height:46px;margin:0;padding:6px 16px;border-radius:14px;font:800 17px Tajawal,sans-serif;cursor:pointer;box-shadow:none;";
+    const shut=()=>{clearInterval(iv);d.remove();if(dlg===d)dlg=null;if(from&&from.isConnected)from.focus({preventScroll:true})};
+    const paint=()=>{
+      if(!canKick())return shut();if(sure&&Date.now()>sureT)sure=null;
+      const H=O.H(),ps=H.players.filter(x=>x.pid!==O.me()),k=JSON.stringify([ps.map(x=>[x.pid,x.name]),H.off||[],sure]);if(k===key)return;key=k;
+      d.innerHTML=`<div style="width:100%;max-width:380px;box-sizing:border-box;background:#fff;color:#1d1a16;border-radius:22px;padding:20px"><b style="display:block;font-size:22px;text-align:center">مين تطرد من الغرفة؟</b>${ps.map(x=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e8e0d2"><span style="flex:1;min-width:0;font-weight:800;font-size:18px;overflow-wrap:anywhere">${esc(x.name)}${(H.off||[]).includes(x.pid)?'<small style="display:block;font-size:14px;font-weight:700;color:#8a4b00">📵 غير متصل</small>':""}</span><button type="button" data-p="${esc(x.pid)}" aria-label="اطرد ${esc(x.name)}" style="${b}flex:none;border:2px solid #b3261e;${sure===x.pid?"background:#b3261e;color:#fff":"background:#fff;color:#b3261e"}">${sure===x.pid?"متأكد؟":"اطرده"}</button></div>`).join("")}<button type="button" data-x="1" style="${b}display:block;width:100%;margin-top:12px;border:0;background:transparent;color:#5a5348;text-decoration:underline">رجوع</button></div>`;
+      const f=sure&&[...d.querySelectorAll("[data-p]")].find(x=>x.dataset.p===sure)||!d.contains(document.activeElement)&&d.querySelector("[data-x]");f&&f.focus({preventScroll:true})};
+    const iv=setInterval(paint,500);
+    d.addEventListener("keydown",e=>{if(e.key==="Escape")shut()});
+    d.addEventListener("click",e=>{if(e.target===d||e.target.closest("[data-x]"))return shut();
+      const x=e.target.closest("[data-p]"),p=x&&x.dataset.p;if(!p)return;
+      if(sure!==p||Date.now()>sureT){sure=p;sureT=Date.now()+5000;return paint()}
+      shut();kick(p);draw()});
+    document.body.append(d);paint()}
+  document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("[data-lv-kick]"))askKick()});
+  // المضيف طرد أحد من صفحة الجَمعة واللعبة شغالة: لما يرجع للعبة نشيله منها بعد. مرة وحدة عند فتح الصفحة
+  let synced=0;
+  function syncParty(){const P=window.Party,s=P&&P.code&&P.isHost&&P.state;if(synced||!s||!O.isHost()||!(O.hand||O.kick)||!O.H())return;synced=1;
+    const ko=s.ko||[];O.H().players.map(x=>x.pid).filter(p=>ko.includes(p)&&!s.players.some(x=>x.pid===p)).forEach(kick)}
   /* late(): تنادى كل مرة في مؤقت المضيف. true أول 5 ثواني بعد ما يفتح جواله أو يمسك الغرفة،
      عشان الأجوبة اللي انرسلت وهو غايب توصل قبل ما ينقفل السؤال */
   let loopT=Date.now(),grace=0,cap=0,gapMs=0,held=0,heldGap=0;
@@ -157,5 +193,5 @@
     return n<grace||n<held}
   // كم غاب المضيف وجواله مقفول؟ يرجع الرقم مرة وحدة، عشان اللعبة ترجّع الوقت اللي ضاع
   function gap(){const g=gapMs;gapMs=0;return g}
-  window.Live={late,gap,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn()}},recv,give};
+  window.Live={late,gap,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn();a&&new MutationObserver(kickBtn).observe(a,{childList:true,subtree:true});kickBtn()}},recv,give,kick,kickHtml:KB};
 })();
