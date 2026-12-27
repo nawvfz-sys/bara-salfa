@@ -99,9 +99,9 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=8f05f865"></script>
+<script src="../shared/party.js?v=bef72ba8"></script>
 <script src="../shared/tv.js?v=dab754e7"></script>
-<script src="../shared/live.js?v=18fa060e"></script>
+<script src="../shared/live.js?v=21046c72"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
 <script>
@@ -234,6 +234,8 @@ function hostAct(a){
   if(a.k==="leave"){removeP(p);return commit()}
 }
 function removeP(p){
+  // الدخيل نفسه طلع أو انطرد: نكشف على طول، ولا تبقى الجولة تنتظره
+  if(!H.mm&&p===H.out&&inR(p)){if(H.phase==="roles"||H.phase==="vote"){reveal();finish(-1)}else if(H.phase==="reveal"&&H.guess==null)finish(-1)}
   H.players=H.players.filter(x=>x.pid!==p);
   if(inR(p)&&p!==H.out){H.inRound=H.inRound.filter(x=>x!==p);delete H.ready[p];delete H.votes[p];for(const k in H.votes)if(H.votes[k]===p)delete H.votes[k];
     if(H.phase==="roles"&&H.inRound.every(x=>H.ready[x]))H.phase="vote";
@@ -497,7 +499,8 @@ ${sp?`<div class="card" style="text-align:center;padding:12px 16px">يبدأ ا�
 <h2>مين جاهز</h2>${playersCard(p=>s.ready[p])}
 ${isHost?`${s.mm?"":`<button class="wide" id="bSwapW">🔄 غيّر الكلمة لأنها مكررة</button>`}<button class="wide link" id="bForce">كمّل للتصويت بدون اللي ما جهزوا</button>`:""}`}
 
-function vVote(){const s=st,r=s.round,inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.votes[p]).length,mine=s.votes[me.pid]||L.voteSent[r];
+function vVote(){const s=st,r=s.round;if(L.voteSent[r]&&!s.inRound.includes(L.voteSent[r]))delete L.voteSent[r]; // اللي صوّت له طلع، يصوّت من جديد
+const inr=s.inRound.includes(me.pid),n=s.inRound.filter(p=>s.votes[p]).length,mine=s.votes[me.pid]||L.voteSent[r];
 if(!inr)return`${header()}<div class="card wait"><p class="mute dots">يصوتون الحين</p></div>`;return`${header()}
 <h2>مين الدخيل؟</h2><p class="mute">اختار واحد. تقدر تغير صوتك لين يصوت الكل.</p>${cluesCard()}
 <div class="picks">${s.inRound.filter(p=>p!==me.pid).map(p=>`<button data-vote="${esc(p)}" class="${mine===p?"on":""}">${Look.face(nameOf(p))}${esc(nameOf(p))}</button>`).join("")}</div>
@@ -606,7 +609,7 @@ function tvView(s){
   return Object.assign(v,{k:"rev"+s.round+(done?"d":""),kick:s.caught?"انكشف!":escWhy(s),who:{...TV.one(s,s.out),k:"الدخيل كان",b:1},bars:R.filter(p=>cnt[p]).sort((a,b)=>cnt[b]-cnt[a]).map(p=>({n:TV.names(s,[p]),v:cnt[p],hi:p===s.out?1:0})),
     ...(done?{ansK:"الكلمة",ans:W[s.word],sub:s.guess===s.word?"والدخيل خمّنها صح!":s.guess<0?"الدخيل ما خمّن":"الدخيل اختار «"+W[s.guess]+"» وغلط",rows:TV.rank(s,s.scores,s.delta)}:{sub:"باقي له فرصة: يخمّن الكلمة من جواله",ppl:TV.ppl(s,R)})})}
 window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"bara",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm&&!H.local,view:tvView});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.local,hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:p=>{if(p===H.out&&(H.phase==="roles"||H.phase==="vote")){reveal();finish(-1)}removeP(p)}}});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.local,hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
 </body>
