@@ -72,7 +72,7 @@
     if(!O||!m)return;
     if(sub==="state"){
       // لاعب دخل بكود اللعبة وهي جزء من جَمعة: نوديه للجَمعة، عشان ما يبقى لحاله إذا رجعوا لها
-      if(m.pc&&window.Party&&Party.pull&&Party.pull(m.pc))return;
+      if(m.pc&&window.Party&&Party.pull&&Party.pull(m.pc)){const p=O.me();if(Party.me.pid!==p)for(const t of[0,300,570])setTimeout(()=>{try{O.pub({p,h:0,mv:1})}catch(e){}},t);return} // بيرجع برقمه في الجَمعة، فنشيل الرقم القديم
       const k=m.kn&&m.kn.id||"";if(knL!==null&&k&&k!==knL&&!O.isHost()&&m.kn.p!==O.me()){flash(`🚪 المضيف طلّع ${esc(m.kn.n)}`);msgT+=3000;setTimeout(draw,50)}knL=k}
     if(sub==="hs"){if(m.sid&&(!hs||hs.sid!==m.sid||m.n>=hs.n))hs=m;return}
     if(sub==="state"&&O.hand){if(act())onState(m);return}
@@ -82,6 +82,7 @@
     if(sub!=="lv"||typeof m.p!=="string")return;
     const s=O.st();if(s&&m.p===s.host&&!O.isHost()){if(O.hand){if(m.h===0){if(!m.x)byeAt=0}else if(m.x)byeAt=Date.now();else{hostSeen=Date.now();byeAt=0}}else hostSeen=m.x?Date.now()-GONE+CLOSED:Date.now();draw();return}
     if(!O.isHost())return;
+    if(m.mv){if(O.H().players.some(x=>x.pid===m.p)){(O.hand?O.hand.remove:O.kick)(m.p);O.commit()}return}
     if(m.aw!==undefined)return setAway(m.p,m.aw);
     if(m.x)gone[m.p]=Date.now();else{beats[m.p]=Date.now();delete gone[m.p]}
     tick();

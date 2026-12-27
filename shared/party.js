@@ -365,7 +365,7 @@
     pull(pc){pc=String(pc||"").replace(/\D/g,"");if(pc.length!==5||PAGE==="lobby"||code||leaving||/^\d{5}$/.test(Q.get("party")||""))return false;
       if(!me.name)for(const g of GAMES){const o=ls.get(g.k+"_me",null);if(o&&o.name&&g.id===PAGE)me.name=o.name}
       {const g=byId(PAGE),o=g&&ls.get(g.k+"_me",null);if(o&&o.name)me.name=o.name;if(g){ls.del(g.k+"_last")}}ls.set("pt_me",me);ls.del("pt_gen");
-      leaving=true;const q=keep(new URLSearchParams()).toString();setTimeout(()=>location.replace(base+"party/"+(q?"?"+q:"")+"#"+pc),0);return true},
+      leaving=true;const q=keep(new URLSearchParams()).toString();setTimeout(()=>location.replace(base+"party/"+(q?"?"+q:"")+"#"+pc),600);return true},
     // تستدعيها اللعبة وقت البداية
     // rules: دالة ترجع شرح اللعبة (html). اللي ما له معنى داخل الجَمعة (سوّ غرفة، ادخل بالكود) عليه data-room ونخفيه
     game(prefix,rules){
