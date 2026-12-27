@@ -365,6 +365,10 @@ function findItem(text,li,found){
   const t=String(text||"").trim().replace(/[يى]$/,"");if(t===String(text||"").trim()||norm(t).length<3)return r;
   const r2=findItem1(t,li,found);return r2&&r2.d===0&&(!r||r.d>0)?r2:r;
 }
+// كلمة ناقصة تنطبق على أكثر من إجابة مخفية («زيلدا» وفيه لعبتين منها): ما تنحسب غلط، نسأله أي وحدة. مرة وحدة لكل كلمة
+function vague(text,li,found){
+  const g=norm(text);if(g.length<3||/^\d+$/.test(g))return false;
+  return LISTS[li].items.filter((it,j)=>!it.g&&(found||{})[j]==null&&it.al.some(a=>{const w=a.trim().split(/\s+/);if(w.length<2)return false;for(let i=0;i<w.length;i++)for(let k=i+1;k<=w.length;k++)if(k-i<w.length&&norm(w.slice(i,k).join(" "))===g)return true;return false})).length>1}
 // كلمة عامة مثل «تمساح» انحسبت لـ«تمساح النيل»: لو باقي تمساح ثاني مخفي، تنحسب له
 function generic(text,li,found,r){
   const items=LISTS[li].items,g=norm(text);if(items[r.i].g||norm(items[r.i].al[0])===g)return null;
@@ -525,6 +529,8 @@ function hostAct(a){
       if(Object.keys(H.found).length>=10)endRound();else if(turns&&!H.fun)advance();
     }else if(res){
       H.log.push({p,k,g:gs,n:a.n,dup:1,i:res.i,...(res.full?{full:1}:{})});
+    }else if(vague(g,H.li,H.found)&&!H.log.some(e=>e.amb===norm(g))){
+      H.log.push({p,k,g:gs,n:a.n,dup:1,amb:norm(g)});
     }else{
       H.log.push({p,k,g:gs,n:a.n,ok:0});
       if(turns&&!H.fun){H.strikes[k]=(H.strikes[k]||0)+1;advance()}
@@ -548,9 +554,11 @@ function removeP(p){
 }
 function advance(){
   const n=H.order.length;
+  // فريق انطرد كله أو طلع: ما له دور أبداً، لين يدخله أحد
+  const none=k=>!H.one&&!H.players.some(x=>keyOf(H,x.pid)===k);
   // المقطوع (أو الفريق اللي كله مقطوع) يتعدّاه الدور لين يرجع، إلا لو الكل مقطوع
   const gone=k=>{const p=H.players.filter(x=>keyOf(H,x.pid)===k);return!H.one&&!H.mm&&p.every(x=>(H.off||[]).includes(x.pid))};
-  for(const f of[1,0])for(let s=1;s<=n;s++){const j=(H.cur+s)%n;if(f&&gone(H.order[j]))continue;if((H.strikes[H.order[j]]||0)<STRIKES){H.cur=j;H.deadline=Date.now()+H.set.tTurn*1000;return}}
+  for(const f of[1,0])for(let s=1;s<=n;s++){const j=(H.cur+s)%n;if(none(H.order[j])||f&&gone(H.order[j]))continue;if((H.strikes[H.order[j]]||0)<STRIKES){H.cur=j;H.deadline=Date.now()+H.set.tTurn*1000;return}}
   if(funOk())return askFun();
   endRound();
 }
@@ -563,6 +571,7 @@ function endRound(){H.phase="done";if(!H.set.rounds||gameOver(H))window.FX&&FX.t
 function addP(p,pts){H.ps=H.ps||{};H.pd=H.pd||{};H.ps[p]=(H.ps[p]||0)+pts;H.pd[p]=(H.pd[p]||0)+pts}
 // تخطي القائمة: نرجع نقاط هالجولة ونجيب قائمة ثانية بنفس رقم الجولة
 function skipList(){
+  L.jpick=L.fix=null; // «مين قالها؟» كان على القائمة القديمة
   // وقت «للمتعة» المنافسة خلصت: نقاط الجولة تبقى، والقائمة الجديدة جولة جديدة
   if(H.fun){H.phase="done";H.skipped=H.skipped||[];if(!H.skipped.includes(H.lq))H.skipped.push(H.lq);if(gameOver(H))return endRound(),commit();
     const r=H.round;startRound(LISTS[H.li].c);if(H.round===r){H.phase="play";return}H.swapF=H.round;return commit()}
@@ -711,13 +720,13 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>الإجابة الصح تنكشف عند الكل، ونقاطها نفس رقمها: رقم 10 يعطيك <b>10 نقاط</b>، ورقم 1 يعطيك نقطة.</li>
 <li><b>بالدور:</b> كل فريق (أو لاعب) ياخذ تخمين واحد بدوره. الغلط أو خلصان الوقت يحسب عليه ✗، وثلاث ✗ يطلع من الجولة.</li>
 <li><b>سباق:</b> الكل يكتب بنفس الوقت، وأول واحد يجيب الإجابة ياخذ نقاطها. الغلط يوقفك 3 ثواني.</li>
-<li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح.</li><li>ما عجبتكم القائمة؟ المضيف يضغط «🔄 غيّر القائمة لأنها مكررة» وتطلع قائمة ثانية على طول، وما تنحسب جولة ولا تنحسب نقاطها. إلا لو كنتم تكمّلون للمتعة، تبقى نقاطكم. والقائمة اللي تخطيتوها ما ترجع لكم بنفس اللعبة.</li><li><b>المضيف حكم:</b> لو اختاره المضيف، ما يلعب مع أي فريق، وتطلع عنده القائمة كاملة. اللعيبة يقولون إجاباتهم بصوت عالي (أو يكتبونها)، والمضيف يضغط الإجابة الصح عشان تنكشف عند الكل وتنحسب للفريق.</li><li>قبل ما تبدون، المضيف يختار مين بيلعب (شباب أو بنات، والبنات بدون قوائم الكورة) وكم جولة.</li></ol>`}
+<li>لو الموقع رفض إجابة صحيحة بسبب الإملاء، المضيف يقدر يحسبها صح بعد ما تخلص الجولة، من «تخمينات غلط».</li><li>ما عجبتكم القائمة؟ المضيف يضغط «🔄 غيّر القائمة لأنها مكررة» وتطلع قائمة ثانية على طول، وما تنحسب جولة ولا تنحسب نقاطها. إلا لو كنتم تكمّلون للمتعة، تبقى نقاطكم. والقائمة اللي تخطيتوها ما ترجع لكم بنفس اللعبة.</li><li><b>المضيف حكم:</b> لو اختاره المضيف، ما يلعب مع أي فريق، وتطلع عنده القائمة كاملة. اللعيبة يقولون إجاباتهم بصوت عالي (أو يكتبونها)، والمضيف يضغط الإجابة الصح عشان تنكشف عند الكل وتنحسب للفريق.</li><li>قبل ما تبدون، المضيف يختار مين بيلعب (شباب أو بنات، والبنات بدون قوائم الكورة) وكم جولة.</li></ol>`}
 
 function vHome(){const last=ls.get("t10_last",null),hs=ls.get("t10_host",null);const canResume=last&&(last.host?hs&&hs.phase!=="ended":true);return`
 ${Look.hero("توب 10",{lead:"خمّنوا القائمة من جوالاتكم. كل ما كانت الإجابة أصعب، نقاطها أكثر."})}
 <button class="go" id="bCreate">سوّ غرفة، أنا المضيف</button>
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
-<button class="wide" id="bOne">📺 شاشة وحدة للكل (تلفزيون)</button>
+<button class="wide" id="bOne">📱 جهاز واحد للكل (جوال أو تلفزيون)</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
 <div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}<p class="mute">فيه ${LISTS.length} قائمة، وما تتكرر القائمة لين تخلص كلها.</p><p><b>📺 شاشة وحدة:</b> اعرض جوالك على التلفزيون وأنت الليدر. القائمة مخفية على الشاشة، والفرق تقول تخميناتها بالدور، وأنت تكتبها. ما يحتاج نت ولا جوالات للباقين.</p></div>`}
 
@@ -811,8 +820,9 @@ function updPlay(){
   if(e){const who=e.to||e.jd||s.one?esc(keyName(e.k)):esc(nameOf(e.p));
     if(e.jd&&!e.ok)m=`<div class="msg no pop">الحكم: غلط على ${who} ✗</div>`;
     else if(e.to)m=`<div class="msg no pop">خلص وقت ${who} ✗</div>`;
+    else if(e.ok&&(s.found[e.i]||{}).x)m=`<div class="msg info pop">المضيف شال «${esc(disp(s.li,e.i,e))}» من ${who}، وانخصمت نقاطها</div>`;
     else if(e.ok)m=`<div class="msg ok pop">${who}: «${esc(disp(s.li,e.i,e))}» صح! رقم ${e.i+1} ${e.np?"🎉":`(+${e.i+1})`}</div>`;
-    else if(e.dup)m=`<div class="msg dup pop">${who}: «${esc(e.g)}» ${e.full?"صح، بس خاناتها انملت بغيرها. جرب غيرها":"انقالت قبل، حدد أكثر أو جرب غيرها"}</div>`;
+    else if(e.dup)m=`<div class="msg dup pop">${who}: «${esc(e.g)}» ${e.amb?"أي وحدة؟ فيه أكثر من وحدة، حدد أكثر":e.full?"صح، بس خاناتها انملت بغيرها. جرب غيرها":"انقالت قبل، حدد أكثر أو جرب غيرها"}</div>`;
     else m=`<div class="msg no pop">${who}: «${esc(e.g)}» مو في القائمة ✗</div>`;
   }else if(Object.keys(L.pend).length)m=`<div class="msg info dots">نرسل تخمينك</div>`;
   else if(s.swapF&&s.swapF===s.round)m=`<div class="msg info pop">🔄 قائمة جديدة، ونقاط الجولة اللي قبلها باقية لكم</div>`;

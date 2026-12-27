@@ -23,7 +23,7 @@
   // game: قفل الجوال نص دقيقة ما ينحسب خروج. mine: أنا المضيف بس صفحتي فتحت كلاعب، فأرجع أمسكها
   const T=Object.assign({beat:10000,game:60000,lobby:75000,bye:15000,step:6000,quiet:35000,mine:12000},window.HAND_T||{});
   let hs=null,hsN=-1,byeAt=0,lastT=Date.now(),handAt=0,rp,msg="",msgT=0;
-  let O=null,last=0,hostSeen=0,room="",el=null,html="",beats={},gone={},off=!navigator.onLine,fixes=[],hbOn=0;
+  let O=null,last=0,hostSeen=0,room="",el=null,html="",knL=null,beats={},gone={},off=!navigator.onLine,fixes=[],hbOn=0;
   const EN=s=>String(s??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d));
   const esc=s=>EN(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const act=()=>{try{return!!O&&!!O.active()}catch(e){return false}};
@@ -63,12 +63,16 @@
     // فتحت الرابط من جديد فدخلت كلاعب، والغرفة تقول إني المضيف: ما فيه غيري يمسكها
     if(s.host===me){if(now-hostSeen>=T.mine)take(false);return}
     const pt=window.Party&&Party.code&&Party.state?Party.state.host:null,gone=byeAt?now-byeAt:now-hostSeen;
-    const lim=(byeAt?T.bye:s.phase==="lobby"?T.lobby:T.game)+(pt?T.step+6000:0);if(gone<lim)return;
+    const lim=limOf(s,pt);if(gone<lim)return;
     // داخل الجَمعة مضيف الجَمعة أولى، واللي مقطوع نته آخر واحد
-    const c=s.players.map(x=>x.pid).filter(p=>p!==s.host).sort((a,b)=>(b===pt)-(a===pt)||(s.off||[]).includes(a)-(s.off||[]).includes(b));
+    const c=heirs(s,pt);
     if(gone>=lim+c.indexOf(me)*T.step&&c.includes(me))take(false)}
   function recv(sub,m){
     if(!O||!m)return;
+    if(sub==="state"){
+      // لاعب دخل بكود اللعبة وهي جزء من جَمعة: نوديه للجَمعة، عشان ما يبقى لحاله إذا رجعوا لها
+      if(m.pc&&window.Party&&Party.pull&&Party.pull(m.pc))return;
+      const k=m.kn&&m.kn.id||"";if(knL!==null&&k&&k!==knL&&!O.isHost()&&m.kn.p!==O.me()){flash(`🚪 المضيف طلّع ${esc(m.kn.n)}`);msgT+=3000;setTimeout(draw,50)}knL=k}
     if(sub==="hs"){if(m.sid&&(!hs||hs.sid!==m.sid||m.n>=hs.n))hs=m;return}
     if(sub==="state"&&O.hand){if(act())onState(m);return}
     // ألعاب room.js لها نبض مضيف خاص (hb): منه نعرف بسرعة إن جواله مقفول أو رجع
@@ -94,13 +98,19 @@
     }
     draw();
   }
+  // «سعد يصير المضيف بعد 20 ثانية»، عشان ما يطالعون عداد واقف
+  const soon=(w,h)=>{const s=O.st();if(!h||!s)return`📵 ${w}، ننتظره يرجع`;const n=Math.ceil(h.ms/1000),who=h.p===O.me()?"تصير أنت":`${esc(nameOf(s,h.p))} يصير`;
+    return n>0?`📵 ${w}. لو ما رجع ${who} المضيف بعد ${n} ثانية`:`📵 ${w}. الحين ${who} المضيف`};
+  function limOf(s,pt){return byeAt&&pt&&pt!==s.host?4000:(byeAt?T.bye:s.phase==="lobby"?T.lobby:T.game)+(pt?T.step+6000:0)}
+  const heirs=(s,pt)=>s.players.map(x=>x.pid).filter(p=>p!==s.host).sort((a,b)=>(b===pt)-(a===pt)||(s.off||[]).includes(a)-(s.off||[]).includes(b));
+  function heir(){const s=O.st();if(!s)return null;const pt=window.Party&&Party.code&&Party.state?Party.state.host:null,c=heirs(s,pt);return c.length?{p:c[0],ms:limOf(s,pt)-(Date.now()-(byeAt||hostSeen))}:null}
   function draw(){
     if(!act()){if(el)el.hidden=true;return}
     const s=O.st(),me=O.me();let t="";fixes=[];
     if(off)t="📵 انقطع النت عندك، ننتظره يرجع";
     else if(msgT>Date.now())t=msg;
-    else if(O.hand&&!O.isHost()&&(byeAt&&Date.now()-byeAt>CLOSED||hostSeen&&Date.now()-hostSeen>T.quiet))t=byeAt?"📵 المضيف طلع. لو ما رجع بنعطي الغرفة لغيره":"📵 جوال المضيف مقفول أو نته مقطوع، ننتظره يرجع";
-    else if(!O.hand&&!O.isHost()&&hostSeen&&Date.now()-hostSeen>(hbOn?HB:GONE))t="📵 جوال المضيف مقفول أو نته مقطوع، ننتظره يرجع";
+    else if(O.hand&&!O.isHost()&&(byeAt&&Date.now()-byeAt>CLOSED||hostSeen&&Date.now()-hostSeen>T.quiet))t=soon(byeAt?"المضيف طلع":"جوال المضيف مقفول أو نته مقطوع",heir());
+    else if(!O.hand&&!O.isHost()&&hostSeen&&Date.now()-hostSeen>(hbOn?HB:GONE))t=soon("جوال المضيف مقفول أو نته مقطوع",O.heir&&O.heir());
     else{
       const n=(s.off||[]).filter(p=>p!==me).map(p=>(s.players.find(x=>x.pid===p)||{}).name).filter(Boolean);
       if(n.length)t="📵 غير متصل: "+esc(n.join("، "));
@@ -156,6 +166,7 @@
     const H=O&&O.isHost()&&O.H();if(!H||p===O.me()||!H.players.some(x=>x.pid===p))return false;
     const n=nameOf(H,p);(O.hand?O.hand.remove:O.kick)(p);
     const k=Array.isArray(H.out)?"out":"ko";H[k]=[...(H[k]||[]).filter(x=>x!==p),p].slice(-20); // سؤال وجواب يسمّيها out
+    H.kn={id:Math.random().toString(36).slice(2,8),p,n};
     H.off=(H.off||[]).filter(x=>x!==p);delete beats[p];delete gone[p];flash(`🚪 طردت ${esc(n)}`);O.commit();return true}
   function askKick(){
     if(dlg||!canKick())return;let sure=null,sureT=0,key="";
@@ -166,7 +177,7 @@
     const paint=()=>{
       if(!canKick())return shut();if(sure&&Date.now()>sureT)sure=null;
       const H=O.H(),ps=H.players.filter(x=>x.pid!==O.me()),k=JSON.stringify([ps.map(x=>[x.pid,x.name]),H.off||[],sure]);if(k===key)return;key=k;
-      d.innerHTML=`<div style="width:100%;max-width:380px;box-sizing:border-box;background:#fff;color:#1d1a16;border-radius:22px;padding:20px"><b style="display:block;font-size:22px;text-align:center">مين تطرد من الغرفة؟</b>${ps.map(x=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e8e0d2"><span style="flex:1;min-width:0;font-weight:800;font-size:18px;overflow-wrap:anywhere">${esc(x.name)}${(H.off||[]).includes(x.pid)?'<small style="display:block;font-size:14px;font-weight:700;color:#8a4b00">📵 غير متصل</small>':""}</span><button type="button" data-p="${esc(x.pid)}" aria-label="اطرد ${esc(x.name)}" style="${b}flex:none;border:2px solid #b3261e;${sure===x.pid?"background:#b3261e;color:#fff":"background:#fff;color:#b3261e"}">${sure===x.pid?"متأكد؟":"اطرده"}</button></div>`).join("")}<button type="button" data-x="1" style="${b}display:block;width:100%;margin-top:12px;border:0;background:transparent;color:#5a5348;text-decoration:underline">رجوع</button></div>`;
+      d.innerHTML=`<div style="width:100%;max-width:380px;box-sizing:border-box;background:#fff;color:#1d1a16;border-radius:22px;padding:20px"><b style="display:block;font-size:22px;text-align:center">${window.Party&&Party.code?"مين تطرد؟":"مين تطرد من الغرفة؟"}</b><p style="margin:4px 0 6px;text-align:center;font-size:16px;color:#5a5348">${window.Party&&Party.code?"يطلع من اللعبة ومن الجَمعة كلها. ":""}يقدر يرجع لو كتب الكود من جديد</p>${ps.map(x=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #e8e0d2"><span style="flex:1;min-width:0;font-weight:800;font-size:18px;overflow-wrap:anywhere">${esc(x.name)}${(H.off||[]).includes(x.pid)?'<small style="display:block;font-size:14px;font-weight:700;color:#8a4b00">📵 غير متصل</small>':""}</span><button type="button" data-p="${esc(x.pid)}" aria-label="اطرد ${esc(x.name)}" style="${b}flex:none;border:2px solid #b3261e;${sure===x.pid?"background:#b3261e;color:#fff":"background:#fff;color:#b3261e"}">${sure===x.pid?"متأكد؟":"اطرده"}</button></div>`).join("")}<button type="button" data-x="1" style="${b}display:block;width:100%;margin-top:12px;border:0;background:transparent;color:#5a5348;text-decoration:underline">رجوع</button></div>`;
       const f=sure&&[...d.querySelectorAll("[data-p]")].find(x=>x.dataset.p===sure)||!d.contains(document.activeElement)&&d.querySelector("[data-x]");f&&f.focus({preventScroll:true})};
     const iv=setInterval(paint,500);
     d.addEventListener("keydown",e=>{if(e.key==="Escape")shut()});
@@ -182,16 +193,20 @@
     const ko=s.ko||[];O.H().players.map(x=>x.pid).filter(p=>ko.includes(p)&&!s.players.some(x=>x.pid===p)).forEach(kick)}
   /* late(): تنادى كل مرة في مؤقت المضيف. true أول 5 ثواني بعد ما يفتح جواله أو يمسك الغرفة،
      عشان الأجوبة اللي انرسلت وهو غايب توصل قبل ما ينقفل السؤال */
-  let loopT=Date.now(),grace=0,cap=0,gapMs=0,held=0,heldGap=0;
+  let loopT=Date.now(),grace=0,cap=0,gapMs=0,held=0,heldGap=0,noNet=0;
   function late(){const n=Date.now(),d=n-loopT;loopT=n;
     // صفحة مخفية يبطّئها المتصفح، فما ينحسب لها كل مرة. أما اللي فتح جواله فله مهلة حتى لو قفله مرتين ورا بعض
     const vis=document.visibilityState==="visible",give=g=>{grace=n+5000;cap=n+15000;gapMs=g;held=0};
     if(d>4000){if(n>grace+60000||vis&&n>grace+5000)give(d);else if(!vis&&!held){held=n+1500;heldGap=d}} // فتح الجوال ولسا ما وصلنا إنها ظاهرة: ننتظر لحظة
     else if(vis&&held){if(n<held)give(heldGap);held=0}
     // نته لسا ما رجع: ننتظره يتصل، ثم 5 ثواني توصل فيها الأجوبة
-    if(n<cap&&O&&O.hand&&!O.hand.net())grace=Math.min(cap,n+5000);
+    if(n<cap&&O&&O.hand&&!O.hand.net())grace=Math.max(grace,Math.min(cap,n+5000));
+    // انقطع نته والصفحة مفتوحة: ما ينقفل السؤال لين يرجع، دقيقة ونص بالكثير
+    if(O&&O.hand&&act()&&O.isHost()&&(off||!O.hand.net())){noNet=noNet||n;if(n-noNet<90000)grace=Math.max(grace,n+5000)}else noNet=0;
     return n<grace||n<held}
   // كم غاب المضيف وجواله مقفول؟ يرجع الرقم مرة وحدة، عشان اللعبة ترجّع الوقت اللي ضاع
   function gap(){const g=gapMs;gapMs=0;return g}
-  window.Live={late,gap,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn();a&&new MutationObserver(kickBtn).observe(a,{childList:true,subtree:true});kickBtn()}},recv,give,kick,kickHtml:KB};
+  window.Live={late,gap,
+    // للي ينتظرون في غرفة الانتظار: «ناقصكم 2»
+    need:(n,min)=>n>=min?"":`ناقصكم ${min-n===1?"لاعب واحد":min-n===2?"لاعبين":min-n+" لاعبين"}`,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn();a&&new MutationObserver(kickBtn).observe(a,{childList:true,subtree:true});kickBtn()}},recv,give,kick,kickHtml:KB};
 })();

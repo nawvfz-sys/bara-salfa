@@ -4148,6 +4148,17 @@ function smallestTeam(){const c=teamCounts();return c.indexOf(Math.min(...c))}
 function isJudge(p){return H.set.judge&&p===H.host}
 function fixTeams(){H.players.forEach(x=>{if(isJudge(x.pid))x.team=-1;else if(!(x.team>=0&&x.team<H.set.teams))x.team=-2});H.players.forEach(x=>{if(x.team===-2)x.team=smallestTeam()})}
 function shuffleTeams(){shuffle(H.players.filter(x=>!isJudge(x.pid))).forEach((x,i)=>x.team=i%H.set.teams);fixTeams()}
+// فريق طلع كله (أو انطرد): ما يبقى له دور ولا فرصة ثانية، ولو دخله أحد يرجع دوره
+function setOrder(o,own){const c=H.cur,an=c?answering(H):null;H.order=o;H.turn=o.indexOf(own);if(c)c.stage=Math.max(0,(o.indexOf(an)-H.turn+o.length)%o.length)}
+function dropP(p){
+  H.players=H.players.filter(x=>x.pid!==p);if(H.tv||H.mm||idle()||H.order.length<2)return;
+  const n=teamCounts(),keep=H.order.filter(t=>n[t]);if(!keep.length||keep.length===H.order.length)return;
+  let own=turnTeam(H);
+  if(!n[own]){if(H.cur){const c=H.cur,q=spare(H.board[c.b].c,c.l);if(q)H.board[c.b].q[c.l]=q;H.cur=null;H.phase="board";H.deadline=0;H.paused=0}
+    H.arm=0;const i=H.order.indexOf(own);own=H.order.slice(i).concat(H.order.slice(0,i)).find(t=>n[t]);undo=null;return setOrder(keep,own)}
+  const c=H.cur,late=c&&H.phase==="play"&&c.stage&&!n[answering(H)]; // الفرصة الثانية كانت لهم
+  if(late){const m=H.order.length;while(c.stage<m&&!n[answering(H)])c.stage++;if(c.stage>=m){c.stage=0;H.phase="judge";H.deadline=0;H.paused=0}else clock(H.set.tq?H.set.ts:0)}
+  undo=null;setOrder(keep,own)}
 const idle=()=>H.phase==="lobby"||H.phase==="over";
 
 function hostAct(a){
@@ -4158,7 +4169,7 @@ function hostAct(a){
     if(H.out.includes(p)){if(!a.j)return pubState();H.out=H.out.filter(x=>x!==p)}
     if(ex){if(ex.name===name)return pubState();ex.name=name}
     else{if(H.players.length>=(H.mm&&H.mm.duel?2:20))return;let t=smallestTeam();
-      if(!idle()&&H.order.length){const c=teamCounts();t=H.order.reduce((a,b)=>c[b]<c[a]?b:a)}
+      if(!idle()&&H.order.length){const c=teamCounts();t=H.order.reduce((a,b)=>c[b]<c[a]?b:a);const e=H.mm?null:Object.keys(H.aids).map(Number).find(x=>!H.order.includes(x)&&x<H.set.teams);if(e!=null){t=e;setOrder([...H.order,e],turnTeam(H))}}
       H.players.push({pid:p,name,team:t})}
     H.names[p]=name;return commit();
   }
@@ -4166,7 +4177,7 @@ function hostAct(a){
     if(!idle())return;const x=H.players.find(y=>y.pid===p),t=+a.t;
     if(!x||isJudge(p)||!(t>=0&&t<H.set.teams)||x.team===t)return;x.team=t;return commit();
   }
-  if(a.k==="leave"){if(p===H.host||!H.players.some(x=>x.pid===p))return;H.players=H.players.filter(x=>x.pid!==p);return commit()}
+  if(a.k==="leave"){if(p===H.host||!H.players.some(x=>x.pid===p))return;dropP(p);return commit()}
   if(a.k==="ans"&&H.mm){
     const c=H.cur;if(H.phase!=="play"||!c||+a.n!==doneN(H)||+a.sg!==c.stage||teamOf(H,p)!==answering(H))return;
     const t=mc(String(a.t||"").trim().slice(0,40));if(!t)return;const qq=QB[c.q];
@@ -4552,7 +4563,7 @@ app.addEventListener("click",e=>{
   if(!isHost)return(id==="bLeave"&&sure(b)?leave():undefined);
   if(H&&H.mm)return;
   // أزرار المضيف
-  if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}H.players=H.players.filter(x=>x.pid!==d.kick);H.out.push(d.kick);return commit()}
+  if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}dropP(d.kick);H.out.push(d.kick);return commit()}
   if(d.move){const x=H.players.find(y=>y.pid===d.move);if(!x||x.team<0)return;x.team=(x.team+1)%H.set.teams;return commit()}
   if(d.set){const k=d.set,v=+d.v;if(H.set[k]===v)return;H.set[k]=v;
     H.set.pick=H.set.pick.slice(0,H.set.cats);
@@ -4608,7 +4619,7 @@ function tvView(s){
   if(s.paused)v.pau=1;else if(s.deadline){v.ms=Math.max(1,s.deadline-Date.now());v.dur=(c.stage?s.set.ts:s.set.tq)*1000;v.ring=1}
   return Object.assign(v,{sub:c.stage?`الفرصة الثانية: ${tName(answering(s))}`:`${tName(answering(s))} يجاوب`,lines:c.hint?["💡 "+hintOf(c.q)]:[]})}
 window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"sitmiya",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm&&!H.tv,view:tvView});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.tv,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:p=>{H.players=H.players.filter(x=>x.pid!==p)}}});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.tv,hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:dropP}});
 }
 </script>
 </body>

@@ -348,7 +348,7 @@
     // تستدعيها اللعبة في كل commit عند المضيف: تثبت الفرق وتحفظ آخر نتيجة
     fix(G,id){
       try{
-        if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();koSync(G);const L=H.league;if(!L||!L.on||!L.locked)return;
+        if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();G.pc=code;koSync(G);const L=H.league;if(!L||!L.on||!L.locked)return;
         // الفرق مثبتة: اللعبة اللي فيها الطورين تبدأ على «فريقين»، والمضيف يقدر يغيّرها
         if(BOTH.includes(id)&&setOf(id,G)&&!G.vsDef){G.vsDef=1;const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
           if(Math.min(...c)>=(id==="jawib"||id==="kilma"||id==="bain"?2:1))setOf(id,G).mode="teams"}
@@ -361,6 +361,11 @@
         ls.set("pt_res",{gcode:H.gcode,game:id,r:resultOf(id,G),fin:finOf(id,G)});
       }catch(e){}
     },
+    // واحد دخل اللعبة بكودها أو رابطها، وهي داخل جَمعة: يدخل الجَمعة وترجعه لنفس اللعبة
+    pull(pc){pc=String(pc||"").replace(/\D/g,"");if(pc.length!==5||PAGE==="lobby"||code||leaving||/^\d{5}$/.test(Q.get("party")||""))return false;
+      if(!me.name)for(const g of GAMES){const o=ls.get(g.k+"_me",null);if(o&&o.name&&g.id===PAGE)me.name=o.name}
+      {const g=byId(PAGE),o=g&&ls.get(g.k+"_me",null);if(o&&o.name)me.name=o.name;if(g){ls.del(g.k+"_last")}}ls.set("pt_me",me);ls.del("pt_gen");
+      leaving=true;const q=keep(new URLSearchParams()).toString();setTimeout(()=>location.replace(base+"party/"+(q?"?"+q:"")+"#"+pc),0);return true},
     // تستدعيها اللعبة وقت البداية
     // rules: دالة ترجع شرح اللعبة (html). اللي ما له معنى داخل الجَمعة (سوّ غرفة، ادخل بالكود) عليه data-room ونخفيه
     game(prefix,rules){
@@ -369,7 +374,7 @@
       gamePrefix=prefix||null;
       Party.resume(pc);
       howTo=rules||null;
-      bar();if(howTo)watchLobby();
+      bar();oneCode(gc);if(howTo)watchLobby();
       // المضيف فتح صفحة لعبة قديمة: نوديه للي الجَمعة عليها الحين
       if(isHost&&H){
         if(H.gcode===gc&&(H.phase==="starting"||H.phase==="game"))ready(gc);else follow(H);
@@ -404,6 +409,18 @@
       const v=ls.get("pt_how",null),seen=v&&v.code===code?v.g:[];if(seen.includes(PAGE))return;
       ls.set("pt_how",{code,g:[...seen,PAGE]});openHow(true)};
   }
+
+  /* كود واحد طول السهرة: وين ما طلع كود غرفة اللعبة أو رابطها داخل الجَمعة نعرض كود الجَمعة بداله */
+  function oneCode(gc){
+    const app=document.getElementById("app"),url=()=>new URL(base+"party/#"+code,location.href).href;if(!app)return;
+    const fix=()=>{
+      app.querySelectorAll(".top .tag").forEach(e=>{if(e.textContent.trim()==="غرفة "+gc)e.textContent="الجَمعة "+code});
+      app.querySelectorAll(".code").forEach(e=>{if(e.textContent.trim()===gc){e.textContent=code;const p=e.previousElementSibling;if(p&&p.textContent.trim()==="كود الغرفة")p.textContent="كود الجَمعة"}});
+      app.querySelectorAll(".roomlink").forEach(e=>{if(e.textContent.includes("#"+gc))e.textContent=url()})};
+    new MutationObserver(fix).observe(app,{childList:true,subtree:true,characterData:true});fix();
+    addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bShare,#bSend");if(!b||!app.contains(b))return;e.stopPropagation();e.preventDefault();
+      const t="تعال العب معنا، كود الجَمعة "+code+"\n"+url();if(b.id==="bSend")return void navigator.share({text:t}).catch(()=>{});
+      const say=()=>{const w=b.textContent;b.textContent="تم نسخ الرابط ✓";setTimeout(()=>{if(b.isConnected)b.textContent=w},2000)};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(say,()=>{}):0},true)}
 
   /* ---------- شريط الجَمعة فوق صفحة اللعبة ---------- */
   function bar(){

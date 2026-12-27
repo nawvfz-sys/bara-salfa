@@ -57,7 +57,7 @@ function start(G){
   const K=k=>G.key+"_"+k,NS=G.id+(/\.workers\.dev$/.test(location.hostname)?"/v9/":"/v1/"),app=$("app"),MIN=G.min||2,MAX=G.max||20;
   const me=ls.get(K("me"),null)||{pid:uid(),name:""};ls.set(K("me"),me);
   let view="home",code=null,isHost=false,H=null,st=null,clients=[],lastKey="",hold=0,resumed=false;
-  let grace=0,gcap=0,woke=0,gkey="",loopT=Date.now(); // مهلة قصيرة بعد ما يفتح جوال المضيف أو ينتقل دوره: الأجوبة اللي انرسلت وهو غايب توصل قبل ما نقفل السؤال
+  let grace=0,gcap=0,woke=0,gkey="",noNet=0,loopT=Date.now(); // مهلة قصيرة بعد ما يفتح جوال المضيف أو ينتقل دوره: الأجوبة اللي انرسلت وهو غايب توصل قبل ما نقفل السؤال
   const L={err:"",sent:{},off:0,joinT:null,back:0,note:null,hb:0,bye:0,drafts:{}};
   const track=e=>window.FX&&FX.track&&FX.track(G.name+" · "+e,e==="غرفة جديدة"?undefined:(code||""));
 
@@ -102,6 +102,10 @@ function start(G){
     note(t){H.note={id:uid(),t};L.note=H.note.id;toast(t)},
     seg(k,opts){return`<div class="seg">${opts.map(([v,t])=>`<button data-cfg="${k}" data-v="${v}" class="${String(st.set[k])===String(v)?"on":""}" aria-pressed="${String(st.set[k])===String(v)}">${t}</button>`).join("")}</div>`},
   };
+
+  // ليش ما نقدر نبدأ؟ نفس الكلام عند المضيف وعند اللي ينتظرون
+  const whyNot=s=>{const n=s.players.length;return n<MIN?G.few&&G.few(s)||`ناقصكم ${MIN-n===1?"لاعب واحد":MIN-n===2?"لاعبين":MIN-n+" لاعبين"}`:G.block&&G.block(s,R)||""};
+  R.waitT=()=>whyNot(st)||`<span class="dots">ننتظر ${esc(nameOf(st.host))} يبدأ</span>`;
 
   /* ---------- الشبكة ---------- */
   const netUp=()=>clients.some(c=>c.connected);
@@ -197,7 +201,9 @@ function start(G){
     if(slept&&isHost&&H&&(H.key||H.end)&&(gkey!==H.key||now>grace+(document.visibilityState==="visible"?5000:60000)))wait();
     else if(slept&&!woke){grace=Math.max(grace,now+1000);woke=now} // لسا ما وصلنا إن الصفحة ظاهرة: ننتظر لحظة
     else if(woke&&document.visibilityState==="visible"){if(now-woke<1500&&isHost&&H&&(H.key||H.end))wait();woke=0}
-    if(now<gcap&&!netUp())grace=Math.min(gcap,now+5000); // نته لسا ما رجع: ننتظره يتصل ثم توصل الأجوبة
+    // نت المضيف مقطوع وصفحته مفتوحة: ما نقفل السؤال لين يرجع وتوصل الأجوبة، وإلا يطلع «محد جاوب»
+    if(isHost&&H&&(H.key||H.end)&&view==="room"&&(!netUp()||!navigator.onLine)){noNet=noNet||now;if(now-noNet<90000){grace=Math.max(grace,now+5000);gkey=H.key;H.slack=H.key}}else noNet=0;
+    if(now<gcap&&!netUp())grace=Math.max(grace,Math.min(gcap,now+5000)); // نته لسا ما رجع: ننتظره يتصل ثم توصل الأجوبة
     if(isHost&&H&&view==="room"&&H.phase!=="ended"&&!hold){
       // المقطوع مثل اللي طلع: لو المتصلين ما يكفون نوقف، وأول ما يرجع نكمل لحالنا
       if(H.phase==="wait"){if(!G.enough||G.enough(on(H))){resume();commit()}}
@@ -219,8 +225,8 @@ function start(G){
     // الجوال كان مقفل: المضيف يسمع قبل ينشر، واللاعب يعطي المضيف مهلة من جديد
     if(slept){if(isHost&&H){hold=now+2000;setTimeout(()=>{if(hold){hold=0;if(isHost)pubState()}},2050)}else L.hb=now;return}
     if(isHost||!st||view!=="room"||st.phase==="ended")return;if(!L.hb||!netUp()){L.hb=now;if(L.bye)L.bye=now;return}
-    const gone=L.bye?now-L.bye:now-L.hb,lim=L.bye?T.bye:st.phase==="lobby"?T.lobby:T.game;if(gone<lim)return;
-    const pt=window.Party&&Party.code&&Party.state?Party.state.host:null; // داخل الجَمعة: مضيف الجَمعة أولى
+    const gone=L.bye?now-L.bye:now-L.hb,pt=window.Party&&Party.code&&Party.state?Party.state.host:null, // داخل الجَمعة: مضيف الجَمعة أولى
+      lim=L.bye?pt===me.pid?4000:T.bye:st.phase==="lobby"?T.lobby:T.game;if(gone<lim)return;
     const c=st.players.map(x=>x.pid).filter(p=>p!==st.host||p===me.pid).sort((a,b)=>(b===pt)-(a===pt)||((st.off||[]).includes(a))-((st.off||[]).includes(b)));
     const i=c.indexOf(me.pid);if(i<0||gone<lim+i*T.step)return;adopt(false)},1000);
   function adopt(handed){const old=st.host,o=L.off;H=JSON.parse(JSON.stringify(st));isHost=true;code=H.code;H.host=me.pid;H.hand="";H.seq+=1000;
@@ -243,6 +249,11 @@ function start(G){
   const header=()=>`<div class="top"><span class="tag">غرفة ${esc(st.code)}</span>${G.head&&st.phase!=="lobby"?`<span class="tag">${G.head(st,R)}</span>`:""}${isHost&&window.Live&&!["lobby","ended"].includes(st.phase)&&st.players.length>1?Live.kickHtml:""}</div>`;
   const foot=()=>isHost?`${window.TV&&st.phase!=="lobby"?TV.card():""}<div class="mid"><button class="link" data-h="out">اطلع وسلّم الغرفة لغيرك</button> · <button class="link" data-h="end">إنهاء الغرفة</button></div>`:`<div class="mid"><button class="link" data-h="leave">اطلع من الغرفة</button></div>`;
   function players(){const s=st;if(G.grid)return G.grid(s,R);return`<div class="card"><h2>اللعيبة (${s.players.length})</h2><ul class="list">${s.players.map((x,i)=>`<li><span class="av">${x.pid===s.host?"👑":i+1}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}</span>${isHost&&x.pid!==me.pid?`<button class="x" data-give="${esc(x.pid)}" aria-label="سلّم الغرفة لـ${esc(x.name)}">👑 سلّمه</button><button class="x" data-kick="${esc(x.pid)}" aria-label="طلّع ${esc(x.name)}">طلّع</button>`:""}</li>`).join("")}</ul></div>`}
+  // فريق نقص والثاني فيه زيادة: المضيف ينقل واحد من نفس شاشة التوقف وتكمل اللعبة
+  function balance(s){
+    if(!G.enough||!s.set||s.set.mode==="solo")return"";const on1=s.players.filter(x=>!(s.off||[]).includes(x.pid)&&x.pid!==s.pr),c=[0,1].map(t=>on1.filter(x=>x.team===t));
+    const b=c[0].length>c[1].length?0:1;if(c[b].length-c[1-b].length<2)return"";
+    return`<div class="card"><h2>انقلوا واحد وكمّلوا</h2><p class="mute">اختر مين ينتقل للفريق الناقص</p><div class="chips">${c[b].map(x=>`<button data-h="mvt" data-p="${esc(x.pid)}" data-t="${1-b}">${esc(x.name)} ⇄</button>`).join("")}</div></div>`}
   const canResume=()=>{const l=ls.get(K("last"),null),h=ls.get(K("host"),null);return l&&(l.host?h&&h.phase!=="ended":true)?l:null};
   const V={
     home(){const l=canResume();return`${G.hero?G.hero(R):window.Look?Look.hero(G.name,{lead:G.tag}):`<div class="hero pop">${G.logo}<h1>${G.name}</h1><p class="mute">${G.tag}</p></div>`}
@@ -254,12 +265,12 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
       if(!s)return`<div class="card wait"><p class="mute dots">ندخل الغرفة ${esc(code)}</p></div><div class="mid"><button class="link" data-h="home">رجوع</button></div>`;
       if(s.phase==="ended")return`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${Object.keys(s.scores||{}).length?R.scores():""}<button class="go" data-h="home">الرئيسية</button>`;
       if(!isHost&&!R.isPlayer)return`${header()}<div class="card wait"><p class="mute dots">${s.players.length>=MAX?"الغرفة مليانة":"ندخلك الغرفة"}</p></div>${foot()}`;
-      if(s.phase==="wait"){const alt=isHost&&G.alt&&G.alt.ok(on(s));return`${header()}<div class="card wait"><div class="big" style="font-size:34px">وقفنا اللعبة ⏸️</div><p>${s.wo?"انقطع":"طلع"} ${esc(s.wn||"لاعب")}، وعددكم ما يكفي${s.set&&s.set.mode&&s.set.mode!=="teams"?"":" أو فيه فريق فاضي"}. أول ما يرجع أو يدخل غيره تكملون بنفس النقاط.</p><p class="mute" style="margin:0">كود الغرفة</p><div class="code">${esc(s.code)}</div></div>${alt?`<button class="go" data-h="alt">${G.alt.t}</button>`:""}${isHost?`<button class="wide" data-h="stop">خلاص، شوفوا النتيجة</button>`:`<p class="mute dots mid">ننتظر</p>`}${foot()}`}
+      if(s.phase==="wait"){const alt=isHost&&G.alt&&G.alt.ok(on(s));return`${header()}<div class="card wait"><div class="big" style="font-size:34px">وقفنا اللعبة ⏸️</div><p>${s.wo?"انقطع":"طلع"} ${esc(s.wn||"لاعب")}، وعددكم ما يكفي${s.set&&s.set.mode&&s.set.mode!=="teams"?"":" أو فيه فريق فاضي"}. أول ما يرجع أو يدخل غيره تكملون بنفس النقاط.</p><p class="mute" style="margin:0">كود الغرفة</p><div class="code">${esc(s.code)}</div></div>${isHost?balance(s):""}${alt?`<button class="go" data-h="alt">${G.alt.t}</button>`:""}${isHost?`<button class="wide" data-h="stop">خلاص، شوفوا النتيجة</button>`:`<p class="mute dots mid">ننتظر</p>`}${foot()}`}
       if(s.phase!=="lobby")return header()+(s.phase==="done"&&s.few?`<div class="card mid"><b>وقفت اللعبة لأن ما بقى لاعبين كفاية 🚪</b></div>`:"")+G.view(s,R)+foot();
-      const link=location.origin+location.pathname+"#"+s.code,ok=s.players.length>=MIN,why=!ok?G.few&&G.few(s)||`تحتاجون ${MIN===2?"لاعبين اثنين":MIN+" لاعبين"} على الأقل`:G.block&&G.block(s,R)||"";
+      const link=location.origin+location.pathname+"#"+s.code,why=whyNot(s);
       return`${header()}${isHost?`<div class="card mid"><p class="mute" style="margin:0">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare" data-h="copy">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend" data-h="share">أرسل</button>`:""}</div></div>
 <div class="card"><h2>الإعدادات</h2>${G.settings(s,R)}${why?`<p class="err">${why}</p>`:""}<button class="go" data-h="start" ${why?"disabled":""}>${s.played?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
-      :G.waiting?G.waiting(s,R):`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}${G.lobby?G.lobby(s,R):""}${window.TV?TV.card():""}${players()}${foot()}`}
+      :G.waiting?G.waiting(s,R):`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute">${R.waitT()}</p></div>`}${G.lobby?G.lobby(s,R):""}${window.TV?TV.card():""}${players()}${foot()}`}
   };
   // نفس الشاشة وتغيّر فيها شي بسيط: نعدّل اللي تغيّر بس، عشان الحركة والأزرار ما تنرسم من جديد (G.morph)
   function morph(a,b){
@@ -322,6 +333,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
       if(h==="again"){R.show("lobby");H.round=0;return commit()}
       if(h==="force"){if(H.key){G.close(H,R);return commit()}return}
       if(h==="swap"){if(G.swap(H,R)!==false)commit();return}
+      if(h==="mvt"&&H.phase==="wait"){const x=H.players.find(y=>y.pid===d.p);if(!x)return;x.team=+d.t;window.Party&&Party.isHost&&Party.teamOf(x.pid)!==undefined&&Party.setTeam(x.pid,x.team);return commit()}
       if(h==="stop"&&H.phase==="wait"){R.show("done");H.few=1;return commit()}
       if(h==="alt"&&H.phase==="wait"&&G.alt&&G.alt.ok(on(H))){const w=H.wp;H.wp="";G.alt.go(H,R);if(w==="reveal"||w==="tie"){H.phase=w;G.next(H,R)}else G.redo(H,R);return commit()}
       if(h==="next"){if(H.phase==="wait")return;G.next(H,R);return commit()}
@@ -350,7 +362,9 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
     if(s.phase==="lobby")return Object.assign({k:"lobby",join:1,sub:s.players.length<MIN?"":"ننتظر المضيف يبدأ اللعب",ppl:TV.ppl(s,ids)},g);
     return Object.assign({k:s.phase+(s.key||"")+(s.round||"")},s.phase==="done"?TV.win(s,s.scores):{},g)}
   window.TV&&TV.attach({g:G.id,H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended",view:tvView});
-  window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active,kick:removeP});
+  window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active,kick:removeP,heir(){ // مين بيمسك الغرفة وبعد كم
+    if(isHost||!st||!L.hb&&!L.bye)return null;const pt=window.Party&&Party.code&&Party.state?Party.state.host:null,c=st.players.map(x=>x.pid).filter(p=>p!==st.host).sort((a,b)=>(b===pt)-(a===pt)||((st.off||[]).includes(a))-((st.off||[]).includes(b)));
+    return c.length?{p:c[0],ms:(L.bye?T.bye:st.phase==="lobby"?T.lobby:T.game)-(Date.now()-(L.bye||L.hb))}:null}});
   return R;
 }
 window.Room={start,norm,same,near,words,shuffle,rnd};
