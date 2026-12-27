@@ -10,6 +10,7 @@
    view(s) تاخذ الحالة اللي عند كل اللاعبين، وترجع (كله اختياري، وكله نص عادي مو HTML):
      k     مفتاح المشهد: لو تغيّر تدخل الشاشة بحركة       tag   «السؤال 3 من 10»
      kick  سطر صغير فوق، big العنوان الكبير، sub سطر تحته، lines [أسطر]
+     mk    دواير على الصورة: [[س، ص، نص العرض، نص الطول] بالمية …]
      img   صورة، bg خلفية المشهد (مسار من أصل الموقع بدون .webp)
      ms,dur  الباقي من الوقت وكامل الوقت بالملي ثانية
      cnt   [كم خلّص, من كم, "خمّن"]
@@ -79,7 +80,7 @@ function card(){
   return`<div class="tvc"><p>📺 افتحوا هالرابط بمتصفح التلفزيون أو اللابتوب</p><b class="a">${esc(addr())}</b><p>واكتبوا كود الشاشة</p><b class="n">${esc(c)}</b><p>${Date.now()-seen<ALIVE?'<span data-tvs class="y">✓ الشاشة شغالة</span>':"<span data-tvs>ننتظر الشاشة تفتح</span>"}</p><div class="r"><button type="button" data-tv="open">افتحها بهالجهاز</button><button type="button" data-tv="off">اطفي الشاشة</button></div></div>`}
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-tv]");if(!b||!live())return;const h=H(),d=b.dataset.tv;
   if(d==="open"){window.open(url(h.scr),"_blank","noopener");return}
-  if(d==="on"){const s=ls.get();h.scr=s&&s.c&&Date.now()-s.t<FRESH?s.c:h.code;open(h.scr)}
+  if(d==="on"){const s=ls.get();h.scr=s&&s.c&&Date.now()-s.t<FRESH?s.c:window.Party&&Party.code||h.code;open(h.scr)}
   if(d==="off"){put({wait:1,off:1,g:O.g,i:me,q:++n});h.scr=0;ls.set({c:0,t:Date.now()});setTimeout(()=>{if(H()&&!H().scr)close()},300)}
   O.commit();
   // الألعاب اللي ترسم جزء من الشاشة بس: نبدّل البطاقة بنفسنا

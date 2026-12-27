@@ -38,7 +38,7 @@ const tb=(s,R,ic)=>{if(!s.end)return"";const ms=R.left(),T=s.dur*1000;return`<di
 const ui={
   hero:()=>stg("","hero",o.heroH||"min(66vw,390px)")+`<div class="hz"><h1 class="gt">${o.name}</h1></div><p class="tagl">${o.tagl}</p>`,
   top:t=>stg(`<h1 class="gt">${t}</h1>`,"low"),
-  waiting:(s,R)=>stg(`<p class="t1">${o.ready(R.esc(R.nameOf(R.me.pid)))}</p><p class="dots">ننتظر ${R.esc(R.nameOf(s.host))} يبدأ</p>${mk(s,R.me.pid,"me press")}`,"","270px"),
+  waiting:(s,R)=>stg(`<p class="t1">${o.ready(R.esc(R.nameOf(R.me.pid)))}</p><p>${R.waitT()}</p>${mk(s,R.me.pid,"me press")}`,"","270px"),
   grid:(s,R)=>`<div class="card"><h2>${o.players} (${s.players.length})</h2><div class="slots">${s.players.map((x,i)=>`<div class="${x.pid===R.me.pid?"me":""}">${mk(s,x.pid,"press",`style="animation-delay:-${i*.27}s"`)}<strong>${x.pid===s.host?"👑 ":""}${R.esc(x.name)}${x.pid===R.me.pid?"<em>أنت</em>":""}</strong>${R.isHost&&x.pid!==R.me.pid?`<span class="hb"><button data-give="${R.esc(x.pid)}" aria-label="سلّم الغرفة لـ${R.esc(x.name)}">سلّمه</button><button data-kick="${R.esc(x.pid)}" aria-label="طلّع ${R.esc(x.name)}">طلّع</button></span>`:""}</div>`).join("")}</div></div>`,
   settings(s,R,p){const st=s.set;
     return modes("mode",st.mode,SOLO)+(o.mid?o.mid(s,R):"")+row(o.nName||"عدد الأسئلة",stp("n",st.n,p.nDef[1]),o.nSub?o.nSub(s):"")+row(o.durName||"وقت الجواب",stp("dur",st.dur,p.dDef[1],"ث"))
@@ -51,7 +51,7 @@ const ui={
   tie:(s,R)=>stg(`<p class="t1">${U.teams(s)?"الفريقين متساوين":s.who.map(p=>R.esc(R.nameOf(p))).join(" و")}</p><div class="big gt gd">تعادل!</div>${img(o.cup,"cup")}<p>${o.q} ${o.fem?"وحدة تحسمها":"واحد يحسمها"}</p>`,"fin tie"),
   finale(s,R){const e=R.esc;
     if(o.teams||U.teams(s)){const[a,b]=s.ts,w=a===b?null:a>b?0:1,l=w==null?s.players.map(x=>x.pid):U.mem(s,w);
-      return stg(hd(w==null?"وصلتوا مع بعض":o.wins,w==null?"تعادل!":`فاز ${U.TN[w]}!`)+img(o.cup,"cup")+`<div class="tw">${l.slice(0,4).map(p=>`<div>${mk(s,p)}<p>${e(R.nameOf(p))}</p></div>`).join("")}</div>`,"fin")+U.tug(s,R)}
+      return stg(hd(w==null?"وصلتوا مع بعض":o.wins,w==null?"تعادل!":`فاز ${U.TN[w]}!`)+img(o.cup,"cup")+`<div class="tw">${l.map(p=>`<div>${mk(s,p)}<p>${e(R.nameOf(p))}</p></div>`).join("")}</div>`,"fin")+U.tug(s,R)}
     const rows=Object.entries(s.scores||{}).filter(([p,v])=>v>0&&R.nameOf(p)).sort((x,y)=>y[1]-x[1]);
     if(!rows.length)return`<div data-nowin>${stg(hd("هالمرة","محد سجّل!")+off("cup"),"fin")}</div>`;
     const top=rows.filter(r=>r[1]===rows[0][1]),place=v=>rows.filter(r=>r[1]>v).length+1,p3=rows.slice(0,3),H=[0,140,120,106],C=["","#ffd23f","#d9dde6","#eda768"];
