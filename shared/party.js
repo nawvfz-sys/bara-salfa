@@ -47,17 +47,17 @@
   const byId=id=>GAMES.find(g=>g.id===id);
   const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad"];
   // ألعاب فيها الطورين: كل واحد لحاله أو فريقين (shared/rounds.js)
-  const BOTH=["bain","sabbaq","kilma","jawib","qaddir","talmih","daqqiq"],vsNow=(id,G)=>BOTH.includes(id)&&!!G.set&&G.set.mode==="teams";
+  const BOTH=["bain","sabbaq","kilma","jawib","qaddir","talmih","daqqiq","saar"],setOf=(id,G)=>id==="saar"?G:G.set,vsNow=(id,G)=>BOTH.includes(id)&&!!setOf(id,G)&&setOf(id,G).mode==="teams"; // خمّن السعر إعداداتها في الحالة نفسها
   const SOLO_PTS=[5,3,2];
 
   /* نتيجة اللعبة من حالة مضيفها: {kind:"solo",s:{pid:نقاط}} أو {kind:"team",t:[أ,ب],star:{pid:نقاط}} */
   function resultOf(id,G){
     if(!G||!G.players)return null;
     const obj=o=>{const r={};for(const k in o||{})if(typeof o[k]==="number")r[k]=o[k];return r};
-    if(id==="mazad"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(G.ps)};
+    if(id==="mazad"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(id==="saar"?G.scores:G.ps)};
     if(BOTH.includes(id))return{kind:"solo",s:obj(G.scores)};
     switch(id){
-      case"bara":case"tabiqhum":case"saar":case"laffiq":return{kind:"solo",s:obj(G.scores)};
+      case"bara":case"tabiqhum":case"laffiq":return{kind:"solo",s:obj(G.scores)};
             case"qool":case"wala":return{kind:"team",t:[+(G.scores||[])[0]||0,+(G.scores||[])[1]||0]};
       case"talmiha":return{kind:"team",t:[+(G.wins||[])[0]||0,+(G.wins||[])[1]||0]};
       case"sitmiya":return{kind:"team",t:[+(G.scores||{})[0]||0,+(G.scores||{})[1]||0]};
@@ -331,8 +331,8 @@
       try{
         if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();const L=H.league;if(!L||!L.on||!L.locked)return;
         // الفرق مثبتة: اللعبة اللي فيها الطورين تبدأ على «فريقين»، والمضيف يقدر يغيّرها
-        if(BOTH.includes(id)&&G.set&&!G.vsDef){G.vsDef=1;const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
-          if(Math.min(...c)>=(id==="jawib"||id==="kilma"||id==="bain"?2:1))G.set.mode="teams"}
+        if(BOTH.includes(id)&&setOf(id,G)&&!G.vsDef){G.vsDef=1;const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
+          if(Math.min(...c)>=(id==="jawib"||id==="kilma"||id==="bain"?2:1))setOf(id,G).mode="teams"}
         const teamGame=TEAM_GAMES.includes(id)||vsNow(id,G)||id==="top10"&&G.set&&G.set.teams;
         if(teamGame&&G.players){
           if(G.set&&G.set.teams>2)G.set.teams=2;
