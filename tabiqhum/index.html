@@ -112,7 +112,8 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=061dd416"></script>
+<script src="../shared/party.js?v=4971f6da"></script>
+<script src="../shared/tv.js?v=a031fce9"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
@@ -400,7 +401,7 @@ function shuffleTeams(){const ps=H.players.map(x=>x.pid);for(let i=ps.length-1;i
 const minP=s=>s.mode==="teams"?s.nt*2:3;
 const teamsOk=s=>{if(s.mode!=="teams")return true;const c=Array(s.nt).fill(0);s.players.forEach(x=>c[s.teams[x.pid]]++);return c.every(n=>n>=2)};
 function commit(){window.Party&&Party.fix(H,"tabiqhum");L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;
-  H.seq++;H.now=Date.now();st=H;pub("state",H,true);
+  H.seq++;H.now=Date.now();st=H;pub("state",H,true);window.TV&&TV.push();
   ls.set("mw_host",H);ls.set("mw_ans",{r:H.round,a:A});ls.set("mw_last",{code,host:true,t:Date.now()});render();
 }
 const inR=p=>H.inRound.includes(p);
@@ -644,7 +645,7 @@ ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود ا�
 <div class="card"><h2>الإعدادات</h2>${settings()}
 ${!ok?`<p class="err">تحتاجون ${ar(minP(s))} لاعبين على الأقل${isTeams()?"، اثنين بكل فريق":""}</p>`:!tok?`<p class="err">كل فريق لازم يكون فيه لاعبين اثنين على الأقل</p>`:""}<button class="go" id="bStart" ${ok&&tok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
 :`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${isTeams()?`<p>أنت في <b style="color:${TEAMS[tOf(me.pid)].c}">${tName(tOf(me.pid))}</b></p>`:""}<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
-<div class="top"><h2>اللعيبة (${ar(s.players.length)})</h2>${isHost&&isTeams()?`<button class="x" id="bShuf">🔀 وزّع الفرق</button>`:""}</div>${isHost&&isTeams()?`<p class="mute" style="margin:0">اضغط على اسم الفريق عشان تنقل اللاعب.</p>`:""}${playersCard()}${hostEnd()}`}
+${window.TV?TV.card():""}<div class="top"><h2>اللعيبة (${ar(s.players.length)})</h2>${isHost&&isTeams()?`<button class="x" id="bShuf">🔀 وزّع الفرق</button>`:""}</div>${isHost&&isTeams()?`<p class="mute" style="margin:0">اضغط على اسم الفريق عشان تنقل اللاعب.</p>`:""}${playersCard()}${hostEnd()}`}
 
 function rtHint(){const s=st,d=s.rt==="diff";return isTeams()
   ?(d?"لا تطابق أحد، وأهم شي لا تطابق زميلك في الفريق":"حاول تكتب نفس جواب زملائك في الفريق")
@@ -710,7 +711,7 @@ function vRoom(){
   const v=({lobby:vLobby,answer:vAnswer,judge:vJudge,reveal:vReveal,done:vDone,ended:vEnded}[st.phase]||vLobby)();
   return st.mm&&st.nv&&window.Match&&st.phase!=="ended"?v.replace(header(),header()+Match.nextHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft(),cur:"tabiqhum",name:me.name})):v;
 }
-const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
+const VIEWS={home:vHome,create:vCreate,join:vJoin,room:()=>vRoom()+(window.TV?TV.foot(st):"")};
 let lastKey="";
 document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.kopen)L.kOpen=e.target.open},true);
 // بعد تحديث الصفحة يرجع يبان جوابي اللي أرسلته
@@ -791,6 +792,18 @@ if(Q.get("mmgo")&&window.Match){const c=Q.get("mmgo").replace(/\D/g,"").slice(0,
 // روابط «العب أونلاين» القديمة: الأونلاين صار في صفحة 1v1
 if(Q.get("rand")==="1")location.replace("../1v1/");
 window.Chat&&Chat.attach({pub:m=>pub("chat",m),me:()=>({pid:me.pid,name:me.name}),team:()=>null,nameOf:p=>st&&st.names&&st.names[p],active:()=>view==="room"&&!!st&&st.phase!=="ended",room:()=>view==="room"?code||"":"",g:"tabiqhum",people:()=>st&&st.mm?st.players.map(x=>x.pid):null});
+// شاشة العرض: السؤال ومين جاوب ومين باقي، وبعد ما يجاوب الكل تطلع الإجابات مجمّعة
+function tvView(s){
+  const ph=s.phase,tm=s.mode==="teams",diff=s.rt==="diff",T=TEAMS.slice(0,s.nt),dn=ph==="answer",fl=p=>dn&&s.inRound.includes(p)?{s:s.done[p]?1:0}:{};
+  const teams=sc=>TV.teams(s,T,sc,{of:x=>tOf(x.pid),f:fl});
+  if(ph==="lobby")return{k:"lobby",join:1,sub:s.players.length>=minP(s)&&teamsOk(s)?"ننتظر المضيف يبدأ اللعب":"",...(tm?{teams:teams(null)}:{ppl:TV.ppl(s,s.players.map(x=>x.pid))})};
+  if(ph==="done")return tm?{k:"done",...TV.teamWin(T.map((x,t)=>({n:tName(t),c:x.c,v:(s.tscores||[])[t]||0}))),teams:teams(s.tscores||[])}:{k:"done",...TV.win(s,s.scores),rows:TV.rank(s,s.scores)};
+  const v={k:[ph,s.round,s.q].join(),tag:`السؤال ${s.round} من ${s.total}`,kick:diff?"اختلف! اكتب جواب محد بيفكر فيه":tm?"طابق! اكتب نفس جواب فريقك":"طابق! اكتب جواب الأغلبية",big:QS[s.q],...(tm?{teams:teams(s.tscores||[])}:dn?{ppl:TV.ppl(s,s.inRound,fl)}:{rows:TV.rank(s,s.scores,ph==="reveal"?s.delta:null)})};
+  if(dn){v.cnt=[s.inRound.filter(p=>s.done[p]).length,s.inRound.length,"جاوب"];if(s.end){v.ms=Math.max(1,s.end-Date.now());v.dur=s.dur*1000}v.art="shared/look-art/tabiqhum";return v}
+  const rv=ph==="reveal",none=s.inRound.filter(p=>!s.ans[p]);
+  v.cards=(s.groups||[]).map((g,i)=>{const cl=rv&&diff&&g.p.length>1,no=diff&&g.p.length===1&&g.x;return{t:g.k,n:g.p.length,p:TV.ppl(s,g.p),hi:rv&&i===s.big?1:0,x:cl?"تطابقوا ✕":no?"ما ينحسب ✕":rv&&i===s.big?"الأكثر 👑":"",...(cl||no?{g:0}:{})}});
+  v.lines=none.length?["ما جاوبوا: "+TV.names(s,none)]:[];if(!rv)v.sub="نراجع الإجابات المتشابهة";return v}
+window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"tabiqhum",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm,view:tvView});
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP,secret:()=>({r:H.round,a:A})}});
 }
 </script>
