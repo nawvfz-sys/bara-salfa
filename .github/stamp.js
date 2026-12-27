@@ -19,5 +19,11 @@ stamp(path.join(root,'rooms/client.js'),inJs);
 const inHtml=/(<(?:script|link)\b[^>]*?\b(?:src|href)=")(?![a-z]+:|\/\/)([^"?]+\.(?:js|css))(?:\?v=\w+)?(")/g;
 for(const d of ['.',...fs.readdirSync(root).filter(d=>!d.startsWith('.')&&fs.statSync(path.join(root,d)).isDirectory())])
   for(const f of fs.readdirSync(path.join(root,d)).filter(f=>f.endsWith('.html')))stamp(path.join(root,d,f),inHtml);
-if(check&&stale.length){console.error('بصمات قديمة، شغّل: node .github/stamp.js\n'+stale.join('\n'));process.exit(1)}
+// خريطة الموقع لـ Google: كل صفحة لعبة تدخلها لحالها، إلا اللي فيها noindex
+const pages=['',...fs.readdirSync(root).filter(d=>fs.existsSync(path.join(root,d,'index.html'))).sort().map(d=>d+'/')]
+  .filter(d=>!/<meta name="robots" content="noindex/.test(fs.readFileSync(path.join(root,d,'index.html'),'utf8')));
+const map='<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+  +pages.map(d=>`<url><loc>https://playestraha.com/${d}</loc></url>\n`).join('')+'</urlset>\n',mapFile=path.join(root,'sitemap.xml');
+if(!fs.existsSync(mapFile)||fs.readFileSync(mapFile,'utf8')!==map){stale.push('sitemap.xml');if(!check)fs.writeFileSync(mapFile,map)}
+if(check&&stale.length){console.error('ملفات قديمة، شغّل: node .github/stamp.js\n'+stale.join('\n'));process.exit(1)}
 console.log(stale.length?'تحدثت:\n'+stale.join('\n'):'كل البصمات صحيحة');
