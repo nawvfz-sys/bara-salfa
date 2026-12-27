@@ -26,6 +26,7 @@ var GAMES={
   daqqiq:{n:"دقّق",c:"#5b2fb8",a:"daqqiq/art/card"},
   mazad:{n:"مزاد الكلمات",c:"#173a8a",a:"mazad/art/card"},
   kilma:{n:"كلمة وحدة",c:"#c8692c",a:"kilma/art/card"},
+  wazzi3:{n:"وزّع فلوسك",c:"#0a7d50",a:"wazzi3/art/card"},
   bain:{n:"بين بين",c:"#9a1f8f",a:"bain/art/card"},
   saar:{n:"خمّن السعر",c:"#148a5b",a:"shared/card-art/saar"},
   mafia:{n:"المافيا",c:"#7c1f2b",a:"shared/card-art/mafia"},
@@ -79,7 +80,7 @@ function lobby(){
   return'<div class="jn">'+a+'<div><p>صوّروا المربع، أو افتحوا</p><p class="ad">'+esc(location.host.replace(/^www\./,""))+'</p><p>واكتبوا كود '+(v.g==="party"?"الجَمعة":"الغرفة")+'</p><div class="cd">'+esc(v.code)+"</div></div></div>"+(v.sub?'<p class="sub">'+esc(v.sub)+"</p>":"")}
 function win(){
   var w=v.win,l=arr(w.pod,3),C=["#d99a10","#2f6fe2","#1f8f52"],o=l.length===3?[l[1],l[0],l[2]]:l,top=l.length?Math.max(1,+l[0].v||0):1;
-  return big(w.t)+(w.s?'<p class="sub">'+esc(w.s)+"</p>":"")+(l.length?'<div class="pod">'+o.map(function(p){var i=l.indexOf(p);return"<div>"+(p.c?"":face(p))+'<div class="b" style="--h:'+(9+Math.max(0,+p.v||0)/top*7).toFixed(1)+";--b:"+hex(p.c,C[i])+'">'+num(p.v)+"<span>"+esc(p.n)+"</span></div></div>"}).join("")+"</div>":pic(w.art,"art"))}
+  return big(w.t)+(w.s?'<p class="sub">'+esc(w.s)+"</p>":"")+(l.length?'<div class="pod">'+o.map(function(p){var i=l.indexOf(p);return"<div>"+(p.c?"":face(p))+'<div class="b" style="--h:'+(9+Math.max(0,+p.v||0)/top*7).toFixed(1)+";--b:"+hex(p.c,C[i])+'">'+(p.x?'<b class="num rt">'+esc(p.x)+"</b>":num(p.v))+"<span>"+esc(p.n)+"</span></div></div>"}).join("")+"</div>":pic(w.art,"art"))}
 function hex(c,d){return/^#[0-9a-f]{6}$/i.test(c||"")?c:d||"#8a7f9a"}
 function f1(x){return(+x||0).toFixed(1)}
 function clamp(x,a,b){x=+x||0;return Math.max(a,Math.min(b,x))}
@@ -141,6 +142,11 @@ var B={
   env:function(l){return'<div class="env">'+arr(l,5).map(function(h,i){return'<div class="'+(h?"o":"")+(nw("e"+i,h?1:0)?" new":"")+'"><b class="num">'+(i+1)+"</b>"+pic("talmih/art/"+(h?"open":"env"),"ev")+"<span>"+(h?esc(h):"ظرف مختوم")+"</span></div>"}).join("")+"</div>"},
   // بطاقات: كلام، ومين، وعدد
   cards:function(l){l=arr(l,16);return'<div class="cds'+(l.length>6?" m":"")+'">'+l.map(function(c,i){return'<div class="cd1'+(c.g===1?" g":c.g===0?" b":"")+(c.hi?" hi":"")+'" style="--i:'+i+'">'+(c.n!=null?num(c.n):"")+"<div><b>"+esc(c.t)+"</b>"+(c.x?"<small>"+esc(c.x)+"</small>":"")+"</div>"+(arr(c.p,1).length?"<em>"+fcs(c.p,5)+"</em>":"")+"</div>"}).join("")+"</div>"},
+  // أبواب «وزّع فلوسك». قبل الكشف: كلام الخيارات بس. وبعده: v كم عليه، h كم رزمة، p وجوه، at متى ينفتح الباب بالملي ثانية (الصح ما له at)، w متى يطلع الصح، f معلومة
+  box:function(o){var C=["#d63a24","#2f6fe2","#b86400","#7a45d6"],l=arr(o.l,4),age=Date.now()-sceneAt,W=clamp(o.wait,0,12000),an=W>age;
+    return'<div class="bxs'+(o.wait?" rv":"")+(an?" an":"")+'" data-box style="--ag:'+(an?age:0)+"ms;--w:"+W+'ms">'+l.map(function(b,i){var r=o.wait&&b.at==null,k="",n;for(n=0;n<clamp(b.h,0,5);n++)k+='<img src="../wazzi3/art/cash.webp" alt="" style="--n:'+n+'">';
+      return'<div class="bx'+(o.wait?r?" r":" w":"")+'" style="--b:'+C[i]+";--at:"+clamp(b.at,0,12000)+'ms">'+(o.wait&&!r?'<div class="hl"><img src="../wazzi3/art/door.webp" alt=""><s>'+esc(b.t)+"</s>"+(b.v?"<b>طار "+esc(b.v)+"</b>":"")+"</div>":"")+
+        '<div class="fr">'+(o.wait?"":"<i>"+LT[i]+"</i>")+"<span>"+esc(b.t)+"</span>"+(o.wait?'<div class="mo">'+(k?'<div class="sk">'+k+"</div>":"")+"<b>"+esc(b.v||"محد حط")+"</b>"+(arr(b.p,1).length?"<em>"+fcs(b.p,3)+"</em>":"")+"</div>":"")+"</div></div>"}).join("")+"</div>"+(o.f?'<p class="fc2" data-late'+(an?' style="visibility:hidden"':"")+">💡 "+esc(o.f)+"</p>":"")},
   // مربعات دقّق
   sq:function(o){return'<div class="sq" style="grid-template-columns:repeat('+clamp(o.c,2,6)+',auto)">'+arr(o.l,24).map(function(x){var n=x&&x[2]?'<b class="num">'+esc(x[2])+"</b>":"";return x&&x[0]?'<i'+(n?' class="hit"':"")+' style="background:'+hex(x[1])+'">'+esc(x[0])+n+"</i>":"<i"+(n?' class="hit"':"")+">"+n+"</i>"}).join("")+"</div>"},
   // صورة تبعد شوي شوي: z التكبير، وx وy مكان الوجه بالمية، وi من n وين وصلنا. الصورة ثلاث طبقات عشان تبقى واضحة وهي مقرّبة
@@ -162,7 +168,7 @@ var B={
   ans:function(t){return'<div class="ans"><small>'+esc(v.ansK||"الجواب")+'</small><b>'+esc(t)+"</b></div>"},
   n:function(x){return'<div class="bn">'+num(x)+"</div>"}
 };
-var ORD=["gm","dots","art","ws","sub","img","lines","n","line","dial","cells","hex","bd","env","sq","zm","pch","xo","mt","clu","cards","opts","top","lad","ans"];
+var ORD=["gm","dots","art","ws","sub","img","lines","n","line","dial","cells","hex","box","bd","env","sq","zm","pch","xo","mt","clu","cards","opts","top","lad","ans"];
 function teams(){
   var l=arr(v.teams,4);if(!l.length)return"";var big=0;l.forEach(function(t){big=Math.max(big,arr(t.m,20).length)});
   return'<div class="tms" style="--f:'+(big>6||l.length>2?2.1:2.7)+'">'+l.map(function(t,i){return'<div class="te'+(t.on?" on":"")+'" style="--b:'+hex(t.c)+'"><div class="h"><b>'+esc(t.n)+"</b>"+(t.v!=null?'<b class="num'+(nw("s"+i,t.v)?" new":"")+'">'+esc(t.v)+"</b>":"")+"</div>"+(t.x?"<p>"+esc(t.x)+"</p>":"")+(arr(t.m,20).length?'<ul>'+arr(t.m,20).map(function(p){return'<li class="'+(p.s===1?"y":p.s===0?"w":"")+(p.off?" of":"")+(nw("m"+i+p.n,p.s==null?2:p.s)?" new":"")+'">'+face(p)+"<span>"+esc(p.n)+"</span>"+(p.s===1?"<i>✓</i>":"")+"</li>"}).join("")+"</ul>":"")+"</div>"}).join("")+"</div>"}
@@ -186,7 +192,7 @@ function draw(){
     return put("w"+(v?1:0)+(v&&v.off?1:0),'<div class="st"><h1 class="o">'+(v?"ننتظر اللعبة الجاية":"ننتظر المضيف")+"</h1><p>"+(v&&v.off?"المضيف طفى الشاشة.":v?"أول ما يفتح المضيف لعبة، تطلع هنا لحالها.":"خلّ المضيف يفتح الغرفة ويضغط «📺 اعرضوا اللعبة على التلفزيون»، وتأكدوا إن الكود "+num(code)+" هو كود الشاشة اللي عنده.")+'</p><button id="bk">غيّر الكود</button></div>')}
   var g=GAMES[v.g],key=v.g+"|"+v.k,fresh=key!==scene;if(fresh){scene=key;sceneAt=Date.now();clearTimeout(rollT);mnH=sdH=""}
   app.style.setProperty("--hc",g.c);
-  var wait=v.line&&v.line.wait?Math.max(0,Math.min(9000,+v.line.wait)-(Date.now()-sceneAt)):0;
+  var lw=v.line&&v.line.wait||v.box&&v.box.wait,wait=lw?Math.max(0,Math.min(12000,+lw)-(Date.now()-sceneAt)):0;
   var side=v.rows?'<div data-late'+(wait?' style="visibility:hidden"':"")+">"+(v.tr?teams():"")+rows()+"</div>":teams()||people(),bg=v.bg||g.a;
   // الخلفية والإطار ما ينرسمون من جديد إلا لو تغيّر المشهد، عشان ما ترمش الشاشة
   if(fresh||shell!=="g"){shell="g";app.innerHTML=pic(bg,"bgi")+'<div class="shade"></div><div class="fr in"><div class="hd"></div><div class="bd"><section class="mn"></section><aside class="sd"></aside></div></div>'}
@@ -204,8 +210,9 @@ function draw(){
 function fit(e){var U=Math.min(innerWidth/100,innerHeight*.017778),i;if(innerWidth<=innerHeight)U=innerWidth*.0175;e.style.removeProperty("--u");
   for(i=1;i<14&&(e.scrollHeight>e.clientHeight+2||e.scrollWidth>e.clientWidth+2);i++)e.style.setProperty("--u",U*(1-i*.05)+"px")}
 // المؤشر يوقف على السعر مع جوالاتهم بنفس اللحظة، وبعدها يطلع الترتيب
-function settle(ms){var k=scene;clearTimeout(rollT);rollT=setTimeout(function(){if(scene!==k)return;var e=app.querySelector("[data-lin]"),l=app.querySelector("[data-late]");
-  if(e){e.className+=" on";e.querySelector(".ndl").style.animation="none"}if(l){l.style.visibility="";l.className="late"}snd("good")},ms)}
+function settle(ms){var k=scene;clearTimeout(rollT);rollT=setTimeout(function(){if(scene!==k)return;var e=app.querySelector("[data-lin]"),x=app.querySelector("[data-box]"),l=app.querySelectorAll("[data-late]"),i;
+  if(x)x.className="bxs rv";
+  if(e){e.className+=" on";e.querySelector(".ndl").style.animation="none"}for(i=0;i<l.length;i++){l[i].style.visibility="";l[i].className+=" late"}snd("good")},ms)}
 // مؤشر «بين بين» يمشي من مكانه القديم للجديد
 var lastN=null,lastZ=null;
 // الصورة المقرّبة تبعد بنعومة من آخر تكبير، والصورة الجديدة تبدا من مكانها
