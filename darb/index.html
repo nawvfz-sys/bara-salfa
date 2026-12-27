@@ -58,10 +58,11 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=061dd416"></script>
+<script src="../shared/party.js?v=4971f6da"></script>
+<script src="../shared/tv.js?v=a031fce9"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=2ef35200"></script>
+<script src="../shared/room.js?v=7892abe8"></script>
 <script>
 {
 // #الحرف، وبعده: السؤال | الجواب | كتابات ثانية تنقبل
@@ -1542,6 +1543,21 @@ Room.start({
     if(!R.isHost)return;const H=R.H;
     if(d.c==="shuf"){R.shuffle(H.players).forEach((x,i)=>{x.team=i%2});R.commit()}
     if(d.c==="right"&&H.phase==="res"&&H.cur.w==null){const x=H.cur.tries[+d.i];if(x&&x.t&&!x.ok){x.ok=1;H.turn=1-H.turn;res(H,R,x.b,x.p);R.commit()}}},
+  // الجواب ما يروح للشاشة إلا بعد ما تنحسم الخانة. والكلمة اللي ما طلعت يروح طولها بس
+  tv(s,R){const T2=[0,1].map(t=>({n:TN[t],c:COL[t]})),c=s.cur,b=c&&qOf(c),ph=s.phase,nm=p=>TV.names(s,[p]),on=ph==="pick"?s.turn:["buzz","steal"].includes(ph)?c.bt:-1;
+    const teams=TV.teams(s,T2,s.wins,{of:x=>x.team,on,x:t=>DIR[t]}),l=s.board&&s.board.map(x=>({l:x.l,o:x.o}));
+    if(ph==="lobby")return{teams:teams.map(t=>Object.assign(t,{v:null}))};
+    const v={k:ph+s.n+"."+s.round,tag:`الجولة ${s.round}`,teams,wide:1};
+    if(s.end)Object.assign(v,{ms:Math.max(1,s.end-Date.now()),dur:s.dur*1000});
+    if(ph==="pick")return Object.assign(v,{big:`${TN[s.turn]} يختار حرف`,hex:{l}});
+    if(ph==="rend")return Object.assign(v,{big:`${TN[s.last]} كمّل دربه! 🎉`,hex:{l,path:s.path||[]}});
+    if(ph==="done")return{tag:"النتيجة",win:{t:"فاز "+TN[s.last]+"!",s:TV.names(s,s.players.filter(x=>x.team===s.last).map(x=>x.pid)),pod:[0,1].sort((x,y)=>s.wins[y]-s.wins[x]).map(t=>({...T2[t],v:s.wins[t]}))},rows:TV.rank(s,Object.fromEntries(s.players.map(x=>[x.pid,s.ps[x.pid]||0])))};
+    if(ph==="res")return Object.assign(v,{kick:`حرف ${c.l}`,big:b.q,ans:b.a,sub:c.w==null?"محد عرفها، الخانة باقية":`الخانة للفريق ${TN[c.w]}${c.wp?"، كفو "+nm(c.wp):""}`,hex:{l,s:1}});
+    const w=b.q.split(" "),n=!s.set.ww?w.length:ph==="ask"?shown(s,s.end-Date.now()):ph==="buzz"?c.sh||w.length:w.length;
+    Object.assign(v,{kick:`الجواب يبدأ بحرف ${c.l}`,ws:w.map((x,i)=>i<n?x:Math.max(1,x.length)),hex:{l,now:c.i,s:1},lines:c.tries.map(x=>`${x.p?nm(x.p):TN[x.b]}: ${x.t?`«${x.t}» ❌`:"راح وقته ⏰"}`)});
+    if(ph==="buzz")v.who={...TV.one(s,c.by),k:"🔔 ضرب الجرس",c:COL[c.bt],t:TN[c.bt],b:1};
+    if(ph==="steal")v.sub=`الفرصة الحين للفريق ${TN[c.bt]}`;
+    return v},
   mute:s=>["ask","buzz","steal"].includes(s.phase)?"الشات يفتح بعد الجواب":""
 });
 function board(s,can,R){
