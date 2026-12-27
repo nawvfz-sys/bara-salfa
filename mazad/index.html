@@ -53,11 +53,12 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=a53c0323"></script>
+<script src="../shared/party.js?v=700e05b4"></script>
+<script src="../shared/tv.js?v=09853a18"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=2ef35200"></script>
-<script src="../shared/rounds.js?v=4580a730"></script>
+<script src="../shared/room.js?v=7892abe8"></script>
+<script src="../shared/rounds.js?v=a40b4882"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="data.js?v=8500e1e3"></script>
 <script>
@@ -185,6 +186,20 @@ const RR=Room.start({
     if(d.c==="me")R.send({k:"me",key:s.key});
     if(d.c==="inc"||d.c==="dec"){R.send({k:"cnt",key:s.key,d:d.c==="inc"?1:-1});window.FX&&FX.sound("tap")}
     if(d.c==="flip")R.send({k:"flip",key:s.key,ok:s.res?0:1})},
+  // «زاود عن خويك»: الموضوع سر عند المزايدين، وs.x يبقى فاضي لين يبدأ الجواب
+  tv(s){const ph=s.phase,nm=p=>TV.names(s,[p]),mt=mate(s),C=["#e2462f","#2f6fe2"],bg="mazad/art/stage",on=s.bd?ph==="bid"?s.bt:["who","go","perf"].includes(ph)?s.bid.t:-1:-1,teams=U.tvTeams(s,{on});
+    if(ph==="lobby")return{teams:teams.map(t=>Object.assign(t,{v:null}))};
+    if(ph==="done")return U.tvEnd(s,bg);
+    const v={k:ph+(s.key||"")+s.round+(s.tb||"")+(ph==="cd"?s.goAt:""),tag:s.tb?"مزاد الحسم":`مزاد ${s.round} من ${s.total}`,bg,dark:1,teams},one=(p,k,b)=>({...TV.one(s,p),k,c:C[tm(s,p)],t:U.TN[tm(s,p)],b}),lad=(s.hist||[]).slice(-9).map(h=>[h[1],C[h[0]]]);
+    if(s.end)Object.assign(v,{ms:Math.max(1,s.end-Date.now()),dur:s.dur*1000});
+    if(ph==="tie")return Object.assign(v,{art:"mazad/art/gavel",big:"تعادل! ⚔️",sub:"مزاد واحد يحسمها"});
+    if(ph==="pick")return Object.assign(v,{art:"mazad/art/devil",big:"مين بيجاوب؟",sub:"المزايد يختار خويه"});
+    if(ph==="cd")return Object.assign(v,{art:"mazad/art/gavel",big:s.bd.map(nm).join(" ضد "),sub:mt?`${nm(s.pf[0])} و${nm(s.pf[1])} واحد منهم بيجاوب`:"تشاوروا مع فريقكم",cd:1,ms:Math.max(1,s.goAt-Date.now())});
+    if(ph==="bid")return Object.assign(v,{who:one(s.bd[s.bt],"الدور على"),big:s.x?s.x:"الموضوع سر 🤫",sub:mt?`${nm(s.pf[0])} و${nm(s.pf[1])} ما يدرون وش ينتظرهم`:"كم تقدرون تجيبون؟",lad});
+    if(ph==="who")return Object.assign(v,{kick:s.x,art:"mazad/art/gavel",big:`انباع! أخذ المزاد ${U.TN[s.bid.t]}`,n:s.bid.n,sub:"يختارون مين يجاوب"});
+    if(ph==="go")return Object.assign(v,{kick:s.x||"",who:one(s.perf,"الدور على"),big:"لازم يجيب",n:s.bid.n});
+    if(ph==="perf")return Object.assign(v,{who:one(s.perf,"يجاوب"),big:s.x,n:`${s.bid.n} / ${s.cnt}`});
+    return Object.assign(v,{kick:s.x,art:"mazad/art/"+(s.res?"coins":mt?"devil":"gavel"),big:s.res?"جابها! 🎉":mt?"انكب خويه! 😂":"ما جابها! 😂",sub:`${nm(s.perf)} ${s.fl?s.res?`جاب الـ${s.bid.n}`:"ما كمّلها":`جاب ${s.cnt} من ${s.bid.n}`}${s.gave?" واستسلم 🏳️":""}`,ans:`+1 ${U.TN[s.win]}`,ansK:"النقطة"})},
   mute:s=>["bid","go","perf"].includes(s.phase)?"الشات يفتح بعد الجولة":""
 });
 // وقت الإثبات: الموضوع يتغيّر بس في أول 10 ثواني وقبل أي جواب، عشان المضيف ما يهرب من مزاد خسران

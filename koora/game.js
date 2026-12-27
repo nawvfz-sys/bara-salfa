@@ -12,7 +12,8 @@
      sub(H,p,v)  يفحص الجواب عند المضيف
      score(H,a)  {t:[أحمر,أزرق],p:{pid:نقاط},…} يصير H.rv
      act,late    (اختياري) لعبة بأدوار: حركة، وانتهاء الوقت. true من late يعني لا تكشف
-     view(s,R)   الشاشة، ونفسها وقت الكشف (s.rv موجود) */
+     view(s,R)   الشاشة، ونفسها وقت الكشف (s.rv موجود)
+   وشاشة التلفزيون لكل لعبة في TVV تحت: بس اللي يشوفه الكل، والجواب ما يجي فيها إلا بعد الكشف */
 (function(){
 "use strict";
 const A=window.Arena,U=window.Rounds,V="1",N=Room.norm,TN=["الأحمر","الأزرق"],CL=["var(--me)","var(--op)"];
@@ -169,11 +170,11 @@ rank:{n:"رتّبهم",one:"الترتيب",d:"4 أسماء، اضغطهم با�
     return card(e(t.r))+`<div class="rk">${it.map((x,k)=>{const j=l.indexOf(k);return`<button type="button" class="${j>=0?"on":""}" ${me||!R.inRound?"disabled":`data-c="rk" data-i="${k}"`}><i class="num">${j>=0?j+1:""}</i><b>${e(x[0])}</b></button>`}).join("")}</div>`+(l.length===4&&!me?`<button type="button" class="go" data-c="rs">ثبّت الترتيب</button>`:"")}},
 
 bid:{n:"زايد عليه",one:"المزاد",d:"كم واحد تقدر تعد؟ زايد على خصمك أو قل له أثبت. اللي يثبت كلامه ياخذ 20 نقطة، ولو ما قدر راحت لخصمه.",c:[1,2,3,5],def:2,ask:20,show:9,turns:1,
-  prep:(H,R)=>({i:R.pick("bid",all(BD)),cur:0,by:null,st:"bid",turn:H.qn%2,g:[],ps:0}),
+  prep:(H,R)=>({i:R.pick("bid",all(BD)),cur:0,by:null,up:[],st:"bid",turn:H.qn%2,g:[],ps:0}),
   open(H,R){G0.turn(H,R,H.q.turn,20)},
   prove(H,R){const q=H.q;q.st="prove";G0.turn(H,R,q.by,15+q.cur*6)},
   act(H,a,R){const q=H.q,t=tOf(H,a.pid),n=BD[q.i].a.length;if(H.phase!=="play"||a.key!==H.key||t!==q.turn)return false;
-    if(q.st==="bid"){if(a.k==="up"&&Number.isInteger(a.v)&&a.v>q.cur&&a.v<=n){q.cur=a.v;q.by=t;if(a.v===n)M.bid.prove(H,R);else G0.turn(H,R,1-t,20);return true}
+    if(q.st==="bid"){if(a.k==="up"&&Number.isInteger(a.v)&&a.v>q.cur&&a.v<=n){q.cur=a.v;q.by=t;q.up=[...q.up.slice(-5),[a.v,t]];if(a.v===n)M.bid.prove(H,R);else G0.turn(H,R,1-t,20);return true}
       if(a.k==="no"&&q.cur){M.bid.prove(H,R);return true}return false}
     if(a.k==="nm"&&!q.g.includes(a.i)&&BD[q.i].a[a.i]&&find(a.t,[BD[q.i].a[a.i]]).length){q.g.push(a.i);if(q.g.length>=q.cur)finish(H,R);return true}return false},
   late(H,R){const q=H.q;if(q.st!=="bid")return false;if(q.cur){M.bid.prove(H,R);return true}if(++q.ps>=2)return false;G0.turn(H,R,1-q.turn,20);return true},
@@ -240,6 +241,40 @@ function end(s,R){const e=R.esc,[x,y]=s.ts,w=x===y?-1:x>y?0:1,top=Math.max(x,y,1
 <div class="card res"><h2>الجولات</h2>${s.pl.map((p,i)=>{const r=s.rs[i];return`<div><b class="num ${r[0]>r[1]?"w":""}" style="--c:var(--me)">${r[0]}</b><span>${icon(p.m)}${M[p.m].n}</span><b class="num ${r[1]>r[0]?"w":""}" style="--c:var(--op)">${r[1]}</b></div>`}).join("")}</div>
 ${!duo(s)&&best&&best[1]?`<div class="card mvp">${icon("cup")}<p><small>نجم المباراة</small><b>${e(R.nameOf(best[0]))}</b><span>${best[1]} نقطة</span></p></div>`:""}${R.again()}</div>`}
 
+/* ---------- شاشة التلفزيون (shared/tv.js) ---------- */
+const HX=["#e2462f","#2f6fe2"],nmT=(s,t)=>side(s,t,x=>x);
+const tvWho=s=>{const r=s.rv;if(!r.w)return"محد عرفها";return r.t[0]&&r.t[1]?"الاثنين جاوبوا بنفس اللحظة!":`${TV.names(s,[r.w])} عرفها في ${sec(r.a[r.w].ms)} ث`};
+const tvOps=(s,f)=>s.q.o.map((k,i)=>s.rv?{t:f(k),g:i===s.q.x?1:0,p:TV.ppl(s,s.inr.filter(p=>s.rv.a[p]&&s.rv.a[p].i===i))}:{t:f(k)});
+const TVV={
+quiz(s){const q=QZ[s.q.i];return{big:q[0],opts:tvOps(s,k=>q[k+1])}},
+zoom(s,R){const p=PICS[s.q.i];return Object.assign({zm:{p:"koora/i/"+p[0],x:p[1],y:p[2],z:s.rv?1:ZOOM[zi(s,R)],i:zi(s,R)+1,n:ZOOM.length}},s.rv?{ansK:tvWho(s),ans:PK[p[0]].n,credit:`📷 ${p[3]} · ${p[4]}`}:{kick:"مين اللاعب؟"})},
+career(s,R){const p=PK[s.q.k],n=carN(s,R),L=p.b.length;return Object.assign({kick:"أهم أنديته بالترتيب",cards:p.b.map((c,i)=>i<n?{n:i+1,t:c}:{n:i+1,t:"؟"}),sub:n>L+1?`منتخبه: ${p.c}`:""},s.rv?{ansK:tvWho(s),ans:p.n}:{})},
+lineup(s){const L=LU[s.q.i];let k=0;return{wide:1,kick:L.t,pch:L.r.map(x=>x.map(n=>{const i=k++,h=s.q.h.includes(i),g=s.q.g[i];return!h?{t:n[0]}:g?{t:n[0],c:HX[g.t]}:s.rv?{t:n[0],m:1}:{q:1}})).reverse()}},
+more(s){const t=TB[s.q.t];return{big:t.q,cards:s.q.o.map((k,i)=>{const[n,v]=t.i[k];return s.rv?{n:v,t:n,x:unit(t.u,v),g:i===s.q.x?1:0,p:TV.ppl(s,s.inr.filter(p=>s.rv.a[p]&&s.rv.a[p].i===i))}:{n:"؟",t:n}})}},
+whoami(s,R){const w=WH[s.q.i],n=whoN(s,R);return Object.assign({kick:"من أنا؟",clu:[1,2,3,4].map(i=>[WP[i-1],i<=n?w[i]:0])},s.rv?{ansK:tvWho(s),ans:PK[w[0]].n}:{})},
+xo(s){const q=s.q,j=s.phase==="judge"&&q.pd;return Object.assign({wide:1,xo:{r:q.r,c:q.c,b:q.b.map(v=>v?[v.n,v.t]:0),l:s.rv&&s.rv.l||[]}},s.rv?{}:j?{kick:`${nmT(s,1-j.t)} يحكم: «${j.n}» يجمع ${cell(q,j.c).join(" و")}؟`}:{kick:(q.msg?q.msg+" · ":"")+`دور ${nmT(s,q.turn)}`})},
+link(s){const q=LK[s.q.i];return{kick:"وش يجمعهم؟",cards:q[0].split("، ").map(t=>({t})),opts:tvOps(s,k=>q[k+1])}},
+fee(s){const q=FE[s.q.i],x=+q[4];return Object.assign({kick:`من ${q[1]} إلى ${q[2]} · ${q[3]}`,big:q[0]},s.rv?{line:{v:x,u:"مليون يورو",wait:1700,p:[0,1].filter(t=>s.rv.b[t]).map(t=>({...TV.one(s,s.rv.b[t]),v:s.rv.a[s.rv.b[t]].v}))}}:{line:{idle:1},sub:"بكم مليون يورو؟"})},
+score(s){const q=SC[s.q.i],x=q[3].split("-");return{kick:q[2],mt:{a:q[0],b:q[1],s:s.rv?x:["؟","؟"]},opts:tvOps(s,k=>{const[a,b]=q[k+3].split("-");return`${q[0]} ${a} · ${q[1]} ${b}`})}},
+rank(s){const t=TB[s.q.t],it=s.q.o.map(k=>t.i[k]);return{big:t.r,clu:s.rv?s.q.x.map((k,i)=>[i+1,it[k][0],it[k][1]]):null,cards:s.rv?null:it.map(x=>({t:x[0]}))}},
+bid(s){const q=s.q,b=BD[q.i],got=q.g.map(i=>({t:b.a[i][0],g:1}));
+  if(s.rv)return{big:b.t,sub:q.by==null?"محد زايد":`${nmT(s,q.by)} قال ${q.cur} وجاب ${q.g.length}`,cards:[...got,...all(b.a).filter(i=>!q.g.includes(i)).map(i=>({t:b.a[i][0]}))].slice(0,14)};
+  return q.st==="bid"?{big:b.t,lad:q.up.map(([n,t])=>[n,HX[t]]),sub:q.by==null?`${nmT(s,q.turn)} يبدأ المزاد`:`${nmT(s,q.by)} يقول إنه يعد ${q.cur}. ${nmT(s,q.turn)} يزايد أو يقول «أثبت»`}
+    :{big:b.t,kick:`${nmT(s,q.by)} يثبت كلامه`,dots:Array.from({length:q.cur},(_,i)=>i<q.g.length?1:2),cards:got}}
+};
+const tvTeams=(s,o)=>{const l=U.tvTeams(s,o);return duo(s)?l.map((t,i)=>Object.assign(t,{n:nmT(s,i)})):l};
+function tvView(s){
+  if(s.phase==="lobby")return duo(s)?{}:{teams:tvTeams(s).map(t=>Object.assign(t,{v:null}))};
+  if(s.phase==="done"){const[a,b]=s.ts,w=a===b?-1:a>b?0:1,best=duo(s)?null:Object.entries(s.ps).filter(([p])=>s.players.some(x=>x.pid===p)).sort((x,y)=>y[1]-x[1])[0];
+    return{tag:"النتيجة",bg:"koora/art/stage",win:{t:w<0?"تعادل!":`فاز ${nmT(s,w)}!`,s:best&&best[1]?`نجم المباراة ${TV.names(s,[best[0]])} بـ${best[1]} نقطة`:"",pod:[0,1].sort((x,y)=>s.ts[y]-s.ts[x]).map(t=>({n:nmT(s,t),c:HX[t],v:s.ts[t]}))},rows:duo(s)?null:TV.rank(s,s.ps),teams:tvTeams(s,{x:t=>s.pl.map((p,i)=>`${M[p.m].n} ${s.rs[i][t]}`).join(" · ")})}}
+  const P=s.pl[s.rd],m=M[P.m],one=m.turns||m.type&&m.type.many,v={bg:"koora/art/stage"};
+  if(s.phase==="intro")return Object.assign(v,{k:"intro"+s.rd,dark:1,tag:`الجولة ${s.rd+1} من ${s.pl.length}`,art:"koora/art/"+P.m,big:m.n,sub:m.d,ms:Math.max(1,s.nextAt-Date.now()),dur:6000,teams:tvTeams(s)});
+  Object.assign(v,{k:[s.rv?"r":"p",s.gid,s.rd,s.q.id].join(),tag:`${m.n} · ${m.one} ${s.qn+1} من ${P.n}`,
+    teams:tvTeams(s,{on:m.turns&&!s.rv?s.phase==="judge"?1-s.q.pd.t:s.q.turn:-1,x:t=>s.rv&&s.rv.t[t]?`+${s.rv.t[t]} هالسؤال`:"",f:p=>!s.rv&&!one&&!m.race&&s.inr.includes(p)?{s:s.done[p]?1:0}:{}})});
+  if(!s.rv&&s.end)Object.assign(v,{ms:Math.max(1,s.end-Date.now()),dur:s.dur*1000});
+  if(!s.rv&&!one&&!m.race)v.cnt=[s.inr.filter(p=>s.done[p]).length,s.inr.length,"جاوب"];
+  return Object.assign(v,TVV[P.m](s,R))}
+
 /* ---------- الغرفة ---------- */
 let R=null,last="",lastS=-1,lastStep="";
 const kf=$("kf"),ki=$("ki"),km=$("km"),app=$("app");
@@ -280,7 +315,7 @@ ${m.length?`<p class="lbl" style="margin-top:18px">كم سؤال في كل لع�
     if(s.phase==="done")return end(s,R);const m=mode(s);
     if(s.phase==="intro")return`<div class="stg intro"><img class="bgi" src="art/stage.webp?v=${V}" alt=""><p class="pill rn">الجولة ${s.rd+1} من ${s.pl.length}</p>${icon(s.pl[s.rd].m,"big1")}<h1 class="gt">${m.n}</h1><p class="d">${m.d}</p><div class="cdn num gt" id="tm" data-live></div></div>`+(R.isHost?`<button type="button" class="wide ho go" data-h="next">يلا نبدأ</button>`:"");
     return hud(s,R)+pips(s)+m.view(s,R)+(s.rv?gain(s,R)+(R.isHost?`<button type="button" class="wide ho" data-h="next">التالي</button>`:""):status(s,R)+(R.isHost?`<button type="button" class="wide ho" data-h="swap">🔄 غيّر السؤال لأنه مكرر</button>`:""))},
-  after,
+  after,tv:tvView,
   click(d,b,R){const s=R.st;if(!s)return;
     if(d.c==="shuf"&&R.isHost){deal(R.H,R);return R.commit()}
     if(d.c==="mv")return R.send({k:"team",p:d.p});

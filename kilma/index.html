@@ -48,11 +48,12 @@
 <script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=b1ad6048"></script>
-<script src="../shared/party.js?v=a53c0323"></script>
+<script src="../shared/party.js?v=700e05b4"></script>
+<script src="../shared/tv.js?v=09853a18"></script>
 <script src="../shared/live.js?v=18fa060e"></script>
 <script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/room.js?v=2ef35200"></script>
-<script src="../shared/rounds.js?v=4580a730"></script>
+<script src="../shared/room.js?v=7892abe8"></script>
+<script src="../shared/rounds.js?v=a40b4882"></script>
 <script src="../shared/stage.js?v=952d6d8b"></script>
 <script src="words.js?v=9450e598"></script>
 <script>
@@ -155,6 +156,18 @@ ${s.guess&&!s.res&&judge(s,my)?`<button class="wide" data-c="right">جوابه �
   click(d,b,R){if(U.teamClick(d,R))return;const s=R.st;if(d.c==="ok")R.submit(1);if(d.c==="pass")R.submit(0);
     if(d.c==="cut"){delete R.L.sent[s.key];R.send({k:"cut",key:s.key,i:+d.i,x:+d.x})}
     if(d.c==="right")R.send({k:"right",r:s.round})},
+  // اللي يخمّن يشوف الشاشة مع الكل، فالكلمة والتلميحات ما تجي هنا قبل وقتها
+  tv(s){const ph=s.phase,T=tms(s),nm=TV.names(s,s.g?[s.g]:[]),f=p=>["clue","check"].includes(ph)&&s.inr.includes(p)?{s:s.done[p]?1:0}:p===s.g?{r:"يخمّن"}:{},side=T?{teams:U.tvTeams(s,{on:ph==="lobby"?-1:s.tt,f})}:{ppl:TV.ppl(s,s.players.map(x=>x.pid),f)};
+    if(ph==="lobby")return T?{teams:side.teams.map(t=>Object.assign(t,{v:null}))}:{};
+    const bg="kilma/art/stage",ok=(s.log||[]).filter(Boolean).length;
+    if(ph==="done")return T?U.tvEnd(s,bg):{tag:"النتيجة",bg,win:{t:`عرفتوا ${ok} من ${s.log.length}`,s:"كلكم فريق واحد"},rows:TV.rank(s,s.scores)};
+    const v={k:ph+s.key+s.round,tag:`الكلمة ${s.round} من ${s.total}`,bg,dots:T?null:Array.from({length:s.total},(_,i)=>s.log[i]===1?1:s.log[i]===0?0:""),...side};
+    if(s.end)Object.assign(v,{ms:Math.max(1,s.end-Date.now()),dur:s.dur*1000});
+    const clues=(s.clues||[]).map(c=>({t:c.t,x:TV.names(s,[c.p])})),cut=s.cut?`🗑️ انحذف ${U.cnt(s.cut,["تلميح واحد","تلميحين","تلميحات","تلميح"])}`:"";
+    if(ph==="clue")return Object.assign(v,{who:{...TV.one(s,s.g),k:"يخمّن"},big:"التلميحات تنكتب بالسر",sub:"كل واحد كلمة وحدة، والمكرر ينفرم",cnt:[s.inr.filter(p=>s.done[p]).length,s.inr.length,"كتب"]});
+    if(ph==="check")return Object.assign(v,{art:"kilma/art/shred",big:"المكرر ينفرم",sub:`يراجعون التلميحات قبل يشوفها ${nm}`});
+    if(ph==="guess")return Object.assign(v,{who:{...TV.one(s,s.g),k:"وش الكلمة؟"},cards:clues,sub:clues.length?cut:"ما بقى ولا تلميح! 😅"});
+    return Object.assign(v,{art:"kilma/art/"+(s.res?"bulb":"shred"),big:s.res?`${nm} عرفها! 🎉`:s.guess?`${nm} قال «${s.guess}»`:`${nm} عدّاها`,ans:s.w,ansK:"الكلمة كانت",cards:clues,sub:cut+(T&&s.hk?`${cut?" · ":""}🎣 ${U.TN[1-s.tt]} صادوا تلميح +1`:"")},T?{}:{rows:TV.rank(s,s.scores,s.delta),ppl:null})},
   mute:s=>["clue","check","guess"].includes(s.phase)?"الشات يفتح بعد ما تنكشف الكلمة":""
 }));
 function fin(H,R,g,ok){const d={},first=H.phase!=="reveal",add=(p,n)=>{d[p]=(d[p]||0)+n};

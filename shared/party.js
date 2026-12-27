@@ -283,7 +283,7 @@
   const Party=window.Party={
     GAMES,me,
     get code(){return code},get isHost(){return isHost},get state(){return st},get online(){return netUp()},
-    on(f){subs.push(f);return Party},
+    on(f){subs.push(f);return Party},commit(){if(isHost&&H)commit()},
     setName(n){me.name=String(n||"").trim().slice(0,18);ls.set("pt_me",me);if(isHost&&H){const x=H.players.find(p=>p.pid===me.pid);if(x){x.name=me.name;H.hostName=me.name;commit()}}else hello()},
     create(){
       code=code5();isHost=true;st=null;
