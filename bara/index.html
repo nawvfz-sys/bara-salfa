@@ -239,11 +239,20 @@ function removeP(p){
     if(H.phase==="roles"&&H.inRound.every(x=>H.ready[x]))H.phase="vote";
     else if(H.phase==="vote"&&H.inRound.every(x=>H.votes[x]))reveal();}
 }
+// الدخيل عشوائي بس عادل: كل مرة زيادة عن أقل واحد تنزّل فرصته للثلث، واللي كان دخيل الجولة اللي راحت كذلك.
+// ما نمنع التكرار بالكامل عشان ما أحد يستنتج الدخيل
+function pickOut(s){
+  const o=s.outs=s.outs||{},c=s.inRound,low=Math.min(...c.map(p=>o[p]??Infinity)),min=low===Infinity?0:low;
+  c.forEach(p=>{if(o[p]==null)o[p]=min}); // اللي دخل متأخر يبدأ من أقل واحد
+  const w=c.map(p=>Math.max(1,Math.round(1e5/3**(o[p]-min+(p===s.lastOut?1:0)))));
+  let x=rnd(w.reduce((a,b)=>a+b,0)),i=0;while(x>=w[i])x-=w[i++];
+  o[c[i]]++;s.lastOut=c[i];return c[i];
+}
 function startRound(c){
 window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب",H.code);
   const [cc,w]=pickWord(c);c=cc;
   H.round++;H.cat=c;H.word=w;{const a=H.players.map(x=>x.pid),on=a.filter(p=>!(H.off||[]).includes(p));H.inRound=on.length>=3?on:a} // المقطوع ما يدخل الجولة، يدخل مع اللي بعدها
-  H.out=H.inRound[rnd(H.inRound.length)];{const l=H.inRound.filter(p=>!(H.off||[]).includes(p));H.starter=l[rnd(l.length)]}
+  H.out=pickOut(H);{const l=H.inRound.filter(p=>!(H.off||[]).includes(p));H.starter=l[rnd(l.length)]}
   H.ready={};H.votes={};H.clues={};H.guess=null;H.options=[];H.delta={};H.caught=null;H.phase="roles";commit();
 }
 // الكلمة مكررة: كلمة ثانية من نفس الفئة على طول، ونفس الدخيل ونفس رقم الجولة
@@ -372,7 +381,7 @@ function localAdd(){const el=$("lName");if(!el)return;let err="";String(el.value
   ls.set("bs_local_names",P.players.map(x=>x.name));P.err=err;lSave();const n=$("lName");n&&n.focus()}
 function lStart(c){
   const [cc,w]=pickWord(c);
-  P.round++;P.cat=cc;P.word=w;P.inRound=P.players.map(x=>x.pid);P.out=P.inRound[rnd(P.inRound.length)];P.starter=P.inRound[rnd(P.inRound.length)];
+  P.round++;P.cat=cc;P.word=w;P.inRound=P.players.map(x=>x.pid);P.out=pickOut(P);P.starter=P.inRound[rnd(P.inRound.length)];
   P.votes={};P.guess=null;P.options=[];P.delta={};P.caught=null;P.phase="pass";P.i=0;P.shown=false;P.peek=null;
   window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب","local"+Date.now());lSave();
 }
