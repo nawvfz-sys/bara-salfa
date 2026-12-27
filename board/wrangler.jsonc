@@ -1,0 +1,12 @@
+{
+  "name": "estraha-board",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "routes": [{ "pattern": "rooms.playestraha.com/board", "zone_name": "playestraha.com" }],
+  "triggers": { "crons": ["* * * * *"] },
+  // GOOGLE_ID: رقم عميل Google (مو سر). فاضي = الليدر بورد ما يطلع في الصفحة أبد
+  "vars": { "ORIGINS": "https://playestraha.com", "GOOGLE_ID": "" },
+  "d1_databases": [{ "binding": "DB", "database_name": "estraha-board", "database_id": "" }],
+  "ratelimits": [{ "name": "LIMIT", "namespace_id": "4603", "simple": { "limit": 120, "period": 60 } }]
+}

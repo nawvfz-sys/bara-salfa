@@ -22,6 +22,7 @@
 <!-- ?v= بصمة الملف: غيّرها مع أي تعديل في الملف، عشان الجوال ما يخلط ملف قديم محفوظ مع صفحة جديدة -->
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
+<link rel="stylesheet" href="../shared/board.css?v=26074180">
 <style>
 main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 .err{color:light-dark(#b3200d,#ff9a8a);font-weight:800}label{font-weight:800}form input{margin:6px 0 14px}
@@ -67,11 +68,12 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.DUEL_HUB=1</script>
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/duel.js?v=d79b4787"></script>
+<script src="../shared/duel.js?v=11f81291"></script>
+<script src="../shared/board.js?v=2ff5281f"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
-const AR=window.Arena;
+const AR=window.Arena,BD=window.Board;
 const app=document.getElementById("app"),$=id=>document.getElementById(id),D=window.Duel,esc=D.esc;
 let view="home",quitMsg="",err="",again=false,lastKey="",t0=0,toastT;
 const TITLE=document.title;
@@ -104,6 +106,7 @@ D.on({
   change(){render()},
   found(){window.FX&&(FX.sound("win"),FX.buzz([80,40,80]));if(document.hidden)document.title="خصمك دخل!"},
   lost(){t0=Date.now();D.search(true);toast("خصمك طلع قبل تبدأون. ننتظر غيره")},
+  board(){BD.check()},
   full(){D.drop();again=true;err="الغرفة اكتملت أو طلع صاحبها. اختار غيرها أو أنشئ غرفة";render()},
 });
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.title=TITLE});
@@ -131,6 +134,7 @@ ${quitMsg?`<p class="msgq" role="status">انسحبت من التحدي، وان
 <form class="card" id="fName"><label for="inName">اسمك باللعبة</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(D.me.name)}" placeholder="لا تكتب اسمك الحقيقي">
 ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go" type="submit">أنشئ غرفة</button><p class="mute c" style="margin:16px 0 0;font-size:15px">تطلع غرفتك للكل، وتبدون أول ما يدخل أحد</p></form>
 <div class="card"><h2>غرف تنتظرك</h2><div id="rooms">${roomsHtml()}</div></div>
+<div id="lbHome">${BD.home()}</div>
 <h2 class="rh">خصم واحد و3 جولات سريعة</h2>${ROUNDS}`}
 
 function vWait(){return`${AR.stage(`<div class="ping"></div><div class="ping b2"></div>${both("red","blue","shade")}<span class="tagn r">${esc(D.me.name)}</span><span class="tagn l dots">خصمك</span>`,"230px")}
@@ -153,6 +157,7 @@ function vFinal(){const s=D.state,o=D.opp(),a=s.pts[D.me.pid]||0,b=s.pts[o.pid]|
   const col=(p,v,m)=>`<div>${AR.art(mood(m),640)}<div class="bar" style="--c:var(--${m?"me":"op"}2);--h:${r?Math.round(88+v/top*62):56}px">${r?AR.num(v):""}<span>${m?"أنت":esc(o.name)}</span></div></div>`;
   return`<div class="fin">${AR.stage(`<h1 class="out g">${early?(l===D.me.pid?"انقطع التحدي":"خصمك طلع"):w>0?"فزت بالتحدي!":w<0?`فاز ${esc(o.name)}`:"تعادل!"}</h1><p class="s">${sub}</p><div class="cols">${col(D.me.pid,x,1)}${col(o.pid,y,0)}</div>`,"auto")}</div>
 ${off?(s.off&&!l?`<p class="mute c b">${esc(o.name)} طلع</p>`:""):`<button class="go" id="bAgain" style="margin-top:20px" ${mine?"disabled":""}>${mine?`ننتظر موافقة ${esc(o.name)}…`:his?`${esc(o.name)} يبي يعيد التحدي، موافق؟`:"نعيد التحدي"}</button>`}
+${early&&!s.on?"":BD.result()}
 <button class="${off?"go":"wide"}" id="bNew" ${off?'style="margin-top:20px"':""}>ارجع للغرف</button>`}
 
 // حركة دخول كل شاشة، مرة وحدة أول ما تطلع
@@ -171,13 +176,15 @@ function render(force){
   if(B&&!D.code)B.tick(); // ألغى غرفته: تنشال من القائمة على طول
   const ae=document.activeElement;if(ph==="home"&&lastKey==="home"&&ae&&ae.id==="inName"&&!force)return;
   const fid=ae&&app.contains(ae)?(ae.id?"#"+ae.id:""):"";
-  app.innerHTML=ph==="home"?vHome():ph==="join"?`${AR.stage(both("red","blue","shade"),"230px")}<h2 class="dots c" style="margin:24px 0">ندخلك على خصمك</h2>${quit()}`:({wait:vWait,go:vGo,game:vGame,final:vFinal}[ph]||vWait)();
+  if(ph==="board"&&!BD.on())return void(view="home",render(true));
+  app.innerHTML=ph==="home"?vHome():ph==="board"?BD.page():ph==="join"?`${AR.stage(both("red","blue","shade"),"230px")}<h2 class="dots c" style="margin:24px 0">ندخلك على خصمك</h2>${quit()}`:({wait:vWait,go:vGo,game:vGame,final:vFinal}[ph]||vWait)();
   const f=fid&&app.querySelector(fid);if(f)f.focus({preventScroll:true});
   const k=ph;
   if(k!==lastKey){if(window.FX&&lastKey&&lastKey!=="home"){FX.sound("whoosh");if(ph==="go")FX.buzz(50)}
-    FX.view=ph==="home"?"home":"room";moveIn(ph);
+    FX.view=ph==="home"||ph==="board"?"home":"room";moveIn(ph);
     if(ph==="final"&&s.left!==D.me.pid&&(!s.left||s.on)&&(s.left||(s.pts[D.me.pid]||0)>(s.pts[D.opp().pid]||0))){FX.sound("win");setTimeout(()=>FX.confetti(),250)}
     lastKey=k;scrollTo(0,0)}
+  if(ph==="final")BD.check();BD.after();
   tick();
 }
 function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
@@ -188,6 +195,7 @@ setInterval(tick,1000);
 
 app.addEventListener("submit",e=>{e.preventDefault();if(named())create()});
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const s=D.state;
+  if(b.dataset.lb){const v=BD.click(b);if(v){view=v;render(true)}return}
   if(b.dataset.room)return enter(b.dataset.room);
   if(b.id==="bBack")return D.openGame();
   if(b.id==="bAgain"){b.disabled=true;return D.send({k:"again"})}
@@ -199,6 +207,8 @@ Chat.attach({pub:m=>D.pub("chat",m),me:()=>({pid:D.me.pid,name:D.me.name}),team:
   active:()=>!!D.state&&D.inIt()&&!!D.opp()&&!D.state.left,room:()=>D.code||"",g:"1v1",people:()=>D.state?D.state.players.map(x=>x.pid):null});
 D.resume();
 render();
+// اسم مكتوب وما انرسل ما يضيع لما توصل بيانات الترتيب
+BD.attach(force=>{const ph=D.code?D.state&&D.state.phase:view;if(!["home","board","final"].includes(ph))return;const i=$("inName"),v=i&&i.value,foc=i&&document.activeElement===i;if(foc&&!force){const c=$("lbHome");if(c)c.innerHTML=BD.home();return BD.after()}render(true);const j=$("inName");if(j&&v)j.value=v});
 loadEst();
 }
 </script>
