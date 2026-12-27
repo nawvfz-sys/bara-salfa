@@ -9,7 +9,8 @@
 
    الرسائل (party/v1/<كود>/...):
      state (محفوظة، من المضيف) {sid,seq,code,host,hostName,phase:"lobby"|"game",game,gcode,gen,players:[{pid,name}],played:[]}
-     act   (من اللاعبين)       {k:"hello",pid,name} | {k:"leave",pid}
+     act   (من اللاعبين)       {k:"hello",pid,name,j} | {k:"leave",pid}
+     state.ko=[pid]  اللي طلّعهم المضيف: ما يرجعون لحالهم، بس لو كتبوا الكود من جديد (j)
 
    النتيجة التراكمية (اختيارية): المضيف يقسم الشلة فريقين ويثبتهم، وبعدها الفرق ما تتغير.
      state.league={on,locked,tn:[اسم,اسم],teams:{pid:0|1},p:{pid:نقاط},t:[نقاط,نقاط],names:{pid:اسم},log:[],counted:[]}
@@ -42,22 +43,24 @@
     {id:"qaddir",i:"📏",n:"قدّرها",d:"الأقرب ياخذ أكثر",min:2,k:"qd",c:"#f7b04a",t:"#2b1503"},
     {id:"daqqiq",i:"🔎",n:"دقّق",d:"احفظ الصورة وجاوب",min:2,k:"dq",c:"#5b2fb8",t:"#fff"},
     {id:"bain",i:"🧭",n:"بين بين",d:"لمّح لهم وين الهدف",min:3,k:"bn",c:"#9a1f8f",t:"#fff"},
+    {id:"wazzi3",i:"💸",n:"وزّع فلوسك",d:"الغلط يطيّر فلوسك",min:2,k:"wz",c:"#0a7d50",t:"#fff"},
     {id:"darb",i:"🐝",n:"خلية الحروف",d:"وصّلوا دربكم حرف حرف",min:2,k:"db",c:"#4338ca",t:"#fff"},
+    {id:"koora",i:"⚽",n:"طور الكورة",d:"3 ألعاب كورة من 12",min:2,k:"kr",c:"#157a35",t:"#fff"},
   ];
   const byId=id=>GAMES.find(g=>g.id===id);
-  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad"];
+  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad","koora"];
   // ألعاب فيها الطورين: كل واحد لحاله أو فريقين (shared/rounds.js)
-  const BOTH=["bain","sabbaq","kilma","jawib","qaddir","talmih","daqqiq"],vsNow=(id,G)=>BOTH.includes(id)&&!!G.set&&G.set.mode==="teams";
+  const BOTH=["bain","sabbaq","kilma","jawib","qaddir","talmih","daqqiq","saar"],setOf=(id,G)=>id==="saar"?G:G.set,vsNow=(id,G)=>BOTH.includes(id)&&!!setOf(id,G)&&setOf(id,G).mode==="teams"; // خمّن السعر إعداداتها في الحالة نفسها
   const SOLO_PTS=[5,3,2];
 
   /* نتيجة اللعبة من حالة مضيفها: {kind:"solo",s:{pid:نقاط}} أو {kind:"team",t:[أ,ب],star:{pid:نقاط}} */
   function resultOf(id,G){
     if(!G||!G.players)return null;
     const obj=o=>{const r={};for(const k in o||{})if(typeof o[k]==="number")r[k]=o[k];return r};
-    if(id==="mazad"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(G.ps)};
+    if(id==="mazad"||id==="koora"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(id==="saar"?G.scores:G.ps)};
     if(BOTH.includes(id))return{kind:"solo",s:obj(G.scores)};
     switch(id){
-      case"bara":case"tabiqhum":case"saar":case"laffiq":return{kind:"solo",s:obj(G.scores)};
+      case"bara":case"tabiqhum":case"laffiq":case"wazzi3":return{kind:"solo",s:obj(G.scores)};
             case"qool":case"wala":return{kind:"team",t:[+(G.scores||[])[0]||0,+(G.scores||[])[1]||0]};
       case"talmiha":return{kind:"team",t:[+(G.wins||[])[0]||0,+(G.wins||[])[1]||0]};
       case"sitmiya":return{kind:"team",t:[+(G.scores||{})[0]||0,+(G.scores||{})[1]||0]};
@@ -89,7 +92,7 @@
     switch(id){
       case"bara":return ph==="lobby"||ph==="reveal";
       case"saar":return ph==="lobby"||ph==="done"&&G.round>=G.total; // المضيف يقدر ينهيها قبل آخر سؤال
-      case"tabiqhum":case"laffiq":case"bain":case"darb":case"mazad":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
+      case"tabiqhum":case"laffiq":case"bain":case"wazzi3":case"darb":case"mazad":case"koora":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
       case"talmiha":return ph!=="play";
       case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
       case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}
@@ -114,7 +117,7 @@
   const curG=Q.get("pg")||"";
   let gamePrefix=null;
 
-  let code=null,isHost=false,H=null,st=null,clients=[],subs=[],leaving=false;
+  let code=null,isHost=false,H=null,st=null,clients=[],subs=[],leaving=false,back=false;
   const emit=()=>subs.forEach(f=>{try{f(st)}catch(e){}});
 
   /* ---------- نقل الجَمعة: لو طلع المضيف أو اختفى، غيره يمسكها ----------
@@ -161,7 +164,7 @@
   const netUp=()=>clients.some(c=>c.connected);
   let onT,folT;
   function onNet(){clearTimeout(onT);onT=setTimeout(()=>{if(isHost&&H)pub("state",H,true);else hello()},150)}
-  function hello(){if(code&&!isHost&&!leaving)pub("act",{k:"hello",pid:me.pid,name:me.name})}
+  function hello(){if(code&&!isHost&&!leaving)pub("act",{k:"hello",pid:me.pid,name:me.name,j:back?1:0})}
   // لو ما لقينا اسمنا بالقائمة نسلم مرة ثانية
   setInterval(()=>{if(code&&!isHost&&netUp()&&(!st||!st.players.some(p=>p.pid===me.pid)))hello()},4000);
 
@@ -180,6 +183,13 @@
       if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
       if(!st&&sn&&sn.code===code&&sn.sid===m.sid&&m.seq<sn.seq)return;
       if(!st||m.host!==st.host){hbAt=Date.now();byeAt=0}
+      const inn=(m.players||[]).some(x=>x.pid===me.pid);if(inn)back=false;
+      // المضيف طلّعني: أطلع من الجَمعة واللعبة سوا. صفحة الجَمعة تعرض الكلام بنفسها
+      if(!inn&&!back&&(m.ko||[]).includes(me.pid)){
+        ls.del("pt_last");ls.del("pt_gen");clearTimeout(folT);st=m;
+        if(PAGE==="lobby")return emit();
+        try{sessionStorage.setItem("pt_out","1")}catch(e){}
+        const q=keep(new URLSearchParams()).toString();return nav(base+"party/"+(q?"?"+q:""))}
       st=m;ls.set("pt_seen",{code,sid:m.sid,seq:m.seq,name:((m.players||[]).find(x=>x.pid===me.pid)||{}).name});ls.set("pt_last",{code,host:false});emit();
       // ننتظر شوي قبل ننتقل، عشان لو فيه حالة أحدث جاية من سيرفر ثاني ناخذها هي
       clearTimeout(folT);folT=setTimeout(()=>follow(st),600);
@@ -195,13 +205,21 @@
   function commit(){H.seq++;st=H;pub("state",H,true);ls.set("pt_host",H);ls.set("pt_last",{code,host:true});emit()}
   function hostAct(a){
     if(!H)return;const p=a.pid;
-    if(a.k==="hello"){const name=(window.uniqName||((a,b,n)=>n))(H.players,p,String(a.name||"").trim().slice(0,18)||"لاعب");
+    if(a.k==="hello"){
+      if((H.ko||[]).includes(p)){if(!a.j)return;H.ko=H.ko.filter(x=>x!==p)}
+      const name=(window.uniqName||((a,b,n)=>n))(H.players,p,String(a.name||"").trim().slice(0,18)||"لاعب");
       const ex=H.players.find(x=>x.pid===p);
       if(ex){if(ex.name===name)return pub("state",H,true);ex.name=name}
       else{if(H.players.length>=30)return;H.players.push({pid:p,name})}
       balance();return commit()}
     if(a.k==="leave"){const n=H.players.length;H.players=H.players.filter(x=>x.pid!==p||p===H.host);if(H.players.length!==n)commit()}
   }
+
+  function expel(pid){H.players=H.players.filter(x=>x.pid!==pid);H.ko=[...(H.ko||[]).filter(x=>x!==pid),pid].slice(-30);commit()}
+  // المضيف طرد أحد من داخل اللعبة: يطلع من الجَمعة بعد. نحفظ اللي شفناهم، عشان اللي رجع بالكود ما ينطرد مرة ثانية
+  function koSync(G){const k=Array.isArray(G.ko)?G.ko:Array.isArray(G.out)?G.out:[],w=ls.get("pt_ko",null),was=w&&w.g===curG?w.k:[];
+    if(k.join()===was.join())return;ls.set("pt_ko",{g:curG,k});
+    k.forEach(p=>{if(!was.includes(p)&&p!==H.host&&H.players.some(x=>x.pid===p))expel(p)})}
 
   // اللي ما له فريق ينحط في الفريق الأصغر
   function balance(){const L=H&&H.league;if(!L||!L.on)return;const c=[0,0];
@@ -282,14 +300,15 @@
   const Party=window.Party={
     GAMES,me,
     get code(){return code},get isHost(){return isHost},get state(){return st},get online(){return netUp()},
-    on(f){subs.push(f);return Party},
+    on(f){subs.push(f);return Party},commit(){if(isHost&&H)commit()},
     setName(n){me.name=String(n||"").trim().slice(0,18);ls.set("pt_me",me);if(isHost&&H){const x=H.players.find(p=>p.pid===me.pid);if(x){x.name=me.name;H.hostName=me.name;commit()}}else hello()},
     create(){
       code=code5();isHost=true;st=null;
       H={sid:uid(),seq:0,code,host:me.pid,hostName:me.name,phase:"lobby",game:null,gcode:null,gen:0,players:[{pid:me.pid,name:me.name}],played:[]};
       connect();commit();window.FX&&FX.track&&FX.track("الجَمعة · جَمعة جديدة");
     },
-    join(c){code=String(c);isHost=false;st=null;H=null;connect();hello();window.FX&&FX.track&&FX.track("الجَمعة · لاعب دخل",c)},
+    // again: كتب الكود بنفسه، فيرجع حتى لو المضيف طلّعه قبل
+    join(c,again){code=String(c);back=!!again||(ls.get("pt_last",null)||{}).code!==code;isHost=false;st=null;H=null;connect();hello();window.FX&&FX.track&&FX.track("الجَمعة · لاعب دخل",c)},
     // يرجع للجَمعة المحفوظة (بعد تحديث الصفحة أو الرجوع من لعبة). true لو رجع
     resume(c){
       const last=ls.get("pt_last",null),hs=ls.get("pt_host",null);
@@ -307,7 +326,8 @@
     joinGame(){if(st&&(st.phase==="game")&&byId(st.game)){setGen(st.gen);nav(gameURL(st))}},
     // يسلّم الجَمعة لغيره. leave: ويطلع. بدون اسم تروح لأول واحد
     give(pid,leave){return give(pid||heir(),leave)},
-    kick(pid){if(!isHost||!H||pid===H.host)return;H.players=H.players.filter(x=>x.pid!==pid);commit()},
+    kick(pid){if(!isHost||!H||pid===H.host)return;expel(pid)},
+    get kicked(){return!!st&&!isHost&&!back&&(st.ko||[]).includes(me.pid)&&!st.players.some(x=>x.pid===me.pid)},
     leave(){if(isHost&&H){pub("state",null,true);ls.del("pt_host")}else pub("act",{k:"leave",pid:me.pid});
       ls.del("pt_last");setTimeout(disconnect,500);code=null;isHost=false;H=null;st=null;emit()},
     /* ---------- النتيجة التراكمية ---------- */
@@ -329,10 +349,10 @@
     // تستدعيها اللعبة في كل commit عند المضيف: تثبت الفرق وتحفظ آخر نتيجة
     fix(G,id){
       try{
-        if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();const L=H.league;if(!L||!L.on||!L.locked)return;
+        if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();G.pc=code;koSync(G);const L=H.league;if(!L||!L.on||!L.locked)return;
         // الفرق مثبتة: اللعبة اللي فيها الطورين تبدأ على «فريقين»، والمضيف يقدر يغيّرها
-        if(BOTH.includes(id)&&G.set&&!G.vsDef){G.vsDef=1;const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
-          if(Math.min(...c)>=(id==="jawib"||id==="kilma"||id==="bain"?2:1))G.set.mode="teams"}
+        if(BOTH.includes(id)&&setOf(id,G)&&!G.vsDef){G.vsDef=1;const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
+          if(Math.min(...c)>=(id==="jawib"||id==="kilma"||id==="bain"?2:1))setOf(id,G).mode="teams"}
         const teamGame=TEAM_GAMES.includes(id)||vsNow(id,G)||id==="top10"&&G.set&&G.set.teams;
         if(teamGame&&G.players){
           if(G.set&&G.set.teams>2)G.set.teams=2;
@@ -342,13 +362,20 @@
         ls.set("pt_res",{gcode:H.gcode,game:id,r:resultOf(id,G),fin:finOf(id,G)});
       }catch(e){}
     },
+    // واحد دخل اللعبة بكودها أو رابطها، وهي داخل جَمعة: يدخل الجَمعة وترجعه لنفس اللعبة
+    pull(pc){pc=String(pc||"").replace(/\D/g,"");if(pc.length!==5||PAGE==="lobby"||code||leaving||/^\d{5}$/.test(Q.get("party")||""))return false;
+      if(!me.name)for(const g of GAMES){const o=ls.get(g.k+"_me",null);if(o&&o.name&&g.id===PAGE)me.name=o.name}
+      {const g=byId(PAGE),o=g&&ls.get(g.k+"_me",null);if(o&&o.name)me.name=o.name;if(g){ls.del(g.k+"_last")}}ls.set("pt_me",me);ls.del("pt_gen");
+      leaving=true;const q=keep(new URLSearchParams()).toString();setTimeout(()=>location.replace(base+"party/"+(q?"?"+q:"")+"#"+pc),600);return true},
     // تستدعيها اللعبة وقت البداية
-    game(prefix){
+    // rules: دالة ترجع شرح اللعبة (html). اللي ما له معنى داخل الجَمعة (سوّ غرفة، ادخل بالكود) عليه data-room ونخفيه
+    game(prefix,rules){
       const pc=(Q.get("party")||"").replace(/\D/g,""),gc=(Q.get("pg")||"").replace(/\D/g,"");
       if(pc.length!==5||gc.length!==5)return null;
       gamePrefix=prefix||null;
       Party.resume(pc);
-      bar();
+      howTo=rules||null;
+      bar();oneCode(gc);if(howTo)watchLobby();
       // المضيف فتح صفحة لعبة قديمة: نوديه للي الجَمعة عليها الحين
       if(isHost&&H){
         if(H.gcode===gc&&(H.phase==="starting"||H.phase==="game"))ready(gc);else follow(H);
@@ -359,6 +386,43 @@
     },
   };
 
+  /* ---------- شرح اللعبة ----------
+     اللي يجي من الجَمعة يدخل غرفة اللعبة على طول وما يمر على رئيسيتها اللي فيها الشرح.
+     فيطلع له أول ما يدخل الغرفة، مرة وحدة لكل لعبة في السهرة، ويبقى زر «📖 الشرح» في الشريط طول اللعب */
+  let howTo=null,howEl=null,howAuto=false;
+  function closeHow(){if(howEl){howEl.remove();howEl=null}}
+  function openHow(auto){
+    if(howEl||!howTo)return;howAuto=!!auto;
+    const o=howEl=document.createElement("div"),from=document.activeElement;
+    o.className="pt-how";o.tabIndex=-1;o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-label","طريقة اللعب");
+    o.innerHTML=`<div class="card"><h2>${byId(PAGE).i} طريقة اللعب</h2><div class="pt-howb" tabindex="0">${howTo()}</div><button type="button" class="go">فهمت، يلا</button></div>`;
+    const shut=()=>{closeHow();if(from&&from.isConnected)from.focus({preventScroll:true})};
+    o.addEventListener("click",e=>{if(e.target===o||e.target.closest(".go"))shut()});
+    o.addEventListener("keydown",e=>{if(e.key==="Escape")shut()});
+    document.body.append(o);o.focus({preventScroll:true});
+  }
+  // كل لعبة تنادي FX.change لما تتغير شاشتها، ومنها نعرف إننا في غرفة الانتظار أو اللعبة بدأت
+  function watchLobby(){
+    const F=window.FX;if(!F||!F.change)return;const old=F.change;
+    F.change=(view,s,prev,host)=>{old(view,s,prev,host);
+      if(view!=="room"||!s)return;
+      if(s.phase!=="lobby"){if(howAuto)closeHow();return}
+      const v=ls.get("pt_how",null),seen=v&&v.code===code?v.g:[];if(seen.includes(PAGE))return;
+      ls.set("pt_how",{code,g:[...seen,PAGE]});openHow(true)};
+  }
+
+  /* كود واحد طول السهرة: وين ما طلع كود غرفة اللعبة أو رابطها داخل الجَمعة نعرض كود الجَمعة بداله */
+  function oneCode(gc){
+    const app=document.getElementById("app"),url=()=>new URL(base+"party/#"+code,location.href).href;if(!app)return;
+    const fix=()=>{
+      app.querySelectorAll(".top .tag").forEach(e=>{if(e.textContent.trim()==="غرفة "+gc)e.textContent="الجَمعة "+code});
+      app.querySelectorAll(".code").forEach(e=>{if(e.textContent.trim()===gc){e.textContent=code;const p=e.previousElementSibling;if(p&&p.textContent.trim()==="كود الغرفة")p.textContent="كود الجَمعة"}});
+      app.querySelectorAll(".roomlink").forEach(e=>{if(e.textContent.includes("#"+gc))e.textContent=url()})};
+    new MutationObserver(fix).observe(app,{childList:true,subtree:true,characterData:true});fix();
+    addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#bShare,#bSend");if(!b||!app.contains(b))return;e.stopPropagation();e.preventDefault();
+      const t="تعال العب معنا، كود الجَمعة "+code+"\n"+url();if(b.id==="bSend")return void navigator.share({text:t}).catch(()=>{});
+      const say=()=>{const w=b.textContent;b.textContent="تم نسخ الرابط ✓";setTimeout(()=>{if(b.isConnected)b.textContent=w},2000)};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(say,()=>{}):0},true)}
+
   /* ---------- شريط الجَمعة فوق صفحة اللعبة ---------- */
   function bar(){
     const css=document.createElement("style");
@@ -368,13 +432,22 @@
 .pt-bar button{font:800 14.5px Tajawal,sans-serif;min-height:38px;padding:4px 14px;border:0;border-radius:999px;background:linear-gradient(180deg,#ff8cc6,#ff4fa3 45%,#e0206f);color:#fff;box-shadow:0 3px 0 #7a0f3d,0 6px 14px rgba(255,79,163,.3);cursor:pointer}
 .pt-bar button.sure{background:linear-gradient(180deg,#ffe07a,#ffcf4a 45%,#f59e0b);color:#3a2000;box-shadow:0 3px 0 #8a5200}
 .pt-bar .pt-solo{background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,255,255,.25);box-shadow:0 3px 0 #0c051e}
-.pt-bar .pt-team{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:2px 12px;font-size:13.5px}`;
+.pt-bar .pt-team{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;color:#fff;border-radius:999px;padding:2px 12px;font-size:13.5px}
+.pt-bar .pt-howbtn{background:linear-gradient(180deg,#2b1860,#170b35);border:1.5px solid rgba(255,255,255,.25);box-shadow:0 3px 0 #0c051e}
+.pt-how{position:fixed;inset:0;z-index:9994;display:grid;place-items:center;padding:14px;background:rgba(5,0,20,.8);outline:none}
+.pt-how .card{width:100%;max-width:480px;max-height:calc(100vh - 28px);max-height:calc(100dvh - 28px);margin:0;box-sizing:border-box;display:flex;flex-direction:column;text-align:start}
+.pt-how .card>h2{flex:none;margin:0 0 6px}
+.pt-howb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:4px}
+.pt-howb li{margin-bottom:6px}
+.pt-how .go{flex:none;width:100%;margin:12px 0 4px}
+.pt-how [data-room]{display:none}`;
     document.head.append(css);
     document.querySelectorAll(".pt-bar").forEach(x=>x.remove()); // المضيف تغيّر: نرسم الشريط من جديد
     const d=document.createElement("div");d.className="pt-bar";
     const tag=`<span class="pt-tag">🎉 الجَمعة <b>${code}</b></span>`;
     d.innerHTML=isHost?`${tag}<button type="button">↩ رجّع الكل للجَمعة</button>`:`${tag}<button type="button" class="pt-solo">↩ الجَمعة</button>`;
     document.body.prepend(d);
+    if(howTo){const q=document.createElement("button");q.type="button";q.className="pt-howbtn";q.textContent="📖 الشرح";q.addEventListener("click",()=>openHow());d.append(q)}
     // لو الفرق مثبتة من الجَمعة: نخفي أزرار تغيير الفريق ونوضح لكل واحد فريقه
     const lk=document.createElement("style");document.head.append(lk);
     const tm=document.createElement("span");tm.className="pt-team";d.firstChild.after(tm);

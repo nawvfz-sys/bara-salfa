@@ -9,7 +9,7 @@ const ok=(c,m)=>{console.log((c?"✓ ":"✗ ")+m);if(!c)fails++};
   const ctxs=[];
   const mk=async(name)=>{const c=await br.newContext({viewport:{width:390,height:844}});ctxs.push(c);
     await c.addInitScript(()=>Object.defineProperty(window,'ROOMS_URL',{get:()=>'ws://localhost:99',set(){}}));
-    const p=await c.newPage();p._n=name;p._nav=0;p.on('framenavigated',f=>{if(f===p.mainFrame())p._nav++});
+    const p=await c.newPage();await p.addLocatorHandler(p.locator(".pt-how"),async()=>{await p.locator(".pt-how .go").click()});p._n=name;p._nav=0;p.on('framenavigated',f=>{if(f===p.mainFrame())p._nav++});
     p.on('pageerror',e=>console.log('  ERR',name,e.message));p._c=c;return p};
   const ls=(p,k)=>p.evaluate(k=>JSON.parse(localStorage.getItem(k)||"null"),k);
   const all=async(ps,re,what)=>{const t0=Date.now();const r=await Promise.all(ps.map(p=>p.waitForURL(re,{timeout:T}).then(()=>true,()=>false)));ok(r.every(Boolean),`${what} (${((Date.now()-t0)/1000).toFixed(1)}ث) ${ps.filter((p,i)=>!r[i]).map(p=>p._n).join(",")}`);};
@@ -61,7 +61,7 @@ const ok=(c,m)=>{console.log((c?"✓ ":"✗ ")+m);if(!c)fails++};
   await host.goto(base+"party/"+Q+"#"+code);await host.waitForSelector("#bAllLobby",{timeout:T});ok(true,"المضيف فتح الجَمعة واللعبة شغالة: يشوف بطاقة اللعبة الشغالة");
   await host.click("#bAllLobby");await host.click("#bAllLobby");{const q=await host.waitForSelector('[data-a="yes"]',{timeout:3000}).catch(()=>null);if(q)await q.click()}{const q=await host.$('[data-a="yes"]');if(q)await q.click()}
   await all(P,/\/party\//,"زر «رجّع الكل» من صفحة الجَمعة رجّع الكل");
-  const L=(await ls(host,"pt_host")).league;ok(L.t[0]+L.t[1]===3,"نقاط قول بس انحسبت "+JSON.stringify(L.t));
+  const L=(await ls(host,"pt_host")).league;ok(L.t[0]===1&&L.t[1]===0,"نقاط قول بس انحسبت "+JSON.stringify(L.t));
   // ٣: توب ١٠ والمضيف يغير لعبة مباشرة
   await host.click('[data-g="top10"]');await all([host,...P],/\/top10\/\?.*party=/,"الكل دخل توب ١٠");
   await inRoom(host,"t10_host",5,"توب ١٠");

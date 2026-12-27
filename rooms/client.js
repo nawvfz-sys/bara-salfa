@@ -15,17 +15,20 @@
                مكتبة @ably/pubsub-device ورقم ثابت لكل جهاز (clientId)
      supabase  Supabase Realtime (رابط المشروع + المفتاح العام)
    off = موقّف: ما ياخذ غرف. لا تحذف سطره، لأن الجوالات تحفظ السيرفرات برقم ترتيبها.
+         Ably موقّف لأن حسابه مقيّد لين 1 يناير 2027، وSupabase لأنه يوقف مشروعنا بعد 26 ديسمبر 2026.
+   لو نت الجوال نفسه انقطع أو الجوال كان مقفل ما ننتقل: العلة مو من السيرفر.
+   واللي انتقل لاحتياطي يجرب السيرفر الأساسي كل دقيقتين ويرجع له أول ما يشتغل.
    w = الوزن: كم نصيبه من الغرف مقارنة بالباقين.
    للتجربة: ?via=2 يجبر الغرفة تروح للسيرفر رقم ٢ في القائمة (من صفر). */
 (function(){
   if(!window.mqtt)return;
   const HOSTED=[
     {type:"mqtt",overflow:true,url:"wss://f6f08efc.aka.eu-central-1.emqxsl.com:8084/mqtt",username:"games-public",password:"Wd75F7LNxvG7kzXEKiUx"},
-    {type:"ably",overflow:true,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
-    {type:"supabase",overflow:true,url:"https://cirieczntnmvjmordpju.supabase.co",key:"sb_publishable_wssKFXtLhxEzHE64b5vjpQ_gAHyLrPq"},
+    {type:"ably",off:true,overflow:true,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
+    {type:"supabase",off:true,overflow:true,url:"https://cirieczntnmvjmordpju.supabase.co",key:"sb_publishable_wssKFXtLhxEzHE64b5vjpQ_gAHyLrPq"},
     {type:"cf",w:1},
   ];
-  const SWITCH_MS=25000;
+  const SWITCH_MS=25000,HOME_MS=120000;
   const M=window.mqtt,orig=M.connect.bind(M);
   const SELF=(document.currentScript&&document.currentScript.src)||location.href;
 
@@ -41,6 +44,7 @@
   const BAD_KEY="net_bad",BAD_MS=30*60e3;
   const badList=()=>{try{const b=JSON.parse(localStorage.getItem(BAD_KEY)||"{}"),now=Date.now();for(const k in b)if(now-b[k]>BAD_MS)delete b[k];return b}catch(e){return{}}};
   const markBad=i=>{try{const b=badList();b[i]=Date.now();localStorage.setItem(BAD_KEY,JSON.stringify(b))}catch(e){}};
+  const unBad=i=>{try{const b=badList();delete b[i];localStorage.setItem(BAD_KEY,JSON.stringify(b))}catch(e){}};
   // الأساسية أول، وبينها نوزع حسب كود الغرفة. الاحتياط (overflow) آخر شي
   function order(room){
     const via=new URLSearchParams(location.search).get("via");
@@ -86,6 +90,7 @@
     c.publish=(topic,p,o)=>{const s=JSON.stringify({t:"pub",topic,p:String(p),r:!!(o&&o.retain)});
       if(ws&&ws.readyState===1)ws.send(s);else{q.push(s);if(q.length>50)q.shift()}return c};
     c.end=()=>{closed=true;clearTimeout(tmr);clearTimeout(dead);clearInterval(ping);c.connected=false;document.removeEventListener("visibilitychange",back);removeEventListener("online",back);try{ws&&ws.close()}catch(e){}};
+    c.kick=back;
     // الألعاب تشترك داخل حدث connect، فأول connect نطلقه قبل فتح الاتصال عشان نعرف الغرفة
     setTimeout(()=>emit("connect"),0);
     return c;
@@ -172,10 +177,11 @@
 
   /* ---------- route:hosted ---------- */
   function Route(opt){
-    let room=null,subs=[],real=null,idx=0,list=[],pos=0,lastUp=0,chk=null,closed=false,refusals=0;
+    let room=null,subs=[],real=null,idx=0,list=[],pos=0,lastUp=0,chk=null,closed=false,refusals=0,tick=0,netDown=false,asking=false,home=null,homeAt=0;
     const c={get connected(){return !!(real&&real.connected)}};const emit=emitter(c);
-    function start(){
-      const r=real=make(HOSTED[idx],opt);lastUp=Date.now();
+    function start(){wire(make(HOSTED[idx],opt));if(HOSTED[idx].type!=="mqtt")real.subscribe(subs,{qos:1})}
+    function wire(r){
+      real=r;lastUp=homeAt=Date.now();
       r.on("connect",()=>{if(r!==real||!r.connected)return;lastUp=Date.now();refusals=0;r.subscribe(subs,{qos:1});emit("connect")});
       r.on("message",(t,m)=>{if(r===real)emit("message",t,m)});
       r.on("offline",()=>{if(r===real){lastUp=Date.now();emit("offline")}});
@@ -183,7 +189,6 @@
       r.on("refused",e=>refused(r,e));
       // رقم في code = رد السيرفر نفسه على طلب الدخول بالرفض، مو مشكلة نت
       r.on("error",e=>{if(e&&typeof e.code==="number"&&e.code>0)refused(r,e)});
-      if(HOSTED[idx].type!=="mqtt")r.subscribe(subs,{qos:1});
     }
     function next(){const old=real;real=null;try{old.end(true)}catch(e){}
       markBad(idx);pos=(pos+1)%list.length;idx=list[pos];start()}
@@ -193,18 +198,44 @@
       try{console.warn("room server refused:",HOSTED[idx].type,e&&(e.code||""),e&&e.message)}catch(x){}
       if(++refusals<list.length)next();
     }
-    // لو السيرفر ما اشتغل فترة، ننتقل للي بعده
+    // نت الجوال شغال؟ نطلب ملف صغير من موقعنا نفسه
+    function netOk(){
+      if(navigator.onLine===false)return Promise.resolve(false);
+      return Promise.race([fetch(SELF,{method:"HEAD",cache:"no-store"}).then(()=>true,()=>false),new Promise(ok=>setTimeout(()=>ok(false),6000))]);
+    }
+    // لو السيرفر ما اشتغل فترة، ننتقل للي بعده. بس لو النت مقطوع من الجوال نفسه ننتظر النت
     function check(){
+      const now=Date.now(),slept=now-tick>20000;tick=now;
       if(closed||!real)return;
-      if(real.connected){lastUp=Date.now();return}
-      if(list.length>1&&Date.now()-lastUp>SWITCH_MS)next();
+      if(real.connected){lastUp=now;netDown=false;goHome(now);return}
+      if(slept)lastUp=now;
+      // نستعجل المحاولات قبل ما ننتقل، لأنها تتباعد لين دقيقة
+      if(now-lastUp>15000&&real.kick)real.kick();
+      if(list.length<2||now-lastUp<=SWITCH_MS&&!netDown||asking)return;
+      asking=true;const r=real;
+      netOk().then(ok=>{asking=false;if(closed||r!==real||r.connected)return;
+        if(!ok){netDown=true;lastUp=Date.now();return}
+        if(netDown){netDown=false;lastUp=Date.now();if(r.kick)r.kick();return}
+        next()});
+    }
+    // على سيرفر احتياطي: نجرب الأساسي جنبه، ولو اشتغل نرجع له ونسكّر الاحتياطي
+    function goHome(now){
+      if(home||!HOSTED[idx].overflow||now-homeAt<HOME_MS)return;
+      const hi=list.findIndex(i=>!HOSTED[i].overflow);if(hi<0)return;
+      homeAt=now;const h=home=make(HOSTED[list[hi]],opt);
+      const drop=()=>{if(home!==h)return;home=null;clearTimeout(to);try{h.end(true)}catch(e){}};
+      const to=setTimeout(drop,10000);
+      h.on("refused",drop);h.on("error",drop);
+      h.on("connect",()=>{if(home!==h||!h.connected)return;home=null;clearTimeout(to);if(closed){try{h.end(true)}catch(e){}return}
+        const old=real;pos=hi;idx=list[hi];refusals=0;unBad(idx);wire(h);h.subscribe(subs,{qos:1});emit("connect");try{old.end(true)}catch(e){}});
+      if(HOSTED[list[hi]].type!=="mqtt")h.subscribe(subs,{qos:1});
     }
     c.subscribe=(f)=>{const add=[].concat(f);subs=[...new Set([...subs,...add])];
-      if(!room){room=roomOf(add[0]);list=order(room);pos=0;idx=list[0];start();chk=setInterval(check,5000)}
+      if(!room){room=roomOf(add[0]);list=order(room);pos=0;idx=list[0];tick=Date.now();start();chk=setInterval(check,5000)}
       else if(real&&real.connected)real.subscribe(add,{qos:1});
       return c};
     c.publish=(t,p,o)=>{if(real&&real.connected)real.publish(t,p,o);return c};
-    c.end=()=>{closed=true;clearInterval(chk);if(real)try{real.end(true)}catch(e){}};
+    c.end=()=>{closed=true;clearInterval(chk);if(home)try{home.end(true)}catch(e){}home=null;if(real)try{real.end(true)}catch(e){}};
     setTimeout(()=>emit("connect"),0);
     return c;
   }
