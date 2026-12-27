@@ -236,3 +236,8 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 .jn{grid-template-columns:auto;justify-items:center;grid-gap:calc(var(--u)*1.6)}}
 .gmp{display:block;width:auto;height:calc(var(--u)*24);max-width:92%;object-fit:cover;border-radius:calc(var(--u)*2);border:calc(var(--u)*.3) solid #1d1a16;animation:gmp .5s cubic-bezier(.2,1.5,.4,1) both}
 @keyframes gmp{from{opacity:0;transform:scale(.7) rotate(-4deg)}}
+/* دقّق بعد الكشف: دايرة على مكان كل جواب، برقم سؤاله */
+.pmk{position:relative;display:block;width:fit-content;max-width:100%;margin:calc(var(--u)*1.4) auto calc(var(--u)*.4)}.mn .pmk .pic.xl{height:calc(var(--u)*34);margin:0}
+.pmk .mk{position:absolute;box-sizing:border-box;border:calc(var(--u)*.4) solid #ffd23f;border-radius:50%;box-shadow:0 0 0 calc(var(--u)*.2) var(--ol)}
+.pmk .mk b,.sq i.hit b{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);display:grid;place-items:center;min-width:calc(var(--u)*2.4);height:calc(var(--u)*2.4);border-radius:calc(var(--u)*1.2);background:#ffd23f;color:#1d1a16;border:calc(var(--u)*.2) solid #1d1a16;font-size:calc(var(--u)*1.5);line-height:1}
+.pmk .mk:nth-of-type(2) b{left:85%;top:15%}.pmk .mk:nth-of-type(3) b{left:15%;top:15%}.sq i.hit{position:relative;outline:calc(var(--u)*.4) solid #ffd23f}.sq i.hit b{left:12%}

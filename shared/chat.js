@@ -231,7 +231,7 @@
 
   function reset(){clear();save();draw()}
   function attach(o){O=o;ui();sync();draw();setInterval(()=>{if(sync())return draw();
-    const act=(()=>{try{return!!O.active()}catch(e){return false}})();const ca=(()=>{try{return!O.canAll||!!O.canAll()}catch(e){return true}})()+"|"+myTeam()+"|"+noSend();if(ca!==lastCa){lastCa=ca;return draw()}
+    const act=(()=>{try{return!!O.active()}catch(e){return false}})();const ca=(()=>{try{return!O.canAll||!!O.canAll()}catch(e){return true}})()+"|"+myTeam()+"|"+noSend();if(ca!==lastCa){const was=lastCa.split("|")[2];lastCa=ca;if(open&&!was&&noSend())shut();return draw()} // الشات انقفل: ننزله عشان ما يغطي اللعبة
     if(btn.hidden===(act&&!open)||panel.hidden===(act&&open))draw()},700)}
   window.Chat={attach,recv,reset,carry};
 })();

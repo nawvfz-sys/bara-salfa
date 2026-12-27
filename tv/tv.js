@@ -148,7 +148,7 @@ var B={
       return'<div class="bx'+(o.wait?r?" r":" w":"")+'" style="--b:'+C[i]+";--at:"+clamp(b.at,0,12000)+'ms">'+(o.wait&&!r?'<div class="hl"><img src="../wazzi3/art/door.webp" alt=""><s>'+esc(b.t)+"</s>"+(b.v?"<b>طار "+esc(b.v)+"</b>":"")+"</div>":"")+
         '<div class="fr">'+(o.wait?"":"<i>"+LT[i]+"</i>")+"<span>"+esc(b.t)+"</span>"+(o.wait?'<div class="mo">'+(k?'<div class="sk">'+k+"</div>":"")+"<b>"+esc(b.v||"محد حط")+"</b>"+(arr(b.p,1).length?"<em>"+fcs(b.p,3)+"</em>":"")+"</div>":"")+"</div></div>"}).join("")+"</div>"+(o.f?'<p class="fc2" data-late'+(an?' style="visibility:hidden"':"")+">💡 "+esc(o.f)+"</p>":"")},
   // مربعات دقّق
-  sq:function(o){return'<div class="sq" style="grid-template-columns:repeat('+clamp(o.c,2,6)+',auto)">'+arr(o.l,24).map(function(x){return x?'<i style="background:'+hex(x[1])+'">'+esc(x[0])+"</i>":"<i></i>"}).join("")+"</div>"},
+  sq:function(o){return'<div class="sq" style="grid-template-columns:repeat('+clamp(o.c,2,6)+',auto)">'+arr(o.l,24).map(function(x){var n=x&&x[2]?'<b class="num">'+esc(x[2])+"</b>":"";return x&&x[0]?'<i'+(n?' class="hit"':"")+' style="background:'+hex(x[1])+'">'+esc(x[0])+n+"</i>":"<i"+(n?' class="hit"':"")+">"+n+"</i>"}).join("")+"</div>"},
   // صورة تبعد شوي شوي: z التكبير، وx وy مكان الوجه بالمية، وi من n وين وصلنا. الصورة ثلاث طبقات عشان تبقى واضحة وهي مقرّبة
   zm:function(o){if(!/^[a-z0-9][\w\/-]*$/i.test(o.p||""))return"";var x=clamp(o.x,0,100),y=clamp(o.y,0,100),h="",i;
     [["",1],["m",2.6],["n",5.1]].forEach(function(l){var k=l[1];h+='<img src="../'+o.p+l[0]+'.webp" alt="" style="width:'+f1(100/k)+"%;height:"+f1(100/k)+"%;left:"+f1(x*(1-1/k))+"%;top:"+f1(y*(1-1/k))+'%">'});
@@ -176,7 +176,7 @@ function main(){
   if(v.win)return win();if(v.join)return lobby();
   var h=(v.kick?'<div class="kick'+(v.kp?" kp":"")+'">'+pic(v.kp,"")+esc(v.kick)+"</div>":"")+(v.who?B.who(v.who):"")+(v.big?big(v.big):"");
   ORD.forEach(function(k){if(v[k]==null||v[k]==="")return;
-    h+=k==="sub"?'<p class="sub">'+esc(v.sub)+"</p>":k==="img"?pic(v.img,"pic"+(v.imgb?" xl":"")):k==="art"?pic(v.art,"cut"):k==="lines"?arr(v.lines,5).map(function(t){return'<p class="ln">'+esc(t)+"</p>"}).join(""):B[k](v[k])});
+    h+=k==="sub"?'<p class="sub">'+esc(v.sub)+"</p>":k==="img"?arr(v.mk,3).length?'<div class="pmk">'+pic(v.img,"pic xl")+v.mk.slice(0,3).map(function(m,i){m=arr(m,4);return m.length<4?"":'<i class="mk" style="left:'+clamp(m[0]-m[2],-20,100)+"%;top:"+clamp(m[1]-m[3],-20,100)+"%;width:"+clamp(m[2]*2,1,120)+"%;height:"+clamp(m[3]*2,1,120)+'%"><b class="num">'+(i+1)+"</b></i>"}).join("")+"</div>":pic(v.img,"pic"+(v.imgb?" xl":"")):k==="art"?pic(v.art,"cut"):k==="lines"?arr(v.lines,5).map(function(t){return'<p class="ln">'+esc(t)+"</p>"}).join(""):B[k](v[k])});
   var b=arr(v.bars,12);if(b.length){var mx=Math.max.apply(null,b.map(function(x){return+x.v||0}).concat(1));
     h+='<div class="bars">'+b.map(function(x){return'<div class="bar '+(x.hi?"hi":"")+'"><b>'+esc(x.n)+'</b><i style="width:'+Math.round((+x.v||0)/mx*100)+'%"></i>'+num(x.v)+"</div>"}).join("")+"</div>"}
   if(v.cnt)h+='<div class="cnt">'+esc(v.cnt[2])+" "+num(v.cnt[0])+" من "+num(v.cnt[1])+"</div>";

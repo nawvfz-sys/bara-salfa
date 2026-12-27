@@ -197,12 +197,12 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=203af3e3"></script>
-<script src="../shared/live.js?v=21046c72"></script>
+<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/live.js?v=14ac159e"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=d79b4787"></script>
-<script src="../shared/chat.js?v=cd2e1cc6"></script>
-<script src="../shared/tv.js?v=b981e768"></script>
+<script src="../shared/chat.js?v=83ad7e6e"></script>
+<script src="../shared/tv.js?v=f9fd567c"></script>
 <script>
 {
 const CATS=["بقالة وتموينات", "حلويات وسناكات ومشروبات", "مطاعم ووجبات", "قهوة ومقاهي", "سيارات", "جوالات وإلكترونيات", "ألعاب فيديو واشتراكات", "عطور وتجميل", "ملابس وأحذية وساعات", "أثاث وأجهزة منزلية", "ذهب وفخامة", "سفر وطيران وترفيه", "خدمات ورسوم وفواتير", "رياضة", "أطفال ومدرسة", "حيوانات أليفة"];
@@ -1619,7 +1619,7 @@ const mem=(s,t)=>s.players.filter(x=>x.team===t);
 const teamOf=(s,p)=>{if(!isT(s))return null;const x=s.players.find(y=>y.pid===p),t=x?x.team:(s.lt||{})[p];return t===0||t===1?t:null};
 const smallT=s=>mem(s,0).length<=mem(s,1).length?0:1;
 function dealTeams(){const p=H.players.slice();for(let i=p.length-1;i>0;i--){const j=rnd(i+1);[p[i],p[j]]=[p[j],p[i]]}p.forEach((x,i)=>x.team=i%2)}
-const needMsg=s=>s.players.length<2?"تحتاجون لاعبين اثنين على الأقل":isT(s)&&[0,1].some(t=>!mem(s,t).length)?"كل فريق يحتاج لاعب على الأقل":"";
+const needMsg=s=>s.players.length<2?Live.need(s.players.length,2):isT(s)&&[0,1].some(t=>!mem(s,t).length)?"كل فريق يحتاج لاعب على الأقل":"";
 
 // ===== محرك المضيف =====
 const RULES={near:"الأقرب يكسب",under:"بدون زيادة"};
@@ -1639,7 +1639,7 @@ function commit(){window.Party&&Party.fix(H,"saar");L.recv=performance.now();H.n
   ls.set("pr_host",H);ls.set("pr_ans",{r:H.round,a:A});ls.set("pr_last",{code,host:true,t:Date.now()});render();
 }
 const inR=p=>H.inRound.includes(p);
-const allDone=()=>H.inRound.length>0&&H.inRound.every(x=>H.done[x]);
+const allDone=()=>H.inRound.length>0&&H.inRound.every(x=>H.done[x]||Live.away(H,x))&&H.inRound.some(x=>H.done[x]);
 function hostAct(a){
   if(!H)return;const p=a.pid;
   {const r=window.Match&&H.mm?(Match.nextAct(H,a)||Match.lobbyAct(H,a)):null;if(r==="commit")return commit();if(r==="ok")return}
@@ -1845,7 +1845,7 @@ ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود ا�
 ${window.TV?TV.card():""}
 <div class="card"><h2>الإعدادات</h2>${settings()}
 ${ok?"":`<p class="err">${need}</p>`}<button class="go" id="bStart" ${ok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
-:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p></div>`}
+:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${splitCard()}
 <h2>اللعيبة (${ar(s.players.length)})</h2>${playersCard()}${hostEnd()}`}
 
@@ -2032,7 +2032,7 @@ function tvView(s){
   if(s.phase==="done")return Object.assign(v,{tag:"النتيجة",win:top>0?{t:w.length>1?"تعادل!":"فاز "+w[0].n,s:w.length>1?w.map(r=>r.n).join(" و"):"يعرف أسعار السوق زين 🛒",pod:rows}:{t:"محد جاب نقاط",s:"الأسعار غلبتكم هالمرة",art:"shared/look-art/saar"},rows:rows.map(r=>({...r,hi:top>0&&r.v===top?1:0}))});
   return Object.assign(v,{join:1,sub:s.players.length<2?"":"ننتظر المضيف يبدأ اللعب",ppl:TV.ppl(s,ids)})}
 window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"saar",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&!H.mm&&H.phase!=="ended",view:tvView});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP,secret:()=>({r:H.round,a:A})}});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm,away:()=>{if(H.phase==="answer"&&allDone())score()},hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP,secret:()=>({r:H.round,a:A})}});
 }
 </script>
 </body>
