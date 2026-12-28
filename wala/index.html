@@ -114,9 +114,9 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=497923e2">
-<link rel="stylesheet" href="../shared/cats.css?v=83814469">
+<link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=0b1af0df"></script>
-<script src="../shared/cats.js?v=5ce821ab"></script>
+<script src="../shared/cats.js?v=01f41fc8"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="wala"></script>
 </head>
@@ -1920,6 +1920,7 @@ const CATM={"مسلسلات وبرامج":["📺","مسلسل أو برنامج"
 const CATL=CATS.map(c=>(CATM[c]||[0,c])[1]),CATI=CATS.map(c=>(CATM[c]||["🃏"])[0]);
 const words=w=>w.split(/\s+/).filter(Boolean).length;
 
+const csOf=s=>Array.isArray(s.cats)?s.cats:s.cat>=0?[s.cat]:[]; // الفئات المختارة، وفاضية = الكل. الغرف القديمة عندها cat وحدة
 const TEAMS=[{n:"الأحمر",c:"#e2462f"},{n:"الأزرق",c:"#2f6fe2"}];
 window.Party&&Party.names&&Party.names(TEAMS); // أسماء فرق الجَمعة
 const NS="walakalma/v1/";
@@ -2008,7 +2009,7 @@ document.addEventListener("pointerdown",()=>{try{actx=actx||new (window.AudioCon
 // ===== محرك المضيف =====
 function newHost(name){
   code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("مثّلها · غرفة جديدة");
-  H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",set:{t:90,skips:-1,target:15,cat:-1},
+  H={sid:uid(),seq:0,code,host:me.pid,phase:"lobby",set:{t:90,skips:-1,target:15,cat:-1,cats:[]},
      players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},scores:[0,0],base:[0,0],turn:0,first:rnd(2),team:0,dn:{},
      desc:null,card:-1,cn:0,res:[],skipsUsed:0,deadline:0,left:0,ev:null,evn:0};
 }
@@ -2033,20 +2034,21 @@ function seenBy(){const m={};if(H.one)return m;for(const x of H.players){const s
 // ===== السحب =====
 // H.sq ترتيب الدورين: [فئة، صعوبة] لكل بطاقة. الفريقين يلعبون نفس الترتيب، فالبطاقة الثالثة عند الأحمر بنفس فئة وصعوبة الثالثة عند الأزرق
 function drawCard(swap){
-  const s=H.set,inTurn=new Set(H.res.map(r=>r.i)),us=new Set(used),sn=seenBy();if(H.card>=0)inTurn.add(H.card);
+  const cs=csOf(H.set),may=cs.length?cs:CATS.map((_,i)=>i),inTurn=new Set(H.res.map(r=>r.i)),us=new Set(used),sn=seenBy();if(H.card>=0)inTurn.add(H.card);
   const all=CARDS.map((c,i)=>i),of=c=>{const a=all.filter(i=>CARDS[i].c===c),b=a.filter(i=>!inTurn.has(i));return b.length?b:a},free=a=>a.filter(i=>!us.has(CARDS[i].w)),fresh=a=>free(a).filter(i=>!sn[CARDS[i].h]);
   H.sq=H.sq||[];if(!swap)H.sk=(H.sk==null?-1:H.sk)+1;
   let q=H.sq[H.sk];
-  if(!q||s.cat>=0&&q[0]!==s.cat||s.cat<0&&q[2]){
-    let c=s.cat;if(c<0){const last=H.sk?H.sq[H.sk-1]:null,cs=CATS.map((_,i)=>i).filter(i=>!last||i!==last[0]),ok=cs.filter(i=>fresh(of(i)).length);c=(ok.length?ok:cs)[rnd((ok.length?ok:cs).length)]}
+  if(!q||!may.includes(q[0])){
+    // من الفئات المختارة بس، وما نكرر نفس الفئة مرتين ورا بعض إلا لو ما بقى جديد في غيرها
+    const last=H.sk?H.sq[H.sk-1][0]:-1,oth=may.filter(i=>i!==last),l=[[oth,fresh],[may,fresh],[oth,free],[may,free]].map(([a,f])=>a.filter(i=>f(of(i)).length)).find(a=>a.length)||(oth.length?oth:may),c=l[rnd(l.length)];
     // الصعوبة على قد الباقي من كل مستوى، عشان ما يخلص السهل ويبقى الصعب
     let p=fresh(of(c));if(!p.length)p=free(of(c));if(!p.length)p=of(c);
-    q=H.sq[H.sk]=[c,CARDS[p[rnd(p.length)]].d,s.cat<0?0:1];
+    q=H.sq[H.sk]=[c,CARDS[p[rnd(p.length)]].d];
   }
   const near=(f)=>{for(const d of [[1,0,2],[0,1,2],[2,1,0]][q[1]===0?1:q[1]===1?0:2]){const a=f(of(q[0])).filter(i=>CARDS[i].d===d);if(a.length)return a}return[]};
   let pool=near(fresh);
   if(!pool.length){pool=near(free); // كلهم مروا على أحد: الأقل
-    if(!pool.length){const names=new Set(CARDS.filter(c=>c.c===q[0]).map(c=>c.w));used=used.filter(w=>!names.has(w));us.clear();pool=near(a=>a);toast("خلصت بطاقات «"+CATS[q[0]]+"»، بدينا من جديد")}
+    if(!pool.length){const names=new Set(CARDS.filter(c=>may.includes(c.c)).map(c=>c.w));used=used.filter(w=>!names.has(w));us.clear();pool=near(a=>a);toast(may.length>1?"خلصت بطاقات الفئات اللي اخترتوها، بدينا من جديد":"خلصت بطاقات «"+CATS[q[0]]+"»، بدينا من جديد")}
     const m=Math.min(...pool.map(i=>sn[CARDS[i].h]||0));pool=pool.filter(i=>(sn[CARDS[i].h]||0)===m)}
   const i=pool[rnd(pool.length)];used.push(CARDS[i].w);ls.set("wk_used",used);
   H.card=i;H.cn++;
@@ -2160,7 +2162,7 @@ function vHome(){const last=ls.get("wk_last",null),hs=ls.get("wk_host",null);con
 <button class="wide" id="bJoin">ادخل غرفة بالكود</button>
 <button class="wide" id="bOne">📱 جوال واحد للكل، بدون نت</button>
 ${canResume?`<button class="wide link" id="bResume">ارجع لغرفة ${esc(last.code)}</button>`:""}
-<div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}<p><b>📱 جوال واحد:</b> ما عندكم نت كلكم؟ اكتبوا الأسماء والفرق، والجوال يروح كل دور للي عليه الدور.</p><p class="mute">فيه ${ar(CARDS.length)} بطاقة في ${ar(CATS.length)} فئات: ${CATS.join("، ")}، أو منوع من الكل. وما تتكرر البطاقة لين تخلص الفئة.</p></div>`}
+<div class="card"><h2>طريقة اللعب</h2>${rulesHtml()}<p><b>📱 جوال واحد:</b> ما عندكم نت كلكم؟ اكتبوا الأسماء والفرق، والجوال يروح كل دور للي عليه الدور.</p><p class="mute">فيه ${ar(CARDS.length)} بطاقة في ${ar(CATS.length)} فئات: ${CATS.join("، ")}، وتختارون منها اللي تبون. وما تتكرر البطاقة لين تخلص الفئة.</p></div>`}
 
 function vCreate(){return`
 <div class="top"><button class="link" data-go="home">رجوع</button></div>
@@ -2176,12 +2178,12 @@ function vJoin(){return`
 ${L.err?`<p class="err">${esc(L.err)}</p>`:""}
 <button class="go" type="submit" id="bGo">ادخل</button></form>`}
 
-function header(){const s=st;return`<div class="top"><span class="tag">${s.one?"📱 جوال واحد":"غرفة "+esc(s.code)}</span>${s.turn?`<span class="tag">الدور ${ar(s.turn)}</span>`:""}<span class="tag">${s.set.cat<0?"منوع":esc(CATS[s.set.cat])}</span><span class="tag">${s.set.target?"الهدف "+ar(s.set.target):"بدون هدف"}</span></div>`}
+function header(){const s=st;return`<div class="top"><span class="tag">${s.one?"📱 جوال واحد":"غرفة "+esc(s.code)}</span>${s.turn?`<span class="tag">الدور ${ar(s.turn)}</span>`:""}<span class="tag">${(c=>c.length?c.length<2?esc(CATS[c[0]]):Cats.n(c.length,"k"):"كل الفئات")(csOf(s.set))}</span><span class="tag">${s.set.target?"الهدف "+ar(s.set.target):"بدون هدف"}</span></div>`}
 function scoreBar(){const s=st,mt=teamOf(s,me.pid),hl=s.phase==="play"||s.phase==="ready";return`<div class="sb">${[0,1].map(t=>`<div style="background:${TEAMS[t].c}" class="${hl&&s.team===t?"now":""}">${mt===t?'<span class="mine">فريقك</span>':""}<b>${tn(t)}</b><span class="pts">${ar(s.scores[t])}</span></div>`).join("")}</div>`}
 
 function settingsCard(){const s=st.set,b=(k,v,t)=>`<button data-set="${k}" data-v="${v}" class="${String(s[k])===String(v)?"on":""}">${t}</button>`;return`
 <div class="card"><h2>الإعدادات</h2>
-<label>نوع البطاقات</label><div class="cg">${CATS.map((c,i)=>b("cat",i,Cats.in(c))).join("")}${b("cat",-1,"<span>🎲 منوع</span>").replace("<button","<button data-all")}</div>
+${(()=>{const cs=csOf(s);return`<label>الفئات <span class="mute" style="font-weight:500">(اختاروا أكثر من وحدة لو تبون)</span></label>${Cats.sum(cs.length,CARDS.filter(c=>!cs.length||cs.includes(c.c)).length,"c")}<div class="cg"><button data-cat="-1" data-all class="${cs.length?"":"on"}" aria-pressed="${!cs.length}"><span>كل الفئات</span></button>${CATS.map((c,i)=>`<button data-cat="${i}" class="${cs.includes(i)?"on":""}" aria-pressed="${cs.includes(i)}">${Cats.in(c)}</button>`).join("")}</div>`})()}
 <label>وقت كل دور</label><div class="seg">${b("t",60,"دقيقة")}${b("t",90,"دقيقة ونص")}${b("t",120,"دقيقتين")}</div>
 <label>التخطّي في الدور</label><div class="seg">${b("skips",-1,"بلا حد")}${b("skips",3,"3 مرات")}${b("skips",1,"مرة وحدة")}</div>
 <label>نلعب لين نوصل</label><div class="seg">${b("target",10,"10")}${b("target",15,"15")}${b("target",25,"25")}${b("target",0,"مفتوح")}</div>
@@ -2327,6 +2329,7 @@ app.addEventListener("click",e=>{
   if(id==="bGoH"){if(H.phase==="ready")beginPlay();return}
   if(d.mvp){const x=H.players.find(y=>y.pid===d.mvp);if(!x||H.phase==="play"||H.phase==="ready"&&x.pid===H.desc)return;x.team=1-x.team;return commit()}
   if(d.kick){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}removeP(d.kick);H.ko=[...(H.ko||[]).filter(x=>x!==d.kick),d.kick].slice(-20);return commit()}
+  if(d.cat!=null){const c=+d.cat;H.set.cats=c<0?[]:Cats.flip(csOf(H.set),c,CATS.length);H.set.cat=-1;return commit()}
   if(d.set){const k=d.set,v=+d.v;if(H.set[k]===v)return;H.set[k]=v;return commit()}
   if(id==="bShuf"){if(H.phase==="play")return;shuffleTeams();return commit()}
   if(id==="bReset"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.scores=[0,0];H.base=[0,0];H.res=[];H.turn=0;H.first=rnd(2);H.dn={};H.phase="lobby";H.desc=null;return commit()}
