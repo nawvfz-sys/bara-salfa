@@ -124,7 +124,7 @@
     const q=(ls.get("du_lbq")||[]).filter(y=>Date.now()-y.t<6e5),x=q[0];ls.set("du_lbq",q);if(!x)return;lbBusy=true;let ok=false;
     try{const r=await fetch(BOARD,{method:"POST",keepalive:true,body:JSON.stringify(Object.assign({token:ls.get("du_tok")||undefined},x))});ok=r.status!==429&&r.status<500;
       if(ok){const j=await r.json().catch(()=>null);ls.set("du_lbq",(ls.get("du_lbq")||[]).filter(y=>y.id!==x.id||y.k!==x.k));
-        if(x.k==="end"){ls.set("du_lbr",{id:x.id,side:x.side,j:j&&j.st?j:{st:"no"}});call("board")}}
+        if(x.k==="end"){ls.set("du_lbr",{id:x.id,side:x.side,t:Date.now(),j:j&&j.st?j:{st:"no"}});call("board")}}
     }catch(e){}
     lbBusy=false;if(ok)flushLb();
   }

@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS matches (
   g_who TEXT, g_pid TEXT, g_opp TEXT, g_key TEXT, g_at INTEGER, g_r TEXT, g_end INTEGER,
   st TEXT, why TEXT, at INTEGER -- st: ok انحسبت | no ما انحسبت، وwhy السبب
 ) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS matches_open ON matches (id) WHERE st IS NULL;
 -- نتيجة كل حساب في كل مباراة محسوبة. منها ينحسب أي ترتيب ثاني بعدين (موسم، رتب) بدون ما يضيع شي
 CREATE TABLE IF NOT EXISTS results (
   acc TEXT NOT NULL, mid TEXT NOT NULL, opp TEXT NOT NULL, res TEXT NOT NULL, pts INTEGER NOT NULL,
