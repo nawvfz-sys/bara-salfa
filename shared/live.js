@@ -251,6 +251,7 @@
   // كم غاب المضيف وجواله مقفول؟ يرجع الرقم مرة وحدة، عشان اللعبة ترجّع الوقت اللي ضاع
   function gap(){const g=gapMs;gapMs=0;return g}
   window.Live={late,gap,people,
+    room:()=>act()?{isHost:O.isHost(),H:O.isHost()?O.H():null,commit:()=>O.commit()}:null, // غرفة أصحاب شغالة، وإلا null
     away:(H,p)=>(H.aw||[]).includes(p), // قال «راجع لكم»، فما ننتظره
     // للي ينتظرون في غرفة الانتظار: «ناقصكم 2»
     need:(n,min)=>n>=min?"":`ناقصكم ${min-n===1?"لاعب واحد":min-n===2?"لاعبين":min-n+" لاعبين"}`,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn();a&&new MutationObserver(kickBtn).observe(a,{childList:true,subtree:true});kickBtn()}},recv,give,kick,kickHtml:KB,awayHtml:AB,

@@ -129,6 +129,9 @@ async function play(br,name){
     if(!g.own&&["reveal","tie","rend"].includes(H.phase)){if(g.max&&H.round>=g.max)await h.evaluate(()=>{const H=__o.H();if(H.total)H.total=H.round;if(H.set.goal)H.set.goal=1});const b=await h.$(g.next||"[data-h=next]");if(b)await b.click()}
   }
   ok(fin,"ما وصلت النهاية: "+last);
+  // «وش تلعبون بعدها؟» عند المضيف: 3 ألعاب غير هذي، ومرة وحدة
+  if(fin){const nx=await h.waitForFunction(()=>{const c=document.querySelectorAll(".pt-next");return c.length===1&&[...c[0].querySelectorAll(".ng [data-nx]")].map(b=>b.dataset.nx)},null,{timeout:4000}).then(r=>r.jsonValue(),()=>null);
+    ok(nx&&new Set(nx).size===3&&!nx.includes(id),"وش بعدها: "+nx);if(OUT)await h.screenshot({path:`${OUT}/next-${id}${vr?"-"+vr:""}.jpg`,type:"jpeg",fullPage:true})}
   const f=(await h.evaluate(sec=>window.__f.map(x=>{x=JSON.parse(x);if(sec)try{x[2]=__x("("+sec+")")(x[0])}catch(e){}return x}),g.sec)),bad=new Set();
   for(const[s,v,X]of f){let S={};if(g.sec)S=X;else try{const b=Buffer.from(s.sx||"","base64").map((c,i)=>c^s.sid.charCodeAt(i%s.sid.length));S=JSON.parse(b.toString())}catch(e){}
     if(v&&g.leak&&!["lobby","wait","done"].includes(s.phase)){let r;try{r=g.leak(s,S,v)}catch(e){r="خطأ بالفحص "+e.message}if(r)bad.add(s.phase+" "+(typeof r==="string"?r:"")+JSON.stringify(v).slice(0,300))}

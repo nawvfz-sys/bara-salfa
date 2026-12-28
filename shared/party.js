@@ -423,6 +423,60 @@
       const t="تعال العب معنا، كود الجَمعة "+code+"\n"+url();if(b.id==="bSend")return void navigator.share({text:t}).catch(()=>{});
       const say=()=>{const w=b.textContent;b.textContent="تم نسخ الرابط ✓";setTimeout(()=>{if(b.isConnected)b.textContent=w},2000)};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(say,()=>{}):0},true)}
 
+  /* ---------- «وش تلعبون بعدها؟» ----------
+     لما تخلص اللعبة يطلع للمضيف 3 ألعاب تحت زر الإعادة. ضغطة وحدة وينتقل الكل لها بدون كود جديد.
+     داخل الجَمعة: Party.pick. وفي غرفة عادية: نسوي جَمعة من الغرفة نفسها ونحط كودها في H.pc، والجوالات تلحقه لحالها (Party.pull).
+     لعبة جديدة؟ حطها أول NEW. وHOT مرتبة من الأكثر لعب. ما يطلع مع العشوائيين ولا في الجوال الواحد (Live.room يرجع null) */
+  const NEW=["wazzi3","bain","koora"],HOT=["top10","saar","sabbaq","talmih","bara","daqqiq","jawib","laffiq","jaras","tabiqhum","wala","qool","darb","mazad","sitmiya","talmiha","qaddir","mafia","kilma","ghadr"];
+  const ART={own:["bain","daqqiq","jawib","kilma","koora","mazad","qaddir","sabbaq","talmih","wazzi3"]},artOf=id=>ART.own.includes(id)?`${base}${id}/art/card.webp`:`${base}shared/card-art/${id}.webp`;
+  const isOver=(id,G)=>!["lobby","ended","wait"].includes(G.phase)&&(["mafia","ghadr"].includes(id)?G.phase==="over":finOf(id,G));
+  let nxKey="",nxIds=[],moving=false;
+  function nextIds(G){
+    const k=G.sid+"|"+(G.gid||"")+"|"+(G.round||0)+"|"+(G.turn||0);if(k===nxKey)return nxIds;nxKey=k;
+    const now=Date.now(),seen=ls.get("nx_seen",{});for(const i in seen)if(now-seen[i]>12*36e5)delete seen[i];
+    if(H)for(const i of H.played||[])seen[i]=seen[i]||now-1;seen[PAGE]=now;ls.set("nx_seen",seen);
+    const L=H&&H.league,n=G.players.length,ok=i=>{const g=byId(i);return g&&i!==PAGE&&g.min<=n&&!(L&&L.on&&g.nopts)};
+    const fresh=a=>a.filter(i=>ok(i)&&!seen[i]),hot=fresh(HOT),out=fresh(NEW).slice(0,1);
+    // من أكثر 6 ألعاب ما لعبوها، عشان ما تطلع نفس الاقتراحات كل مرة
+    while(out.length<3&&hot.length)out.push(hot.splice(rnd(Math.min(6,hot.length)),1)[0]);
+    // لعبوا كل شي: نرجع لأقدم لعبة لعبوها
+    for(const i of [...NEW,...HOT].filter(i=>ok(i)&&!out.includes(i)).sort((a,b)=>(seen[a]||0)-(seen[b]||0)))if(out.length<3)out.push(i);
+    window.FX&&FX.track&&FX.track("وش بعدها · انعرضت",k);
+    return nxIds=out}
+  function moveAll(id){
+    const R=window.Live&&Live.room&&Live.room();if(moving||leaving||!R||!R.isHost||id&&!byId(id))return;
+    window.FX&&FX.track&&FX.track("وش بعدها · "+(id?byId(id).n:"كل الألعاب"));
+    if(code){id?Party.pick(id):Party.toLobby();nextCard();return} // لو سأله عن نقاط لعبة ما خلصت يبقى الزر شغال
+    moving=true;const g=byId(PAGE),o=ls.get(g.k+"_me",null);if(o&&o.name)me.name=o.name;ls.set("pt_me",me);ls.del("pt_gen");
+    Party.create();H.played=[PAGE];commit();R.H.pc=code;R.commit();nextCard();
+    // نعطي خبر النقل وقت يوصل للكل قبل ما يطلع المضيف. واللي جواله مقفول يلقاه محفوظ في الغرفة
+    gamePrefix=g.k;addEventListener("pagehide",cleanupGame);setTimeout(()=>id?Party.pick(id):nav(lobbyURL()),700)}
+  function nextCard(){
+    const app=document.getElementById("app"),R=window.Live&&Live.room&&Live.room();if(!app)return;
+    const old=app.querySelector(".pt-next"),at=R&&R.isHost&&R.H&&byId(PAGE)&&isOver(PAGE,R.H)&&[...app.querySelectorAll("#bAgain,#bStart,#bNext,#bNew,[data-h=again]")].find(b=>!b.closest("details,.pt-next"));
+    if(!at){old&&old.remove();return}
+    const busy=moving||leaving;if(old&&old.dataset.b===String(+busy))return;old&&old.remove();
+    if(!document.getElementById("ptNextCss")){const c=document.createElement("style");c.id="ptNextCss";
+      c.textContent=`.pt-next{margin:20px 0 6px;padding:14px 12px 12px;border:3px solid #f7efe2;border-radius:24px;background:#1b0e3f;color:#fff;text-align:center;box-shadow:0 6px 0 #f7efe2}
+.pt-next h2{margin:0;font:400 27px/1.25 Lalezar,Tajawal,sans-serif;color:#ffd23f}.pt-next>p{margin:0 0 12px;font:700 16px/1.4 Tajawal,sans-serif;color:#e6dcff}
+.pt-next .ng{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pt-next button{margin:0;cursor:pointer;color:#fff;font-family:Lalezar,Tajawal,sans-serif;font-weight:400}
+.pt-next .ng button{position:relative;display:flex;flex-direction:column;width:100%;min-height:0;padding:0 0 7px;border:3px solid #f7efe2;border-radius:18px;background:#38206f;box-shadow:0 4px 0 #f7efe2;transition:transform .1s,box-shadow .1s}
+.pt-next .ng button:active{transform:translateY(3px);box-shadow:0 1px 0 #f7efe2}
+.pt-next button:disabled{opacity:.6;cursor:default}.pt-next button:focus-visible{outline:4px solid #38e1ff;outline-offset:2px}
+.pt-next img{display:block;width:100%;height:auto;aspect-ratio:1.15;object-fit:cover;border-radius:15px 15px 0 0}
+.pt-next .ng b{flex:1;display:grid;place-items:center;padding:5px 3px 0;font-size:clamp(16px,4.7vw,21px);line-height:1.15;font-weight:400}
+.pt-next .nw{position:absolute;top:-10px;left:50%;translate:-50% 0;rotate:-3deg;padding:2px 9px 0;border:2px solid #1d1a16;border-radius:99px;background:#e2462f;font-size:14px;line-height:1.35;white-space:nowrap}
+.pt-next .al{width:100%;min-height:48px;margin-top:14px;padding:6px 14px;border:2px solid rgba(255,255,255,.5);border-radius:14px;background:transparent;box-shadow:none;font-size:20px}`;document.head.append(c)}
+    const d=document.createElement("section");d.className="pt-next";d.dataset.b=+busy;d.setAttribute("aria-label","وش تلعبون بعدها؟");const off=busy?" disabled":"";
+    d.innerHTML=`<h2>${busy?"ننقلكم الحين…":"وش تلعبون بعدها؟"}</h2><p>الكل ينتقل معك، بدون كود جديد</p><div class="ng">${nextIds(R.H).map(i=>`<button type="button" data-nx="${i}"${off}><img src="${artOf(i)}" width="1200" height="800" alt="">${NEW.includes(i)?'<span class="nw">جديدة</span>':""}<b>${byId(i).n}</b></button>`).join("")}</div><button type="button" class="al" data-nx=""${off}>كل الألعاب</button>`;
+    // بعد زر الإعادة وأي زر ملاصق له
+    let e=at;while(e.nextElementSibling&&e.nextElementSibling.matches("button.wide:not(.link),p.mute"))e=e.nextElementSibling;e.after(d)}
+  if(PAGE!=="lobby"&&byId(PAGE)){
+    document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-nx]");if(b&&!b.disabled)moveAll(b.dataset.nx)});
+    const go=()=>{const a=document.getElementById("app");if(a){new MutationObserver(nextCard).observe(a,{childList:true});nextCard()}};
+    if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()}
+
   /* ---------- شريط الجَمعة فوق صفحة اللعبة ---------- */
   function bar(){
     const css=document.createElement("style");
