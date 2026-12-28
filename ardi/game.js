@@ -23,7 +23,10 @@ const targets=(s,p)=>s.cells.map((c,i)=>i).filter(i=>s.cells[i].o!==p&&near(s.ce
 const alive=s=>[...new Set((s.cells||[]).map(c=>c.o))].filter(p=>s.players.some(x=>x.pid===p));
 const online=s=>alive(s).filter(p=>!(s.off||[]).includes(p));
 const colOf=(s,p)=>COL[Math.max(0,(s.ord||s.players.map(x=>x.pid)).indexOf(p))%COL.length];
-const per=n=>n===2||n===4?n===2?4:3:n===3?3:n<=10?2:1; // كم مربع لكل واحد في «مربع بمربع»
+/* حجم الأرضية في «يخسر مربع»: نحفظ كم مربع لكل واحد (set.per)، فالمجموع دايم يتقسم بالتساوي ولو تغيّر العدد.
+   الخيارات 2 و3 و4 لكل واحد، ومن 6 لاعبين فيه 1، وأكثر شي 24 مربع عشان تنقرا من الجوال */
+const sizes=n=>{const l=[1,2,3,4].filter(k=>k*n<=24&&(k>1||n>5));return l.length?l:[1]};
+const perOf=s=>{const n=Math.max(2,s.players.length),l=sizes(n),w=s.set.per||(n===2?4:n<=4?3:2);return l.includes(w)?w:w<l[0]?l[0]:l[l.length-1]};
 const kind=s=>s.set.kind||(s.players.length>=6?"out":"sq");
 const sq=(n)=>U.cnt(n,["مربع واحد","مربعين","مربعات","مربع"]);
 const secs=ms=>Math.max(0,Math.ceil(ms/1000));
@@ -34,16 +37,15 @@ const chosen=H=>{const c=(H.set.tp||[]).filter(i=>TP[i]);return c.length?c:TP.ma
 function fresh(H){const c=chosen(H),on=H.cells.map(x=>x.t),k=i=>on.filter(x=>x===i).length*100+(H.tu[i]||0),m=Math.min(...c.map(k)),l=c.filter(i=>k(i)===m);return l[rnd(l.length)]}
 function begin(H,R){
   const ps=R.shuffle(H.players.map(x=>x.pid)),n=ps.length;H.kd=kind(H);H.ord=H.players.map(x=>x.pid);
-  const m=H.kd==="out"?1:per(n),own=[];for(let i=0;i<m;i++)own.push(...R.shuffle(ps));
+  const m=H.kd==="out"?1:perOf(H),own=[];for(let i=0;i<m;i++)own.push(...R.shuffle(ps));
   H.tu={};H.cells=[];own.forEach(o=>H.cells.push({o,t:fresh(H)}));
   // توزيع يخلي لكل واحد جار غيره
   H.atk={};H.stk={};H.fan={};H.wins={};H.best={};H.fast=null;H.gone=[];H.du=null;H.lastA="";H.round=0;H.total=H.kd==="sq"?H.set.rounds:0;H.tb=0;mark(H);choose(H,R)}
-/* قبل أول مواجهة: كل لاعب يختار من مواضيع اللعبة. H.need كم موضوع يختار، وH.ow اللي اختاروه */
-const ownM=s=>s.set.own||"one";
+/* قبل أول مواجهة: كل لاعب يختار مواضيع مربعاته من مواضيع اللعبة. H.need كم موضوع يختار، وH.ow اللي اختاروه */
 function choose(H,R){
-  const c=chosen(H),m=ownM(H);H.ow={};H.need={};if(m==="rnd"||c.length<2)return turn(H,R);
-  alive(H).forEach(p=>H.need[p]=m==="one"?1:Math.min(own(H,p).length,c.length));
-  R.show("own");H.key="";H.dur=Math.max(...Object.values(H.need))>1?35:20;H.end=Date.now()+H.dur*1000}
+  const c=chosen(H);H.ow={};H.need={};if(c.length<2)return turn(H,R);
+  alive(H).forEach(p=>H.need[p]=Math.min(own(H,p).length,c.length));
+  R.show("own");H.key="";H.dur=15+6*Math.max(...Object.values(H.need));H.end=Date.now()+H.dur*1000}
 // اللي اختاره ينحط على مربعاته، والباقي عشوائي بأقل تكرار
 function deal(H,R){H.cells.forEach(c=>c.t=-1);
   for(const p of alive(H)){const l=R.shuffle(own(H,p));(H.ow[p]||[]).forEach((t,i)=>{if(l[i]!==undefined)H.cells[l[i]].t=t})}
@@ -129,23 +131,23 @@ const ASK={t:"مين الثاني؟",f:"وش الدولة؟",m:"وش الدول�
 R=Room.start({
   id:"ardi",key:"ar",name:"خذ أرضه",min:2,max:20,morph:1,tag:"كل مربع عليه موضوع. هاجم جارك وخذ أرضه!",
   hero:Z.ui.hero,top:Z.ui.top,waiting:Z.ui.waiting,
-  rules:Z.how([["floor","لكل واحد أرض","كل مربع عليه صاحبه وموضوع، مثل السيارات أو الأكلات."],
+  rules:Z.how([["floor","لكل واحد أرض","تختار مواضيع مربعاتك من جوالك، مثل السيارات أو الأكلات."],
     ["duel","هاجم جارك","إذا جا دورك، اختر مربع جنب أرضك. تتواجهون على موضوعه."],
     ["photo","قول وش بالصورة","جاوب صح ويوقف وقتك ويبدأ وقت خصمك. ما عرفتها؟ تخطّاها وتخسر 3 ثواني."],
     ["clock","اللي يخلص وقته يخسر","والفايز ياخذ أرضه. فزت مرتين ورا بعض؟ لك 5 ثواني زيادة بالمواجهة الجاية."],
     ["cup","الأكبر أرض يفوز","مع عدد قليل كل خسارة بمربع واحد، ومع 6 وأكثر الخسران يطلع ويتوقع مين بيفوز."]]),
   head:s=>s.phase==="done"?"النتيجة":s.phase==="own"?"اختاروا مواضيعكم":s.tb?"مواجهة الحسم ⚔️":s.total?`مواجهة ${Math.max(1,s.round)} من ${s.total}`:`باقي ${U.cnt(alive(s).length,["لاعب","لاعبين","لاعبين","لاعب"])}`,
-  init(H){H.set={dur:30,ans:"type",kind:"",rounds:10,own:"one",tp:[]}},
-  settings(s,R){const k=kind(s),n=s.players.length,tp=s.set.tp||[];
+  init(H){H.set={dur:30,ans:"type",kind:"",rounds:10,per:0,tp:[]}},
+  settings(s,R){const k=kind(s),n=s.players.length,pr=perOf(s),tp=s.set.tp||[];
     const mins=Math.max(2,Math.round((k==="sq"?s.set.rounds:Math.max(1,n-1))*(s.set.dur*1.5+30)/60));
-    return Z.col("لو خسر المواجهة",`<div class="seg"><button data-cfg="kind" data-v="sq" class="${k==="sq"?"on":""}" aria-pressed="${k==="sq"}">يخسر مربع</button><button data-cfg="kind" data-v="out" class="${k==="out"?"on":""}" aria-pressed="${k==="out"}">يطلع من اللعبة</button></div><p class="mute nt">${k==="sq"?`كل واحد يبدأ بـ${sq(per(n))}، والأكبر أرض بالآخر يفوز`:"كل واحد يبدأ بمربع، وآخر واحد يبقى يفوز"}</p>`)
+    return Z.col("لو خسر المواجهة",`<div class="seg"><button data-cfg="kind" data-v="sq" class="${k==="sq"?"on":""}" aria-pressed="${k==="sq"}">يخسر مربع</button><button data-cfg="kind" data-v="out" class="${k==="out"?"on":""}" aria-pressed="${k==="out"}">يطلع من اللعبة</button></div><p class="mute nt">${k==="sq"?"والأكبر أرض بالآخر يفوز":"كل واحد له مربع وموضوع واحد، وآخر واحد يبقى يفوز"}</p>`)
+      +(k==="sq"?Z.col("كم مربع في الأرضية؟",`<div class="seg">${sizes(Math.max(2,n)).map(x=>`<button data-cfg="per" data-v="${x}" class="${pr===x?"on":""}" aria-pressed="${pr===x}">${x*Math.max(2,n)}</button>`).join("")}</div><p class="mute nt">${sq(pr)} لكل لاعب، وكل واحد يختار مواضيع مربعاته بعد ما تبدأ</p>`):"")
       +(k==="sq"?Z.row("عدد المواجهات",Z.stp("rounds",s.set.rounds,[4,6,8,10,12,15,20])):"")
       +Z.row("وقت كل لاعب",Z.stp("dur",s.set.dur,[20,30,45,60],"ث"),"في كل مواجهة")
       +Z.col("طريقة الجواب",R.seg("ans",[["type","⌨️ كتابة"],["voice","🎙️ بالصوت"]])+(s.set.ans==="voice"?`<p class="mute nt">للي جالسين مع بعض: تقولها بصوتك، وواحد يشوف الجواب ويضغط «صح»</p>`:""))
-      +Z.col("وش يختار كل لاعب؟",(()=>{const m=ownM(s),one=k==="out"||per(n)<2,o=one?[["one","موضوعه"],["rnd","ولا شي، عشوائي"]]:[["one","موضوع واحد"],["all","كل مواضيعه"],["rnd","عشوائي"]],v=one&&m==="all"?"one":m;return`<div class="seg own0">${o.map(([x,t])=>`<button data-cfg="own" data-v="${x}" class="${v===x?"on":""}" aria-pressed="${v===x}">${t}</button>`).join("")}</div><p class="mute nt">${tp.length===1?"اخترت موضوع واحد بس، فما فيه شي يختارونه":v==="rnd"?"اللعبة توزع المواضيع على المربعات":one?"كل واحد يختار من جواله قبل أول مواجهة":v==="one"?"كل واحد يختار موضوع لمربع من مربعاته، والباقي عشوائي":"البداية أطول شوي، وكل واحد بيختار اللي هو قوي فيه"}</p>`})())
-      +`<details class="more" id="tpd"><summary>مواضيع اللعبة: ${tp.length?`اخترت ${tp.length}`:"كلها"} ▾</summary>${Cats.sum(tp.length,(tp.length?tp:TP.map((_,i)=>i)).reduce((n,i)=>n+TP[i].q.length,0),"q")}<p class="mute nt">هذي لكل اللاعبين، واللعبة كلها منها</p><div class="cg"><button data-cfg="tp" data-v="all" data-all class="${tp.length?"":"on"}"><span>كل المواضيع</span></button>${TP.map((t,i)=>`<button data-cfg="tp" data-v="${i}" class="${tp.includes(i)?"on":""}" aria-pressed="${tp.includes(i)}">${tpic(i,"cat-pic")}<span>${t.n}</span></button>`).join("")}</div></details>`
+      +`<details class="more" id="tpd"><summary>مواضيع اللعبة: ${tp.length?`اخترت ${tp.length}`:"كلها"} ▾</summary>${Cats.sum(tp.length,(tp.length?tp:TP.map((_,i)=>i)).reduce((n,i)=>n+TP[i].q.length,0),"q")}<p class="mute nt">هذي لكل اللاعبين، وكل واحد يختار أرضه منها${tp.length&&k==="sq"&&tp.length<pr?". قليلة، فبعض المربعات بتتكرر مواضيعها":""}</p><div class="cg"><button data-cfg="tp" data-v="all" data-all class="${tp.length?"":"on"}"><span>كل المواضيع</span></button>${TP.map((t,i)=>`<button data-cfg="tp" data-v="${i}" class="${tp.includes(i)?"on":""}" aria-pressed="${tp.includes(i)}">${tpic(i,"cat-pic")}<span>${t.n}</span></button>`).join("")}</div></details>`
       +`<p class="mute mid">اللعبة تقريبا ${U.cnt(mins,["دقيقة","دقيقتين","دقايق","دقيقة"])}</p>`},
-  cfg(H,k,v){if(k!=="tp")return;const l=H.set.tp||[];H.set.tp=v==="all"?[]:l.includes(v)?l.filter(x=>x!==v):TP[v]?[...l,v].sort((a,b)=>a-b):l;return true},
+  cfg(H,k,v){if(k==="per"){H.set.per=+v||0;return true}if(k!=="tp")return;const l=H.set.tp||[];H.set.tp=v==="all"?[]:l.includes(v)?l.filter(x=>x!==v):TP[v]?[...l,v].sort((a,b)=>a-b):l;return true},
   grid:Z.ui.grid,
   begin,
   enough:H=>alive(H).length>=2,
@@ -186,7 +188,7 @@ R=Room.start({
   view(s,R){const me=R.me.pid,D=s.du;
     if(s.phase==="own"){const n=s.need[me]||0,c=chosen(s),sent=s.ow[me],all=online(s),dn=all.filter(p=>s.ow[p]).length;if(L.og!==s.gid){L.og=s.gid;L.own=sent||[];L.oa=null}
       const cnt=`<p class="mute mid">${dn===all.length?"يلا نبدأ":`اختاروا ${dn} من ${all.length}`}</p>`;
-      return`<div class="who0" style="--c:${colOf(s,me)}"><p>${!n?"قبل ما نبدأ":n>1?`مواضيع أرضك: ${L.own.length} من ${n}`:own(s,me).length>1?"لمربع من مربعاتك، والباقي عشوائي":"لمربعك"}</p><h2 class="gt">${!n?"يختارون مواضيعهم":n>1?"اختر مواضيعك":"اختر موضوعك"}</h2></div>${Z.tb(s,R,"clock")}`
+      return`<div class="who0" style="--c:${colOf(s,me)}"><p>${!n?"قبل ما نبدأ":n>1?`لكل مربع موضوع: ${L.own.length} من ${n}`:"لمربعك"}</p><h2 class="gt">${!n?"يختارون مواضيعهم":n>1?"اختر مواضيعك":"اختر موضوعك"}</h2></div>${Z.tb(s,R,"clock")}`
         +(n?`<div class="cg ow0 ${c.length>9?"m":""}">${c.map(i=>`<button type="button" data-c="own" data-i="${i}" class="${L.own.includes(i)?"on":""}" aria-pressed="${L.own.includes(i)}">${tpic(i,"cat-pic")}<span>${TP[i].n}</span></button>`).join("")}</div>`:"")
         +(sent?`<p class="mid b">✓ وصل اختيارك، وتقدر تغيّره لين يخلصون</p>`:"")+cnt}
     if(s.phase==="pick"){const mine=s.at===me,t=mine?targets(s,me):null;if(!mine||!t.includes(L.sel))L.sel=-1;const c=L.sel>=0?s.cells[L.sel]:null;
