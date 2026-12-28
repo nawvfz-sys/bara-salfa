@@ -1,11 +1,13 @@
--- قاعدة لحالها (estraha-board). ما فيها إيميل ولا اسم حقيقي: رقم حساب Google بس، والاسم اللي كتبه اللاعب
+-- قاعدة لحالها (estraha-board). ما فيها إيميل ولا اسم حقيقي: رقم حساب Google بس، واليوزر اللي اختاره اللاعب
 CREATE TABLE IF NOT EXISTS accounts (
   id TEXT PRIMARY KEY, sub TEXT NOT NULL UNIQUE, name TEXT NOT NULL, at INTEGER NOT NULL,
+  u TEXT, -- اليوزر بعد التوحيد (userKey)، ما يتكرر. فاضي = لسا ما اختاره
   -- ملخص من جدول results، ينعاد حسابه بعد كل مباراة
   pts INTEGER NOT NULL DEFAULT 0, w INTEGER NOT NULL DEFAULT 0, d INTEGER NOT NULL DEFAULT 0, l INTEGER NOT NULL DEFAULT 0,
   streak INTEGER NOT NULL DEFAULT 0, best INTEGER NOT NULL DEFAULT 0, last INTEGER NOT NULL DEFAULT 0
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS accounts_rank ON accounts (pts DESC, w DESC, last);
+CREATE UNIQUE INDEX IF NOT EXISTS accounts_u ON accounts (u);
 CREATE TABLE IF NOT EXISTS sessions (token TEXT PRIMARY KEY, acc TEXT NOT NULL, at INTEGER NOT NULL) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS sessions_acc ON sessions (acc);
 -- سطر لكل تحدي. h القائد وg الخصم. who = a:<حساب> أو g:<رقم الجهاز>، وr = النتيجة اللي بلّغ عنها جواله
