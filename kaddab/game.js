@@ -67,7 +67,9 @@ const D3={ok:0,try(){if(this.t||!window.Majlis||window.__bot)return; // لاعب
     const b=document.querySelector(".hud .hb"),pad=Math.min(innerHeight*.45,b?b.offsetHeight:0);
     const tp=document.querySelector("main>.top"),ht=document.querySelector(".hud .ht");if(tp)document.body.style.setProperty("--tph",tp.offsetHeight+"px");
     Majlis.set(s,{me:R.me.pid,pad,top:ht?ht.getBoundingClientRect().bottom:110,skin:p=>skin(s,p),lost:()=>{this.ok=0;R.render()},tag:p=>tag3(RR.st||s,p,R)});if(this.pad!==pad){this.pad=pad;Majlis.size()}}};
-const tag3=(s,p,R)=>{const dead=s.dead.includes(p),gone=!dead&&!s.al.includes(p),l=s.last,act=["turn","pick","cup","sip","sipped"].includes(s.phase)&&s.cur===p;
+// اسم الشارب ما يقول «طلع» إلا بعد ما يشرب قدامهم
+const Sip={k:"",t:0},sipping=(s,p)=>{if(s.phase!=="sipped"||s.cur!==p)return false;const k=s.gid+s.round+p+s.cl[p].length;if(Sip.k!==k)Object.assign(Sip,{k,t:Date.now()});return Date.now()-Sip.t<1900};
+const tag3=(s,p,R)=>{const wt=sipping(s,p),dead=!wt&&s.dead.includes(p),gone=!wt&&!dead&&!s.al.includes(p),l=s.last,act=["turn","pick","cup","sip","sipped"].includes(s.phase)&&s.cur===p;
   return`${s.phase==="turn"&&l&&l.p===p?`<q>${T[s.tbl].c[l.n-1]}</q>`:s.phase==="reveal"&&s.rv.by===p?`<q class="r">كذّاب!</q>`:""}<div class="${act?"on":""} ${dead||gone?"x":""}"><strong>${R.esc(R.nameOf(p))}</strong>${dead?"<small>طلع 🧂</small>":gone?"<small>راح</small>":`${s.rd.includes(p)?`<em class="${holds(s,p)?"":"z"}">${s.nc[p]}</em>`:""}${pips(s.cl[p].length,s.set.cups)}`}</div>`};
 const hud=(s,R,o)=>`<div class="hud"><div class="ht">${o.rq===0?"":`<span class="rq3" aria-label="المطلوب ${T[s.tbl].the}">${card(s.tbl)}</span>`}<p>${o.t}</p><button class="mn3" data-c="mn" aria-label="خيارات الغرفة">⋯</button></div>${o.big?`<div class="hm ${o.cls||""}"><div class="big gt ${o.red?"":"gd"}">${o.big}</div>${o.sub?`<p>${o.sub}</p>`:""}</div>`:""}<div class="hb">${o.b||""}</div></div><div class="card mr8"><p class="mid"><b>${cfg(s)}</b></p><p class="mute mid">${(MD[s.set.mode]||MD.basic).d}</p><details class="hw8"><summary>طريقة اللعب</summary>${RULES}</details></div>`;
 
