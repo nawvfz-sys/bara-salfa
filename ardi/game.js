@@ -132,7 +132,7 @@ R=Room.start({
       +(k==="sq"?Z.row("عدد المواجهات",Z.stp("rounds",s.set.rounds,[4,6,8,10,12,15,20])):"")
       +Z.row("وقت كل لاعب",Z.stp("dur",s.set.dur,[20,30,45,60],"ث"),"في كل مواجهة")
       +Z.col("طريقة الجواب",R.seg("ans",[["type","⌨️ كتابة"],["voice","🎙️ بالصوت"]])+(s.set.ans==="voice"?`<p class="mute nt">للي جالسين مع بعض: تقولها بصوتك، وواحد يشوف الجواب ويضغط «صح»</p>`:""))
-      +`<details class="more" id="tpd"><summary>المواضيع: ${tp.length?`اخترت ${tp.length}`:"كلها"} ▾</summary><p class="mute nt">اختر اللي تبي، واحد أو أكثر</p><div class="cg"><button data-cfg="tp" data-v="all" data-all class="${tp.length?"":"on"}"><span>كل المواضيع</span></button>${TP.map((t,i)=>`<button data-cfg="tp" data-v="${i}" class="${tp.includes(i)?"on":""}" aria-pressed="${tp.includes(i)}">${tpic(i,"cat-pic")}<span>${t.n}</span></button>`).join("")}</div></details>`
+      +`<details class="more" id="tpd"><summary>المواضيع: ${tp.length?`اخترت ${tp.length}`:"كلها"} ▾</summary>${Cats.sum(tp.length,(tp.length?tp:TP.map((_,i)=>i)).reduce((n,i)=>n+TP[i].q.length,0),"q")}<div class="cg"><button data-cfg="tp" data-v="all" data-all class="${tp.length?"":"on"}"><span>كل المواضيع</span></button>${TP.map((t,i)=>`<button data-cfg="tp" data-v="${i}" class="${tp.includes(i)?"on":""}" aria-pressed="${tp.includes(i)}">${tpic(i,"cat-pic")}<span>${t.n}</span></button>`).join("")}</div></details>`
       +`<p class="mute mid">اللعبة تقريبا ${U.cnt(mins,["دقيقة","دقيقتين","دقايق","دقيقة"])}</p>`},
   cfg(H,k,v){if(k!=="tp")return;const l=H.set.tp||[];H.set.tp=v==="all"?[]:l.includes(v)?l.filter(x=>x!==v):TP[v]?[...l,v].sort((a,b)=>a-b):l;return true},
   grid:Z.ui.grid,

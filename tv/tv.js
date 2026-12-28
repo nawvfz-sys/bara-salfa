@@ -168,7 +168,7 @@ var B={
   dots:function(l){return'<div class="dots">'+arr(l,40).map(function(x){return'<i class="'+(x===1?"y":x===0?"n":"")+'"></i>'}).join("")+"</div>"},
   ans:function(t){return'<div class="ans"><small>'+esc(v.ansK||"الجواب")+'</small><b>'+esc(t)+"</b></div>"},
   // أرضية «خذ أرضه»: r كم مربع بكل صف، c المربعات {t الموضوع، n صاحبه، c لونه، a صورته، h يلمع}
-  floor:function(o){var c=arr(o.c,48),i=0;return'<div class="flr" style="--rw:'+arr(o.r,12).length+'">'+arr(o.r,12).map(function(k){var h="",j;for(j=0;j<clamp(k,0,4)&&i<c.length;j++,i++){var x=c[i];h+='<div class="'+(x.h?"h":"")+(nw("f"+i,x.n)?" new":"")+'" style="background:'+hex(x.c)+'">'+pic(x.a,"")+"<b>"+esc(x.t)+"</b><small>"+esc(x.n)+"</small></div>"}return"<div>"+h+"</div>"}).join("")+"</div>"},
+  floor:function(o){var c=arr(o.c,48),i=0;return'<div class="flr" style="--rw:'+arr(o.r,12).length+'">'+arr(o.r,12).map(function(k){var h="",j;for(j=0;j<clamp(k,0,4)&&i<c.length;j++,i++){var x=c[i];h+='<div class="'+(x.h?"h":"")+(nw("f"+i,x.n)?" new":"")+'" style="background:'+hex(x.c)+'">'+(arr(o.r,12).length<5?pic(x.a,""):"")+"<b>"+esc(x.t)+"</b><small>"+esc(x.n)+"</small></div>"}return"<div>"+h+"</div>"}).join("")+"</div>"},
   // وقتين: واحد يمشي (on) والثاني واقف
   clk:function(o){return'<div class="clk">'+arr(o.l,2).map(function(x){return'<div class="'+(x.on?"on":"")+'" style="background:'+hex(x.c)+'" data-ck="'+(x.on?Date.now()+clamp(x.ms,0,2e5):"")+'"><span>'+esc(x.n)+"<small>"+esc(x.x)+' صح</small></span><b class="num">'+f1(clamp(x.ms,0,2e5)/1000)+"</b></div>"}).join("")+"</div>"},
   n:function(x){return'<div class="bn">'+num(x)+"</div>"}
