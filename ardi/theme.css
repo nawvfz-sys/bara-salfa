@@ -54,3 +54,4 @@ main{display:flex;flex-direction:column}#app{display:contents}#app>*{flex:none}#
 .mt .link{color:#fff}.mt #kf .msg:not(:empty){margin-top:9px}
 .ow0{margin:10px 0}
 .ow0.m{grid-template-columns:repeat(4,1fr);gap:7px}.ow0.m button{font-size:clamp(11.5px,3.5vw,15px);padding-inline:2px}.ow0.m span{white-space:nowrap}
+[data-cfg=per]{font:800 23px/1.2 NumP,sans-serif}

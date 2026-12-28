@@ -140,7 +140,7 @@ R=Room.start({
   init(H){H.set={dur:30,ans:"type",kind:"",rounds:10,per:0,tp:[]}},
   settings(s,R){const k=kind(s),n=s.players.length,pr=perOf(s),tp=s.set.tp||[];
     const mins=Math.max(2,Math.round((k==="sq"?s.set.rounds:Math.max(1,n-1))*(s.set.dur*1.5+30)/60));
-    return Z.col("لو خسر المواجهة",`<div class="seg"><button data-cfg="kind" data-v="sq" class="${k==="sq"?"on":""}" aria-pressed="${k==="sq"}">يخسر مربع</button><button data-cfg="kind" data-v="out" class="${k==="out"?"on":""}" aria-pressed="${k==="out"}">يطلع من اللعبة</button></div><p class="mute nt">${k==="sq"?"والأكبر أرض بالآخر يفوز":"كل واحد له مربع وموضوع واحد، وآخر واحد يبقى يفوز"}</p>`)
+    return Z.col("لو خسر المواجهة",`<div class="seg"><button data-cfg="kind" data-v="sq" class="${k==="sq"?"on":""}" aria-pressed="${k==="sq"}">يخسر مربع</button><button data-cfg="kind" data-v="out" class="${k==="out"?"on":""}" aria-pressed="${k==="out"}">يطلع من اللعبة</button></div><p class="mute nt">${k==="sq"?"الأكبر أرض بالآخر يفوز":"كل واحد له مربع وموضوع واحد، وآخر واحد يبقى يفوز"}</p>`)
       +(k==="sq"?Z.col("كم مربع في الأرضية؟",`<div class="seg">${sizes(Math.max(2,n)).map(x=>`<button data-cfg="per" data-v="${x}" class="${pr===x?"on":""}" aria-pressed="${pr===x}">${x*Math.max(2,n)}</button>`).join("")}</div><p class="mute nt">${sq(pr)} لكل لاعب، وكل واحد يختار مواضيع مربعاته بعد ما تبدأ</p>`):"")
       +(k==="sq"?Z.row("عدد المواجهات",Z.stp("rounds",s.set.rounds,[4,6,8,10,12,15,20])):"")
       +Z.row("وقت كل لاعب",Z.stp("dur",s.set.dur,[20,30,45,60],"ث"),"في كل مواجهة")
