@@ -198,6 +198,13 @@ document.addEventListener("DOMContentLoaded",()=>{
   if(!HERE||!document.getElementById("app"))return;
   ["qrcode.min.js?v=47dbed15","qr.js?v=dae52d4d"].forEach(f=>{const s=document.createElement("script");s.async=false;s.src=new URL(f,HERE).href;document.head.append(s)});
 });
+/* المسجّل: الأسئلة اللي مرت عليه تنحفظ في حسابه (shared/seen.js). الضيف ما يتحمّل له شي */
+// لعبة تقرأ قائمتها مرة وحدة أول ما تفتح: FX.keep(المفتاح, دالة تعيد قراءتها). تنادى لما توصل أسئلة من حسابه وهو داخل اللعبة
+FX.kept={};FX.keep=(k,f)=>{FX.kept[k]=f};
+FX.seen=()=>{if(window.Seen)return void Seen.sync().catch(()=>{});const s=document.createElement("script");s.src=new URL("seen.js?v=a92ccd4f",HERE).href;document.head.append(s)};
+try{if(HERE&&localStorage.getItem("du_tok")&&(window.BOARD_URL||location.hostname==="playestraha.com")){
+  // نسخة من القوائم قبل ما تكتب عليها اللعبة
+  const c=window.__seen0={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/_(used2?|seen|u_\w+)$/.test(k)&&!/^(du|pt)_/.test(k))c[k]=localStorage.getItem(k)}FX.seen()}}catch(e){}
 /* نقرة خفيفة على كل زر */
 document.addEventListener("pointerdown",e=>{
   ac();const b=e.target.closest("button,a.link,.fx-bar a");if(!b||b.disabled||b.hasAttribute("data-fx-snd"))return;
