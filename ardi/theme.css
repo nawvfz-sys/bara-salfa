@@ -52,3 +52,4 @@ main{display:flex;flex-direction:column}#app{display:contents}#app>*{flex:none}#
 /* وقت الكتابة: التنبيه فوق عشان ما يغطي الخانة */
 .typing .toast{bottom:auto;top:10px}.hush [data-lv-away],.typing [data-tv=on]{display:none}
 .mt .link{color:#fff}.mt #kf .msg:not(:empty){margin-top:9px}
+.seg.own0{flex-wrap:wrap}.seg.own0 button{flex:1 1 44%}.ow0{margin:10px 0}
