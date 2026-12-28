@@ -2235,7 +2235,7 @@ function cardHtml(){const c=CARDS[st.card];if(!c)return"";const n=words(c.w);ret
 // أول رسمة بعد نتيجة جديدة بس: الستارة تنزل وترفع
 function evCls(){const e=st.ev,k=st.turn+"."+st.cn;const fresh=L.evk&&L.evk!==k&&L.evk.split(".")[0]===String(st.turn)&&e;L.evk=k;return fresh?"swish "+e.t:""}
 const times=n=>n===1?"مرة وحدة":n===2?"مرتين":ar(n)+(n>10?" مرة":" مرات");
-const rsChip=()=>st.rs?`<p class="rsc">🔁 انعاد الوقت ${times(st.rs)}</p>`:"";
+const rsChip=()=>st.rs?`<p class="rsc">🔁 انعاد ${times(st.rs)}</p>`:"";
 function timerHtml(){const can=st.deadline&&(isHost||st.desc===me.pid);return`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">يمثّل لـ${tchip(st.team)}</div><div class="big" style="font-size:26px">${esc(nameOf(st.desc))}</div></div><div class="timer" id="tm"></div></div><div class="tbar"><i id="tb"></i></div>${st.rs||can?`<div class="rsr">${rsChip()||"<span></span>"}${can?`<button id="bRt" ${L.pend?"disabled":""}>🔁 أعد الوقت</button>`:""}</div>`:""}`}
 
 const slowP=()=>`<p id="pSlow" class="mute" style="text-align:center" hidden>📵 ننتظر جوال المضيف يفتح، والوقت اللي يضيع يرجع لكم</p>`;
