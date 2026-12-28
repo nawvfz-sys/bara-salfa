@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#141118">
+<title>ألعاب الاستراحة | تجربة تصميم جديد للرئيسية</title>
+<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/podium.css?v=2e46db23">
+<link rel="stylesheet" href="../shared/account.css?v=ce327ed7">
+<link rel="stylesheet" href="../shared/site.css?v=284bd3b2">
+<style>
+/* تجربة تصميم جديد للرئيسية. الصفحة الأساسية index.html ما تغيّرت.
+   القواعد اللي مشينا عليها:
+   - المسافات من سلّم واحد (Carbon): ‏4 8 12 16 24 32 48 64 96، وما فيه رقم برّاه
+   - المقاسات (Material 3): أقل من 600 جوال، 600 تابلت، 840 عريض، 1200 كبير
+   - أي زر 44 بكسل وأكثر، وبين الأزرار 12، والنص الصغير تباينه 4.5:1 وأكثر (Apple)
+   - الذهبي للأشياء اللي تنضغط بس. اللي ما ينضغط ما ياخذ ذهبي ولا حدود */
+:root{color-scheme:dark;--bg:#141118;--up:#221d28;--ink:#f7efe2;--mute:#c3b8cc;--gold:#ffc93c;--gold2:#c98a0c;--dark:#1d1a16;
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--s9:96px;
+  --side:var(--s4);--wide:1200px;--pad:max(var(--side),calc(50vw - var(--wide)/2));
+  --big:Lalezar,Tajawal,sans-serif;--ease:cubic-bezier(.2,.8,.2,1)}
+@media(min-width:600px){:root{--side:var(--s5)}}
+@media(min-width:840px){:root{--side:var(--s7)}}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:var(--s4)}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,p,ol{margin:0;padding:0}
+h1,h2,h3{font-family:var(--big);font-weight:400;line-height:1.15;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,52px)}
+img{display:block}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:4px solid #8f74ff;outline-offset:3px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+section{padding:var(--s7) var(--pad)}
+@media(min-width:840px){section{padding-block:var(--s8)}}
+
+/* الأزرار: الأساسي ذهبي وله سُمك، والثاني غامق */
+.b{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:56px;padding:var(--s1) var(--s5) 0;border:0;border-radius:16px;background:var(--gold);color:var(--dark);box-shadow:inset 0 -5px 0 var(--gold2);font:400 24px/1.2 var(--big);text-decoration:none;white-space:nowrap;cursor:pointer;touch-action:manipulation;transition:transform .08s ease-out,box-shadow .08s ease-out}
+.b:active{transform:translateY(3px);box-shadow:inset 0 -2px 0 var(--gold2)}
+.b.q{background:rgba(10,6,14,.5);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.34);font-size:20px}
+.b.q:active{background:rgba(10,6,14,.7)}
+.b svg{flex:none;width:24px;height:24px;margin-top:-4px}
+@media(hover:hover){.b:not(.q):hover{background:#ffd666}.b.q:hover{background:rgba(10,6,14,.72)}}
+
+/* الواجهة: مسرح يدور، ولونه من اللعبة اللي قدام */
+.hero{--c:#0a6b45;position:relative;isolation:isolate;overflow:hidden;overflow:clip;padding:0 0 var(--s6);background:var(--c);transition:background-color .5s linear}
+.hero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 60% at 50% 34%,rgba(255,255,255,.2),transparent 70%),linear-gradient(rgba(12,8,16,.62),rgba(12,8,16,.2) 30%,rgba(12,8,16,.5) 66%,var(--bg))}
+.top{display:flex;align-items:center;gap:var(--s5);min-height:64px;padding:max(var(--s2),env(safe-area-inset-top)) var(--pad) var(--s2)}
+.brand{display:flex;align-items:center;min-height:48px;margin-inline-end:auto;font:400 25px/1 var(--big);text-decoration:none;color:#fff;white-space:nowrap}
+.top nav{display:none;gap:var(--s2)}
+.top nav a{display:grid;place-items:center;min-height:44px;padding:0 var(--s4);border-radius:12px;font-weight:700;text-decoration:none}
+@media(hover:hover){.top nav a:hover{background:rgba(255,255,255,.14)}}
+#acGo{display:grid;justify-items:center;align-content:center;min-height:48px;padding:var(--s1) var(--s4);gap:0;line-height:1.15}
+#acGo[hidden]{display:none}#acGo b{font:400 18px/1.2 var(--big)}#acGo small{font:700 13px/1.2 Tajawal,sans-serif}
+.lead{padding:var(--s2) var(--side) 0;text-align:center}
+.lead h1{font-size:clamp(25px,7.4vw,34px)}
+.lead p{display:none}
+.stage{position:relative;height:var(--H,300px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.stage.drag{cursor:grabbing}
+.disc{position:absolute;left:50%;top:0;transform:translateX(-50%);overflow:visible}
+.ob{position:absolute;left:50%;top:0;width:var(--S);height:var(--S);object-fit:contain;object-position:50% 100%;transform-origin:50% 100%;will-change:transform;visibility:hidden;pointer-events:none}
+.pick{position:relative;padding:var(--s2) var(--side) 0;text-align:center}
+.pick h2{font-size:clamp(46px,14vw,64px);line-height:1.05;color:#fff;text-shadow:0 4px 0 rgba(0,0,0,.4);white-space:nowrap}
+.pick p{font-weight:700;color:#fff}
+.pick p span{display:block;font-size:15px;color:rgba(255,255,255,.86)}
+.ar{position:absolute;z-index:200;bottom:var(--s5);display:grid;place-items:center;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:rgba(10,6,14,.55);cursor:pointer;touch-action:manipulation}
+.ar svg{width:24px;height:24px}.ar.n{left:var(--s4)}.ar.p{right:var(--s4)}
+@media(hover:hover){.ar:hover{background:rgba(10,6,14,.85)}}
+.go{display:flex;gap:var(--s3);max-width:440px;margin:var(--s4) auto 0}
+.go .b:first-child{flex:1}
+.join{display:flex;align-items:center;gap:var(--s3);max-width:calc(440px + var(--side)*2);margin:var(--s3) auto 0;padding:0 var(--side)}
+.join input{flex:1;min-height:56px;padding:var(--s1) var(--s4) 0;border:2px solid rgba(255,255,255,.34);border-radius:16px;background:rgba(10,6,14,.5);text-align:center;font:700 19px Tajawal,sans-serif}
+.join input::placeholder{color:rgba(255,255,255,.86);opacity:1}
+.join input:focus{outline:0;border-color:var(--gold)}
+.lead,.go,.join{width:100%}
+.go{padding:0}
+@media(min-width:600px){.lead h1{font-size:40px}}
+/* عريض: الكلام يمين والمسرح يسار */
+@media(min-width:840px){
+  .top{min-height:80px}.top nav{display:flex}.brand{font-size:30px;margin-inline-end:0}.top nav{margin-inline-end:auto}
+  .hero{padding-bottom:var(--s7)}
+  .hw{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-rows:1fr auto auto 1fr;column-gap:var(--s6);padding:0 var(--pad)}
+  .lead{grid-area:2/1;padding:0;text-align:start}.lead h1{font-size:clamp(46px,5.4vw,76px);line-height:1.08}
+  .lead p{display:block;margin-top:var(--s4);font-size:20px;color:#fff;max-width:24em}
+  .join{grid-area:3/1;margin:var(--s6) 0 0;padding:0;align-self:start}
+  .show{grid-area:1/2/5/3}
+  .pick{padding-inline:0}.pick h2{font-size:72px}
+}
+
+/* 1v1 */
+.duel{display:grid;gap:0;padding-block:var(--s6)}
+.duel .in{overflow:hidden;border-radius:24px;background:var(--dark)}
+.arena{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center;min-height:320px;padding:var(--s4);isolation:isolate;overflow:hidden;background:#2f6fe2;text-decoration:none;color:#fff}
+.arena::before{content:"";position:absolute;inset:0;z-index:-2;background:#e2462f;clip-path:polygon(60% 0,100% 0,100% 100%,41% 100%,51% 56%,45% 54%)}
+.arena img{position:absolute;z-index:-1;bottom:80px;width:min(44%,300px);height:auto}.arena .r{right:-2%}.arena .l{left:-2%}
+.arena h2{font-size:clamp(46px,13vw,72px);text-shadow:0 5px 0 var(--dark);text-align:center;line-height:1}
+.arena .b{width:100%;max-width:340px}
+.duel .pd{--lh:420px}.duel .th{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s4) var(--s4) 0}
+.duel .th h3{font-size:28px}.duel .th a{display:grid;place-items:center;min-height:44px;padding:var(--s1) var(--s4) 0;border-radius:12px;background:rgba(10,6,14,.6);box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);font:400 18px/1.2 var(--big);text-decoration:none}
+.duel .pd-p{padding:0 var(--s3)}
+@media(min-width:840px){.duel .in{display:grid;grid-template-columns:1fr 1fr}.duel .in:has(.pd[hidden]){grid-template-columns:1fr}.arena{padding:var(--s6)}.arena img{bottom:22%}.arena h2{font-size:88px}}
+
+/* إعلان: واضح إنه إعلان وما يشبه ألعابنا */
+.ad{position:relative;display:block;border-radius:16px;overflow:hidden;background:#f4f4f6}
+.ad img{width:100%;height:auto;aspect-ratio:700/209;object-fit:cover;object-position:51.7% 50%}
+.ad-t{position:absolute;top:0;left:0;padding:var(--s1) var(--s3);border-radius:0 0 12px 0;background:#fff;color:var(--dark);font:800 13px/1.4 Tajawal,sans-serif}
+.adw{padding-block:0}
+@media(min-width:600px){.ad img{aspect-ratio:1280/209}.adw .ad{max-width:900px;margin:auto}}
+
+/* كل الألعاب */
+.head{display:grid;gap:var(--s4);margin-bottom:var(--s5)}
+.seg{display:grid;grid-template-columns:auto repeat(4,1fr);padding:var(--s1);border-radius:16px;background:var(--up)}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.seg span{display:grid;place-items:center;min-height:48px;padding:0 var(--s4);border-radius:12px;font-weight:800;transition:background-color .15s}
+.seg input:checked+span{background:var(--gold);color:var(--dark)}
+.seg input:focus-visible+span{outline:4px solid #8f74ff;outline-offset:2px}
+.hint{color:var(--mute);font-size:16px}
+.grid{display:grid;grid-auto-flow:dense;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3)}
+.card{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:20px;padding-bottom:var(--s3);background:color-mix(in srgb,var(--c) 74%,#0a060e);color:#fff;text-decoration:none;transition:transform .16s var(--ease)}
+.card[hidden]{display:none}
+.card>img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;-webkit-mask:linear-gradient(#000 70%,transparent);mask:linear-gradient(#000 70%,transparent)}
+.card h3{font-size:clamp(23px,6.6vw,30px);white-space:nowrap;padding-inline:var(--s3);text-shadow:0 2px 0 rgba(0,0,0,.35)}
+.card p{flex:1;padding-inline:var(--s3);font-size:15px;line-height:1.4}
+.who{margin:var(--s2) var(--s3) 0;font-weight:800;font-size:14px;line-height:1.4}
+.new,.live{position:absolute;top:var(--s2);right:var(--s2);padding:var(--s1) var(--s3) 0;border-radius:8px;background:#fff;color:var(--dark);font:400 15px/1.5 var(--big)}
+.live{right:auto;left:var(--s2);background:var(--gold)}
+.card:active{transform:scale(.97)}
+@media(hover:hover){.card:hover{transform:translateY(-4px)}}
+.grid .ad{grid-column:1/-1}
+@media(max-width:349px){.card h3{font-size:20px}.seg span{padding:0 var(--s2)}}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4)}.grid .ad img{aspect-ratio:2560/418}}
+@media(min-width:840px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s5)}.head{grid-template-columns:1fr auto;align-items:end}.seg span{padding:0 var(--s5)}.hint{grid-column:1/-1}}
+
+/* الجَمعة */
+.jam{background:#2a1463;display:grid;gap:var(--s5)}
+.jam h2 b{display:block;font-weight:400;font-size:1.5em;line-height:1.05;color:#ff9fd0}
+.jam p{margin-top:var(--s2);max-width:32em;color:#ded4f5}
+.way{position:relative;display:grid;grid-template-columns:repeat(4,1fr);align-items:end;gap:var(--s2);max-width:560px}
+.way::before{content:"";position:absolute;inset:auto 0 0;height:4px;border-radius:4px;background:#ff9fd0}
+.way img{width:100%;height:clamp(72px,20vw,136px);object-fit:contain;object-position:50% 100%;margin-bottom:var(--s3)}
+.jam .b{justify-self:start}
+@media(max-width:599px){.jam .b{justify-self:stretch}}
+@media(min-width:840px){.jam{grid-template-columns:1fr 1fr;align-items:center;column-gap:var(--s8)}.way{grid-area:1/2/3/3}}
+
+/* كيف تبدأون + الأسئلة الجديدة */
+.two{display:grid;gap:var(--s7)}
+.two ol{counter-reset:n;list-style:none;display:grid;gap:var(--s4);margin-top:var(--s4)}
+.two li{counter-increment:n;display:grid;grid-template-columns:40px 1fr;gap:var(--s3);align-items:start}
+.two li::before{content:counter(n);display:grid;place-items:center;height:40px;border-radius:12px;background:var(--up);font-weight:800;font-size:20px}
+.two li span{padding-top:var(--s1)}
+.nq{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:var(--s5)}
+.nq img{width:clamp(104px,28vw,176px);height:auto}
+.nq strong{display:block;font:800 clamp(56px,16vw,96px)/1 Tajawal,sans-serif}
+.nq h2{font-size:clamp(24px,6.4vw,34px)}.nq p{color:var(--mute);margin-top:var(--s1)}
+@media(min-width:840px){.two{grid-template-columns:1fr 1fr;gap:var(--s8);align-items:center}}
+
+.sup{display:grid;gap:var(--s4);background:var(--up)}
+.sup p{color:var(--mute)}
+.sup div+div{display:flex;flex-wrap:wrap;gap:var(--s3)}
+@media(min-width:840px){.sup{grid-template-columns:1fr auto;align-items:center}}
+footer{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2) var(--s5);padding:var(--s5) var(--pad) max(var(--s6),env(safe-area-inset-bottom));background:var(--up);color:var(--mute);font-size:16px}
+footer a,footer button{display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;color:var(--ink);font-weight:700;text-decoration:none;cursor:pointer}
+footer svg{width:20px;height:20px}footer>span{margin-inline-start:auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,.hero{transition:none!important}}
+</style>
+<script src="../shared/match.js?v=aa8a7d00"></script>
+<script src="../shared/podium.js?v=b5e268e4"></script>
+<script src="../shared/account.js?v=13b54906"></script>
+<script src="../shared/fx.js?v=5ec180ed"></script>
+</head>
+<body>
+<div class="hero" id="hero">
+  <header class="top">
+    <a class="brand" href="./">ألعاب الاستراحة</a>
+    <nav aria-label="أقسام الصفحة"><a href="#games">الألعاب</a><a href="#duel">تحدي 1v1</a><a href="#jam">الجَمعة</a></nav>
+    <button type="button" class="b q" id="acGo" hidden></button>
+  </header>
+  <main class="hw">
+    <div class="lead"><h1>ألعاب جماعية من الجوال، بدون تحميل</h1><p>واحد يسوي غرفة، والباقي يدخلون بالكود من جوالاتهم.</p></div>
+    <div class="show" role="group" aria-label="اختاروا لعبة">
+      <div class="stage" id="stage">
+        <svg class="disc" id="disc" viewBox="0 0 1000 380" aria-hidden="true"><defs><radialGradient id="lit" cx=".5" cy=".86" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".5" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
+          <path d="M10 150v50a490 150 0 0 0 980 0v-50z" fill="#120c17"/><path d="M10 176a490 150 0 0 0 980 0" fill="none" stroke="#ffe9a8" stroke-width="13" stroke-linecap="round" pathLength="240" stroke-dasharray="0 8" id="bulbs"/>
+          <ellipse cx="500" cy="150" rx="490" ry="150" fill="var(--c)"/><ellipse cx="500" cy="150" rx="490" ry="150" fill="rgba(12,8,16,.28)"/><ellipse cx="500" cy="150" rx="490" ry="150" fill="url(#lit)"/><ellipse cx="500" cy="150" rx="482" ry="143" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="5"/></svg>
+        <img class="ob" data-i="0" data-src="art/wazzi3.webp" width="260" height="300" alt="" draggable="false"><img class="ob" data-i="1" data-src="art/koora.webp" width="378" height="460" alt="" draggable="false"><img class="ob" data-i="2" data-src="art/bain.webp" width="300" height="232" alt="" draggable="false"><img class="ob" data-i="3" data-src="art/mazad.webp" width="396" height="460" alt="" draggable="false"><img class="ob" data-i="4" data-src="art/talmih.webp" width="220" height="352" alt="" draggable="false"><img class="ob" data-i="5" data-src="art/jawib.webp" width="347" height="460" alt="" draggable="false"><img class="ob" data-i="6" data-src="art/qaddir.webp" width="456" height="460" alt="" draggable="false"><img class="ob" data-i="7" data-src="art/daqqiq.webp" width="300" height="287" alt="" draggable="false"><img class="ob" data-i="8" data-src="art/laffiq.webp" width="312" height="460" alt="" draggable="false"><img class="ob" data-i="9" data-src="art/sabbaq.webp" width="264" height="460" alt="" draggable="false"><img class="ob" data-i="10" data-src="art/kilma.webp" width="300" height="304" alt="" draggable="false"><img class="ob" data-i="11" data-src="art/darb.webp" width="460" height="448" alt="" draggable="false"><img class="ob" data-i="12" data-src="art/bara.webp" width="260" height="460" alt="" draggable="false"><img class="ob" data-i="13" data-src="art/top10.webp" width="460" height="424" alt="" draggable="false"><img class="ob" data-i="14" data-src="art/mafia.webp" width="460" height="421" alt="" draggable="false"><img class="ob" data-i="15" data-src="art/qool.webp" width="321" height="460" alt="" draggable="false"><img class="ob" data-i="16" data-src="art/wala.webp" width="460" height="434" alt="" draggable="false"><img class="ob" data-i="17" data-src="art/sitmiya.webp" width="309" height="460" alt="" draggable="false"><img class="ob" data-i="18" data-src="art/jaras.webp" width="434" height="460" alt="" draggable="false"><img class="ob" data-i="19" data-src="art/tabiqhum.webp" width="460" height="448" alt="" draggable="false"><img class="ob" data-i="20" data-src="art/ghadr.webp" width="300" height="460" alt="" draggable="false"><img class="ob" data-i="21" data-src="art/talmiha.webp" width="460" height="459" alt="" draggable="false"><img class="ob" data-i="22" data-src="art/saar.webp" width="406" height="460" alt="" draggable="false">
+        <button class="ar p" type="button" id="prev" aria-label="اللعبة السابقة"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <button class="ar n" type="button" id="next" aria-label="اللعبة التالية"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      </div>
+      <div class="pick">
+        <h2 id="pkT">وزّع فلوسك</h2><p><b id="pkP">الجواب الغلط يطيّر فلوسك!</b><span id="pkM">لاعبين 2 وأكثر</span></p>
+        <div class="go"><a class="b" id="pkGo" href="../wazzi3/">العبوها</a><button class="b q" type="button" id="roll"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round" aria-hidden="true"><rect x="3.500" y="3.500" width="17" height="17" rx="4"/><g fill="currentColor" stroke="none"><circle cx="8.500" cy="8.500" r="1.700"/><circle cx="15.500" cy="15.500" r="1.700"/><circle cx="12" cy="12" r="1.700"/></g></svg>اختر لنا</button></div>
+        <span class="vh" id="say" aria-live="polite"></span>
+      </div>
+    </div>
+    <form class="join" id="join"><input id="code" inputmode="numeric" maxlength="5" autocomplete="off" aria-label="كود الغرفة أو الجَمعة" placeholder="عندك كود؟ اكتبه" required><button class="b q" type="submit">ادخل</button></form>
+  </main>
+</div>
+
+<section class="duel" id="duel" aria-label="تحدي 1v1"><div class="in">
+  <a class="arena" id="duelGo" href="../1v1/"><h2>تحدي <span dir="ltr">1v1</span></h2><img class="r" src="../shared/duel-art/red.webp" width="640" height="640" alt="" loading="lazy"><img class="l" src="../shared/duel-art/blue.webp" width="640" height="640" alt="" loading="lazy"><span class="b">العب ضد خصم أونلاين</span></a>
+  <div class="pd" id="dTop"></div>
+</div></section>
+
+<section class="adw"><a class="ad" id="kxSlot" href="https://allsb.co" target="_blank" rel="sponsored noopener"><img loading="lazy" src="../shared/ads/allsb.jpg" width="1280" height="209" alt="Allsb.co: كل خصومات البنوك السعودية في مكان واحد. شوف عروض بطاقتك"><span class="ad-t">إعلان</span></a></section>
+
+<section id="games" aria-labelledby="gT">
+  <div class="head"><h2 id="gT">كم واحد أنتم؟</h2>
+    <div class="seg" role="radiogroup" aria-labelledby="gT"><label><input type="radio" name="n" value="0" checked><span>الكل</span></label><label><input type="radio" name="n" value="2"><span>2</span></label><label><input type="radio" name="n" value="3"><span>3</span></label><label><input type="radio" name="n" value="4"><span>4</span></label><label><input type="radio" name="n" value="5"><span dir="ltr" aria-label="5 وأكثر">5+</span></label></div>
+    <p class="hint" id="cnt" role="status"></p></div>
+  <div class="grid" id="grid">
+  <a class="card" href="../wazzi3/" data-k="wz" data-min="2" data-t="وزّع فلوسك" data-c="#0a6b45" style="--c:#0a6b45"><img src="art/wazzi3-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><span class="new">جديدة</span><h3>وزّع فلوسك</h3><p>الجواب الغلط يطيّر فلوسك!</p><span class="who">لاعبين 2 وأكثر</span></a>
+  <a class="card" href="../koora/" data-k="kr" data-min="2" data-t="طور الكورة" data-c="#157a35" style="--c:#157a35"><img src="art/koora-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><span class="new">جديدة</span><h3>طور الكورة</h3><p>اختاروا 3 ألعاب كورة من 12</p><span class="who">1v1 أو فريقين</span></a>
+  <a class="card" href="../bain/" data-k="bn" data-min="3" data-t="بين بين" data-c="#9a1f8f" style="--c:#9a1f8f"><img src="art/bain-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><span class="new">جديدة</span><h3>بين بين</h3><p>لمّح لهم وين الهدف، وحركوا المؤشر</p><span class="who">3 لاعبين وأكثر</span></a>
+  <a class="card" href="../mazad/" data-k="mz" data-min="4" data-t="مزاد الكلمات" data-c="#a8243a" style="--c:#a8243a"><img src="art/mazad-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>مزاد الكلمات</h3><p>زايد على خصمك، وورّط خويك!</p><span class="who">فريقين · 4 وأكثر</span></a>
+  <a class="card" href="../talmih/" data-k="tl" data-min="2" data-t="التلميحات" data-c="#1f5fd6" style="--c:#1f5fd6"><img src="art/talmih-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>التلميحات</h3><p>5 ظروف مختومة، والأذكى يحلها أول</p><span class="who">فردي أو فريقين</span></a>
+  <a class="card" href="../jawib/" data-k="jw" data-min="3" data-t="جاوب عنه" data-c="#c2216e" style="--c:#c2216e"><img src="art/jawib-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>جاوب عنه</h3><p>كم تعرف ربعك؟ اقرأ أفكارهم</p><span class="who">3 لاعبين وأكثر</span></a>
+  <a class="ad" id="ijSlot" href="https://ijramcase.com" target="_blank" rel="sponsored noopener"><picture><source media="(max-width:559px)" srcset="../shared/ads/ijram-phone.webp" width="1400" height="418"><img src="../shared/ads/ijram.webp" width="2560" height="418" loading="lazy" decoding="async" alt="لعبة إجرام: واحد منهم يكذب. جرّب قضية مجانية"></picture><span class="ad-t">إعلان</span></a>
+  <a class="card" href="../qaddir/" data-k="qd" data-min="2" data-t="قدّرها" data-c="#d9600f" style="--c:#d9600f"><img src="art/qaddir-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>قدّرها</h3><p>الجواب رقم، صوّب عليه وقرّب</p><span class="who">فردي أو فريقين</span></a>
+  <a class="card" href="../daqqiq/" data-k="dq" data-min="2" data-t="دقّق" data-c="#0d8f86" style="--c:#0d8f86"><img src="art/daqqiq-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>دقّق</h3><p>احفظ الصورة قبل تختفي</p><span class="who">فردي أو فريقين</span></a>
+  <a class="card" href="../laffiq/" data-k="lf" data-min="3" data-t="لفّقها" data-c="#b5164f" style="--c:#b5164f"><img src="art/laffiq-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>لفّقها</h3><p>لفّق جواب يصدقونه، واكشف كذبهم</p><span class="who">3 لاعبين وأكثر</span></a>
+  <a class="card" href="../sabbaq/" data-k="sq" data-min="2" data-t="أسرع إجابة" data-c="#6c2bd9" style="--c:#6c2bd9"><img src="art/sabbaq-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>أسرع إجابة</h3><p>4 خيارات، والأسرع ياخذ نقاط أكثر</p><span class="who">فردي أو فريقين</span></a>
+  <a class="card" href="../kilma/" data-k="kw" data-min="3" data-t="كلمة وحدة" data-c="#23834a" style="--c:#23834a"><img src="art/kilma-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>كلمة وحدة</h3><p>لمّح بكلمة، والمكرر ينفرم</p><span class="who">3 لاعبين وأكثر</span></a>
+  <a class="card" href="../darb/" data-k="db" data-min="2" data-t="خلية الحروف" data-c="#3730b5" style="--c:#3730b5"><img src="art/darb-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>خلية الحروف</h3><p>كل حرف سؤال، وصّلوا دربكم قبلهم</p><span class="who">فريقين</span></a>
+  <a class="card" href="../bara/" data-k="bs" data-min="3" data-t="الدخيل" data-c="#a85c00" style="--c:#a85c00"><img src="art/bara-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>الدخيل</h3><p>كلكم تعرفون السالفة إلا واحد. اكشفوه</p><span class="who">3 لاعبين وأكثر</span></a>
+  <a class="card" href="../top10/" data-k="t10" data-min="2" data-t="توب 10" data-c="#0b7f6c" style="--c:#0b7f6c"><img src="art/top10-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>توب 10</h3><p>خمّنوا القائمة، والأصعب نقاطه أكثر</p><span class="who">فرق أو فردي</span></a>
+  <a class="card" href="../mafia/" data-k="mf" data-min="4" data-t="المافيا" data-c="#2a1d3a" style="--c:#2a1d3a"><img src="art/mafia-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>المافيا</h3><p>الليل يمر بالجوالات. مين القاتل؟</p><span class="who">4 لاعبين وأكثر</span></a>
+  <a class="card" href="../qool/" data-k="qb" data-min="4" data-t="قول بس لا تقول" data-c="#0d6a60" style="--c:#0d6a60"><img src="art/qool-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>قول بس لا تقول</h3><p>وصّف الكلمة بدون الممنوع</p><span class="who">4 لاعبين وأكثر</span></a>
+  <a class="card" href="../wala/" data-k="wk" data-min="4" data-t="مثّلها" data-c="#a11526" style="--c:#a11526"><img src="art/wala-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>مثّلها</h3><p>مثّل وفريقك يخمّن، بس ولا كلمة!</p><span class="who">4 لاعبين وأكثر</span></a>
+  <a class="card" href="../sitmiya/" data-k="b6" data-min="2" data-t="سؤال وجواب" data-c="#1c5fb8" style="--c:#1c5fb8"><img src="art/sitmiya-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>سؤال وجواب</h3><p>اختاروا الفئة والنقاط، وجاوبوا بالدور</p><span class="who">فريقين وأكثر</span></a>
+  <a class="card" href="../jaras/" data-k="jr" data-min="2" data-t="الجرس" data-c="#2450cf" style="--c:#2450cf"><img src="art/jaras-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>الجرس</h3><p>أسرع واحد يضرب الجرس يجاوب</p><span class="who">فريقين وأكثر</span></a>
+  <a class="card" href="../tabiqhum/" data-k="mw" data-min="3" data-t="طابق أو اختلف" data-c="#c93a0c" style="--c:#c93a0c"><img src="art/tabiqhum-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>طابق أو اختلف</h3><p>مرة جاوب مثلهم، ومرة عكسهم</p><span class="who">3 لاعبين وأكثر</span></a>
+  <a class="card" href="../ghadr/" data-k="lg" data-min="5" data-t="ليلة الغدر" data-c="#4a1d5e" style="--c:#4a1d5e"><img src="art/ghadr-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>ليلة الغدر</h3><p>بينكم خونة. اكشفوهم قبل يكثرون</p><span class="who">5 لاعبين وأكثر</span></a>
+  <a class="card" href="../talmiha/" data-k="sh" data-min="4" data-t="كود نيمز" data-c="#273a63" style="--c:#273a63"><img src="art/talmiha-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>كود نيمز</h3><p>لمّح لفريقك بكلمة وحدة</p><span class="who">4 لاعبين وأكثر</span></a>
+  <a class="card" href="../saar/" data-k="pr" data-min="2" data-t="خمّن السعر" data-c="#157042" style="--c:#157042"><img src="art/saar-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>خمّن السعر</h3><p>منتجات من سوقنا، والأقرب يكسب</p><span class="who">فردي أو فريقين</span></a>
+  <a class="card" href="../stream/" data-k="" data-min="0" data-t="مع الشات" data-c="#0e6670" style="--c:#0e6670"><img src="art/stream-card.webp" width="560" height="373" alt="" loading="lazy" decoding="async"><h3>مع الشات</h3><p>للستريمر: المشاهدين يلعبون من الشات</p><span class="who">Twitch وKick</span></a>
+  </div>
+</section>
+
+<section class="jam" id="jam" aria-labelledby="jamT">
+  <div><h2 id="jamT"><b>الجَمعة</b>سهرتكم كلها بكود واحد</h2><p>تدخلون مرة وحدة، والمضيف ينقلكم كلكم من لعبة للعبة بدون أكواد جديدة.</p></div>
+  <div class="way" aria-hidden="true"><img src="art/bara.webp" width="260" height="460" alt="" loading="lazy"><img src="art/top10.webp" width="460" height="424" alt="" loading="lazy"><img src="art/mafia.webp" width="460" height="421" alt="" loading="lazy"><img src="art/jaras.webp" width="434" height="460" alt="" loading="lazy"></div>
+  <a class="b" id="jamGo" href="../party/#new">سوّ جَمعة</a>
+</section>
+
+<section class="two">
+  <div><h2>كيف تبدأون؟</h2><ol><li><span>واحد منكم يفتح اللعبة ويضغط «سوّ غرفة»، ويصير هو المضيف.</span></li><li><span>يرسل الرابط بالقروب، أو يقول الكود بصوت عالي.</span></li><li><span>الباقي يدخلون الكود من جوالاتهم، والمضيف يمشّي اللعب.</span></li></ol></div>
+  <div class="nq"><img src="../shared/new-q.webp" width="563" height="720" alt="" loading="lazy"><div><strong>5000</strong><h2>سؤال جديد كل أسبوع</h2><p>لا تشيل هم تكرار الأسئلة.</p></div></div>
+</section>
+
+<section class="sup"><div><h2>ادعمنا</h2><p>الألعاب مجانية، ودعمك يخليها تكبر.</p></div><div><a class="b q" href="https://ko-fi.com/playestraha" target="_blank" rel="noopener" data-s="kofi">Ko-fi</a><a class="b q" href="https://paypal.me/INAWVFZ" target="_blank" rel="noopener" data-s="paypal">PayPal</a><button class="b q" type="button" data-contact>عندي اقتراح</button></div></section>
+<footer><a href="../terms/">الشروط والأحكام</a><a href="../privacy/">سياسة الخصوصية</a><button type="button" data-contact>تواصل معنا</button><a href="https://x.com/NAWVFZ" target="_blank" rel="noopener" aria-label="حسابنا على إكس"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.200 2.500h3.300l-7.200 8.200 8.500 10.800h-6.600l-5.200-6.700-6 6.700H1.700l7.700-8.800L1.300 2.500h6.800l4.700 6.100zm-1.200 17h1.800L7 4.400H5z"/></svg></a><span>© 2026 Estraha</span></footer>
+
+<script>
+const $=i=>document.getElementById(i),calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+if(/^#\d{5}$/.test(location.hash))location.replace("../bara/"+location.hash);
+
+/* المسرح: 11 مكان على دائرة، والألعاب تتبدل وهي ورا. كله transform وopacity، وما يشتغل شي وهو واقف */
+(()=>{
+  const st=$("stage"),hero=$("hero"),disc=$("disc"),bulbs=$("bulbs"),obs=[...st.querySelectorAll(".ob")],cards=[...document.querySelectorAll(".card")];
+  const G=obs.map(o=>{const c=cards[o.dataset.i];return{t:c.dataset.t,c:c.dataset.c,p:c.querySelector("p").textContent,m:c.querySelector(".who").textContent,h:c.getAttribute("href")}});
+  const N=G.length,STEP=Math.PI*2/11;let W=0,S=0,RX=0,RY=0,base=0,pos=0,to=0,v=0,raf=0,last=0,cur=0,roll=null;
+  const mod=(a,n)=>((a%n)+n)%n;
+  function size(){W=st.clientWidth;const big=W>520;S=Math.round(Math.min(W*(big?.46:.54),innerHeight*(big?.42:.3),340));RX=Math.min(W*(big?.44:.6),S*1.15);RY=RX*.3;
+    const dw=RX*2.5,H=S+RY*.72+dw*.1;base=S+RY*.12;st.style.setProperty("--S",S+"px");st.style.setProperty("--H",Math.round(H)+"px");
+    disc.style.width=dw+"px";disc.style.top=base-dw*.245+"px";draw()}
+  const load=o=>{if(!o.src&&o.dataset.src){o.src=o.dataset.src;o.decoding="async"}};
+  function draw(){
+    for(let i=0;i<N;i++){const o=obs[i];let d=mod(i-pos+N/2,N)-N/2,a=Math.abs(d);
+      if(a>5.4){if(o._on){o.style.visibility="hidden";o._on=0}continue}
+      load(o);const t=(1+Math.cos(d*STEP))/2,k=.26+.74*t**5,x=-Math.sin(d*STEP)*RX,y=base-S-(1-t)*RY*2;
+      o.style.transform=`translate(${(x-S/2).toFixed(1)}px,${y.toFixed(1)}px) scale(${k.toFixed(3)})`;
+      o.style.opacity=Math.min(1,Math.max(0,(5.4-a)/1.6)).toFixed(2);o.style.zIndex=Math.round(t*100);if(!o._on){o.style.visibility="visible";o._on=1}}
+    bulbs.style.strokeDashoffset=(pos*-16%8).toFixed(2);
+    const n=mod(Math.round(pos),N);if(n!==cur){cur=n;show()}}
+  function show(){const g=G[cur];$("pkT").textContent=g.t;$("pkP").textContent=g.p;$("pkM").textContent=g.m;$("pkGo").href=g.h;hero.style.setProperty("--c",g.c)}
+  function tick(now){const dt=Math.min(.032,(now-last)/1000);last=now;
+    if(roll){const k=Math.min(1,(now-roll.t)/roll.d);pos=roll.a+(roll.b-roll.a)*(1-(1-k)**3.2);if(k===1){to=roll.b;roll=null;v=0}}
+    else{v+=((to-pos)*150-v*21)*dt;pos+=v*dt}
+    if(!roll&&Math.abs(to-pos)<.002&&Math.abs(v)<.02){pos=to=mod(Math.round(to),N);v=0;raf=0;draw();$("say").textContent=G[cur].t;return}
+    draw();raf=requestAnimationFrame(tick)}
+  function run(){if(calm){pos=to=mod(Math.round(to),N);roll=null;draw();$("say").textContent=G[cur].t;return}if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
+  const step=n=>{roll=null;to=Math.round(to)+n;run()};
+  $("next").onclick=()=>step(1);$("prev").onclick=()=>step(-1);
+  $("roll").onclick=()=>{if(roll)return;let n;do n=Math.floor(Math.random()*N);while(n===cur);const b=Math.round(pos)+N+mod(n-Math.round(pos),N);FX.track("الرئيسية الجديدة · اختر لنا");
+    if(calm){to=b;run();return}roll={a:pos,b,t:performance.now(),d:2600};run()};
+  /* السحب: يتبع الإصبع، ويكمّل بسرعته ثم يوقف على أقرب لعبة. الضغطة على لعبة تجيبها قدام */
+  let g=null;
+  st.addEventListener("pointerdown",e=>{if(e.button||e.target.closest("button"))return;roll=null;g={x:e.clientX,p:pos,t:e.timeStamp,lx:e.clientX,s:0,mv:0}});
+  st.addEventListener("pointermove",e=>{if(!g)return;const dx=e.clientX-g.x;if(!g.mv&&Math.abs(dx)>6){g.mv=1;st.setPointerCapture(e.pointerId);st.classList.add("drag");cancelAnimationFrame(raf);raf=0}
+    if(!g.mv)return;const dt=e.timeStamp-g.t;if(dt>0){g.s=g.s*.6+(e.clientX-g.lx)/dt*.4;g.t=e.timeStamp;g.lx=e.clientX}pos=to=g.p+dx/(S*.72);draw()});
+  const up=e=>{if(!g)return;const q=g;g=null;st.classList.remove("drag");
+    if(q.mv){v=calm?0:q.s*1000/(S*.72);if(e.timeStamp-q.t>90)v=0;to=Math.round(pos+Math.max(-4,Math.min(4,v*.22)));run();return}
+    if(e.type!=="pointerup"){run();return}
+    const r=st.getBoundingClientRect(),x=e.clientX-r.left-W/2,n=Math.round(-Math.asin(Math.max(-1,Math.min(1,x/RX)))/STEP);if(n)step(n);else location.href=G[cur].h};
+  st.addEventListener("pointerup",up);st.addEventListener("pointercancel",up);
+  new ResizeObserver(()=>{if(st.clientWidth!==W)size()}).observe(st);size();
+  /* دخلة وحدة: المسرح يلف ويوقف على أحدث لعبة */
+  if(!calm){pos=-3;to=0;run()}
+})();
+
+/* كم أنتم؟ يخفي اللي ما تناسب عددكم */
+(()=>{const all=[...document.querySelectorAll(".card")],say=$("cnt");
+  const f=()=>{const n=+document.querySelector(".seg input:checked").value;let c=0;all.forEach(a=>{const m=+a.dataset.min,ok=!n||(m&&m<=n);a.hidden=!ok;c+=ok});
+    say.textContent=n?`${c} لعبة تناسبكم`:`${c} لعبة. اختاروا عددكم ونوريكم اللي يناسبكم`};
+  document.querySelectorAll(".seg input").forEach(i=>i.addEventListener("change",f));f();
+  const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+  all.forEach(a=>{const k=a.dataset.k,l=k&&get(k+"_last"),h=k&&get(k+"_host");if(l&&l.code&&(l.host?h&&h.phase!=="ended":true)&&(!l.t||Date.now()-l.t<12*36e5)){const s=document.createElement("span");s.className="live";s.textContent="غرفتك "+l.code;a.append(s)}})})();
+
+/* الكود والجَمعة */
+(()=>{const c=$("code"),go=$("jamGo");c.oninput=()=>{c.value=c.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");c.setCustomValidity("")};
+  $("join").onsubmit=e=>{e.preventDefault();if(!/^\d{5}$/.test(c.value)){c.setCustomValidity("الكود 5 أرقام");c.reportValidity();return}location.href="../party/#"+c.value};
+  let l=null;try{l=JSON.parse(localStorage.getItem("pt_last"))}catch(e){}if(l&&/^\d{5}$/.test(l.code)){go.textContent="جَمعتك "+l.code;go.href="../party/#"+l.code}})();
+
+/* أبطال 1v1 والتسجيل: نفس المشترك في shared */
+(()=>{const box=$("dTop"),b=$("acGo"),head='<div class="th"><h3>أبطال 1v1</h3><a href="../1v1/#board">الترتيب كامل</a></div>';let first=true;
+  if(!Acct.URL){box.hidden=true;return}
+  box.innerHTML=Podium.html([],{head});
+  Acct.on(()=>{if(!Acct.cid)return;b.innerHTML=Acct.need()?"<b>اختر اليوزر</b><small>عشان تدخل الترتيب</small>":Acct.me?`<b>${Podium.name(Acct.me.n)}</b><small>أسئلتك محفوظة</small>`:"<b>سجّل دخول</b><small>عشان ما تتكرر الأسئلة</small>";b.hidden=false;
+    const put=()=>{box.innerHTML=Podium.html(Acct.L.top,{n:5,rank:Acct.me&&Acct.me.rank||0,me:Acct.me,head})};if(first){first=false;put();Podium.play(box)}else if(!box.matches(".pre,.in"))Podium.flip(box,put)});
+  Acct.load().then(()=>{if(!Acct.cid)box.hidden=true});
+  b.onclick=()=>Acct.ask(Acct.need()?"name":Acct.me?"me":"save")})();
+document.querySelectorAll("[data-s]").forEach(a=>a.addEventListener("click",()=>FX.track("support-"+a.dataset.s)));
+$("kxSlot").addEventListener("click",()=>FX.track("ad-slot-click"));$("ijSlot").addEventListener("click",()=>FX.track("ad-ijram-click"));
+</script>
+<script src="../shared/site.js?v=ed1f0c53"></script>
+</body>
+</html>
