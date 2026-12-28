@@ -9,6 +9,7 @@ const NAMES=["نواف","سعد","ريم","فهد","عبدالرحمن","نور�
 const sub=(H,p,v)=>v===undefined?null:{k:"sub",key:H.key,pid:p,v};
 const i4=(H,p)=>sub(H,p,{i:p.charCodeAt(0)%2*(H.qq&&H.qq.tf?1:2),ms:2500});
 const noG=v=>(v.opts||[]).concat(v.cards||[]).every(o=>o.g===undefined&&!o.p),has=(v,t)=>!!t&&JSON.stringify(v).includes(t);
+const __ar=H=>H.cells.map((_,i)=>i);
 const T=H=>H.set&&H.set.mode==="teams",tm=(H,p)=>H.players.find(x=>x.pid===p).team;
 /* لكل لعبة: key مفتاح التخزين، n عدد اللعيبة، set إعدادات، bot وش يرسل اللاعب، host وش يسوي المضيف بعد التصوير، leak يرجع وصف السر لو تسرّب */
 const tap=async(h,q)=>{const b=q&&await h.$(q);if(b){await b.click().catch(()=>{});}};
@@ -31,6 +32,10 @@ const G={
     leak:(s,S,v)=>s.set.kind==="mate"&&["cd","bid","go","pick"].includes(s.phase)&&has(v,S.x)},
   kilma:{key:"kw",set:{loops:1},max:3,bot(H,p,S,i){if(H.phase==="clue")return sub(H,p,H.per>1?["تلميح","شبيه"]:[["زرافه","زرافه","طاوله","كرسي","مروحه","سجاده"][i]||"كلمه"+i]);if(H.phase==="check")return sub(H,p,1);return sub(H,p,H.round%2?"برتقال":0)},
     leak:(s,S,v)=>["clue","check"].includes(s.phase)&&["زرافه","طاوله","كرسي","مروحه","سجاده"].some(x=>has(v,x))||["clue","check","guess"].includes(s.phase)&&(v.ans||has(v,'"w"'))},
+  ardi:{key:"ar",set:{dur:10,rounds:3,kind:"sq"},time:110000,bot(H,p,S,i){const D=H.du,r=H.round;if(H.phase==="pick"&&p===H.at){const l=__ar(H).filter(c=>H.cells[c].o!==p);return l.map(c=>({k:"atk",pid:p,r,c}))}
+      if(H.phase==="vs")return D.p.includes(p)?{k:"rdy",pid:p,r}:{k:"vt",pid:p,r,v:i%2};if(H.phase==="duel"&&p===D.p[D.w])return D.n<3?{k:"ans",pid:p,r,n:D.n,ms:900,g:S}:D.n<4?{k:"pass",pid:p,r,n:D.n,ms:900}:null;if(H.phase==="res"&&D.ask===p)return{k:"go",pid:p,r,v:1};return null},
+    host:(h,H)=>H.phase==="pick"&&H.at===H.host?h.evaluate(()=>{const c=document.querySelector('[data-c=cell]');c&&c.click();const b=document.querySelector('[data-c=atk]');b&&b.click()}):H.phase==="vs"?tap(h,"[data-c=rdy]"):H.phase==="duel"&&H.du.p.includes(H.host)?tap(h,"#kp"):H.phase==="res"?tap(h,"[data-h=next]"):0,
+    leak:(s,S,v)=>s.phase==="duel"&&!s.du.pu&&!!v.ans,sec:"s=>s.du&&s.du.q.length?Ardi.TP[s.du.t].q[s.du.q[0]][1]:0"},
   bain:{key:"bn",set:{loops:1,goal:1},max:3,bot(H,p,S,i){if(H.phase==="clue")return sub(H,p,"بيت جدتي");if(H.phase==="side")return sub(H,p,i%2?"l":"r");if(!T(H))return sub(H,p,Math.max(0,Math.min(180,S.x+(i-2)*11)));if(p===H.g||tm(H,p)!==H.tt)return null;return H.pv?{k:"ok",key:H.key,pid:p,v:H.pos}:{k:"mv",key:H.key,pid:p,v:100}},k:H=>[H.phase,H.key,H.round,H.pv], // الموافقة بعد ما يوصل المؤشر، وإلا تضيع لو سبقته
     
     leak:(s,S,v)=>["clue","dial","side"].includes(s.phase)&&(v.dial.x!==undefined||!T(s)&&v.dial.nd.length)},
@@ -70,8 +75,8 @@ const G={
 // مثّلها: البطاقة تطلع والوقت واقف لين الممثل يقول جاهز
 G.wala={...G.qool,ns:"walakalma",set:{target:2,t:30},k:H=>[H.phase,H.turn,H.cn,!!H.deadline],bot:(H,p,S,i)=>H.phase==="play"&&!H.deadline?(p===H.desc?{k:"rdy",pid:p,cn:H.cn}:null):G.qool.bot(H,p,S,i)};
 const kset=l=>({m:l,n:{quiz:1,zoom:1,career:1,lineup:1,more:1,whoami:1,xo:1,link:1,fee:1,score:1,rank:1,bid:1}});
-const VAR={k1:kset(["quiz","zoom","career"]),k2:kset(["lineup","more","whoami"]),k3:kset(["xo","link","fee"]),k4:kset(["score","rank","bid"]),t:{mode:"teams"},s:{mode:"solo"},team:{kind:"team"},pick:{pm:"pick"},ph:{src:"ph"},sq:{src:"sq"},race:{mode:"race",teams:0}};
-const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","qaddir:t","wazzi3","daqqiq:ph","daqqiq:t","laffiq","darb","mazad","mazad:team","kilma:s","kilma:t","bain:s","bain:t","koora:k1","koora:k2","koora:k3","koora:k4","jaras","sitmiya","top10","top10:race","talmiha","tabiqhum","tabiqhum:t","qool","wala","bara","ghadr"];
+const VAR={k1:kset(["quiz","zoom","career"]),k2:kset(["lineup","more","whoami"]),k3:kset(["xo","link","fee"]),k4:kset(["score","rank","bid"]),t:{mode:"teams"},out:{kind:"out",dur:8},s:{mode:"solo"},team:{kind:"team"},pick:{pm:"pick"},ph:{src:"ph"},sq:{src:"sq"},race:{mode:"race",teams:0}};
+const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","qaddir:t","wazzi3","daqqiq:ph","daqqiq:t","laffiq","darb","mazad","mazad:team","kilma:s","kilma:t","ardi","ardi:out","bain:s","bain:t","koora:k1","koora:k2","koora:k3","koora:k4","jaras","sitmiya","top10","top10:race","talmiha","tabiqhum","tabiqhum:t","qool","wala","bara","ghadr"];
 
 async function play(br,name){
   const log=[],ok=(c,m)=>{if(!c){fails++;log.push("  ✗ "+m)}};

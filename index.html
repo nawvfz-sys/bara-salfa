@@ -85,7 +85,7 @@ h1{margin:0;line-height:0}
 .fresh .tag{position:absolute;top:-15px;left:50%;translate:-50% 0;rotate:-3deg;padding:4px 10px 2px;border:3px solid #1d1a16;border-radius:99px;background:#e2462f;color:#fff;font:400 clamp(14px,4.1vw,19px)/1.2 Lalezar,Tajawal,sans-serif;white-space:nowrap}
 .fresh b{margin-top:-10px;position:relative;font:400 clamp(19px,5.7vw,34px)/1.15 Lalezar,Tajawal,sans-serif;color:#ffd23f;white-space:nowrap;text-shadow:0 3px 0 var(--ts),2px 0 0 var(--ts),-2px 0 0 var(--ts),0 -2px 0 var(--ts)}
 .fresh small{font-weight:700;font-size:clamp(12.5px,3.5vw,16px);line-height:1.4}
-.fresh .wazzi3{--c:#0a6b45;--ts:#01281a}.fresh .koora{--c:#157a35;--ts:#03290f}.fresh .bain{--c:#9a1f8f;--ts:#2e0530}
+.fresh .wazzi3{--c:#0a6b45;--ts:#01281a}.fresh .koora{--c:#157a35;--ts:#03290f}.fresh .ardi{--c:#0e7c86;--ts:#03282e}
 @media(prefers-reduced-motion:no-preference){.fresh .tag{animation:frTag 2.4s ease-in-out infinite}@keyframes frTag{50%{rotate:2deg;scale:1.06}}}
 /* بانر «كل أسبوع 5000 سؤال»: خبر مو زر، فما له ظل ولا ينضغط. الرسمة shared/new-q.webp (FLUX.2 klein) */
 @font-face{font-family:NumQ;src:url(shared/digits-p.woff2?v=390b4c5d) format("woff2");font-weight:400;font-display:block;unicode-range:U+30-39}
@@ -181,7 +181,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 .pay .kofi{--c:#29abe0;--t:#fff}
 .pay .pp{--c:#ffc439;--t:#142c8e}
 </style>
-<link rel="stylesheet" href="shared/cards.css?v=8e673922">
+<link rel="stylesheet" href="shared/cards.css?v=6b5b2f13">
 <link rel="stylesheet" href="shared/site.css?v=284bd3b2">
 <script src="shared/fx.js?v=0b1af0df"></script>
 </head>
@@ -194,9 +194,9 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 </div>
 
 <nav class="fresh" id="fresh" aria-label="ألعاب جديدة">
+  <a class="ardi" href="ardi/"><img src="ardi/art/card.webp" width="1200" height="800" alt=""><span class="tag">لعبة جديدة</span><b>خذ أرضه</b><small>2 وأكثر</small></a>
   <a class="wazzi3" href="wazzi3/"><img src="wazzi3/art/card.webp" width="1200" height="800" alt=""><span class="tag">لعبة جديدة</span><b>وزّع فلوسك</b><small>2 وأكثر</small></a>
   <a class="koora" href="koora/"><img src="koora/art/card.webp" width="1200" height="800" alt=""><span class="tag">لعبة جديدة</span><b>طور الكورة</b><small>1v1 أو فريقين</small></a>
-  <a class="bain" href="bain/"><img src="bain/art/card.webp" width="1200" height="800" alt=""><span class="tag">لعبة جديدة</span><b>بين بين</b><small>3 وأكثر</small></a>
 </nav>
 <section class="newq" aria-label="أسئلة جديدة كل أسبوع">
   <div class="up"><p class="q">شايل هم تكرار الأسئلة؟</p><h2>لا تشيل هم</h2><img src="shared/new-q.webp" width="563" height="720" alt=""></div>
@@ -215,6 +215,10 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <form id="jamF"><input id="jamC" inputmode="numeric" maxlength="5" autocomplete="off" dir="ltr" aria-label="كود الجَمعة أو كود غرفة لعبة" placeholder="عندك كود؟" required><button type="submit">ادخل</button></form></div>
 </section>
 <nav class="grid" id="grid" aria-label="الألعاب">
+  <a class="g gx ardi" href="ardi/" data-k="ar">
+    <img class="sc" src="ardi/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"><span class="nw">لعبة<br>جديدة</span>
+    <div class="tx"><h2>خذ أرضه</h2><p>اعرف الصور أسرع منه وخذ أرضه!</p><span class="md"><img src="shared/card-art/solo.webp" width="112" height="199" alt="" loading="lazy">2 وأكثر</span></div>
+  </a>
   <a class="g gx wazzi3" href="wazzi3/" data-k="wz">
     <img class="sc" src="wazzi3/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"><span class="nw">لعبة<br>جديدة</span>
     <div class="tx"><h2>وزّع فلوسك</h2><p>الجواب الغلط يطيّر فلوسك!</p><span class="md"><img src="shared/card-art/solo.webp" width="112" height="199" alt="" loading="lazy">2 وأكثر</span></div>
