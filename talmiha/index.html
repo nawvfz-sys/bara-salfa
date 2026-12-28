@@ -170,7 +170,7 @@ ol li{margin:4px 0}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
-<script src="../shared/fx.js?v=0b1af0df"></script>
+<script src="../shared/fx.js?v=5ec180ed"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="talmiha"></script>
 </head>
@@ -214,6 +214,8 @@ const WORDS=`
 تقويم عبارة حنظل حمص مكرونة سوشي مهلبية خردل كاتشب مشمش كمثرى شمام أفوكادو ملوخية سبانخ بقدونس فجل شمندر كاجو بندق فصفص بغل قندس كسلان بجعة لقلق فلامنجو هامور مرارة لثة نخاع جلطة بؤبؤ سفح دلتا رذاذ طفاية رفرف درابزين مرزاب معلق حكواتي عازف غميضة بلياردو بولينج جولف كاراتيه ماراثون حاجز ترامبولين صلصال جيتار هوية جمرك بوفيه بقشيش زفة كوشة رواية هامش
 قالب مكعب مربع نقيب لواء نائب زبون مطاط كمامة دمية رغوة زئبق زمرد جبيرة شاش مشرط لقاح معجون شامبو روج صالون مرعى نشيد شركة ربح شحم إسفلت بندقية فهرس سبيكة بلوزة مريلة بامية ملفوف جرجير سلمون سردين خنفساء قمل مشعل سقالة مفرمة سجل خانة طبقة حصة طاقة مختبر عيادة
 كوبون مندوب طابور تأشيرة زولية مسواك سيفون سطل فنار دوامة تلسكوب مقصف إذاعة شطة مطبق كرك تشليح حراج بسطة بلكونة ذاكرة فضيحة رهان مهر وسم بيرق ضغط وزن خطوة لفة فنيلة دفاية عادم فرامل طبلون غيار بوية مقاول أساس عربون فكة إشعار شحنة صك
+فرع نغمة سهرة تنين وحش مارد زحليقة مرشد شريك عميد فريق ملازم لهجة لقطة نهائي دوري إنذار بديل غماز بلاغ قضية وايت ذخيرة كفيل مركبة مريخ شيول بوري قلاب بطانة شعاع ليزر صاع دقيقة إرسال مؤشر سند مساحة موقع استقبال تمريرة
+كلية فاصلة تل بيدق حدوة أفق طرف ثمرة بستان مشتل مولد مضمار بقعة زنبرك انفجار شهاب زحل زنزانة قذيفة جبس حمولة جوهرة سينما دفاع عذق طيف
 `.trim().split(/\s+/);
 
 const TEAMS=[{n:"الشمس",i:"☀",c:"var(--t0)",h:"#f5a524",d:"#8a5200"},{n:"القمر",i:"☾",c:"var(--t1)",h:"#4aa8ff",d:"#0d4c8c"}];
@@ -559,12 +561,14 @@ function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bE
 
 // وش ناقصهم قبل يبدون؟
 function needMsg(s){if(s.players.length<4)return s.one?"تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق":Live.need(s.players.length,4)+"، اثنين بكل فريق على الأقل";return[0,1].some(t=>s.players.filter(x=>x.team===t).length<2)?"كل فريق يحتاج لاعبين اثنين على الأقل: قائد وواحد يخمّن":""}
+// زر البداية آخر شي، تحت الإعدادات والفرق واللعيبة
+function startBtn(s){return isHost?`${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${st.win&&st.win.why==="left"?winLine():""}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:32px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
+`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:32px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${window.TV?TV.card():""}<div class="card"><h2>الفرق</h2><p class="mute" style="margin-top:0">اختار فريقك، وكل فريق يختار قائده. لو ما اختاروا، نختار قائد عشوائي.</p>${teamCols()}
 ${isHost?`<div class="tools" style="margin-top:10px"><button id="bShuf">وزّع الفرق عشوائي</button><button id="bCaps">قادة عشوائي</button></div>`:""}</div>
-<details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
+<details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${startBtn(s)}${hostEnd()}`}
 
 function scoreBar(){const s=st,k=KEY;return`<div class="score">${[0,1].map(t=>`<div class="sc ${s.phase==="play"?(s.turn===t?"on":"off"):""}" style="background:${TEAMS[t].c}"><span class="n">${AR(remaining(s,k,t))}</span><span class="l">${TEAMS[t].i} ${TEAMS[t].n}<br>باقي لهم</span></div>`).join("")}</div>`}
 
