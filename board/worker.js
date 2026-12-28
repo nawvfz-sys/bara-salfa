@@ -187,7 +187,7 @@ async function post(env, r) {
     const a = await account(env, r.token), n = cleanName(r.name), u = userKey(n);
     if (!a) return [401, { err: "token" }];
     if (a.u) return [200, { err: "set", me: await meOf(env, a) }];
-    if (u.length < 2 || !/\p{L}/u.test(u) || u === "لاعب") return [200, { err: "bad" }];
+    if (!u || u === "لاعب") return [200, { err: "bad" }];
     try { await DB.prepare("UPDATE accounts SET name=?, u=? WHERE id=? AND u IS NULL").bind(n, u, a.id).run(); }
     catch (e) { if (/UNIQUE/.test(e.message)) return [200, { err: "taken" }]; throw e; }
     memo = null;
