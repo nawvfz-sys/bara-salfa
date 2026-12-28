@@ -8,6 +8,7 @@
      {k:"logout", token}          {k:"delete", token} يمسح الحساب ونتايجه
      {k:"start", id, side:"h|g", pid, opp, key, token?, name?}      بدأت المباراة
      {k:"end", id, side, key, r, token?}     r: "h:نقاطه:g" مثل "80:65"، أو "left:h" / "left:g" للي طلع
+     {k:"seen", token, have:{مفتاح:نسخة}, put?:{مفتاح:{v,d}}}   الأسئلة اللي مرت عليه (shared/seen.js). يرجّع {ok:{مفتاح:النسخة الجديدة}, seen:{اللي نسخته عندنا غير}}
      {k:"res", id, side, key}     نتيجة الحساب: {st:"wait"} أو {st:"no",why} أو {st:"ok", ...}
 
    ضد الغش: الجوالين يبلّغون، وما تنحسب إلا لو بدأت عند الاثنين واتفقوا على النتيجة.
@@ -26,7 +27,7 @@ const hex = (b) => [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, 
 const sha = async (s) => hex(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)));
 const rand = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
 const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
-const PID = /^[a-z0-9]{6,20}$/, MID = /^[a-z0-9]{6,20}-\d{1,3}$/, KEY = /^[a-z0-9]{16,40}$/;
+const PID = /^[a-z0-9]{6,20}$/, MID = /^[a-z0-9]{6,20}-\d{1,3}$/, KEY = /^[a-z0-9]{16,40}$/, LIST = /^[a-z0-9]{1,8}_(used2?|seen|u_\w{1,24})$/;
 const cleanName = (v) => str(v, 60).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 18) || "لاعب";
 
 /* ---------- Google ---------- */
@@ -172,7 +173,7 @@ async function post(env, r) {
   if (r.k === "login") {
     const g = await googleSub(env, str(r.cred, 4000));
     if (!g) return [401, { err: "google" }];
-    await DB.prepare("INSERT INTO accounts (id,sub,name,at) VALUES (?,?,?,?) ON CONFLICT (sub) DO UPDATE SET name=excluded.name").bind(rand(8), g, cleanName(r.name), now).run();
+    await DB.prepare("INSERT INTO accounts (id,sub,name,at) VALUES (?1,?2,?3,?4) ON CONFLICT (sub) DO UPDATE SET name=CASE WHEN ?5 THEN excluded.name ELSE name END").bind(rand(8), g, cleanName(r.name), now, str(r.name, 60) ? 1 : 0).run();
     const a = await DB.prepare("SELECT * FROM accounts WHERE sub=?").bind(g).first(), token = rand(32);
     await DB.prepare("INSERT INTO sessions (token,acc,at) VALUES (?,?,?)").bind(await sha(token), a.id, now).run();
     memo = null;
@@ -185,12 +186,26 @@ async function post(env, r) {
     if (r.k === "logout") await DB.prepare("DELETE FROM sessions WHERE token=?").bind(await sha(r.token)).run();
     else {
       await DB.batch([
-        ...["sessions", "results", "achievements"].map((t) => DB.prepare(`DELETE FROM ${t} WHERE acc=?`).bind(a.id)),
+        ...["sessions", "results", "achievements", "seen"].map((t) => DB.prepare(`DELETE FROM ${t} WHERE acc=?`).bind(a.id)),
         DB.prepare("DELETE FROM accounts WHERE id=?").bind(a.id),
       ]);
       memo = null;
     }
     return [200, {}];
+  }
+  if (r.k === "seen") {
+    const a = await account(env, r.token), have = r.have && typeof r.have === "object" ? r.have : {}, put = r.put && typeof r.put === "object" ? r.put : {}, ok = {};
+    if (!a) return [401, { err: "token" }];
+    // النسخة لازم تطابق اللي عندنا، عشان جهازين بنفس الحساب ما يمسح واحد شغل الثاني
+    const ks = Object.keys(put).filter((k) => LIST.test(k) && put[k] && typeof put[k].d === "string" && put[k].d.length <= 5e5).slice(0, 60);
+    if (ks.length) {
+      const { n } = await DB.prepare("SELECT COUNT(*) n FROM seen WHERE acc=?").bind(a.id).first();
+      const done = n > 80 ? [] : await DB.batch(ks.map((k) => DB.prepare("INSERT INTO seen (acc,k,v,d) VALUES (?1,?2,1,?3) ON CONFLICT (acc,k) DO UPDATE SET v=v+1, d=excluded.d WHERE v=?4 RETURNING v").bind(a.id, k, put[k].d, put[k].v | 0)));
+      done.forEach((x, i) => { if (x.results[0]) ok[ks[i]] = x.results[0].v; });
+    }
+    const all = (await DB.prepare("SELECT k, v FROM seen WHERE acc=?").bind(a.id).all()).results.filter((x) => (ok[x.k] || have[x.k]) !== x.v), seen = {};
+    if (all.length) for (const x of (await DB.batch(all.map((x) => DB.prepare("SELECT k, v, d FROM seen WHERE acc=? AND k=?").bind(a.id, x.k))))) if (x.results[0]) seen[x.results[0].k] = { v: x.results[0].v, d: x.results[0].d };
+    return [200, { ok, seen }];
   }
   if (!["start", "end", "res"].includes(r.k) || !MID.test(r.id) || !["h", "g"].includes(r.side) || !KEY.test(r.key || "")) return [400, { err: "bad" }];
   const s = r.side, key = await sha(r.key);
@@ -226,7 +241,7 @@ export default {
     const { success } = await env.LIMIT.limit({ key: req.headers.get("CF-Connecting-IP") || "x" });
     if (!success) return res(429, { err: "slow_down" });
     const t = await req.text();
-    if (t.length > 6000) return res(413, { err: "too_big" });
+    if (t.length > (t.startsWith('{"k":"seen"') ? 2e6 : 6000)) return res(413, { err: "too_big" });
     let r; try { r = JSON.parse(t); } catch { r = null; }
     if (!r || typeof r !== "object") return res(400, { err: "bad" });
     return res(...(await post(env, r)));
