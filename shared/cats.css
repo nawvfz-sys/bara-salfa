@@ -9,6 +9,8 @@
 .cg .all,.cg [data-all]{grid-column:1/-1}
 .cg .all>span,.cg [data-all]>span{min-height:50px;font-size:19px}
 .cg button:disabled{opacity:.65}
+.cgs{margin:4px 0 8px}
+.cgs small{display:block;font-size:14px;opacity:.8}
 /* صورة صغيرة جنب اسم الفئة وقت السؤال */
 .cat-pic.sm{flex:none;margin:0 2px;display:inline-block;vertical-align:middle;width:84px;height:56px;aspect-ratio:auto;border:3px solid #f7efe2;border-radius:14px}
 @media(min-width:700px){.cg{grid-template-columns:repeat(5,minmax(0,1fr))}}

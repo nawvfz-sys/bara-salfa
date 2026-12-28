@@ -3,6 +3,9 @@
    Cats.img("اسم الفئة","sm")       الصورة، وsm الصغيرة جنب السؤال
    Cats.in("اسم الفئة",html)        داخل زر الشبكة <div class="cg">، html سطر زيادة تحت الاسم
    Cats.path("اسم الفئة")           مسارها لشاشة العرض (kp)
+   Cats.sum(كم فئة مختارة, كم عنصر فيها, "w")   سطر «اخترت 3 فئات · 214 كلمة» فوق الشبكة. 0 فئات = الكل
+                                    الوحدة: w كلمة، c بطاقة، q سؤال، l قائمة، p غرض. والرابع: تحته نقول إنها قليلة
+   Cats.flip(المختار, الفئة, كم فئة كلها)   يضيفها أو يشيلها، واللي يختار الكل أو يشيل الكل يرجع له [] يعني الكل
    فئة جديدة: زد اسمها في السطر حق صورتها، ولو ما لها صورة تناسبها ارسم وحدة في cat-art مقاس 600×400 (الوصف في LOOK.md).
    ممنوع أي رسم لذوات الأرواح: لا ناس ولا حيوانات ولا طيور. */
 window.Cats=(()=>{
@@ -71,4 +74,8 @@ mix منوعات|متفرقات`.split("\n").forEach(l=>{const i=l.indexOf(" ");
 const e=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const key=n=>Object.hasOwn(M,n)?M[n]:"mix";
 const img=(n,c)=>`<img class="cat-pic${c?" "+c:""}" src="${B}${key(n)}.webp?v=${V}" alt="" width="600" height="400" draggable="false" ${c?'decoding="sync"':'loading="lazy"'}>`;
-return{key,img,in:(n,x)=>`${img(n)}<span>${e(n)}${x||""}</span>`,path:n=>"shared/cat-art/"+key(n),names:Object.keys(M)}})();
+const U={k:["فئة وحدة","فئتين","فئات","فئة"],w:["كلمة وحدة","كلمتين","كلمات","كلمة"],c:["بطاقة وحدة","بطاقتين","بطاقات","بطاقة"],q:["سؤال واحد","سؤالين","أسئلة","سؤال"],l:["قائمة وحدة","قائمتين","قوائم","قائمة"],p:["غرض واحد","غرضين","أغراض","غرض"]};
+const n=(v,u)=>{const a=U[u],m=v%100;return v===1?a[0]:v===2?a[1]:v+" "+(m>2&&m<11?a[2]:a[3])};
+const sum=(k,v,u,low=50)=>`<p class="cgs" aria-live="polite"><b>${k?"اخترت "+n(k,"k"):"كل الفئات"}</b> · ${n(v,u)}${k&&v<low?"<small>قليلة وبتتكرر أسرع، زد فئة</small>":""}</p>`;
+const flip=(a,c,all)=>{const o=a.includes(c)?a.filter(x=>x!==c):[...a,c];return o.length>=all?[]:o};
+return{n,sum,flip,key,img,in:(n,x)=>`${img(n)}<span>${e(n)}${x||""}</span>`,path:n=>"shared/cat-art/"+key(n),names:Object.keys(M)}})();

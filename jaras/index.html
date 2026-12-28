@@ -127,9 +127,9 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
-<link rel="stylesheet" href="../shared/cats.css?v=83814469">
+<link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=0b1af0df"></script>
-<script src="../shared/cats.js?v=cd794200"></script>
+<script src="../shared/cats.js?v=6e9dd3c9"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="jaras"></script>
 </head>
@@ -8314,9 +8314,9 @@ ${h(s.neg?"الجواب الغلط ينقص نقطة من الفريق، فلا 
 <label>عدد الفرق</label><div class="seg">${b("teams",2,"فريقين")}${b("teams",3,"3 فرق")}${b("teams",4,"4 فرق")}</div>
 ${st.tv?"":`<label>المضيف</label><div class="seg">${b("judge",0,"يلعب مع فريق")}${b("judge",1,"حكم بس")}</div>
 ${h(s.judge?"المضيف ما يلعب مع أي فريق، والجواب يطلع عنده واضح عشان يحكم.":"المضيف لاعب في فريق، والجواب مخفي عنده تحت زر، يفتحه بس وقت الحكم.")}`}
-<label>الفئات <span class="mute">(${s.cats.length?`اخترت ${AR(s.cats.length)}`:"عشوائي"})</span></label>
+<label>الفئات <span class="mute">(${s.cats.length?`لين ${AR(MAXC)}`:"عشوائي"})</span></label>
 ${h(s.cats.length?"كل الأسئلة بتجي من الفئات اللي اخترتها بس. اضغط على الفئة مرة ثانية تشيلها.":`اضغط على الفئات اللي تبونها، والأسئلة بتجي منها بس. لو ما اخترت شي، نختار لكم ${n===1?"فئة عشوائية":n===2?"فئتين عشوائيتين":AR(n)+(n>10?" فئة عشوائية":" فئات عشوائية")}.`)}
-<div class="cg">${CATS.map(c=>`<button data-cat="${c.id}" class="${s.cats.includes(c.id)?"on":""}" aria-pressed="${s.cats.includes(c.id)}">${Cats.in(c.n)}</button>`).join("")}</div>
+${s.cats.length?Cats.sum(s.cats.length,s.cats.reduce((n,id)=>n+LVS.reduce((m,l)=>m+CAT[id].q[l].length,0),0),"q"):""}<div class="cg">${CATS.map(c=>`<button data-cat="${c.id}" class="${s.cats.includes(c.id)?"on":""}" aria-pressed="${s.cats.includes(c.id)}">${Cats.in(c.n)}</button>`).join("")}</div>
 <button class="wide" id="bShuf">وزّع الفرق عشوائي</button></div>`}
 
 function teamPicker(){const s=st,mine=s.players.find(x=>x.pid===me.pid);if(!mine||mine.team<0)return"";return`
