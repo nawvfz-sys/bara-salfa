@@ -3,10 +3,11 @@
 
    GET  /board                    {cid, top:[{n,p,w,s,b}], total}   cid فاضي = الليدر بورد مقفل
    POST /board  (JSON، والرد JSON)
-     {k:"login", cred, name}      cred = توكن Google. يرجّع {token, me}
+     {k:"login", cred}            cred = توكن Google. يرجّع {token, me}. لو me.u صفر، لسا ما اختار اليوزر
+     {k:"name", token, name}      يثبّت اليوزر مرة وحدة: {me} أو {err:"taken|bad|set"}
      {k:"me", token}              {me} أو {me:null} لو الجلسة انتهت
      {k:"logout", token}          {k:"delete", token} يمسح الحساب ونتايجه
-     {k:"start", id, side:"h|g", pid, opp, key, token?, name?}      بدأت المباراة
+     {k:"start", id, side:"h|g", pid, opp, key, token?}      بدأت المباراة
      {k:"end", id, side, key, r, token?}     r: "h:نقاطه:g" مثل "80:65"، أو "left:h" / "left:g" للي طلع
      {k:"seen", token, have:{مفتاح:نسخة}, put?:{مفتاح:{v,d}}}   الأسئلة اللي مرت عليه (shared/seen.js). يرجّع {ok:{مفتاح:النسخة الجديدة}, seen:{اللي نسخته عندنا غير}}
      {k:"res", id, side, key}     نتيجة الحساب: {st:"wait"} أو {st:"no",why} أو {st:"ok", ...}
@@ -28,6 +29,8 @@ const sha = async (s) => hex(await crypto.subtle.digest("SHA-256", new TextEncod
 const rand = (n) => hex(crypto.getRandomValues(new Uint8Array(n)));
 const b64 = (s) => Uint8Array.from(atob(s.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
 const PID = /^[a-z0-9]{6,20}$/, MID = /^[a-z0-9]{6,20}-\d{1,3}$/, KEY = /^[a-z0-9]{16,40}$/, LIST = /^[a-z0-9]{1,8}_(used2?|seen|u_\w{1,24})$/;
+// نفس اليوزر بكتابة ثانية (همزة، تشكيل، مسافة، حرف كبير) ينحسب نفسه، عشان ما ينتحل أحد اسم غيره
+const userKey = (n) => n.normalize("NFKC").toLowerCase().replace(/[\u0640\p{M}\p{P}\p{Z}\p{S}\p{C}]/gu, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه");
 const cleanName = (v) => str(v, 60).replace(/[\u0000-\u001f\u200b-\u200f\u202a-\u202e\u2066-\u2069<>]/g, "").replace(/\s+/g, " ").trim().slice(0, 18) || "لاعب";
 
 /* ---------- Google ---------- */
@@ -60,13 +63,13 @@ async function account(env, token) {
   if (!/^[a-f0-9]{64}$/.test(token || "")) return null;
   return env.DB.prepare("SELECT a.* FROM sessions s JOIN accounts a ON a.id=s.acc WHERE s.token=? AND s.at>?").bind(await sha(token), Date.now() - SESSION).first();
 }
-const played = (a) => a.w + a.d + a.l > 0;
+const played = (a) => a.pts > 0; // يدخل الترتيب مع أول نقطة، عشان ما يتصدر أحد وهو خسران
 // الترتيب: النقاط، ثم الفوز، ثم اللي وصل قبل
-const AHEAD = "w+d+l>0 AND id<>?1 AND (pts>?2 OR pts=?2 AND w>?3 OR pts=?2 AND w=?3 AND last<?4)";
+const AHEAD = "pts>0 AND id<>?1 AND (pts>?2 OR pts=?2 AND w>?3 OR pts=?2 AND w=?3 AND last<?4)";
 const rankOf = async (env, a) => 1 + (await env.DB.prepare(`SELECT COUNT(*) n FROM accounts WHERE ${AHEAD}`).bind(a.id, a.pts, a.w, a.last).first()).n;
 async function meOf(env, a) {
   if (!a) return null;
-  const me = { n: a.name, p: a.pts, w: a.w, d: a.d, l: a.l, s: a.streak, b: a.best, rank: null, next: null };
+  const me = { n: a.name, u: a.u ? 1 : 0, p: a.pts, w: a.w, d: a.d, l: a.l, s: a.streak, b: a.best, rank: null, next: null };
   if (!played(a)) return me;
   me.rank = await rankOf(env, a);
   // اللي قدامه على طول، وكم فوز يعدّيه
@@ -139,7 +142,7 @@ async function score(env, id, m, r, side, opp, at) {
   ];
   if (res === "w" && STREAKS.includes(streak)) q.push(env.DB.prepare("INSERT OR IGNORE INTO achievements (acc,k,mid,at) VALUES (?,?,?,?)").bind(id, "s" + streak, m.id, at));
   await env.DB.batch(q);
-  await env.DB.prepare("UPDATE results SET r1=? WHERE acc=? AND mid=?").bind(await rankOf(env, b), id, m.id).run();
+  await env.DB.prepare("UPDATE results SET r1=? WHERE acc=? AND mid=?").bind(played(b) ? await rankOf(env, b) : null, id, m.id).run();
   memo = null;
 }
 
@@ -160,8 +163,8 @@ let memo = null, memoAt = 0; // القائمة نفسها للكل كل 10 ثو�
 async function board(env) {
   if (!memo || Date.now() - memoAt > 1e4) {
     const [t, c] = await env.DB.batch([
-      env.DB.prepare(`SELECT name n, pts p, w, streak s, best b FROM accounts WHERE w+d+l>0 ORDER BY pts DESC, w DESC, last LIMIT ${TOP}`),
-      env.DB.prepare("SELECT COUNT(*) n FROM accounts WHERE w+d+l>0"),
+      env.DB.prepare(`SELECT name n, pts p, w, streak s, best b FROM accounts WHERE pts>0 ORDER BY pts DESC, w DESC, last LIMIT ${TOP}`),
+      env.DB.prepare("SELECT COUNT(*) n FROM accounts WHERE pts>0"),
     ]);
     memo = { top: t.results, total: c.results[0].n }; memoAt = Date.now();
   }
@@ -173,13 +176,23 @@ async function post(env, r) {
   if (r.k === "login") {
     const g = await googleSub(env, str(r.cred, 4000));
     if (!g) return [401, { err: "google" }];
-    await DB.prepare("INSERT INTO accounts (id,sub,name,at) VALUES (?1,?2,?3,?4) ON CONFLICT (sub) DO UPDATE SET name=CASE WHEN ?5 THEN excluded.name ELSE name END").bind(rand(8), g, cleanName(r.name), now, str(r.name, 60) ? 1 : 0).run();
+    await DB.prepare("INSERT INTO accounts (id,sub,name,at) VALUES (?1,?2,?3,?4) ON CONFLICT (sub) DO NOTHING").bind(rand(8), g, cleanName(r.name), now).run();
     const a = await DB.prepare("SELECT * FROM accounts WHERE sub=?").bind(g).first(), token = rand(32);
     await DB.prepare("INSERT INTO sessions (token,acc,at) VALUES (?,?,?)").bind(await sha(token), a.id, now).run();
     memo = null;
     return [200, { token, me: await meOf(env, a) }];
   }
   if (r.k === "me") return [200, { me: await meOf(env, await account(env, r.token)) }];
+  if (r.k === "name") {
+    const a = await account(env, r.token), n = cleanName(r.name), u = userKey(n);
+    if (!a) return [401, { err: "token" }];
+    if (a.u) return [200, { err: "set", me: await meOf(env, a) }];
+    if (!u || u === "لاعب") return [200, { err: "bad" }];
+    try { await DB.prepare("UPDATE accounts SET name=?, u=? WHERE id=? AND u IS NULL").bind(n, u, a.id).run(); }
+    catch (e) { if (/UNIQUE/.test(e.message)) return [200, { err: "taken" }]; throw e; }
+    memo = null;
+    return [200, { me: await meOf(env, await account(env, r.token)) }];
+  }
   if (r.k === "logout" || r.k === "delete") {
     const a = await account(env, r.token);
     if (!a) return [200, {}];
@@ -212,7 +225,6 @@ async function post(env, r) {
   if (r.k === "start") {
     if (!PID.test(r.pid || "") || !PID.test(r.opp || "") || r.pid === r.opp) return [400, { err: "bad" }];
     const a = r.token ? await account(env, r.token) : null;
-    if (a && r.name && cleanName(r.name) !== a.name) await DB.prepare("UPDATE accounts SET name=? WHERE id=?").bind(cleanName(r.name), a.id).run();
     // أول بلاغ لكل جهة هو اللي يثبت
     await DB.prepare(`INSERT INTO matches (id,${s}_who,${s}_pid,${s}_opp,${s}_key,${s}_at) VALUES (?1,?2,?3,?4,?5,?6)
       ON CONFLICT (id) DO UPDATE SET ${s}_who=excluded.${s}_who,${s}_pid=excluded.${s}_pid,${s}_opp=excluded.${s}_opp,${s}_key=excluded.${s}_key,${s}_at=excluded.${s}_at WHERE ${s}_at IS NULL AND st IS NULL`)

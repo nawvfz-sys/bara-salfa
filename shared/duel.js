@@ -115,7 +115,7 @@
   function lb(k,r){
     if(!BOARD)return;const id=mid(),d=id+"|"+k,sent=ls.get("du_lbs")||[];if(sent.includes(d))return;ls.set("du_lbs",[...sent,d].slice(-40));
     const x={k,id,side:isHost?"h":"g",key:lbKey,t:Date.now()};
-    if(k==="start")Object.assign(x,{pid:me.pid,opp:opp().pid,name:me.name});else x.r=r;
+    if(k==="start")Object.assign(x,{pid:me.pid,opp:opp().pid});else x.r=r;
     ls.set("du_lbq",[...(ls.get("du_lbq")||[]),x].slice(-20));flushLb();
   }
   async function flushLb(){

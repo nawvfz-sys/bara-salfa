@@ -195,11 +195,11 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 </style>
 <link rel="stylesheet" href="shared/cards.css?v=6b5b2f13">
 <link rel="stylesheet" href="shared/podium.css?v=2e46db23">
-<link rel="stylesheet" href="shared/account.css?v=d263cdb9">
+<link rel="stylesheet" href="shared/account.css?v=ce327ed7">
 <link rel="stylesheet" href="shared/site.css?v=284bd3b2">
 <script src="shared/match.js?v=aa8a7d00"></script>
 <script src="shared/podium.js?v=b5e268e4"></script>
-<script src="shared/account.js?v=a15aceb2"></script>
+<script src="shared/account.js?v=13b54906"></script>
 <script src="shared/fx.js?v=5ec180ed"></script>
 </head>
 <body>
@@ -429,12 +429,12 @@ document.getElementById("duelGo").addEventListener("click",()=>FX.track("الر�
 (()=>{const box=document.getElementById("dTop"),bar=document.getElementById("acBar"),b=document.getElementById("acGo");let first=true;
   const head='<div class="th"><h3>أبطال 1v1</h3><a id="duelAll" href="1v1/#board">الترتيب كامل</a></div>';
   box.innerHTML=Podium.html([],{head});
-  const draw=()=>{const L=Acct.L;if(!Acct.cid)return;bar.classList.toggle("on",!!Acct.me);b.innerHTML=Acct.me?"<b>حسابي</b><small>أسئلتك محفوظة</small>":"<b>سجّل دخول</b><small>عشان ما تتكرر الأسئلة</small>";b.hidden=false;
+  const draw=()=>{const L=Acct.L;if(!Acct.cid)return;bar.classList.toggle("on",!!Acct.user());b.innerHTML=Acct.need()?"<b>اختر اليوزر</b><small>عشان تدخل الترتيب</small>":Acct.me?`<b>${Podium.name(Acct.me.n)}</b><small>أسئلتك محفوظة</small>`:"<b>سجّل دخول</b><small>عشان ما تتكرر الأسئلة</small>";b.hidden=false;
     const put=()=>{box.innerHTML=Podium.html(L.top,{n:5,rank:Acct.me&&Acct.me.rank||0,me:Acct.me,head})};
     if(first){first=false;put();Podium.play(box)}else if(!box.matches(".pre,.in"))Podium.flip(box,put)};
   Acct.on(draw);Acct.load().then(()=>{if(!Acct.cid)box.hidden=true});
   box.addEventListener("click",e=>{if(e.target.closest("#duelAll"))FX.track("الرئيسية · ترتيب 1v1")});
-  b.onclick=()=>{Acct.ask(Acct.me?"me":"save");if(!Acct.me)FX.track("الرئيسية · بار التسجيل")};
+  b.onclick=()=>{Acct.ask(Acct.need()?"name":Acct.me?"me":"save");if(!Acct.me)FX.track("الرئيسية · بار التسجيل")};
 })();
 document.querySelectorAll("#fresh a").forEach(a=>a.addEventListener("click",()=>FX.track("الرئيسية · لعبة جديدة · "+a.className)));
 document.getElementById("kxSlot").addEventListener("click",()=>FX.track("ad-slot-click"));
