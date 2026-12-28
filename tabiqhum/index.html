@@ -104,7 +104,8 @@ label{font-weight:700;display:block;margin-top:8px}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=61dac2db">
-<script src="../shared/fx.js?v=5ec180ed"></script>
+<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="tabiqhum"></script>
 </head>
@@ -477,7 +478,8 @@ let code=null,isHost=false;
 let H=null;            // حالة المضيف (المرجع)
 let st=null;           // آخر حالة وصلت
 let A={};              // إجابات الجولة الحالية، عند المضيف بس لين تنكشف
-let used=ls.get("mw_used",[]);
+let used=ls.get("mw_used",[]);window.FX&&FX.keep("mw_used",()=>used=ls.get("mw_used",[]));
+const SAW=Saw({key:"mw",me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>({q:used})});
 const L={ansSent:{},edit:{},draft:{},sel:-1,err:"",joinT:null,off:0,note:null};
 
 // ===== الشبكة =====
@@ -519,6 +521,8 @@ function onMsg(sub,m){
     if(m.note&&m.note.id!==L.note){if(st)toast(m.note.t);L.note=m.note.id}
     if(m.gid!==L.gid){L.gid=m.gid;L.ansSent={};L.edit={};L.draft={}} // لعبة جديدة تبدأ الجولات من 1 من جديد
     st=m;L.recv=performance.now();clearTimeout(L.joinT);
+      // الضيف كمان يتذكر اللي مر عليه، عشان لو سوى غرفة بعدين ما يتكرر عليه
+      if(m.round&&QS[m.q]&&used[used.length-1]!==m.q){used=Saw.add(used,m.q);ls.set("mw_used",used)}
     // المضيف طلّعني: أطلع للرئيسية وما أرجع لحالي، إلا لو كتبت الكود من جديد
     if((m.ko||[]).includes(me.pid)&&!m.players.some(x=>x.pid===me.pid)){
       if(view==="join"&&(ls.get("mw_last",null)||{}).code!==code)L.back=1;
@@ -526,7 +530,7 @@ function onMsg(sub,m){
     }else L.back=0;
     if(view==="join"){view="room";ls.set("mw_last",{code,host:false,t:Date.now()})}
     resync();render();
-  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
   else if(sub==="hb")mmOnHb(m);
 }
@@ -584,9 +588,8 @@ function removeP(p){
   if(H.phase==="answer"&&inR(p)){H.inRound=H.inRound.filter(x=>x!==p);delete H.done[p];delete A[p];if(allDone())toJudge()}
 }
 function pickQ(){
-  const u=new Set(used);let pool=QS.map((_,i)=>i).filter(i=>!u.has(i)&&i!==H.q);
-  if(!pool.length){used=[];pool=QS.map((_,i)=>i).filter(i=>i!==H.q);toast("خلصت الأسئلة كلها، بدينا من جديد")}
-  const q=pool[rnd(pool.length)];used.push(q);ls.set("mw_used",used);return q;
+  const q=SAW.sort("q",QS.map((_,i)=>i).filter(i=>i!==H.q))[0];
+  if(SAW.old("q",q))toast(Saw.OLD);used=Saw.add(used,q);ls.set("mw_used",used);return q;
 }
 function startGame(){window.FX&&FX.track&&FX.track("طابق أو اختلف · بدأ اللعب",H.code);H.scores={};H.tscores={};H.round=0;H.gid=uid();L.ansSent={};L.edit={};L.draft={};nextQ()}
 function nextQ(){
