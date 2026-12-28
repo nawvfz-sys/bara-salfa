@@ -57,7 +57,8 @@ const pickSkin=(s,R)=>{const my=skin(s,R.me.pid),t=s.players.filter(x=>x.pid!==R
 
 /* ---------- المجلس المرسوم ---------- */
 // يشتغل من أول الغرفة في الخلفية. لو الجوال ما يدعمه أو ما تحمّل، تبقى اللعبة بالرسم العادي
-const D3={ok:0,try(){if(this.t||!window.Majlis)return;this.t=1;const h=document.createElement("div");h.id="mj";document.body.prepend(h);
+const D3={ok:0,try(){if(this.t||!window.Majlis||window.__bot)return; // لاعبين رابط التجربة الوهميين مخفيين، فما يحتاجون رسم
+    this.t=1;const h=document.createElement("div");h.id="mj";document.body.prepend(h);
     Majlis.start(h).then(()=>{this.ok=1;RR.st&&RR.render()}).catch(()=>{h.remove()})},
   // طلع من الغرفة: المجلس ما يبقى فوق الصفحة الرئيسية
   off:()=>document.body.classList.remove("m3","mnu","hush"),
