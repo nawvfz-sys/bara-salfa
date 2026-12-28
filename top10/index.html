@@ -150,7 +150,8 @@ ol li{margin:4px 0}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=5ec180ed"></script>
+<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=01f41fc8"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="top10"></script>
@@ -164,7 +165,7 @@ ol li{margin:4px 0}
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=726ddb6d"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/duel.js?v=11f81291"></script>
+<script src="../shared/duel.js?v=a49a1365"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
@@ -543,7 +544,9 @@ const me=ls.get("t10_me",null)||{pid:uid(),name:""};ls.set("t10_me",me);
 
 // ===== الحالة =====
 let view="home",code=null,isHost=false,H=null,st=null,recvAt=0;
-let used=ls.get("t10_used",[]);
+let used=ls.get("t10_used",[]);window.FX&&FX.keep("t10_used",()=>used=ls.get("t10_used",[]));
+const IX=new Map(LISTS.map(l=>l.q).map((x,i)=>[x,i]));
+const SAW=Saw({key:"t10",me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>({q:used.map(q=>IX.get(q))})});
 const seenN=new Set();
 const L={err:"",joinT:null,pend:{},mine:null,fix:null,lastFound:{},flash:{}};
 
@@ -588,13 +591,13 @@ function onMsg(sub,m){
     }else L.back=0;
     if(view==="join"){view="room";ls.set("t10_last",{code,host:false})}
     afterState();render();
-  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
   else if(sub==="hb")mmOnHb(m);
 }
 function afterState(){
   // الضيف كمان يتذكر القوائم اللي مرت عليه، عشان لو سوى غرفة بعدين ما تتكرر عليه
-  const seen=!isHost&&st.round&&LISTS[st.li];if(seen&&!used.includes(seen.q)){used.push(seen.q);ls.set("t10_used",used)}
+  const seen=!isHost&&st.round&&LISTS[st.li];if(seen&&used[used.length-1]!==seen.q){used=Saw.add(used,seen.q);ls.set("t10_used",used)}
   // نتيجة تخميني
   if(st.log)for(const e of st.log){if(e.n&&L.pend[e.n]){delete L.pend[e.n];L.mine={...e,r:st.round,at:Date.now()};
     // السباق: الغلط يوقف صاحبه 3 ثواني، عشان ما يكتب أي شي بسرعة
@@ -727,8 +730,8 @@ function skipList(){
 function sameCat(){const c=LISTS[H.li].c.split(","),s=c.filter(k=>H.set.cat==="all"||H.set.cat.split(",").includes(k));return(s.length?s:c).join(",")}
 function listOk(i,c){if(H.set.who==="girls"&&LISTS[i].b)return false;return c==="all"||LISTS[i].c.split(",").some(k=>String(c).split(",").includes(k))}
 function pickIds(catOv){
-  const sk=H.skipped||[],all=LISTS.map((l,i)=>i);
-  const fresh=c=>all.filter(i=>listOk(i,c)&&!sk.includes(LISTS[i].q)&&!used.includes(LISTS[i].q));
+  const sk=H.skipped||[],all=LISTS.map((l,i)=>i),seenN=SAW.count("q");
+  const fresh=c=>all.filter(i=>listOk(i,c)&&!sk.includes(LISTS[i].q)&&!seenN(i));
   const any=c=>all.filter(i=>listOk(i,c)&&!sk.includes(LISTS[i].q));
   // تغيير القائمة: نفس الفئة أول، وإذا خلصت ناخذ من الفئة المختارة للغرفة
   for(const c of catOv&&catOv!==H.set.cat?[catOv,H.set.cat]:[H.set.cat]){if(fresh(c).length)return fresh(c)}
@@ -745,9 +748,8 @@ window.FX&&FX.track&&FX.track("توب ١٠ · بدأ اللعب",H.code);
   fixTeams();if(!H.one){if(playing(H).length<2)return toast(s.judge?"تحتاجون لاعبين اثنين على الأقل غير الحكم":"تحتاجون لاعبين اثنين على الأقل");
   if(s.teams){const keys=[...new Set(playing(H).map(x=>x.team))];if(keys.length<2)return toast("وزّعوا اللاعبين على فريقين على الأقل")}}
   const ids=pickIds(catOv);
-  let pool=ids.filter(i=>!used.includes(LISTS[i].q));
-  if(!pool.length){used=used.filter(q=>!ids.some(i=>LISTS[i].q===q));pool=ids.filter(i=>i!==H.li);if(!pool.length)pool=ids;toast("خلصت قوائم هالفئة، بدينا من جديد")}
-  const li=pool[rnd(pool.length)];used.push(LISTS[li].q);ls.set("t10_used",used);
+  const oth=ids.filter(i=>i!==H.li),li=SAW.sort("q",oth.length?oth:ids)[0];
+  if(SAW.old("q",li))toast(Saw.OLD);used=Saw.add(used,LISTS[li].q);ls.set("t10_used",used);
   H.round++;H.li=li;H.lq=LISTS[li].q;H.found={};H.log=[];H.strikes={};H.delta={};H.pd={};H.fun=0;L.fix=null;
   let keys=s.teams?(H.one?[...Array(s.teams).keys()]:[...new Set(playing(H).map(x=>x.team))]).sort().map(t=>"t"+t):shuffle(playing(H).map(x=>x.pid));
   const rot=(H.round-1)%keys.length;keys=keys.slice(rot).concat(keys.slice(0,rot));
