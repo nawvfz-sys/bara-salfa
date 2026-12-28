@@ -60,9 +60,9 @@ async function account(env, token) {
   if (!/^[a-f0-9]{64}$/.test(token || "")) return null;
   return env.DB.prepare("SELECT a.* FROM sessions s JOIN accounts a ON a.id=s.acc WHERE s.token=? AND s.at>?").bind(await sha(token), Date.now() - SESSION).first();
 }
-const played = (a) => a.w + a.d + a.l > 0;
+const played = (a) => a.pts > 0; // يدخل الترتيب مع أول نقطة، عشان ما يتصدر أحد وهو خسران
 // الترتيب: النقاط، ثم الفوز، ثم اللي وصل قبل
-const AHEAD = "w+d+l>0 AND id<>?1 AND (pts>?2 OR pts=?2 AND w>?3 OR pts=?2 AND w=?3 AND last<?4)";
+const AHEAD = "pts>0 AND id<>?1 AND (pts>?2 OR pts=?2 AND w>?3 OR pts=?2 AND w=?3 AND last<?4)";
 const rankOf = async (env, a) => 1 + (await env.DB.prepare(`SELECT COUNT(*) n FROM accounts WHERE ${AHEAD}`).bind(a.id, a.pts, a.w, a.last).first()).n;
 async function meOf(env, a) {
   if (!a) return null;
@@ -139,7 +139,7 @@ async function score(env, id, m, r, side, opp, at) {
   ];
   if (res === "w" && STREAKS.includes(streak)) q.push(env.DB.prepare("INSERT OR IGNORE INTO achievements (acc,k,mid,at) VALUES (?,?,?,?)").bind(id, "s" + streak, m.id, at));
   await env.DB.batch(q);
-  await env.DB.prepare("UPDATE results SET r1=? WHERE acc=? AND mid=?").bind(await rankOf(env, b), id, m.id).run();
+  await env.DB.prepare("UPDATE results SET r1=? WHERE acc=? AND mid=?").bind(played(b) ? await rankOf(env, b) : null, id, m.id).run();
   memo = null;
 }
 
@@ -160,8 +160,8 @@ let memo = null, memoAt = 0; // القائمة نفسها للكل كل 10 ثو�
 async function board(env) {
   if (!memo || Date.now() - memoAt > 1e4) {
     const [t, c] = await env.DB.batch([
-      env.DB.prepare(`SELECT name n, pts p, w, streak s, best b FROM accounts WHERE w+d+l>0 ORDER BY pts DESC, w DESC, last LIMIT ${TOP}`),
-      env.DB.prepare("SELECT COUNT(*) n FROM accounts WHERE w+d+l>0"),
+      env.DB.prepare(`SELECT name n, pts p, w, streak s, best b FROM accounts WHERE pts>0 ORDER BY pts DESC, w DESC, last LIMIT ${TOP}`),
+      env.DB.prepare("SELECT COUNT(*) n FROM accounts WHERE pts>0"),
     ]);
     memo = { top: t.results, total: c.results[0].n }; memoAt = Date.now();
   }
