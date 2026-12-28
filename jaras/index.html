@@ -128,7 +128,8 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=5ec180ed"></script>
+<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=01f41fc8"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="jaras"></script>
@@ -8122,7 +8123,9 @@ const me=ls.get("jr_me",null)||{pid:uid(),name:""};ls.set("jr_me",me);
 
 // ===== الحالة =====
 let view="home",code=null,isHost=false,H=null,st=null,recvAt=0;
-let used=ls.get("jr_used2",[]);
+let used=ls.get("jr_used2",[]);window.FX&&FX.keep("jr_used2",()=>used=ls.get("jr_used2",[]));
+const IX=new Map(Object.keys(QB).map((x,i)=>[x,i]));
+const SAW=Saw({key:"jr",me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>({q:used.map(q=>IX.get(q))})});
 const L={err:"",joinT:null,buzz:null,prev:null};
 
 // ===== الشبكة =====
@@ -8165,7 +8168,7 @@ function onMsg(sub,m){
     }else L.back=0;
     if(view==="join"){view="room";ls.set("jr_last",{code,host:false,t:Date.now()})}
     afterState();render();
-  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
   else if(sub==="hb")mmOnHb(m);
 }
@@ -8174,7 +8177,7 @@ function onMsg(sub,m){
 const tid=s=>s.qi*100+(s.sw||0);
 function afterState(){
   // الضيف كمان يتذكر الأسئلة اللي مرت عليه، عشان لو سوى غرفة بعدين ما تتكرر عليه
-  if(!isHost&&st.cur&&!used.includes(st.cur.q)){used.push(st.cur.q);ls.set("jr_used2",used)}
+  if(!isHost&&st.cur&&used[used.length-1]!==st.cur.q){used=Saw.add(used,st.cur.q);ls.set("jr_used2",used)}
   const s=st,c=s.cur,p=L.prev;
   if(p&&window.FX&&c&&p.ti===tid(s)){
     if(c.buzz&&!p.buzz){FX.sound("alert");FX.buzz(c.buzz.p===me.pid?[80,40,80]:40)}
@@ -8247,17 +8250,16 @@ function hostAct(a){
   }
   if(a.k==="leave"){dropP(p);return commit()}
 }
-function fresh(id){const c=CAT[id];return LVS.reduce((n,lv)=>n+c.q[lv].filter(q=>!used.includes(q)).length,0)}
+function fresh(id){const c=CAT[id],seenN=SAW.count("q");return LVS.reduce((n,lv)=>n+c.q[lv].filter(q=>!seenN(IX.get(q))).length,0)}
 // نجمع أسئلة الجولة: من الفئات المختارة بس، بالتساوي بينها. ولو ما اختاروا شي نختار لهم عشوائي
 function buildList(){
   const s=H.set;let ids=shuffle(s.cats.filter(id=>CAT[id]));
   if(!ids.length){const low=id=>fresh(id)<PER*2?1:0;ids=shuffle(CATS.map(c=>c.id)).sort((a,b)=>low(a)-low(b)).slice(0,nCats(H))} // العشوائي يبعد عن الفئة اللي قربت أسئلتها الجديدة تخلص
   const k=ids.length,easy=Math.round(s.q*EASY),part=(n,i)=>Math.floor(n/k)+(i<n%k?1:0);
-  // الجديد أول، ولو ما كفى نرجّع القديم من نفس الفئة والمستوى
-  const take=(all,n)=>{const f=shuffle(all.filter(q=>!used.includes(q)));if(f.length>=n)return f.slice(0,n);
-    used=used.filter(q=>!all.includes(q));return[...f,...shuffle(all.filter(q=>!f.includes(q)))].slice(0,n)};
-  const groups=ids.map((id,i)=>{const q=CAT[id].q,n=part(s.q,i),e=Math.min(part(easy,i),q[1].length),m=take(q[2],n-e);return[...take(q[1],n-m.length),...m]});
-  ls.set("jr_used2",used);
+  // اللي ما مر على أحد أول، ثم الأقل شوفة والأقدم من نفس الفئة والمستوى
+  const take=(all,n)=>SAW.sort("q",all,q=>IX.get(q)).slice(0,n);
+  const seenN=SAW.count("q"),nf=a=>a.filter(q=>!seenN(IX.get(q))).length;
+  const groups=ids.map((id,i)=>{const q=CAT[id].q,n=part(s.q,i),e=take(q[1],Math.min(part(easy,i),nf(q[1]))),m=take(q[2],Math.min(n-e.length,nf(q[2])));return[...e,...m,...take([...q[1],...q[2]].filter(x=>!e.includes(x)&&!m.includes(x)),n-e.length-m.length)]});
   const list=s.mix?LVS.flatMap(l=>shuffle(groups.flat().filter(q=>QB[q].lv===l))):groups.flat();
   return{cats:ids,list};
 }
@@ -8271,21 +8273,21 @@ function startGame(){
 }
 function nextQ(){
   H.qi++;if(H.qi>=H.list.length){window.FX&&FX.track&&FX.track("الجرس · خلصت",H.code+"-"+H.game);H.phase="over";H.cur=null;H.deadline=0;H.paused=0;return commit()}
-  const q=H.list[H.qi];if(!used.includes(q)){used.push(q);ls.set("jr_used2",used)}
+  const q=H.list[H.qi];if(SAW.old("q",IX.get(q)))toast(Saw.OLD);used=Saw.add(used,q);ls.set("jr_used2",used);
   H.sw=0;H.cur={q,lock:[],buzz:null,res:null,minus:{}};H.phase="play";H.paused=0;H.deadline=H.set.tq?Date.now()+H.set.tq*1000:0;commit();
 }
 // تغيير السؤال: المضيف يبدّل السؤال الحالي بسؤال ثاني من نفس الفئة، بدون ما ينحسب سؤال
 // ولا تتغير النقاط. لو أحد انخصم منه على هالسؤال ترجع نقطته. والسؤال القديم ما يرجع.
 function swapQ(){
   const c=H.cur;if(!c)return;const old=QB[c.q],inList=new Set(H.list);
-  const pick=f=>{const p=Object.keys(QB).filter(id=>LVS.includes(QB[id].lv)&&!inList.has(id)&&f(QB[id],id));return p.length?p[Math.floor(Math.random()*p.length)]:null};
+  const pick=f=>{const p=Object.keys(QB).filter(id=>LVS.includes(QB[id].lv)&&!inList.has(id)&&f(QB[id],id));return p.length?SAW.sort("q",p,q=>IX.get(q))[0]:null};
   // دايم من نفس الفئة، والسهل يتبدل بسهل والمتوسط بمتوسط قد ما نقدر
-  const cat=x=>x.c===old.c,lv=x=>cat(x)&&x.lv===old.lv,nw=id=>!used.includes(id);
-  const nq=pick((x,id)=>lv(x)&&nw(id))||pick(lv)||pick(cat);
+  const cat=x=>x.c===old.c,lv=x=>cat(x)&&x.lv===old.lv,seenN=SAW.count("q"),nw=id=>!seenN(IX.get(id));
+  const nq=pick((x,id)=>lv(x)&&nw(id))||pick((x,id)=>cat(x)&&nw(id))||pick(lv)||pick(cat);
   if(!nq)return toast("ما بقى سؤال ثاني في هالفئة");
   for(const t in c.minus||{})H.scores[t]=(H.scores[t]||0)+1;
   (c.mp||[]).forEach(p=>H.ps[p]=(H.ps[p]||0)+1);
-  H.list[H.qi]=nq;if(!used.includes(nq)){used.push(nq);ls.set("jr_used2",used)}
+  H.list[H.qi]=nq;used=Saw.add(used,nq);ls.set("jr_used2",used);
   H.sw=(H.sw||0)+1;H.cur={q:nq,lock:[],buzz:null,res:null,minus:{},swapped:1};H.phase="play";H.paused=0;H.deadline=H.set.tq?Date.now()+H.set.tq*1000:0;commit();
 }
 function award(t,p){
