@@ -270,8 +270,8 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
       if(s.phase!=="lobby")return header()+(s.phase==="done"&&s.few?`<div class="card mid"><b>وقفت اللعبة لأن ما بقى لاعبين كفاية 🚪</b></div>`:"")+G.view(s,R)+foot();
       const link=location.origin+location.pathname+"#"+s.code,why=whyNot(s);
       return`${header()}${isHost?`<div class="card mid"><p class="mute" style="margin:0">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare" data-h="copy">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend" data-h="share">أرسل</button>`:""}</div></div>
-<div class="card"><h2>الإعدادات</h2>${G.settings(s,R)}${why?`<p class="err">${why}</p>`:""}<button class="go" data-h="start" ${why?"disabled":""}>${s.played?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
-      :G.waiting?G.waiting(s,R):`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute">${R.waitT()}</p></div>`}${G.lobby?G.lobby(s,R):""}${window.TV?TV.card():""}${players()}${foot()}`}
+<div class="card"><h2>الإعدادات</h2>${G.settings(s,R)}</div>`
+      :G.waiting?G.waiting(s,R):`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute">${R.waitT()}</p></div>`}${G.lobby?G.lobby(s,R):""}${window.TV?TV.card():""}${players()}${isHost?`${why?`<p class="err mid">${why}</p>`:""}<button class="go" data-h="start" ${why?"disabled":""}>${s.played?"لعبة جديدة":"ابدأ اللعب"}</button>`:""}${foot()}`}
   };
   // نفس الشاشة وتغيّر فيها شي بسيط: نعدّل اللي تغيّر بس، عشان الحركة والأزرار ما تنرسم من جديد (G.morph)
   function morph(a,b){

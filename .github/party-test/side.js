@@ -18,7 +18,7 @@ const w=ms=>new Promise(r=>setTimeout(r,ms)),ok=(c,m)=>{if(!c)fails++;console.lo
   await h.click("#bCreate");await h.fill("#inName",NAMES[0]);await h.click("#fCreate button[type=submit]");const code=(await h.textContent(".code")).trim();
   for(let i=1;i<5;i++){const p=await open(i);await p.goto(URL_+"#"+code);await p.fill("#inName",NAMES[i]);await p.click("#fJoin button[type=submit]");await p.waitForSelector(".sd li")}
   for(const n of NAMES)await check(n,"on",[0,1,2,3,4],n+" متصل عند الكل");await w(700);for(let i=0;i<5;i++)await shot(i,"lobby-"+SIZE[i][0]+"-"+i);
-  await h.click('[data-cat="0"]');await P[1].waitForSelector("#tapShow");
+  await h.click('#bRound');await P[1].waitForSelector("#tapShow");
   await vis(P[2],"hidden");await check(NAMES[2],"hid",[0,1,3,4],"قفل جواله: يخفت على طول");
   await w(4000);await check(NAMES[2],"hid",[0,1,3,4],"ويبقى كذا مع النبضات");
   // نته انقطع فجأة: ما يوصل منه شي
