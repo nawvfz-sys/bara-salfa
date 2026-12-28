@@ -181,7 +181,7 @@ R=Room.start({
         :`<div class="card"><h2 class="mid">مين بيفوز؟</h2><div class="pv">${[0,1].map(k=>`<button type="button" data-c="vt" data-v="${k}" class="${v===k?"on":""}" style="--c:${colOf(s,D.p[k])}" aria-pressed="${v===k}">${nm(s,D.p[k])}<b class="num">${n[k]}</b></button>`).join("")}</div>${D.jd===me?`<p class="mid b">🎙️ أنت الحكم: بيطلع لك الجواب، واضغط «صح» أول ما يقولها</p>`:""}</div>`)}
     if(s.phase==="duel"){const i=role(s),my=i===D.w,T=TP[D.t],j=isJ(s),vo=s.set.ans==="voice",l=D.last;
       return hud(s)+`<div class="pic0 ${T.k==="t"?"txt":""} ${D.pu?"ps":""}">${shown(s)}${D.pu?`<div class="an0"><small>الجواب</small><b>${R.esc(ansOf(s,D.q[0]))}</b></div>`:""}</div>`
-        +`<p class="st0 ${my?"me":""}">${D.pu?"⏭️ تخطّاها، 3 ثواني وتجي اللي بعدها":my?"دورك! "+askOf(s):i>=0?"دور خصمك، استعد":`دور ${nm(s,D.p[D.w])}`}${!D.pu&&l&&l.ok?` <span>✓ ${R.esc(ansOf(s,l.i))}</span>`:""}</p>`
+        +`<div class="st0 ${D.pu?"":my?"me":i>=0?"no":"wa"}" style="--c:${colOf(s,D.p[D.w])}"><b>${D.pu?"⏭️ تخطّاها، 3 ثواني وتجي اللي بعدها":my?`<i>👈</i> دورك! <em>${askOf(s)}</em>`:i>=0?`<i>✋</i> دور ${nm(s,D.p[D.w])}`:`دور ${nm(s,D.p[D.w])}`}</b>${!D.pu&&l&&l.ok?`<span>✓ ${R.esc(ansOf(s,l.i))}</span>`:""}</div>`
         +(j&&!D.pu?`<div class="jd0"><small>الجواب</small><b>${R.esc(ansOf(s,D.q[0]))}</b><div><button type="button" class="ok0" data-c="ok">✓ قالها صح</button><button type="button" data-c="pass">تخطّى</button></div></div>`:"")
         +(vo&&my&&!D.pu?`<button type="button" class="wide" data-c="pass">تخطّى (−3 ثواني)</button>`:"")+`<div class="ho">${R.hostTools()}</div>`}
     if(s.phase==="res"){const W=D.p[D.win],Lo=D.p[1-D.win],i=role(s),v=D.vt[me],n=D.took.length;
@@ -227,7 +227,7 @@ app.addEventListener("mousedown",e=>{if(document.activeElement===ki&&e.target.cl
 $("kp").addEventListener("click",()=>{const s=on();ki.focus();if(s&&myTurn(s)){ki.value="";fire("pass")}});
 function form(){const s=on(),hid=!s;if(kf.hidden!==hid){kf.hidden=hid;if(hid){ki.blur();ki.value="";km.textContent=""}}
   document.documentElement.classList.toggle("typing",!hid);if(!s)return fit();const my=myTurn(s);
-  kf.classList.toggle("off",!my);ki.placeholder=s.phase==="vs"?"استعد…":my?askOf(s):"دور خصمك…";
+  kf.classList.toggle("off",!my);ki.placeholder=s.phase==="vs"?"استعد…":my?askOf(s):s.du.pu&&s.du.p[s.du.w]===R.me.pid?"ثواني…":"دور خصمك…";
   const k=kOf(s)+s.phase;if(k!==lastK){lastK=k;ki.value="";km.textContent=""}fit()}
 const vv=window.visualViewport;
 function fit(){const h=vv?vv.height:innerHeight,r=document.documentElement;r.style.setProperty("--vh",h+"px");const kb=document.activeElement===ki&&!kf.hidden&&h<560;if(r.classList.contains("kb")!==kb)r.classList.toggle("kb",kb);if(kb){const x=$("hud");if(x&&Math.abs(x.getBoundingClientRect().top-6)>14)scrollTo(0,scrollY+x.getBoundingClientRect().top-6)}}
@@ -236,9 +236,16 @@ if(vv)vv.addEventListener("resize",fit);addEventListener("resize",fit);document.
 /* ---------- الحركة والوقت ---------- */
 const pre={};let ak="",spinT=[];
 function preload(s){const D=s.du;if(!D||TP[D.t].k==="t")return;D.q.slice(0,4).forEach(i=>{const u=src(D.t,TP[D.t].q[i]);if(!pre[u]){pre[u]=new Image();pre[u].src=u}})}
+// مين دوره؟ الشاشة كلها تقولها: mt دوري (منوّرة بلوني)، ot دور خصمي (مطفية)، wt أتفرج (لون خفيف للي يلعب)
+let lastT="";
+function turnLook(s){const b=document.body,d=s.phase==="duel",i=role(s),w=d?s.du.w:-1;
+  b.classList.toggle("mt",d&&i===w);b.classList.toggle("ot",d&&i>=0&&i!==w);b.classList.toggle("wt",d&&i<0);
+  if(d)b.style.setProperty("--tc",colOf(s,s.du.p[w]));if(!d)lastT="";
+  const m=document.querySelector("meta[name=theme-color]");if(m){m.dataset.o=m.dataset.o||m.content;m.content=d&&i===w?colOf(s,R.me.pid):d&&i>=0?"#05070a":m.dataset.o}}
 function after2(s){
   document.body.classList.toggle("hush",["vs","duel"].includes(s.phase)&&role(s)>=0);preload(s);form();
-  if(s.phase==="duel"){const k=kOf(s);if(seen.n!==k){seen={n:k,t:performance.now()};const im=$("im");if(im&&!im.complete)im.addEventListener("load",()=>{if(seen.n===k)seen.t=performance.now()},{once:true});
+  turnLook(s);
+  if(s.phase==="duel"){const k=kOf(s);if(seen.n!==k){if(role(s)>=0){const my=s.du.p[s.du.w]===R.me.pid,t=s.gid+s.round+my;if(t!==lastT){lastT=t;if(window.FX){FX.sound(my?"go":"whoosh");if(my&&FX.buzz)FX.buzz([80,50,80])}}}seen={n:k,t:performance.now()};const im=$("im");if(im&&!im.complete)im.addEventListener("load",()=>{if(seen.n===k)seen.t=performance.now()},{once:true});
     const l=s.du.last;if(s.du.n&&l&&role(s)<0&&window.FX)FX.sound(l.ok?"good":"tap");if(A.on)A.G.fromTo(app.querySelector(".pic0"),{scale:.93},{scale:1,duration:.25,ease:"back.out(2)",clearProps:"transform"})}}
   const k=[s.gid,s.phase,s.round,s.goAt?1:0].join("|");if(k===ak)return;const first=!ak;ak=k;spinT.forEach(clearTimeout);spinT=[];if(first)return;
   const q=x=>A.all(app,x);
