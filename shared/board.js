@@ -38,10 +38,12 @@
   /* ---------- الشاشات ---------- */
   const crowd=()=>`${num(A.L.total)} ${A.L.total>10||A.L.total<3?"لاعب":"لاعبين"}`;
   // بطاقتي بين المنصة والصفوف: مركزي، ونقاطي، وستريكي، ومن اللي قدامي
+  // طلع من المباراة قبل ما تنحسب (خصمه سكّر وما بلّغ، والسيرفر ينتظره 45 ثانية)
+  const late=()=>{const r=ls.get("du_lbr");return r&&r.j.st==="wait"&&Date.now()-r.t<70000?`<p class="dots">نحسب مباراتك الأخيرة، وتطلع هنا خلال دقيقة</p>`:""};
   const mine=()=>{const m=A.me;if(!m)return`<div class="lb-in"><p>سجّل عشان يطلع اسمك هنا وينحسب ستريكك</p><button type="button" class="lb-cta" data-lb="sign">ادخل الترتيب</button></div>`;
     if(!m.u)return`<div class="lb-in"><p>باقي تختار اليوزر اللي يطلع في الترتيب</p><button type="button" class="lb-cta" data-lb="sign">اختر اليوزر</button></div>`;
-    if(!m.rank)return`<div class="lb-in"><p>أنت مسجّل. اجمع أول نقطة وتدخل الترتيب.</p></div>`;
-    return`<div class="lb-me"><div><b class="num">${m.rank}</b>ترتيبك</div><div><b class="num">${m.p}</b>نقاطك</div><div><b class="num">${m.s}</b>ستريكك</div><p>${m.next?`باقي لك ${wins(m.next.wins)} وتعدّي ${nm(m.next.n)}`:"أنت الأول! حافظ على مركزك"}</p></div>`};
+    if(!m.rank)return`<div class="lb-in">${late()||"<p>أنت مسجّل. اجمع أول نقطة وتدخل الترتيب.</p>"}</div>`;
+    return`<div class="lb-me"><div><b class="num">${m.rank}</b>ترتيبك</div><div><b class="num">${m.p}</b>نقاطك</div><div><b class="num">${m.s}</b>ستريكك</div><p>${m.next?`باقي لك ${wins(m.next.wins)} وتعدّي ${nm(m.next.n)}`:"أنت الأول! حافظ على مركزك"}</p>${late()}</div>`};
   const opt=o=>({rank:A.me&&A.me.rank||0,me:A.me,...o});
   const home=()=>!on()?"":`<section class="pd lb-home" id="lbPod" aria-labelledby="lbT">${P.html(A.L.top,opt({n:5,head:`<div class="lb-h"><h2 id="lbT">أبطال 1v1</h2>${A.L.total?`<small>${crowd()}</small>`:""}</div>`}))}<div class="lb-ft">${A.me?"":`<button type="button" class="lb-cta" data-lb="sign">ادخل الترتيب</button>`}<button type="button" class="lb-all" data-lb="open">الترتيب كامل</button></div></section>`;
   const ach=()=>`<div class="card"><h2>إنجازات الستريك</h2><p class="mute" style="margin:2px 0 0">كم مباراة تفوزها ورا بعض</p><div class="bdgs">${ACH.map(a=>{const ok=A.me&&A.me.b>=a[0];return`<div class="bdg${ok?"":" off"}">${badge(a)}<small>${a[1]}<span class="mute" style="display:block">${ok?"أخذته":a[0]+" فوز"}</span></small></div>`}).join("")}</div></div>`;
