@@ -366,7 +366,7 @@ function finalView(s,host){
     // كل الألعاب انلعبت فردي: الفريقين 0، فالفوز للي جمع نقاط أكثر
     solo=!L.t[0]&&!L.t[1]&&stars.length>0;
   const pod=(i,cls)=>{const r=rk[i];if(!r)return`<div class="pod ${cls}"></div>`;const nm=nameOf(s,r[0]);
-    return`<div class="pod ${cls}"><div class="av" style="--c:${tcol(s,r[0])}">${esc(nm.slice(0,1))}</div><div class="nmx">${esc(nm)}</div><div class="blk">${AR(r[1])}<small>نقطة</small></div></div>`};
+    return`<div class="pod ${cls}"><div class="av" style="--c:${tcol(s,r[0])}">${esc(nm.slice(0,1))}</div><div class="nmx">${esc(nm)}</div><div class="blk">${r[1]===2?"":AR(r[1])}<small>${r[1]===2?"نقطتين":r[1]>2&&r[1]<11?"نقاط":"نقطة"}</small></div></div>`};
   return`<div class="fin pop">${TROPHY}<p class="mute" style="margin:4px 0 0">النتيجة النهائية</p><h1>${solo?stars.length>1?"تعادلوا "+stars.join(" و"):"فاز "+stars[0]:w<0?"تعادل الفريقين!":"فاز "+esc(L.tn[w])}</h1></div>
 ${solo?"":`<div class="card">${vs(s)}</div>`}
 ${rk.length?`<div class="card"><h2 style="text-align:center">${stars.length>1?"نجوم السهرة":"نجم السهرة"} 🌟</h2><p style="text-align:center;font-weight:800;font-size:19px;margin:0">${stars.join(" و")}</p>

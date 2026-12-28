@@ -57,7 +57,7 @@
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=d352d016"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
-<script src="../shared/room.js?v=d467c462"></script>
+<script src="../shared/room.js?v=568e6205"></script>
 <script>
 {
 // الجملة فيها ____ مكان الجواب | الجواب الحقيقي | كتابات ثانية تنقبل | كذبات جاهزة لو اللعيبة قليلين
@@ -559,7 +559,7 @@ Room.start({
 ${R.isPlayer?`<p class="mid" style="font-size:20px"><b>نقاطك هالجولة: <bdi dir="ltr">+${d||0}</bdi></b></p>`:""}${R.next(last?"النتيجة النهائية":"الجولة الجاية")}${R.scores()}`}
     const best=(o,i,t,u)=>{const e=Object.entries(o||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!e.length)return null;const w=e.filter(x=>x[1]===e[0][1]);return{i,t,n:w.map(x=>R.nameOf(x[0])).join(" و"),d:u(e[0][1])}};
     return`${R.winCard()}${R.awards([best(s.stat.f,"🤥","أكبر ملفّق",n=>`خدعهم ${n===1?"مرة":n===2?"مرتين":n+(n<11?" مرات":" مرة")}`),best(s.stat.r,"🔎","كاشف الكذب",n=>`عرف الحقيقة ${n===1?"مرة":n===2?"مرتين":n+(n<11?" مرات":" مرة")}`)])}${R.again()}${R.scores("النتيجة النهائية")}`},
-  submit(f,R){const s=R.st,i=R.$("inA"),t=i.value.replace(/\s+/g," ").trim();if(!t){i.focus();return}
+  submit(f,R){const s=R.st,i=R.$("inA"),t=i.value.replace(/\s+/g," ").trim();if(!t){i.focus();return R.toast("اكتب جواب أول")}
     if(truthy(BANK[s.q],t)){i.value="";R.L.drafts={};if(knew===s.key)return R.toast("هذا الجواب الحقيقي! اكتب كذبة غيره");knew=s.key;mine={k:s.key,t:"",r:s.round,g:s.gid};R.send({k:"knew",key:s.key});window.FX&&FX.sound("win");return R.render()}
     mine={k:s.key,t,r:s.round,g:s.gid};R.ls.set("lf_mine",mine);edit="";R.submit(t)},
   click(d,b,R){if(d.c==="vote")R.submit(+d.i);if(d.c==="edit"){edit=R.st.key;R.L.drafts={};R.render();const i=R.$("inA");if(i){i.value=mine.t||"";i.focus()}}},

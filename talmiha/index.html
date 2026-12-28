@@ -623,7 +623,7 @@ ${boardHtml()}${amCap()?`<p class="secret">أنت القائد: الألوان �
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}${dock()}`}
 
 // سطر واحد يوضح كيف انتهت اللعبة، لأن بطاقة الفوز تحت التصويت
-const whyHtml=w=>w.why==="trap"?`${tName(1-w.t)} كشف الكلمة القاتلة 💀`:w.why==="left"?`${w.who?`بعد خروج ${esc(w.who)}، `:""}${tName(1-w.t)} ما بقى فيه لاعبين كفاية`:"كشفوا كل كلماتهم";
+const whyHtml=w=>w.why==="trap"?(st.last&&st.last.c===3?`${esc(nameOf(st.last.p))} من ${tName(1-w.t)} كشف الكلمة القاتلة «${esc(st.words[st.last.i])}» 💀`:`${tName(1-w.t)} كشف الكلمة القاتلة 💀`):w.why==="left"?`${w.who?`بعد خروج ${esc(w.who)}، `:""}${tName(1-w.t)} ما بقى فيه لاعبين كفاية`:"كشفوا كل كلماتهم";
 const winLine=()=>{const w=st.win;if(!w)return"";const T=TEAMS[w.t];return`<div class="wline" style="border-color:${T.c}"><b style="color:${T.c}">${T.i} فاز ${tName(w.t)}</b>${whyHtml(w)}</div>`};
 function vDone(){const s=st,w=s.win,T=TEAMS[w.t],mine=myTeam()===w.t;return`${header()}
 ${Look.win({t:`${T.i} فاز ${tName(w.t)}`,s:myTeam()>=0?mine?"مبروك عليكم 🎉":"حظ أوفر المرة الجاية":""})}
