@@ -195,9 +195,9 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
-<link rel="stylesheet" href="../shared/cats.css?v=83814469">
+<link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=0b1af0df"></script>
-<script src="../shared/cats.js?v=d2677593"></script>
+<script src="../shared/cats.js?v=01f41fc8"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="saar"></script>
 <script src="../shared/report.js?v=c7c113aa"></script>
@@ -2108,7 +2108,7 @@ function settings(){const s=st,b=(k,v,t)=>`<button data-cfg="${k}" data-v="${v}"
 <label>عدد الأسئلة</label><div class="seg">${[5,10,15,20].map(n=>b("total",n,ar(n))).join("")}</div>
 <label>وقت الجواب</label><div class="seg">${b("dur",20,"20 ث")}${b("dur",30,"30 ث")}${b("dur",45,"45 ث")}${b("dur",0,"بدون")}</div>
 <label>مين يفوز؟</label><div class="rules">${Object.entries(RULES).map(([k,t])=>`<button data-rule="${k}" class="rc ${s.rule===k?"on":""}" aria-pressed="${s.rule===k}">${s.rule===k?'<span class="ck">✓</span>':""}<span class="rt">${t}</span><span class="rs">${RULE_WHY[k]}</span>${ruleArt(k)}</button>`).join("")}</div>
-<label>الفئات</label><p class="mute" style="margin:0">ما تختار شي = كل الفئات</p><div class="cg"><button data-cat="all" data-all class="${s.cats.length?"":"on"}"><span>كل الفئات</span></button>${CATS.map((c,i)=>`<button data-cat="${i}" class="${s.cats.includes(i)?"on":""}" aria-pressed="${s.cats.includes(i)}">${Cats.in(c)}</button>`).join("")}</div>`}
+<label>الفئات</label>${Cats.sum(s.cats.length,QS.filter(q=>!s.cats.length||s.cats.includes(q[3])).length,"p")}<div class="cg"><button data-cat="all" data-all class="${s.cats.length?"":"on"}"><span>كل الفئات</span></button>${CATS.map((c,i)=>`<button data-cat="${i}" class="${s.cats.includes(i)?"on":""}" aria-pressed="${s.cats.includes(i)}">${Cats.in(c)}</button>`).join("")}</div>`}
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,need=needMsg(s),ok=!need;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
