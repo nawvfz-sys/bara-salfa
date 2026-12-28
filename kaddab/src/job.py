@@ -1,11 +1,11 @@
 import os,sys,time,subprocess as sp,urllib.request as U
 T0=time.time();log=lambda *a:print(round(time.time()-T0),*a,flush=True)
-os.chdir('/tmp');from huggingface_hub import snapshot_download,HfApi,hf_hub_url,get_hf_file_metadata
+os.makedirs('/tmp/k',exist_ok=True);os.chdir('/tmp');from huggingface_hub import snapshot_download,HfApi,hf_hub_url,get_hf_file_metadata
 S=snapshot_download('microsoft/TRELLIS.2',repo_type='space',local_dir='/tmp/sp',ignore_patterns=['assets/*']);sys.path[:0]=['/tmp/sp','/tmp/k'];os.chdir('/tmp/sp')
 os.environ.update(PYTORCH_CUDA_ALLOC_CONF='expandable_segments:True',ATTN_BACKEND='flash_attn',FLEX_GEMM_AUTOTUNE_CACHE_PATH='/tmp/sp/autotune_cache.json')
 import torch,numpy as np;from PIL import Image
 RAW=os.environ['RAW'];os.makedirs('/tmp/k',exist_ok=True);U.urlretrieve(RAW+'ext.py','/tmp/k/ext.py')
-from ext import Dino
+import importlib;importlib.invalidate_caches();from ext import Dino
 from trellis2.modules import image_feature_extractor as fe
 from trellis2.pipelines import rembg
 fe.DinoV3FeatureExtractor=lambda **k:Dino()
