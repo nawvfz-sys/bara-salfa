@@ -70,17 +70,18 @@ function face(H,R,p,t,cell,from){
   H.du={p,t,cell,from,c:p.map(x=>T+((H.stk[x]||0)>=2?WIN2:0)),w:0,n:0,sc:[0,0],q:[],rd:{},vt:{},last:null,pu:0};
   H.du.b=p.map(x=>(H.stk[x]||0)>=2?1:0);p.forEach(x=>{if((H.stk[x]||0)>=2)H.stk[x]=0});
   for(let i=0;i<4;i++)more(H,R);judge(H);R.show("vs");H.key="";H.dur=READY;H.end=Date.now()+READY*1000;H.goAt=0}
-function more(H,R){const D=H.du,Q=TP[D.t].q,no=D.used||(D.used=[]);let i=R.pick("ar_"+TP[D.t].id,Q.map((_,k)=>k).filter(k=>!no.includes(k)));if(i===undefined)return;no.push(i);D.q.push(i)}
+function more(H,R){const D=H.du,Q=TP[D.t].q,no=D.used||(D.used=[]);let i=R.best(TP[D.t].id,Q.map((_,k)=>k).filter(k=>!no.includes(k)));if(i===undefined)return;no.push(i);D.q.push(i)}
 // بالصوت: واحد يتفرج يحكم، ولو ما فيه إلا اثنين فالخصم يحكم
 function judge(H){if(H.set.ans!=="voice")return;const D=H.du,on=H.players.map(x=>x.pid).filter(p=>!(H.off||[]).includes(p)),l=on.filter(p=>!D.p.includes(p));D.jd=l.length?(l.includes(H.host)?H.host:l[0]):""}
-function start(H,R){H.du.w=0;R.show("duel");H.key="";clock(H)}
+function start(H,R){H.du.w=0;R.show("duel");H.key="";clock(H,R)}
 // H.n يتغير مع كل صورة، عشان الجوال يعرف إن جوابه وصل وما يعيد إرساله
-function clock(H){const D=H.du;H.n=(H.n||0)+1;D.at=Date.now();D.pu=0;H.dur=H.set.dur;H.end=D.at+D.c[D.w]}
+// الصور تتجهز قبل وقتها، وما تنحسب «مرت عليهم» إلا لما تطلع. والتخطي يرجع لنفس الصورة
+function clock(H,R){const D=H.du;if(D.mk!==D.n){D.mk=D.n;R.mark(TP[D.t].id,D.q[0])}H.n=(H.n||0)+1;D.at=Date.now();D.pu=0;H.dur=H.set.dur;H.end=D.at+D.c[D.w]}
 const used=(H,ms)=>{const real=Date.now()-H.du.at;ms=+ms;return Math.round(isFinite(ms)?Math.max(200,Math.min(real+100,Math.max(ms,real-3000))):real)};
-function next(H,R){const D=H.du;D.q.shift();D.n++;more(H,R);if(!D.q.length)return over(H,R,D.c[0]>=D.c[1]?0:1);clock(H)}
+function next(H,R){const D=H.du;D.q.shift();D.n++;more(H,R);if(!D.q.length)return over(H,R,D.c[0]>=D.c[1]?0:1);clock(H,R)}
 function hit(H,R,ms){const D=H.du,w=D.w,u=used(H,ms);D.c[w]-=u;if(D.c[w]<=0){D.c[w]=0;return over(H,R,1-w)}
   D.sc[w]++;D.last={i:D.q[0],w,ok:1};if(!H.fast||u<H.fast[1])H.fast=[D.p[w],u];D.w=1-w;next(H,R)}
-function skip(H,R,ms){const D=H.du,w=D.w;D.c[w]-=used(H,ms);if(D.c[w]<=0){D.c[w]=0;return over(H,R,1-w)}D.last={i:D.q[0],w,ok:0};clock(H);D.pu=D.at+PASS}
+function skip(H,R,ms){const D=H.du,w=D.w;D.c[w]-=used(H,ms);if(D.c[w]<=0){D.c[w]=0;return over(H,R,1-w)}D.last={i:D.q[0],w,ok:0};clock(H,R);D.pu=D.at+PASS}
 function over(H,R,w){
   const D=H.du,W=D.p[w],L=D.p[1-w];D.win=w;D.miss=D.q[0];
   H.wins[W]=(H.wins[W]||0)+1;H.stk[W]=(H.stk[W]||0)+1;H.stk[L]=0;for(const p in D.vt)if(D.vt[p]===w)H.fan[p]=(H.fan[p]||0)+1;
