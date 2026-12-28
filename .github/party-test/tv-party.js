@@ -17,7 +17,7 @@ const ok=(c,m)=>{console.log((c?"✓ ":"✗ ")+m);if(!c)bad++},w=ms=>new Promise
     const x=await h.$(".pt-how .go");if(x)await x.click();await h.waitForFunction(b=>{const e=document.querySelector(b);return e&&!e.disabled},btn);await w(800);await h.click(btn);await see(seen,name+" تشتغل على الشاشة");await shot(t,id+"-b")};
   const back=async()=>{await h.click(".pt-bar button");await h.click(".pt-bar button");const y=await h.waitForSelector("[data-a=no]",{timeout:1500}).catch(()=>null);if(y)await y.click();await h.waitForURL("**/party/**");await see("كود الجَمعة","رجعت الشاشة للجَمعة")};
   await game("saar","خمّن السعر","#bStart","السؤال 1");await back();
-  await game("bara","الدخيل",'[data-cat="0"]',"سولفوا");
+  await game("bara","الدخيل",'#bRound',"سولفوا");
   ok(!(await t.innerText("body")).includes("أنت"),"ولا دور على الشاشة");
   await h.click("[data-tv=off]");await see("المضيف طفى الشاشة","انطفت من داخل اللعبة");
   await h.click(".pt-bar button");await h.click(".pt-bar button");await h.waitForURL("**/party/**");await h.waitForSelector("[data-tv=on]");await w(1500);ok(await h.$("[data-tv=on]"),"تبقى مطفية بعد الرجوع للجَمعة");

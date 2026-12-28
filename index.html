@@ -4,19 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141118">
-<title>ألعاب الاستراحة</title>
-<meta name="description" content="ألعاب جماعية للجلسات: الدخيل، سؤال وجواب، المافيا، أسرع إجابة، لفّقها، خلية الحروف وغيرها. غرفة بكود واحد وكل واحد من جواله.">
+<title>ألعاب الاستراحة | ألعاب جماعية من الجوال بدون تحميل</title>
+<meta name="description" content="ألعاب جماعية مجانية للجلسات والسهرات، تلعبونها من الجوال بدون تحميل: الدخيل، المافيا، كود نيمز، سؤال وجواب، خلية الحروف، توب 10 وغيرها. غرفة بكود واحد وكل واحد من جواله.">
+<link rel="canonical" href="https://playestraha.com/">
 <link rel="icon" href="shared/icon.svg?v=35600c92" type="image/svg+xml">
 <link rel="apple-touch-icon" href="shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="ألعاب الاستراحة">
-<meta property="og:description" content="ألعاب جماعية للجلسات: الدخيل، سؤال وجواب، المافيا، أسرع إجابة، لفّقها، خلية الحروف وغيرها. غرفة بكود واحد وكل واحد من جواله.">
+<meta property="og:description" content="ألعاب جماعية مجانية للجلسات والسهرات، تلعبونها من الجوال بدون تحميل: الدخيل، المافيا، كود نيمز، سؤال وجواب، خلية الحروف، توب 10 وغيرها. غرفة بكود واحد وكل واحد من جواله.">
 <meta property="og:url" content="https://playestraha.com/">
 <meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"ألعاب الاستراحة","alternateName":["استراحة","playestraha"],"url":"https://playestraha.com/","inLanguage":"ar"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -74,6 +76,17 @@ h1{margin:0;line-height:0}
 .duel .ft{display:flex;align-items:center;gap:10px;padding:11px 14px 12px;border-top:3px solid #1d1a16}.duel .ft>span:first-child{flex:1;font-weight:800;font-size:18px;line-height:1.3}.duel small{display:block;font-weight:500;font-size:14px;opacity:.85}
 .duel .cta{flex:none;background:#ffc93c;color:#1d1a16;border-radius:99px;padding:7px 18px 5px;font:400 21px/1.3 Lalezar,sans-serif;box-shadow:inset 0 -4px 0 #d99a10}.duel .play{display:none}
 @media(prefers-reduced-motion:no-preference){.duel .rays{animation:dRays 90s linear infinite}.duel img{animation:dBob 2.6s ease-in-out infinite}.duel .w{animation-delay:-1.3s}@keyframes dRays{to{transform:rotate(1turn)}}@keyframes dBob{50%{transform:translateY(-5px)}}}
+/* الألعاب الجديدة أعلى الصفحة: أحدث 3 ألعاب بس، والأحدث أول. لعبة جديدة؟ زد سطرها أول #fresh وشيل الأقدم، وحط بطاقتها أول #grid وعليها ستيكر nw */
+.fresh{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(8px,2.6vw,14px);margin:24px 0 0}
+.fresh a{position:relative;display:flex;flex-direction:column;align-items:center;padding-bottom:9px;text-align:center;text-decoration:none;color:#fff;background:var(--c);border:3px solid var(--line);border-radius:20px;box-shadow:4px 4px 0 var(--line);transition:transform .12s ease,box-shadow .12s ease}
+.fresh a:active{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--line)}
+.fresh a:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
+.fresh img{display:block;width:100%;height:auto;aspect-ratio:1.12;object-fit:cover;border-radius:17px 17px 0 0;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
+.fresh .tag{position:absolute;top:-15px;left:50%;translate:-50% 0;rotate:-3deg;padding:4px 10px 2px;border:3px solid #1d1a16;border-radius:99px;background:#e2462f;color:#fff;font:400 clamp(14px,4.1vw,19px)/1.2 Lalezar,Tajawal,sans-serif;white-space:nowrap}
+.fresh b{margin-top:-10px;position:relative;font:400 clamp(19px,5.7vw,34px)/1.15 Lalezar,Tajawal,sans-serif;color:#ffd23f;white-space:nowrap;text-shadow:0 3px 0 var(--ts),2px 0 0 var(--ts),-2px 0 0 var(--ts),0 -2px 0 var(--ts)}
+.fresh small{font-weight:700;font-size:clamp(12.5px,3.5vw,16px);line-height:1.4}
+.fresh .wazzi3{--c:#0a6b45;--ts:#01281a}.fresh .koora{--c:#157a35;--ts:#03290f}.fresh .bain{--c:#9a1f8f;--ts:#2e0530}
+@media(prefers-reduced-motion:no-preference){.fresh .tag{animation:frTag 2.4s ease-in-out infinite}@keyframes frTag{50%{rotate:2deg;scale:1.06}}}
 /* بانر «كل أسبوع 5000 سؤال»: خبر مو زر، فما له ظل ولا ينضغط. الرسمة shared/new-q.webp (FLUX.2 klein) */
 @font-face{font-family:NumQ;src:url(shared/digits-p.woff2?v=390b4c5d) format("woff2");font-weight:400;font-display:block;unicode-range:U+30-39}
 .newq{position:relative;isolation:isolate;overflow:hidden;margin:16px 0 18px;border:3px solid var(--line);border-radius:26px;background:#ffc93c;color:#1d1a16;white-space:nowrap}
@@ -121,7 +134,7 @@ h1{margin:0;line-height:0}
 @media(min-width:560px){.kx-slot img{aspect-ratio:1280/209}}
 /* إعلان بين الألعاب: ياخذ الصف كله، وله صورة جوال لحالها 700×209 */
 .grid .kx-slot{grid-column:1/-1;margin:0}
-.adtag{position:absolute;top:-15px;left:-10px;padding:4px 10px 3px;border:3px solid #1d1a16;border-radius:10px;background:#fff;color:#1d1a16;font:800 14px/1.2 Tajawal,sans-serif;transform:rotate(-5deg);box-shadow:2px 2px 0 #1d1a16}
+.kx-sticker{position:absolute;top:-15px;left:-10px;padding:4px 10px 3px;border:3px solid #1d1a16;border-radius:10px;background:#fff;color:#1d1a16;font:800 14px/1.2 Tajawal,sans-serif;transform:rotate(-5deg);box-shadow:2px 2px 0 #1d1a16}
 .kx-slot:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
 .how{margin-top:26px;background:var(--card);border:3px solid var(--line);border-radius:22px;padding:16px 18px;box-shadow:5px 5px 0 var(--line)}
 .how h3{font-family:Lalezar,sans-serif;font-weight:400;font-size:26px;margin:0 0 4px}
@@ -168,7 +181,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 .pay .kofi{--c:#29abe0;--t:#fff}
 .pay .pp{--c:#ffc439;--t:#142c8e}
 </style>
-<link rel="stylesheet" href="shared/cards.css?v=d8bbabf1">
+<link rel="stylesheet" href="shared/cards.css?v=8e673922">
 <link rel="stylesheet" href="shared/site.css?v=284bd3b2">
 <script src="shared/fx.js?v=0b1af0df"></script>
 </head>
@@ -180,6 +193,11 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <p class="sub">اختاروا لعبة. واحد يسوي غرفة، والباقي يدخلون بالكود من جوالاتهم.</p>
 </div>
 
+<nav class="fresh" id="fresh" aria-label="ألعاب جديدة">
+  <a class="wazzi3" href="wazzi3/"><img src="wazzi3/art/card.webp" width="1200" height="800" alt=""><span class="tag">لعبة جديدة</span><b>وزّع فلوسك</b><small>2 وأكثر</small></a>
+  <a class="koora" href="koora/"><img src="koora/art/card.webp" width="1200" height="800" alt=""><span class="tag">لعبة جديدة</span><b>طور الكورة</b><small>1v1 أو فريقين</small></a>
+  <a class="bain" href="bain/"><img src="bain/art/card.webp" width="1200" height="800" alt=""><span class="tag">لعبة جديدة</span><b>بين بين</b><small>3 وأكثر</small></a>
+</nav>
 <section class="newq" aria-label="أسئلة جديدة كل أسبوع">
   <div class="up"><p class="q">شايل هم تكرار الأسئلة؟</p><h2>لا تشيل هم</h2><img src="shared/new-q.webp" width="563" height="720" alt=""></div>
   <p class="a"><span>كل أسبوع نضيف</span><b id="nqN">5000</b><span>سؤال</span></p>
@@ -188,7 +206,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <span class="ar"><span class="rays"></span><span class="seam"></span><span class="red"></span><img class="f" src="shared/duel-art/red.webp?v=8725c7b1" width="640" height="640" alt=""><img class="w" src="shared/duel-art/blue.webp?v=8725c7b1" width="640" height="640" alt=""><h2>تحدي <b dir="ltr">1<i>v</i>1</b></h2></span>
   <span class="ft"><span>3 جولات سريعة<small>أونلاين ضد خصم واحد</small></span><span class="cta">العب الحين</span></span>
 </a>
-<a class="kx-slot" id="kxSlot" href="https://allsb.co" target="_blank" rel="sponsored noopener"><img src="shared/ads/allsb.jpg" width="1280" height="209" alt="Allsb.co: كل خصومات البنوك السعودية في مكان واحد. شوف عروض بطاقتك"><span class="adtag">إعلان</span></a>
+<a class="kx-slot" id="kxSlot" href="https://allsb.co" target="_blank" rel="sponsored noopener"><img src="shared/ads/allsb.jpg" width="1280" height="209" alt="Allsb.co: كل خصومات البنوك السعودية في مكان واحد. شوف عروض بطاقتك"><span class="kx-sticker">إعلان</span></a>
 <section class="jam" id="jam" aria-labelledby="jamT">
   <h2 id="jamT"><b>الجَمعة</b> سهرتكم كلها بكود واحد</h2>
   <p>تدخلون مرة وحدة، والمضيف ينقلكم كلكم من لعبة للعبة بدون أكواد جديدة.</p>
@@ -197,21 +215,21 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <form id="jamF"><input id="jamC" inputmode="numeric" maxlength="5" autocomplete="off" dir="ltr" aria-label="كود الجَمعة أو كود غرفة لعبة" placeholder="عندك كود؟" required><button type="submit">ادخل</button></form></div>
 </section>
 <nav class="grid" id="grid" aria-label="الألعاب">
+  <a class="g gx wazzi3" href="wazzi3/" data-k="wz">
+    <img class="sc" src="wazzi3/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"><span class="nw">لعبة<br>جديدة</span>
+    <div class="tx"><h2>وزّع فلوسك</h2><p>الجواب الغلط يطيّر فلوسك!</p><span class="md"><img src="shared/card-art/solo.webp" width="112" height="199" alt="" loading="lazy">2 وأكثر</span></div>
+  </a>
+  <a class="g gx koora" href="koora/" data-k="kr">
+    <img class="sc" src="koora/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"><span class="nw">لعبة<br>جديدة</span>
+    <div class="tx"><h2>طور الكورة</h2><p>اختاروا 3 ألعاب كورة من 12</p><span class="md"><img src="shared/card-art/solo.webp" width="112" height="199" alt="" loading="lazy"><img src="shared/card-art/team.webp" width="240" height="200" alt="" loading="lazy">1v1 أو فريقين</span></div>
+  </a>
   <a class="g gx bain" href="bain/" data-k="bn">
-    <img class="sc" src="bain/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"><span class="nw">جديدة</span>
+    <img class="sc" src="bain/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"><span class="nw">لعبة<br>جديدة</span>
     <div class="tx"><h2>بين بين</h2><p>لمّح لهم وين الهدف، وحركوا المؤشر</p><span class="md"><img src="shared/card-art/solo.webp" width="112" height="199" alt="" loading="lazy"><img src="shared/card-art/team.webp" width="240" height="200" alt="" loading="lazy">3 لاعبين وأكثر</span></div>
   </a>
   <a class="g sup" id="supCard" href="https://ko-fi.com/playestraha" data-k="sup">
     <div><h2>ادعمنا</h2><p>بدعمك لأنك كفو تستاهل 🫡 الألعاب مجانية، ودعمك يخليها تكبر.</p><div class="meta"><b>Ko-fi</b><b>PayPal</b></div></div>
     <svg class="art" viewBox="0 0 200 150" aria-hidden="true"><g stroke="#2a1608" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M30 60h110v40a40 40 0 0 1-40 40H70a40 40 0 0 1-40-40z" fill="#fff"/><path d="M140 72h12a18 18 0 0 1 0 36h-14" fill="none"/><path d="M85 112c-16-10-24-18-24-28a11 11 0 0 1 24-4 11 11 0 0 1 24 4c0 10-8 18-24 28z" fill="#e2462f" stroke-width="5"/><path d="M62 18q-8 12 0 22M88 12q-8 14 0 28M114 18q-8 12 0 22" fill="none"/></g></svg>
-  </a>
-  <a class="g gx wazzi3" href="wazzi3/" data-k="wz">
-    <img class="sc" src="wazzi3/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async"><span class="nw">جديدة</span>
-    <div class="tx"><h2>وزّع فلوسك</h2><p>الجواب الغلط يطيّر فلوسك!</p><span class="md"><img src="shared/card-art/solo.webp" width="112" height="199" alt="" loading="lazy">2 وأكثر</span></div>
-  </a>
-  <a class="g gx koora" href="koora/" data-k="kr">
-    <img class="sc" src="koora/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
-    <div class="tx"><h2>طور الكورة</h2><p>اختاروا 3 ألعاب كورة من 12</p><span class="md"><img src="shared/card-art/solo.webp" width="112" height="199" alt="" loading="lazy"><img src="shared/card-art/team.webp" width="240" height="200" alt="" loading="lazy">1v1 أو فريقين</span></div>
   </a>
   <a class="g gx mazad" href="mazad/" data-k="mz">
     <img class="sc" src="mazad/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
@@ -221,7 +239,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
     <img class="sc" src="talmih/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
     <div class="tx"><h2>التلميحات</h2><p>5 ظروف مختومة، والأذكى يحلها أول</p><span class="md"><img src="shared/card-art/solo.webp" width="112" height="199" alt="" loading="lazy"><img src="shared/card-art/team.webp" width="240" height="200" alt="" loading="lazy">فردي أو فريقين</span></div>
   </a>
-  <a class="kx-slot" id="ijSlot" href="https://ijramcase.com" target="_blank" rel="sponsored noopener"><picture><source media="(max-width:559px)" srcset="shared/ads/ijram-phone.webp" width="1400" height="418"><img src="shared/ads/ijram.webp" width="2560" height="418" loading="lazy" decoding="async" alt="لعبة إجرام: واحد منهم يكذب. جرّب قضية مجانية"></picture><span class="adtag">إعلان</span></a>
+  <a class="kx-slot" id="ijSlot" href="https://ijramcase.com" target="_blank" rel="sponsored noopener"><picture><source media="(max-width:559px)" srcset="shared/ads/ijram-phone.webp" width="1400" height="418"><img src="shared/ads/ijram.webp" width="2560" height="418" loading="lazy" decoding="async" alt="لعبة إجرام: واحد منهم يكذب. جرّب قضية مجانية"></picture><span class="kx-sticker">إعلان</span></a>
   <a class="g gx jawib" href="jawib/" data-k="jw">
     <img class="sc" src="jawib/art/card.webp" width="1200" height="800" alt="" loading="lazy" decoding="async">
     <div class="tx"><h2>جاوب عنه</h2><p>كم تعرف ربعك؟ اقرأ أفكارهم</p><span class="md"><img src="shared/card-art/solo.webp" width="112" height="199" alt="" loading="lazy"><img src="shared/card-art/team.webp" width="240" height="200" alt="" loading="lazy">3 لاعبين وأكثر</span></div>
@@ -383,6 +401,7 @@ f.onsubmit=async e=>{e.preventDefault();const v=t.value.trim().slice(0,500);if(!
 // بانر الأسئلة: الرقم يعد لين 5000 مرة وحدة
 (()=>{const n=document.getElementById("nqN");if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;const t0=performance.now()+350,f=t=>{const k=Math.min(1,Math.max(0,(t-t0)/1100));n.textContent=Math.round(5000*(1-(1-k)**3));if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})();
 document.getElementById("duelCard").addEventListener("click",()=>FX.track("الرئيسية · 1v1"));
+document.querySelectorAll("#fresh a").forEach(a=>a.addEventListener("click",()=>FX.track("الرئيسية · لعبة جديدة · "+a.className)));
 document.getElementById("kxSlot").addEventListener("click",()=>FX.track("ad-slot-click"));
 document.getElementById("ijSlot").addEventListener("click",()=>FX.track("ad-ijram-click"));
 </script>

@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b3a3f">
-<title>مع الشات</title>
+<title>مع الشات: ألعاب للستريمر مع شات Twitch وKick | ألعاب الاستراحة</title>
 <meta name="description" content="ألعاب للستريمر مع شات البث: المزاد، توب 10، خمّن السعر، والجرس. المشاهدين يلعبون من شات Twitch أو Kick بدون ما يدخلون أي موقع.">
+<link rel="canonical" href="https://playestraha.com/stream/">
 <link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
@@ -43,9 +44,8 @@ label{font-weight:800;display:block;margin-top:8px}
 .two{display:grid;gap:12px}@media(min-width:620px){.two{grid-template-columns:1fr 1fr}}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
 .seg button{flex:1;min-height:44px;padding:4px 10px;font-size:17px;box-shadow:none;border-width:2px;white-space:nowrap}
-.seg button.on,.cats button.on{background:var(--ink);color:#0b2a2d}
-.cats{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0;max-height:232px;overflow-y:auto}
-.cats button{min-height:40px;padding:2px 12px;font-size:15px;box-shadow:none;border-width:2px;border-radius:999px}
+.seg button.on{background:var(--ink);color:#0b2a2d}
+.cats{max-height:340px;overflow-y:auto;padding:5px}
 .err{color:#ffb1a8;font-weight:800}
 .st{display:inline-flex;align-items:center;gap:7px;background:var(--deep);border-radius:999px;padding:3px 14px;font-weight:800;font-size:15px}
 .st i{width:11px;height:11px;border-radius:50%;background:#e8a93a}.st.on i{background:var(--ok)}.st.bad i{background:var(--red)}
@@ -57,6 +57,7 @@ label{font-weight:800;display:block;margin-top:8px}
 .stage{display:grid;gap:16px;align-items:start}@media(min-width:900px){.stage{grid-template-columns:minmax(0,1fr) 300px}}
 .play{min-height:min(62vh,560px);display:flex;flex-direction:column;justify-content:center;margin:10px 0;padding:22px}
 .q{font:400 clamp(30px,4.6vw,58px)/1.2 Lalezar,Tajawal,sans-serif;text-align:center;text-wrap:balance}
+.spic{position:relative;width:min(100%,420px);height:clamp(150px,28vh,280px);margin:0 auto 14px;border:3px solid #1d1a16;border-radius:18px;background:#fff;overflow:hidden}.spic img{display:block;width:100%;height:100%;object-fit:contain}.spic small{position:absolute;bottom:6px;inset-inline-start:6px;background:#1d1a16;color:#fff;border-radius:999px;padding:1px 9px;font-size:13px;font-weight:700}@media(max-height:800px){.spic{width:min(100%,220px);height:18vh;margin-bottom:6px}}
 .how{text-align:center;font-size:clamp(18px,2vw,24px);font-weight:800;margin:10px 0 0}
 .how mark{background:var(--gold);color:#2a1c00;border-radius:10px;padding:0 10px}
 .huge{font:400 clamp(60px,11vw,130px)/1 Lalezar,sans-serif;text-align:center}
@@ -91,7 +92,9 @@ label{font-weight:800;display:block;margin-top:8px}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
+<link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=0b1af0df"></script>
+<script src="../shared/cats.js?v=01f41fc8"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="stream"></script>
 </head>
@@ -100,6 +103,6 @@ label{font-weight:800;display:block;margin-top:8px}
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/streamchat.js?v=80c9ef79"></script>
 <script src="lists.js?v=e244cbe9"></script>
-<script src="game.js?v=307878c6"></script>
+<script src="game.js?v=eda748a3"></script>
 </body>
 </html>

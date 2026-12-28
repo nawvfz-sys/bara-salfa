@@ -3,6 +3,7 @@
 
    Rounds.start({ id,key,name,tag,art,rules,min,max,  مثل Room.start
      data          {cats:[[id,إيموجي,اسم]],q:[[فئة,صعوبة,…]]} لو فيها فئات، وتضيف خيارات الفئات والصعوبة لحالها
+     extraQ        كم سؤال عند اللعبة زيادة على data، تطلع بس لو كل الفئات وكل الصعوبات
      noAll:[id]    فئات ما تطلع إلا لو اختاروها
      n,dur         [القيمة الأولى, الخيارات]
      late:0.5      زر «كمّلوا بدون الباقين» للمضيف بالفردي بس: لو أكثرهم جاوبوا وباقي أقل من هالنسبة من الوقت، ولو نصهم فنصها
@@ -115,7 +116,7 @@ function start(G){
       G.left&&G.left(H,p,R,t=>again(H,R,t))},
     away(H,p,R){G.left&&G.left(H,p,R,t=>again(H,R,t))},
     settings(s,R){const st=s.set;
-      const chips=()=>`<div class="chips"><button data-c="cat" data-v="" class="${st.cats.length?"":"on"}">الكل</button>${cats.map(c=>`<button data-c="cat" data-v="${c[0]}" class="${st.cats.includes(c[0])?"on":""}" aria-pressed="${st.cats.includes(c[0])}">${c[1]} ${c[2]}</button>`).join("")}</div>`;
+      const chips=()=>`${Cats.sum(st.cats.length,pool(s).length+(st.cats.length||st.diff?0:G.extraQ||0),"q")}<div class="cg"><button data-c="cat" data-v="" data-all class="${st.cats.length?"":"on"}"><span>الكل</span></button>${cats.map(c=>`<button data-c="cat" data-v="${c[0]}" class="${st.cats.includes(c[0])?"on":""}" aria-pressed="${st.cats.includes(c[0])}">${Cats.in(c[2])}</button>`).join("")}</div>`;
       if(X.settings)return X.settings(s,R,{chips,nDef,dDef,catN:st.cats.length?cnt(st.cats.length,["فئة وحدة","فئتين","فئات","فئة"]):"كلها"});
       return`<label>طريقة اللعب</label>${R.seg("mode",[["solo","كل واحد لحاله"],["teams","فريقين"]])}${G.extra?G.extra(s,R):""}
 ${G.noN&&G.noN(s)?"":`<label>عدد الأسئلة</label>${R.seg("n",nDef[1].map(v=>[v,v]))}`}

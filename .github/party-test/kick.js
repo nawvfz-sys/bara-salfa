@@ -2,7 +2,7 @@
 //   node .github/party-test/servers.js & python3 -m http.server 8765 &   ثم   node .github/party-test/kick.js <مجلد الصور أو -> [لعبة …]
 const {chromium}=require('playwright');
 const S=encodeURIComponent("ws://localhost:9991"),Q="?broker="+S+"&pbroker="+S,base="http://localhost:8765/",OUT=process.argv[2]&&process.argv[2]!=="-"?process.argv[2]:"";
-const GAMES={bara:["bs",'[data-cat="0"]'],saar:["pr","#bStart"],mafia:["mf","#bStart","#bSuggest"],sabbaq:["sq","[data-h=start]"],laffiq:["lf","[data-h=start]"],sitmiya:["b6","#bStart"]};
+const GAMES={bara:["bs",'#bRound'],saar:["pr","#bStart"],mafia:["mf","#bStart","#bSuggest"],sabbaq:["sq","[data-h=start]"],laffiq:["lf","[data-h=start]"],sitmiya:["b6","#bStart"]};
 const NAMES=["نواف","سعد","ريم","فهد","نورة","خالد"],w=ms=>new Promise(r=>setTimeout(r,ms));let fails=0;
 async function run(br,id){
   const [key,start,pre]=GAMES[id],log=[],ok=(c,m)=>{if(!c)fails++;log.push((c?"  ✓ ":"  ✗ ")+m)},P=[];
