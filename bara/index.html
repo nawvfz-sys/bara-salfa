@@ -90,7 +90,8 @@ label{font-weight:700;display:block;margin-top:8px}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=5a2a058c"></script>
+<script src="../shared/fx.js?v=730f0606"></script>
+<script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=40aad9b1"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="bara"></script>
@@ -158,7 +159,8 @@ let code=null;         // كود الغرفة
 let isHost=false;
 let H=null;            // حالة المضيف (المرجع)
 let st=null;           // آخر حالة وصلت
-let used=ls.get("bs_used",{});
+let used=ls.get("bs_used",{});window.FX&&FX.keep("bs_used",()=>used=ls.get("bs_used",{}));
+const SAW=Saw({key:"bs",me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>(used)});
 const L={seen:{},voteSent:{},readySent:{},guessSent:{},clueSent:{},err:"",joinT:null,rv:0,room:null};
 // اللي أرسله اللاعب محفوظ برقم الجولة، فلازم يتصفّر لما يدخل غرفة ثانية وإلا ترجع كتاباته القديمة
 function roomL(id){if(L.room===id)return;L.room=id;L.seen={};L.voteSent={};L.readySent={};L.guessSent={};L.clueSent={};L.cd="";L.cdr=0}
@@ -194,7 +196,10 @@ function onMsg(sub,m){
     if(m&&st&&m.sid===st.sid)mmHb=Date.now();
     if(!m){if(st&&st.phase!=="ended"){st={...st,phase:"ended"};render()}return}
     if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
-    st=m;roomL(m.sid);L.rv=performance.now();clearTimeout(L.joinT);wordSwapped(m.round,m.word);
+    st=m;roomL(m.sid);
+      // الضيف كمان يتذكر اللي مر عليه، عشان لو سوى غرفة بعدين ما يتكرر عليه
+      if(m.round&&CATS[m.cat]&&CATS[m.cat].w[m.word]!=null&&(used[m.cat]||[]).slice(-1)[0]!==m.word){used[m.cat]=Saw.add(used[m.cat]||[],m.word);ls.set("bs_used",used)}
+      L.rv=performance.now();clearTimeout(L.joinT);wordSwapped(m.round,m.word);
     // المضيف طلّعني: أطلع للرئيسية وما أرجع لحالي، إلا لو كتبت الكود من جديد
     if((m.ko||[]).includes(me.pid)&&!m.players.some(x=>x.pid===me.pid)){
       if(view==="join"&&(ls.get("bs_last",null)||{}).code!==code)L.back=1;
@@ -202,7 +207,7 @@ function onMsg(sub,m){
     }else L.back=0;
     if(view==="join"){view="room";ls.set("bs_last",{code,host:false})}
     resync();render();
-  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
   else if(sub==="hb")mmOnHb(m);
 }
@@ -269,16 +274,16 @@ window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب",H.code);
   H.ready={};H.votes={};H.clues={};H.guess=null;H.options=[];H.delta={};H.caught=null;H.vo=0;H.bets={};H.betOn=0;H.phase="roles";commit();
 }
 // الكلمة مكررة: كلمة ثانية من نفس الفئة على طول، ونفس الدخيل ونفس رقم الجولة
-function swapWord(s){const all=CATS[s.cat].w.map((_,i)=>i),u=new Set(used[s.cat]||[]);let pool=all.filter(i=>!u.has(i)&&i!==s.word);
-  if(!pool.length)pool=all.filter(i=>i!==s.word);if(!pool.length)return false;
-  const w=pool[rnd(pool.length)];used[s.cat]=[...(used[s.cat]||[]),w];ls.set("bs_used",used);s.word=w;s.wsw=s.round;return true}
+function swapWord(s){const w=SAW.sort(s.cat,CATS[s.cat].w.map((_,i)=>i).filter(i=>i!==s.word))[0];if(w==null)return false;
+  used[s.cat]=Saw.add(used[s.cat]||[],w);ls.set("bs_used",used);s.word=w;s.wsw=s.round;return true}
 // cs الفئات المختارة، وفاضية = الكل. كل جولة من وحدة منها عشوائي، واللي خلصت كلماتها ننتظر لين يخلص الباقي
-const left=c=>CATS[c].w.length-new Set(used[c]||[]).size;
+const left=c=>{const f=SAW.count(c);return CATS[c].w.filter((_,i)=>!f(i)).length};
 function pickWord(cs){
   const ids=cs&&cs.length?cs:CATS.map((_,i)=>i);let ok=ids.filter(c=>left(c)>0);
-  if(!ok.length){ids.forEach(c=>{used[c]=[]});ok=ids;toast(ids.length>1?"خلصت كلمات الفئات اللي اخترتوها، بدينا من جديد":`خلصت كلمات «${CATS[ids[0]].n}»، بدينا القائمة من جديد`)}
-  const c=ok[rnd(ok.length)],u=new Set(used[c]||[]),pool=CATS[c].w.map((_,i)=>i).filter(i=>!u.has(i));
-  const w=pool[rnd(pool.length)];used[c]=[...(used[c]||[]),w];ls.set("bs_used",used);
+  // خلصت كلها: الفئة اللي فيها كلمة مرت على أقل ناس
+  if(!ok.length){const m=ids.map(c=>{const f=SAW.count(c);return Math.min(...CATS[c].w.map((_,i)=>f(i)))}),lo=Math.min(...m);ok=ids.filter((_,i)=>m[i]===lo)}
+  const c=ok[rnd(ok.length)],w=SAW.sort(c,CATS[c].w.map((_,i)=>i))[0];
+  if(SAW.old(c,w))toast(Saw.OLD);used[c]=Saw.add(used[c]||[],w);ls.set("bs_used",used);
   return[c,w];
 }
 // تعادل الدخيل مع غيره على أكثر الأصوات غير إنه ما جاب أكثرها

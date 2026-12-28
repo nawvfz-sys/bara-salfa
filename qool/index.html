@@ -114,7 +114,8 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=598418a6">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=5a2a058c"></script>
+<script src="../shared/fx.js?v=730f0606"></script>
+<script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=40aad9b1"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="qool"></script>
@@ -2224,7 +2225,9 @@ const me=ls.get("qb_me",null)||{pid:uid(),name:""};ls.set("qb_me",me);
 
 // ===== الحالة =====
 let view="home",code=null,isHost=false,H=null,st=null,recvAt=0;
-let used=ls.get("qb_used",[]);
+let used=ls.get("qb_used",[]);window.FX&&FX.keep("qb_used",()=>used=ls.get("qb_used",[]));
+const IX=new Map();CARDS.forEach((c,i)=>IX.has(c.w)||IX.set(c.w,i)); // نفس الكلمة في فئتين = بطاقة وحدة
+const SAW=Saw({key:"qb",me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>({w:used.map(w=>IX.get(w))})});
 const L={err:"",joinT:null,pend:null,lastEv:0,buzzed:-1};
 
 // ===== الشبكة =====
@@ -2267,11 +2270,13 @@ function onMsg(sub,m){
     }else L.back=0;
     if(view==="join"){view="room";ls.set("qb_last",{code,host:false})}
     afterState();render();
-  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
   else if(sub==="hb")mmOnHb(m);
 }
 function afterState(){
+  // الضيف كمان يتذكر اللي مر عليه، عشان لو سوى غرفة بعدين ما يتكرر عليه
+  const sc=!isHost&&st.card>=0&&CARDS[st.card];if(sc&&used[used.length-1]!==sc.w){used=Saw.add(used,sc.w);ls.set("qb_used",used)}
   if(L.pend&&(st.cn!==L.pend.cn||st.phase!=="play"))L.pend=null;
   // تنبيه بالاهتزاز والصوت
   const ev=st.ev;
@@ -2308,9 +2313,8 @@ function shuffleTeams(){const p=shuffle(H.players);p.forEach((x,i)=>x.team=i%2)}
 function drawCard(){
   const cs=csOf(H.set),ids=CARDS.map((c,i)=>i).filter(i=>!cs.length||cs.includes(CARDS[i].c));
   const inTurn=new Set(H.res.map(r=>r.i));
-  let pool=ids.filter(i=>!used.includes(CARDS[i].w)&&!inTurn.has(i));
-  if(!pool.length){const names=new Set(ids.map(i=>CARDS[i].w));used=used.filter(w=>!names.has(w));pool=ids.filter(i=>!inTurn.has(i));toast("خلصت البطاقات، بدينا من جديد")}
-  const i=pool[rnd(pool.length)];used.push(CARDS[i].w);ls.set("qb_used",used);
+  const wi=i=>IX.get(CARDS[i].w),oth=ids.filter(i=>!inTurn.has(i)&&i!==H.card),i=SAW.sort("w",oth.length?oth:ids,wi)[0];
+  if(SAW.old("w",wi(i)))toast(Saw.OLD);used=Saw.add(used,CARDS[i].w);ls.set("qb_used",used);
   H.card=i;H.cn++;H.cl=[];H.gl=[];H.blk=null;
 }
 function recompute(){H.scores=H.base.slice();H.res.forEach(r=>{if(r.r==="ok")H.scores[r.t]++;else if(r.r==="taboo")H.scores[r.t]--})}

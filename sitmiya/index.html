@@ -147,7 +147,8 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=5a2a058c"></script>
+<script src="../shared/fx.js?v=730f0606"></script>
+<script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=40aad9b1"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="sitmiya"></script>
@@ -161,7 +162,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=726ddb6d"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/duel.js?v=11f81291"></script>
+<script src="../shared/duel.js?v=a49a1365"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
@@ -5337,7 +5338,9 @@ const me=ls.get("b6_me",null)||{pid:uid(),name:""};ls.set("b6_me",me);
 
 // ===== الحالة =====
 let view="home",code=null,isHost=false,H=null,st=null,recvAt=0,undo=null;
-let used=ls.get("b6_used",[]);
+let used=ls.get("b6_used",[]);window.FX&&FX.keep("b6_used",()=>used=ls.get("b6_used",[]));
+const IX=new Map(Object.keys(QB).map((x,i)=>[x,i]));
+const SAW=Saw({key:"b6",me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>({q:used.map(q=>IX.get(q))})});
 const L={err:"",joinT:null,prev:null,joining:false,peek:null};
 
 // ===== الشبكة =====
@@ -5379,7 +5382,7 @@ function onMsg(sub,m){
     else if((m.out||[]).includes(me.pid)&&!L.joining){ls.del("b6_last");disconnect();st=null;go("home");return toast("المضيف طلّعك من الغرفة")}
     if(view==="join"){view="room";ls.set("b6_last",{code,host:false,t:Date.now()})}
     afterState();render();
-  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
   else if(sub==="hb")mmOnHb(m);
 }
@@ -5476,20 +5479,18 @@ function hostAct(a){
   if(a.k==="swap"){if(!aid.s)return;const c=H.cur,q=spare(H.board[c.b].c,c.l);if(!q)return;aid.s=0;c.q=q;c.hint=0;c.sw=1;H.board[c.b].q[c.l]=q;markUsed(q);H.paused=0;clock(H.set.tq);return commit()}
 }
 function clock(sec){H.deadline=sec?Date.now()+sec*1000:0}
-function markUsed(q){if(!used.includes(q)){used.push(q);ls.set("b6_used",used)}}
-// سؤال من الفئة والمستوى ما انلعب. لو خلصوا كلهم نبدأ من جديد
+function markUsed(q){if(used[used.length-1]!==q){used=Saw.add(used,q);ls.set("b6_used",used)}}
+// سؤال من الفئة والمستوى ما مر على أحد في الغرفة، ولو خلصوا: الأقل شوفة والأقدم
 function spare(cat,l){
   const all=CAT[cat].q[lvOf(l)],on=new Set(H.board.flatMap(r=>r.q));
-  let pool=all.filter(q=>!used.includes(q)&&!on.has(q));
-  if(!pool.length){used=used.filter(q=>!all.includes(q));ls.set("b6_used",used);pool=all.filter(q=>!on.has(q))}
-  return pool[rnd(pool.length)];
+  return SAW.sort("q",all.filter(q=>!on.has(q)),q=>IX.get(q))[0];
 }
 function startGame(){
   fixTeams();
   const ts=H.tv?Array.from({length:H.set.teams},(_,i)=>i):[...new Set(H.players.filter(x=>x.team>=0).map(x=>x.team))].sort();
   if(ts.length<2)return toast("تحتاجون فريقين، وكل فريق فيه لاعب واحد على الأقل");
   window.FX&&FX.track(GAME+" · بدأ اللعب",H.code+"-"+(H.game+1));
-  const left=id=>VAL.reduce((n,_,l)=>n+CAT[id].q[lvOf(l)].filter(q=>!used.includes(q)).length,0);
+  const seenN=SAW.count("q"),left=id=>VAL.reduce((n,_,l)=>n+CAT[id].q[lvOf(l)].filter(q=>!seenN(IX.get(q))).length,0);
   const ids=H.set.pick.filter(id=>CAT[id]).slice(0,H.set.cats);
   const rest=shuffle(CATS.map(c=>c.id).filter(id=>!ids.includes(id))).sort((a,b)=>left(b)-left(a));
   while(ids.length<H.set.cats)ids.push(rest.shift());

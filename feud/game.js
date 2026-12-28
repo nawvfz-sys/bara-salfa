@@ -5,9 +5,9 @@
 {
 const U=Rounds,GOLD=200,FQ=5,FT=[50,60];
 /* ---------- الأسئلة والمطابقة ---------- */
-const CN=[],QQ=[];
-FEUD.trim().split("\n").forEach(l=>{if(l[0]==="#")return void CN.push(l.slice(1).trim());const[q,...a]=l.split("|");
-  QQ.push({c:CN.length-1,q,a:a.map(x=>{const[t,v,k]=x.split(":");return{t,v:+v,k:[t,...(k||"").split(",")].filter(Boolean)}}).sort((x,y)=>y.v-x.v)})});
+const CN=[],QQ=[];let CC=0; // نفس الفئة ممكن تنكتب مرتين، والسطر اللي يبدأ بـ - ملغي ويحفظ رقمه
+FEUD.trim().split("\n").forEach(l=>{if(l[0]==="#"){const n=l.slice(1).trim();CC=CN.indexOf(n);if(CC<0)CC=CN.push(n)-1;return}const off=l[0]==="-",[q,...a]=(off?l.slice(1):l).split("|");
+  QQ.push({c:CC,off,q,a:a.map(x=>{const[t,v,k]=x.split(":");return{t,v:+v,k:[t,...(k||"").split(",")].filter(Boolean)}}).sort((x,y)=>y.v-x.v)})});
 const bare=w=>{const x=w.replace(/^و?(ال|بال|لل|كال)(?=..)/,"");return x.length>1?x:w};
 const toks=t=>Room.words(t).map(bare);
 // أشكال الكلمة بدون حروف المضارع والضماير: يتعطر، تتعطر، عطره
@@ -34,7 +34,7 @@ const on=(H,p)=>!!p&&!(H.off||[]).includes(p)&&H.players.some(x=>x.pid===p);
 const mem=(s,t)=>U.mem(s,t),tm=(s,p)=>U.tOf(s,p);
 // اللي بعده في الفريق، من المتصلين لو فيه
 const after=(H,t,p)=>{const m=mem(H,t),i=m.indexOf(p),r=m.map((_,k)=>m[(i+1+k)%m.length]);return r.find(x=>on(H,x))||r[0]||null};
-const pool=H=>{const c=H.set.cats||[],o=[];QQ.forEach((q,i)=>{if(!c.length||c.includes(q.c))o.push(i)});return o};
+const pool=H=>{const c=H.set.cats||[],o=[];QQ.forEach((q,i)=>{if(!q.off&&(!c.length||c.includes(q.c)))o.push(i)});return o};
 const mult=s=>s.tb?1:s.round===s.total?(s.total>4?3:2):s.total>4&&s.round===s.total-1?2:1;
 const left=s=>QQ[s.q].a.length-s.f.filter(Boolean).length;
 const bank=s=>s.f.reduce((n,x,i)=>n+(x&&!x.fx?QQ[s.q].a[i].v:0),0)*mult(s);

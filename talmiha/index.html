@@ -170,7 +170,8 @@ ol li{margin:4px 0}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
-<script src="../shared/fx.js?v=5a2a058c"></script>
+<script src="../shared/fx.js?v=730f0606"></script>
+<script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="talmiha"></script>
 </head>
@@ -274,7 +275,9 @@ const me=ls.get("sh_me",null)||{pid:uid(),name:""};ls.set("sh_me",me);
 
 // ===== الحالة =====
 let view="home",code=null,isHost=false,H=null,st=null,KEY=null;
-let used=ls.get("sh_used",[]);
+let used=ls.get("sh_used",[]);window.FX&&FX.keep("sh_used",()=>used=ls.get("sh_used",[]));
+const IX=new Map(POOL.map((x,i)=>[x,i]));
+const SAW=Saw({key:"sh",me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>({w:used.map(w=>IX.get(w))})});
 const L={err:"",joinT:null,sel:null,num:1,cerr:"",lastSig:null,flash:null,prev:null,setOpen:false};
 
 // ===== الشبكة =====
@@ -315,11 +318,13 @@ function onMsg(sub,m){
     }else L.back=0;
     if(view==="join"){view="room";ls.set("sh_last",{code,host:false})}
     afterState();render();
-  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat){if(!sawKey(m.pid))Chat.recv(m)}
   else if(sub==="hb")mmOnHb(m);
 }
 function afterState(){
+  // الضيف كمان يتذكر اللي مر عليه، عشان لو سوى غرفة بعدين ما يتكرر عليه
+  if(!isHost&&st.words){const nw=st.words.filter(w=>!used.includes(w));if(nw.length){used.push(...nw);ls.set("sh_used",used)}}
   if(st.note&&st.note.at!==L.noteAt){if(L.noteAt!=null||Date.now()-st.note.at<8000)toast(st.note.t);L.noteAt=st.note.at}
   // صوت وحركة آخر كشف
   const lt=st.last,sig=lt?st.round+"."+lt.i+"."+lt.t:null;
@@ -427,9 +432,8 @@ function startRound(){
   if(teamSize(0)<2||teamSize(1)<2)return toast("كل فريق يحتاج لاعبين على الأقل: قائد وواحد يخمّن");
   window.FX&&FX.track&&FX.track("كود نيمز · بدأ اللعب",H.code);
   if(H.round>0)rotateCaps();fixCaps();
-  let pool=POOL.filter(w=>!used.includes(w));
-  if(pool.length<25){used=[];pool=POOL.slice()}
-  const words=shuffle(pool).slice(0,25);used.push(...words);ls.set("sh_used",used);
+  const words=shuffle(SAW.sort("w",POOL,w=>IX.get(w)).slice(0,25));
+  used=[...used.filter(w=>!words.includes(w)),...words];ls.set("sh_used",used);
   const first=H.round%2===0?rnd(2):1-H.first;
   const key=shuffle([...Array(first===0?9:8).fill(0),...Array(first===1?9:8).fill(1),...Array(7).fill(2),3]);
   H.round++;H.words=words;H.ks=rnd(26);H.kx=enc(key,H.ks);H.rev=Array(25).fill(null);H.first=first;H.turn=first;H.stage="clue";H.clue=null;H.left=0;H.clues=[];H.picks={};H.last=null;H.win=null;H.lname="";H.saw=[];H.lt={};H.phase="play";L.prev=null;
