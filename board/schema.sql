@@ -24,3 +24,5 @@ CREATE TABLE IF NOT EXISTS results (
 ) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS results_at ON results (at);
 CREATE TABLE IF NOT EXISTS achievements (acc TEXT NOT NULL, k TEXT NOT NULL, mid TEXT NOT NULL, at INTEGER NOT NULL, PRIMARY KEY (acc, k)) WITHOUT ROWID;
+-- الأسئلة اللي مرت على المسجّل في كل لعبة. d = نفس قائمة اللعبة في المتصفح، وv رقم النسخة
+CREATE TABLE IF NOT EXISTS seen (acc TEXT NOT NULL, k TEXT NOT NULL, v INTEGER NOT NULL, d TEXT NOT NULL, PRIMARY KEY (acc, k));

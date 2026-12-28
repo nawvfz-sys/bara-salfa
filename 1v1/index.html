@@ -23,7 +23,9 @@
 <!-- ?v= بصمة الملف: غيّرها مع أي تعديل في الملف، عشان الجوال ما يخلط ملف قديم محفوظ مع صفحة جديدة -->
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
-<link rel="stylesheet" href="../shared/board.css?v=26074180">
+<link rel="stylesheet" href="../shared/podium.css?v=2e46db23">
+<link rel="stylesheet" href="../shared/account.css?v=d263cdb9">
+<link rel="stylesheet" href="../shared/board.css?v=ffb4b7ec">
 <style>
 main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 .err{color:light-dark(#b3200d,#ff9a8a);font-weight:800}label{font-weight:800}form input{margin:6px 0 14px}
@@ -61,7 +63,7 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
-<script src="../shared/fx.js?v=93626867"></script>
+<script src="../shared/fx.js?v=5a2a058c"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">تحدي 1v1</h1><p class="mute c">جاري التحميل…</p></main>
@@ -70,7 +72,9 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=11f81291"></script>
-<script src="../shared/board.js?v=2ff5281f"></script>
+<script src="../shared/podium.js?v=b5e268e4"></script>
+<script src="../shared/account.js?v=a15aceb2"></script>
+<script src="../shared/board.js?v=9c3afa55"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
@@ -178,16 +182,23 @@ function render(force){
   const ae=document.activeElement;if(ph==="home"&&lastKey==="home"&&ae&&ae.id==="inName"&&!force)return;
   const fid=ae&&app.contains(ae)?(ae.id?"#"+ae.id:""):"";
   if(ph==="board"&&!BD.on())return void(view="home",render(true));
+  const typed=$("inName")&&$("inName").value; // اسم مكتوب وما انرسل ما يضيع
   app.innerHTML=ph==="home"?vHome():ph==="board"?BD.page():ph==="join"?`${AR.stage(both("red","blue","shade"),"230px")}<h2 class="dots c" style="margin:24px 0">ندخلك على خصمك</h2>${quit()}`:({wait:vWait,go:vGo,game:vGame,final:vFinal}[ph]||vWait)();
+  if(typed&&$("inName"))$("inName").value=typed;
   const f=fid&&app.querySelector(fid);if(f)f.focus({preventScroll:true});
   const k=ph;
   if(k!==lastKey){if(window.FX&&lastKey&&lastKey!=="home"){FX.sound("whoosh");if(ph==="go")FX.buzz(50)}
     FX.view=ph==="home"||ph==="board"?"home":"room";moveIn(ph);
     if(ph==="final"&&s.left!==D.me.pid&&(!s.left||s.on)&&(s.left||(s.pts[D.me.pid]||0)>(s.pts[D.opp().pid]||0))){FX.sound("win");setTimeout(()=>FX.confetti(),250)}
     lastKey=k;scrollTo(0,0)}
-  if(ph==="final")BD.check();BD.after();
+  if(ph==="final")BD.check();BD.after(ph);
+  if(ph==="home")gate();
   tick();
 }
+// أول ما يفتح 1v1: يلعب ضيف أو يسجّل ويدخل الترتيب. مرة وحدة في كل زيارة، والمسجّل ما تطلع له
+let asking=false;
+function gate(){if(asking||D.code||view!=="home"||!BD.on()||Acct.tok())return;try{if(sessionStorage.getItem("du_guest"))return}catch(e){}
+  asking=true;Acct.ask("play").then(r=>{asking=false;if(r!=="in")try{sessionStorage.setItem("du_guest","1")}catch(e){}window.FX&&FX.track&&FX.track(r==="in"?"1v1 · سجّل":"1v1 · ضيف")})}
 function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
   const w=est?estSec():0;$("wp").style.strokeDashoffset=w?100-Math.min(1,x/w)*100:100;
   const h=!est?"":x>w?"لسا ندوّر لك خصم":"الوقت المتوقع: "+estText(),ex=$("ex");if(ex.dataset.h!==h){ex.dataset.h=h;ex.innerHTML=h}
@@ -210,8 +221,7 @@ D.resume();
 render();
 // «الترتيب كامل» في الصفحة الرئيسية يجي على #board، ويفتح أول ما توصل البيانات
 let toBoard=location.hash==="#board";
-// اسم مكتوب وما انرسل ما يضيع لما توصل بيانات الترتيب
-BD.attach(force=>{if(toBoard&&BD.on()){toBoard=false;history.replaceState(null,"",location.pathname+location.search);if(!D.code)view="board"}const ph=D.code?D.state&&D.state.phase:view;if(!["home","board","final"].includes(ph))return;const i=$("inName"),v=i&&i.value,foc=i&&document.activeElement===i;if(foc&&!force){const c=$("lbHome");if(c)c.innerHTML=BD.home();return BD.after()}render(true);const j=$("inName");if(j&&v)j.value=v});
+BD.attach(force=>{if(toBoard&&BD.on()){toBoard=false;history.replaceState(null,"",location.pathname+location.search);if(!D.code)view="board"}const ph=D.code?D.state&&D.state.phase:view;if(!["home","board","final"].includes(ph)||BD.live(ph))return;const i=$("inName"),foc=i&&document.activeElement===i;if(foc&&!force){const c=$("lbHome");if(c)c.innerHTML=BD.home();BD.after(ph);return gate()}render(true)});
 loadEst();
 }
 </script>
