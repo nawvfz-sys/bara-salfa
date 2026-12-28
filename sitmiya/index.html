@@ -146,9 +146,9 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
-<link rel="stylesheet" href="../shared/cats.css?v=83814469">
+<link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=93626867"></script>
-<script src="../shared/cats.js?v=93e2c5f3"></script>
+<script src="../shared/cats.js?v=322dc349"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="sitmiya"></script>
 </head>
@@ -5710,11 +5710,13 @@ function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bE
 
 // وش ناقصهم قبل يبدون؟
 function needMsg(s){return new Set(s.players.filter(x=>x.team>=0).map(x=>x.team)).size<2?"تحتاجون فريقين، وكل فريق فيه لاعب واحد على الأقل":""}
+// زر البداية آخر شي، تحت الإعدادات والفرق واللعيبة
+function startBtn(s){const m=s.tv?"":needMsg(s);return isHost?`${m?`<p class="err" style="text-align:center">${m}</p>`:""}<button class="go" id="bStart" ${m?"disabled":""}>ابدأ اللعب</button>`:""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st;return`${header()}
-${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p style="margin-bottom:0">اعرض الشاشة على التلفزيون، وقسّموا نفسكم فرق، واختاروا الفئات.</p></div><button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
+${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p style="margin-bottom:0">اعرض الشاشة على التلفزيون، وقسّموا نفسكم فرق، واختاروا الفئات.</p></div>${settingsCard()}`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
+`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${window.TV?TV.card():""}${teamPicker()}${playersCard()}${isHost&&!s.tv?settingsCard():""}
-<details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
+<details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${startBtn(s)}${hostEnd()}`}
 
 function lastMsg(){const l=st.last;if(!l)return"";const q=QB[l.q];
  const main=l.t!=null?`<span dir="ltr">+${AR(l.v)}</span> لـ${esc(tName(l.t))}`:"محد جاوب صح";

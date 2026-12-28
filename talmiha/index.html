@@ -561,12 +561,14 @@ function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bE
 
 // وش ناقصهم قبل يبدون؟
 function needMsg(s){if(s.players.length<4)return s.one?"تحتاجون 4 لاعبين على الأقل، اثنين بكل فريق":Live.need(s.players.length,4)+"، اثنين بكل فريق على الأقل";return[0,1].some(t=>s.players.filter(x=>x.team===t).length<2)?"كل فريق يحتاج لاعبين اثنين على الأقل: قائد وواحد يخمّن":""}
+// زر البداية آخر شي، تحت الإعدادات والفرق واللعيبة
+function startBtn(s){return isHost?`${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${st.win&&st.win.why==="left"?winLine():""}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:32px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
+`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:32px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${window.TV?TV.card():""}<div class="card"><h2>الفرق</h2><p class="mute" style="margin-top:0">اختار فريقك، وكل فريق يختار قائده. لو ما اختاروا، نختار قائد عشوائي.</p>${teamCols()}
 ${isHost?`<div class="tools" style="margin-top:10px"><button id="bShuf">وزّع الفرق عشوائي</button><button id="bCaps">قادة عشوائي</button></div>`:""}</div>
-<details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
+<details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${startBtn(s)}${hostEnd()}`}
 
 function scoreBar(){const s=st,k=KEY;return`<div class="score">${[0,1].map(t=>`<div class="sc ${s.phase==="play"?(s.turn===t?"on":"off"):""}" style="background:${TEAMS[t].c}"><span class="n">${AR(remaining(s,k,t))}</span><span class="l">${TEAMS[t].i} ${TEAMS[t].n}<br>باقي لهم</span></div>`).join("")}</div>`}
 

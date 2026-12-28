@@ -127,9 +127,9 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
-<link rel="stylesheet" href="../shared/cats.css?v=83814469">
+<link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=93626867"></script>
-<script src="../shared/cats.js?v=93e2c5f3"></script>
+<script src="../shared/cats.js?v=322dc349"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="jaras"></script>
 </head>
@@ -8451,9 +8451,9 @@ ${h(s.neg?"الجواب الغلط ينقص نقطة من الفريق، فلا 
 <label>عدد الفرق</label><div class="seg">${b("teams",2,"فريقين")}${b("teams",3,"3 فرق")}${b("teams",4,"4 فرق")}</div>
 ${st.tv?"":`<label>المضيف</label><div class="seg">${b("judge",0,"يلعب مع فريق")}${b("judge",1,"حكم بس")}</div>
 ${h(s.judge?"المضيف ما يلعب مع أي فريق، والجواب يطلع عنده واضح عشان يحكم.":"المضيف لاعب في فريق، والجواب مخفي عنده تحت زر، يفتحه بس وقت الحكم.")}`}
-<label>الفئات <span class="mute">(${s.cats.length?`اخترت ${AR(s.cats.length)}`:"عشوائي"})</span></label>
+<label>الفئات <span class="mute">(${s.cats.length?`لين ${AR(MAXC)}`:"عشوائي"})</span></label>
 ${h(s.cats.length?"كل الأسئلة بتجي من الفئات اللي اخترتها بس. اضغط على الفئة مرة ثانية تشيلها.":`اضغط على الفئات اللي تبونها، والأسئلة بتجي منها بس. لو ما اخترت شي، نختار لكم ${n===1?"فئة عشوائية":n===2?"فئتين عشوائيتين":AR(n)+(n>10?" فئة عشوائية":" فئات عشوائية")}.`)}
-<div class="cg">${CATS.map(c=>`<button data-cat="${c.id}" class="${s.cats.includes(c.id)?"on":""}" aria-pressed="${s.cats.includes(c.id)}">${Cats.in(c.n)}</button>`).join("")}</div>
+${s.cats.length?Cats.sum(s.cats.length,s.cats.reduce((n,id)=>n+LVS.reduce((m,l)=>m+CAT[id].q[l].length,0),0),"q"):""}<div class="cg">${CATS.map(c=>`<button data-cat="${c.id}" class="${s.cats.includes(c.id)?"on":""}" aria-pressed="${s.cats.includes(c.id)}">${Cats.in(c.n)}</button>`).join("")}</div>
 <button class="wide" id="bShuf">وزّع الفرق عشوائي</button></div>`}
 
 function teamPicker(){const s=st,mine=s.players.find(x=>x.pid===me.pid);if(!mine||mine.team<0)return"";return`
@@ -8469,11 +8469,13 @@ function playerBoard(title){const s=st,ps=s.ps||{};const rows=s.players.filter(x
 function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bEnd" style="">${st&&st.tv?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave" style="">اطلع من الغرفة</button>`}
 
 function needMsg(s){if(noRep(s).length)return noRepT(s);return new Set(s.players.filter(x=>x.team>=0).map(x=>x.team)).size<2?"تحتاجون فريقين، وكل فريق فيه لاعب واحد على الأقل":""}
+// زر البداية آخر شي، تحت الإعدادات والفرق واللعيبة
+function startBtn(s){return isHost?`${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-recvAt))})}${hostEnd()}`;const s=st;return`${header()}${mmNote()}
 ${isHost&&s.tv?`<div class="card"><h2>📺 شاشة وحدة</h2><p>اعرض شاشة جوالك على التلفزيون. ومن كل فريق يدخل واحد على الأقل بالكود، ويضغط الجرس من جواله.</p></div>`:""}${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
+${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${window.TV?TV.card():""}${teamPicker()}${playersCard()}
-<details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
+<details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${startBtn(s)}${hostEnd()}`}
 
 document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.adjd)L.adj=e.target.open},true); // يبقى مفتوح بعد كل ضغطة
 function adjustCard(){const s=st;return`<details class="card" ${L.adj?"open":""} data-adjd="1"><summary>تعديل النقاط يدويًا</summary>${s.order.map(t=>`<div class="adj"><span style="color:${tCol(t)}">${esc(tName(t))}: <bdi dir="ltr">${AR(s.scores[t]||0)}</bdi></span><button data-adj="${t}" data-v="-1"><bdi dir="ltr">−1</bdi></button><button data-adj="${t}" data-v="1"><bdi dir="ltr">+1</bdi></button></div>`).join("")}</details>`}
