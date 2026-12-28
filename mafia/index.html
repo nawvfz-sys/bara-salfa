@@ -114,7 +114,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/party.js?v=e99489b0"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../shared/live.js?v=d352d016"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script>
 {
@@ -174,7 +174,7 @@ let netT;
 function onNet(){
   clearTimeout(netT);const up=netUp();
   if(up){if(isHost&&H){pubAll(true)}else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name,j:L.back?1:0})}
@@ -430,7 +430,7 @@ ${L.err?`<p class="err">${esc(L.err)}</p>`:""}
 <button class="go" type="submit" id="bGo">ادخل</button></form>`}
 
 const PH={lobby:"",roles:"توزيع الأدوار",night:"الليل",morning:"الصبح",vote:"التصويت",verdict:"التصويت",over:"النهاية"};
-function header(){const s=st;return`<div class="top"><span class="tag">${s.one?"📱 جوال واحد":"غرفة "+esc(s.code)}</span>${s.game&&s.phase!=="lobby"?`<span class="tag">اللعبة ${s.game}${s.night?" · الليلة "+s.night:""}</span>`:""}</div>`}
+function header(){const s=st;return`<div class="top"><span class="tag">${s.one?"📱 جوال واحد":"غرفة "+esc(s.code)}</span>${s.game&&s.phase!=="lobby"?`<span class="tag">اللعبة ${s.game}${s.night?(s.phase==="night"?" · الليلة ":" · اليوم ")+s.night:""}</span>`:""}</div>`}
 
 // العمارة: كل لاعب شباك. مضوي يعني حي، وطافي يعني طلع من اللعبة
 const face=r=>`<img class="face" src="art/r_${r}.webp" alt="" width="240" height="320" loading="lazy" decoding="async">`;
@@ -519,8 +519,8 @@ function nightTask(P){
   return html+`<button class="go" id="bNight" ${ready?"":"disabled"}>${doing(r,sel)}</button>`;
 }
 // زر الليل يقول وش بتسوي بالضبط
-const doing=(r,s)=>{const n=p=>esc(nameOf(p));return s.kill?`طفّ نور ${n(s.kill)}`:s.save?`احمِ ${n(s.save)}`:s.check?`افحص ${n(s.check)}`:s.shoot&&s.shoot!=="-"?`أطلق على ${n(s.shoot)}`:"تأكيد"};
-function detLog(P){if(P.role!=="detective"||!P.det||!P.det.length)return"";return`<div class="card"><h2>نتايج فحصك</h2><ul class="list">${P.det.slice().reverse().map(d=>`<li><span class="nm">${esc(nameOf(d.t))}</span><span class="tag ${d.m?"r":""}">${d.m?"مافيا!":"مو مافيا"}</span><span class="mute">الليلة ${d.n}</span></li>`).join("")}</ul></div>`}
+const doing=(r,s)=>{const n=p=>esc(nameOf(p));return s.kill?`طفّ نور ${n(s.kill)}${s.silence?` وسكّت ${n(s.silence)}`:""}`:s.save?`احمِ ${n(s.save)}`:s.check?`افحص ${n(s.check)}`:s.shoot&&s.shoot!=="-"?`أطلق على ${n(s.shoot)}`:"تأكيد"};
+function detLog(P){if(P.role!=="detective"||!P.det||!P.det.length)return"";const l=st.phase==="night"&&st.done[me.pid]?P.det.filter(d=>d.n!==st.night):P.det;if(!l.length)return"";return`<details class="card"><summary>🔎 نتايج فحصك (اضغط، وخبّ جوالك)</summary><ul class="list">${l.slice().reverse().map(d=>`<li><span class="nm">${esc(nameOf(d.t))}</span><span class="tag ${d.m?"r":""}">${d.m?"مافيا!":"مو مافيا"}</span><span class="mute">الليلة ${d.n}</span></li>`).join("")}</ul></details>`}
 
 function vNight(){const s=st,P=myP(),alive=s.inGame.filter(p=>s.alive[p]),n=alive.filter(p=>s.done[p]).length;
 const top=`${header()}<div class="nite pop"><h2 class="big">الليلة ${s.night}</h2><p class="mute">${s.one?"خبّ الشاشة عن الباقين وسوّ حركتك بهدوء":"كل واحد يخبي جواله ويسوي حركته بهدوء"}</p></div>`;
@@ -536,7 +536,7 @@ ${detLog(P)}
 ${canForce()?`<button class="wide link" id="bForce">طلّع الصبح بدون اللي ما خلصوا</button>`:""}`}
 
 function newsLines(nw){const L2=[];if(!nw)return L2;
-  const deadT=d=>{const nm=`<b>${esc(nameOf(d.pid))}</b>`,rl=d.role?` وكان <b>${RN(d.role)}</b>`:"";return d.how==="shot"?`انسمع صوت طلقة بالليل… ${nm} انقنص${rl}.`:`للأسف ${nm} ما صبح، المافيا قتلوه${rl}.`};
+  const deadT=d=>{const nm=`<b>${esc(nameOf(d.pid))}</b>`,rl=d.role?` وكان <b>${RN(d.role)}</b>`:"";return d.how==="shot"?`انسمع صوت طلقة بالليل… ${nm} انقنص${rl}.`:`للأسف ${nm} ضحية المافيا البارحة${rl}.`};
   if(!nw.dead.length)L2.push(nw.saved?"المافيا هجموا على واحد البارحة، بس الطبيب لحقه! ما مات أحد 🙌":"ليلة هادية، ما مات أحد.");
   else{nw.dead.forEach(d=>L2.push(deadT(d)));if(nw.saved)L2.push("والطبيب أنقذ واحد ثاني من الموت!")}
   if(nw.silenced&&st.alive[nw.silenced])L2.push(`🤐 <b>${esc(nameOf(nw.silenced))}</b> مسكّت اليوم، ممنوع يتكلم ولا كلمة.`);
@@ -553,7 +553,7 @@ function vMorning(){const s=st,nw=s.news,lines=newsLines(nw),P=myP(),died=nw?nw.
 ${isHost?`<button class="wide" id="bSpeak">🔊 اقرا الإعلان بصوت</button>`:""}</div>
 ${s.news&&s.news.silenced===me.pid&&aliveMe()?`<div class="card" style="text-align:center;border-color:var(--red)"><div class="big" style="font-size:30px">أنت مسكّت اليوم 🤐</div><p class="mute">لا تتكلم لين الليل، بس تقدر تصوت</p></div>`:""}
 ${inGameMe()&&!aliveMe()?`<div class="card wait"><div class="big" style="font-size:28px">أنت ميت ❌</div><p class="mute">تابع بصمت</p></div>`:""}
-${s.winner?`<div class="card wait"><b>انتهت اللعبة</b><p class="mute">${isHost?"اضغط النتيجة":`${esc(nameOf(s.host))} يفتح النتيجة`}</p></div>`:`<div class="card wait"><b>وقت النقاش</b><p class="mute">تناقشوا بصوت عالي مين المافيا، وبعدين ${isHost?"اضغط ابدأ التصويت":`${esc(nameOf(s.host))} يبدأ التصويت`}</p></div>`}
+${s.winner?`<div class="card wait"><b>انتهت اللعبة</b><p class="mute">${isHost?"اضغط النتيجة":`${esc(nameOf(s.host))} يفتح النتيجة`}</p></div>`:`<div class="card wait"><b>وقت النقاش</b><p class="mute">${inGameMe()&&!aliveMe()?"هم يتناقشون الحين، وبعدين ":"تناقشوا بصوت عالي مين المافيا، وبعدين "}${isHost?"اضغط ابدأ التصويت":`${esc(nameOf(s.host))} يبدأ التصويت`}</p></div>`}
 ${P?detLog(P):""}${godCard()}
 ${playersCard(null,{only:s.inGame,nokick:true,died:first?died:[]})}
 ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<button class="go" id="bVote">ابدأ التصويت</button>`):""}`}

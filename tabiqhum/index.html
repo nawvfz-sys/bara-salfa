@@ -115,7 +115,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/party.js?v=e99489b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../shared/live.js?v=d352d016"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
@@ -408,7 +408,7 @@ function onNet(){
   clearTimeout(netT);
   const up=netUp();
   if(up){if(isHost&&H){H.now=Date.now();pub("state",H,true)}else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room")send({k:"hello",name:me.name,j:L.back?1:0})}
@@ -513,6 +513,8 @@ function toJudge(){
   H.orig=JSON.parse(JSON.stringify(H.groups));H.end=0;H.phase="judge";L.sel=-1;
   // باللعب العشوائي ما فيه مضيف يرتّب: ندمج الإجابات القريبة بالكتابة ونحسب على طول
   if(H.mm){mmFuzz();score()}
+  // محد جاوب أو كلهم جواب واحد من شخص واحد: ما فيه شي يترتب
+  else if(H.groups.length<2&&(!H.groups[0]||H.groups[0].p.length<2))score()
 }
 // «ماكدونالدز» و«ماكدونلدز»: غلطة حرف وحدة، أو وحدة داخل الثانية، تنحسب نفس الجواب
 function mmLev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}

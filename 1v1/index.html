@@ -147,7 +147,7 @@ function vGame(){const s=D.state,f=D.finished(s.gcode);return`${AR.stage(`<div c
 
 function vFinal(){const s=D.state,o=D.opp(),a=s.pts[D.me.pid]||0,b=s.pts[o.pid]||0,l=s.left;
   const early=l&&!s.on,w=l?(l===D.me.pid?-1:1):a===b?0:a>b?1:-1;
-  const sub=l?(l===D.me.pid?s.on?"انقطعت عن التحدي، فانحسب الفوز لخصمك":"انقطعت قبل تبدأ اللعبة":s.on?`${esc(o.name)} طلع من التحدي، فالفوز لك`:"ما بدأت اللعبة، فما انحسب فوز لأحد"):w>0?"كفو! أنت بطل التحدي":w<0?"قريبة! خذ ثأرك بتحدي جديد":"نفس النقاط. تبون تعيدونها؟";
+  const sub=l?(l===D.me.pid?s.on?"انقطعت عن التحدي، فانحسب الفوز لخصمك":"انقطعت قبل تبدأ اللعبة":s.on?`${esc(o.name)} طلع من التحدي، فالفوز لك`:"ما بدأت اللعبة، فما انحسب فوز لأحد"):w>0?"كفو! أنت بطل التحدي":w<0?(b?a/b:1)>=.8?"قريبة! خذ ثأرك بتحدي جديد":"خذ ثأرك بتحدي جديد":"نفس النقاط. تبون تعيدونها؟";
   const mine=s.again&&s.again[D.me.pid],his=s.again&&s.again[o.pid],off=l||s.off;
   // النقاط من سجل اللعبة، ولو أحد انسحب قبل النهاية ما فيه نقاط
   const r=s.log[0],x=r?r.s[D.me.pid]||0:0,y=r?r.s[o.pid]||0:0,top=Math.max(x,y,1),mood=m=>AR.face(m)+(early||w===0?"":(w>0)===!!m?"_win":"_sad");

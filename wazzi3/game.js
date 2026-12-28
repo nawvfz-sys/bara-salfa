@@ -68,7 +68,8 @@ RR=Room.start({
   every(H,R){if(H.phase==="cd"&&Date.now()>=H.goAt){R.open("play",H.set.dur,who(H).filter(p=>H.scores[p]>0));return true}},
   sub(H,p,v){if(H.phase!=="play"||!Array.isArray(v)||v.length!==4||v.some(x=>!Number.isInteger(x)||x<0||x%MIN)||sum(v)>H.scores[p]||!v.includes(0))return;return v},
   close(H,R){if(H.phase!=="play")return;const x=R.S.x,t=[0,0,0,0],b={},was={},st=H.stat;
-    H.inr.forEach(p=>{const a=R.S.a[p]||[0,0,0,0],w=H.scores[p],k=a[x];b[p]=a;was[p]=w;a.forEach((v,i)=>t[i]+=v);H.scores[p]=k;
+    // قال «راجع لكم» وما ثبّت: نتخطاه وفلوسه تبقى له. في سؤال الحسم لازم يجاوب
+    H.inr.filter(p=>R.S.a[p]||H.tb||!(H.aw||[]).includes(p)).forEach(p=>{const a=R.S.a[p]||[0,0,0,0],w=H.scores[p],k=a[x];b[p]=a;was[p]=w;a.forEach((v,i)=>t[i]+=v);H.scores[p]=k;
       if(a.includes(w)){st.all[p]=(st.all[p]||0)+1;if(k)st.hit[p]=Math.max(st.hit[p]||0,k)}
       if(w-k)st.loss[p]=Math.max(st.loss[p]||0,w-k)});
     H.x=x;H.rv={t,b,was};R.show("reveal")},
@@ -83,17 +84,17 @@ RR=Room.start({
       return`<div class="wal ${r||!R.inRound?"":"z"}">${Z.mk(s,me)}<div><small>${ok?r?"باقي توزّع":"وزّعتها كلها ✓":"فلوسك"}</small><b class="num">${fmt(ok?r:w)}</b></div>${ok?`<div><small>من</small><b>${fmt(w)}</b></div>`:""}</div>`+qbox(s,R)+Z.tb(s,R)
         +`<div class="bx">${s.qq.o.map((t,i)=>`<div><button class="tl c${i} ${b[i]?"has":""}" data-c="put" data-i="${i}" ${ok?"":"disabled"}><span class="t">${e(t)}</span>${stack(b[i],w)}<span class="a ${b[i]?"":"e"}">${b[i]?fmt(b[i]):ok?"اضغط تحط":"فاضي"}</span></button>${ok&&b[i]?`<button class="mn" data-c="take" data-i="${i}" aria-label="رجّع من ${e(t)}">−</button>`:""}</div>`).join("")}</div>`
         +(ok?`<p class="lb">كل ضغطة تحط:</p><div class="stps">${[...stp.map(short),"كل الباقي"].map((t,i)=>`<button data-c="st" data-i="${i}" class="${M.st===i?"on":""}" aria-pressed="${M.st===i}">${t}</button>`).join("")}</div><div class="r2"><button class="go" data-c="ok" ${r?"disabled":""}>${r?`باقي ${short(r)}`:"ثبّت فلوسك"}</button><button data-c="clr" ${sum(b)?"":"disabled"}>من جديد</button></div><p class="mute mid" style="margin:8px 0 0">اللي ما توزّعه قبل يخلص الوقت يطير</p>`:`<p class="sent dots">${wait}</p>`)
-        +`<div class="done8">${s.inr.map(p=>`<span class="${s.done[p]?"y":""}">${s.done[p]?"✓ ":""}${e(R.nameOf(p))}</span>`).join("")}</div>`+R.hostTools()}
+        +`<div class="done8">${s.inr.map(p=>`<span class="${s.done[p]?"y":""}">${s.done[p]?"✓ ":window.Live?Live.mark(s,p):""}${e(R.nameOf(p))}</span>`).join("")}</div>`+R.hostTools()}
     if(s.phase==="reveal"){
       const v=s.rv,o=order(s),b=v.b[me],had=v.was[me],last=s.tb||s.round>=s.total,T=Math.max(1,...v.t);
       const names=i=>{const l=Object.keys(v.b).filter(p=>v.b[p][i]).sort((x,y)=>v.b[y][i]-v.b[x][i]);return l.slice(0,3).map(p=>`${e(R.nameOf(p))} ${short(v.b[p][i])}`).join("، ")+(l.length>3?` و${l.length-3} غيرهم`:"")};
       const front=i=>`<div class="tl fr c${i}"><span class="t">${e(s.qq.o[i])}</span>${stack(v.t[i],T)}${v.t[i]?`<span class="wh">${names(i)}</span>`:`<span class="a e">محد حط</span>`}</div>`;
       const doors=[0,1,2,3].map(i=>i===s.x?`<div class="dr r">${front(i)}</div>`:`<div class="dr" style="--at:${o.d[i]}s"><div class="hl">${Z.img("door","h")}<span class="t">${e(s.qq.o[i])}</span>${v.t[i]?`<span class="a">طار ${short(v.t[i])}</span>`:"<span></span>"}</div>${front(i)}${v.t[i]?[14,42,66].map((x,n)=>Z.img("cash","fl",`style="left:${x}%;--n:${n};--r:${[-70,40,95][n]}deg"`)).join(""):""}</div>`).join("");
-      const kept=b?b[s.x]:0,res=!b?`<div class="res n aft"><p>${s.tb?"كنت تتفرج على الحسم":"بتدخل معهم السؤال الجاي"}</p></div>`
+      const kept=b?b[s.x]:0,res=!b?`<div class="res n aft"><p>${s.tb?"كنت تتفرج على الحسم":s.inr.includes(me)?"كنت طالع شوي، وفلوسك مثل ما هي":"بتدخل معهم السؤال الجاي"}</p></div>`
         :kept===had?`<div class="res aft"><div class="big gt gd">ولا ريال طار! 🤑</div><p>معك ${fmt(kept)}</p></div>`
         :kept?`<div class="res aft"><div class="big gt gd">بقى لك ${fmt(kept)}</div><p>طار منك ${fmt(had-kept)}</p></div>`
-        :`<div class="res z aft"><div class="big">فلّست! 💸</div><p>${last?`طار منك ${fmt(had)}`:`طار منك ${fmt(had)}، ومعك ${fmt(grant(s.round+1))} جديدة السؤال الجاي`}</p></div>`;
-      return`<div style="--e:${o.e}s">${b?`<div class="wal">${Z.mk(s,me)}<div><small>فلوسك</small><b class="num" data-live data-w="1">${fmt(calm?kept:had)}</b></div></div>`:""}${qbox(s,R)}<div class="bx">${doors}</div>${res}<div class="aft" style="--w:.6s"><p class="fct"><i>💡</i><span>${e(D[s.qi].f)}</span></p>${R.next(last?"النتيجة":"السؤال الجاي")}${money(s,R,"",v.was)}</div></div>`}
+        :`<div class="res z aft"><div class="big">فلّست! 💸</div><p>${last?`طار منك ${fmt(had)}`:`طار منك ${fmt(had)}، ومعك ${fmt(grant(s.round+1))} جديدة السؤال الجاي`}</p></div>`,un=b?had-sum(b):0;
+      return`<div style="--e:${o.e}s">${b?`<div class="wal">${Z.mk(s,me)}<div><small>فلوسك</small><b class="num" data-live data-w="1">${fmt(calm?kept:had)}</b></div></div>`:""}${qbox(s,R)}<div class="bx">${doors}</div>${res}${un?`<p class="mid b aft">⏰ ${fmt(un)} منها ما وزّعتها قبل يخلص الوقت</p>`:""}<div class="aft" style="--w:.6s"><p class="fct"><i>💡</i><span>${e(D[s.qi].f)}</span></p>${R.next(last?"النتيجة":"السؤال الجاي")}${money(s,R,"",v.was)}</div></div>`}
     if(s.phase==="tie")return(s.gv?Z.stg(`<p class="t1">كلكم فلّستوا!</p><div class="big gt gd">تعادل على صفر</div>${Z.img("door","cup")}<p>كل واحد ياخذ ${fmt(s.gv)}، وسؤال واحد يحسمها</p>`,"fin tie"):Z.ui.tie(s,R))+R.next("ابدأ سؤال الحسم","يبدأ سؤال الحسم");
     const g=s.stat||{hit:{},loss:{},all:{}},top=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0],h=top(g.hit),l=top(g.loss),a=top(g.all);
     return Z.ui.finale(s,R)+R.awards([h&&{i:"😎",t:"أقوى مغامرة",n:R.nameOf(h[0]),d:`حط ${short(h[1])} على خيار واحد وطلع صح`},l&&{i:"💸",t:"أكبر طيحة",n:R.nameOf(l[0]),d:`طارت ${short(l[1])} في سؤال واحد`},a&&a[1]>1&&{i:"🎲",t:"ما يعرف يوزّع",n:R.nameOf(a[0]),d:`حطها كلها على خيار واحد ${again(a[1])}`}])+R.again()+money(s,R)},

@@ -61,9 +61,9 @@
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/party.js?v=e99489b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../shared/live.js?v=d352d016"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
-<script src="../shared/room.js?v=b4f4cb7d"></script>
+<script src="../shared/room.js?v=90dd5204"></script>
 <script>
 {
 // #الحرف، وبعده: السؤال | الجواب | كتابات ثانية تنقبل
@@ -1901,7 +1901,7 @@ Room.start({
   every(H,R){const now=Date.now();
     if(H.phase==="res"&&now>=H.resAt){after(H,R);return true}
     if(!H.end||now<H.end+300||R.late())return;
-    if(H.phase==="pick"){const o=H.board.map((b,i)=>has(b)?i:-1).filter(i=>i>=0);ask(H,R,o[R.rnd(o.length)]);return true}
+    if(H.phase==="pick"){const o=H.board.map((b,i)=>has(b)?i:-1).filter(i=>i>=0);ask(H,R,o[R.rnd(o.length)]);R.note(`⏰ خلص وقت الاختيار، واخترنا لهم حرف «${H.cur.l}»`);return true}
     if(H.phase==="ask"){res(H,R,null,null);return true}
     if(H.phase==="buzz"||H.phase==="steal"){wrong(H,R,H.cur.by,null);return true}},
   left(H,p,R){if(!["lobby","done"].includes(H.phase)&&[0,1].some(t=>!H.players.some(x=>x.team===t)))return R.few();if(H.phase==="buzz"&&H.cur.by===p)wrong(H,R,p,null)},

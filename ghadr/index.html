@@ -116,7 +116,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/party.js?v=e99489b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../shared/live.js?v=d352d016"></script>
 <script>
 {
 // ===== الأدوار =====
@@ -173,7 +173,7 @@ let netT;
 function onNet(){
   clearTimeout(netT);const up=netUp();
   if(up){if(isHost&&H){pubAll(true)}else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name,j:L.back?1:0})}
@@ -486,7 +486,7 @@ function vJoin(){return`
 ${L.err?`<p class="err">${esc(L.err)}</p>`:""}
 <button class="go" type="submit" id="bGo">ادخل</button></form>`}
 
-function header(){const s=st;return`<div class="top"><span class="tag">${s.one?"📱 جوال واحد":"غرفة "+esc(s.code)}</span>${s.game&&s.phase!=="lobby"?`<span class="tag">اللعبة ${s.game}${s.night?" · الليلة "+s.night:""}</span>`:""}</div>`}
+function header(){const s=st;return`<div class="top"><span class="tag">${s.one?"📱 جوال واحد":"غرفة "+esc(s.code)}</span>${s.game&&s.phase!=="lobby"?`<span class="tag">اللعبة ${s.game}${s.night?(s.phase==="night"?" · الليلة ":" · اليوم ")+s.night:""}</span>`:""}</div>`}
 
 function playersCard(mark,opts={}){const s=st,g=s.phase!=="lobby"&&s.game;const list=opts.only?opts.only:s.players.map(x=>x.pid);
 if(g&&!opts.role&&(opts.nokick||!isHost))return camp("ul",list.map(p=>pos=>{const dead=s.inGame.includes(p)&&!s.alive[p],on=mark&&mark(p);return`<li class="p ${dead?"off":""} ${mark&&!on&&!dead?"dim":""}" style="${pos}">${sitter(p,dead)}<span class="nm">${esc(nameOf(p))}</span>${dead?'<b class="mk" role="img" aria-label="ميت">✕</b>':on?'<b class="mk ok" role="img" aria-label="خلّص">✓</b>':p===me.pid?'<b class="mk me">أنت</b>':""}</li>`}));
@@ -613,7 +613,7 @@ ${isHost?`<button class="wide" id="bSpeak">🔊 اقرا الإعلان بصوت
 ${c&&!s.winner?`<div class="card clue pop"><p class="ct">دليل لقيناه بالرمل</p><div class="news" style="font-size:22px">${clueText(c)}</div><p class="mute" style="margin:0">الدليل دايم صحيح، واللي تجنّد ينحسب خاين.</p></div><div class="feet" aria-hidden="true"></div>`:""}
 ${joinedCard(P)}
 ${inGameMe()&&!aliveMe()?`<div class="card wait"><div class="big" style="font-size:28px">أنت ميت ❌</div><p class="mute">تابع بصمت</p></div>`:""}
-${s.winner?`<div class="card wait"><b>انتهت اللعبة</b><p class="mute">${isHost?"اضغط النتيجة":`${esc(nameOf(s.host))} يفتح النتيجة`}</p></div>`:timerBox()+`<div class="card wait">${s.talkEnd?"":"<b>وقت النقاش</b>"}<p class="mute">تناقشوا بصوت عالي مين الخونة، وبعدين ${isHost?"اضغط ابدأ التصويت":`${esc(nameOf(s.host))} يبدأ التصويت`}</p></div>`}
+${s.winner?`<div class="card wait"><b>انتهت اللعبة</b><p class="mute">${isHost?"اضغط النتيجة":`${esc(nameOf(s.host))} يفتح النتيجة`}</p></div>`:timerBox()+`<div class="card wait">${s.talkEnd?"":"<b>وقت النقاش</b>"}<p class="mute">${inGameMe()&&!aliveMe()?"هم يتناقشون الحين، وبعدين ":"تناقشوا بصوت عالي مين الخونة، وبعدين "}${isHost?"اضغط ابدأ التصويت":`${esc(nameOf(s.host))} يبدأ التصويت`}</p></div>`}
 ${P?detLog(P):""}${godCard()}
 ${playersCard(null,{only:s.inGame,nokick:true})}
 ${isHost?(s.winner?`<button class="go" id="bOver">النتيجة</button>`:`<button class="go" id="bVote">ابدأ التصويت</button>`):""}`}

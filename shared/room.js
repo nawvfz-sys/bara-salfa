@@ -83,7 +83,7 @@ function start(G){
       const q=pool[rnd(pool.length)];u.push(q);ls.set(K("u_"+name),u);if(H){H.seen=H.seen||{};H.seen[name]=[...on,q].slice(-200)}return q},
     timer(){if(!st.end)return"";const ms=R.left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" data-tm>${Math.ceil(ms/1000)}</span></div><div class="tmr"><i data-tb style="width:${ms/(st.dur*1000)*100}%"></i></div>`},
     // مين أرسل ومين باقي
-    prog(){return`<div class="prog">${st.inr.map(p=>`<span class="${st.done[p]?"ok":""}">${st.done[p]?"✓ ":""}${esc(nameOf(p))}</span>`).join("")}</div>`},
+    prog(){return`<div class="prog">${st.inr.map(p=>`<span class="${st.done[p]?"ok":""}">${st.done[p]?"✓ ":window.Live?Live.mark(st,p):""}${esc(nameOf(p))}</span>`).join("")}</div>`},
     scores(title){const s=st,ids=[...new Set([...s.players.map(x=>x.pid),...Object.keys(s.scores||{})])].filter(p=>p!==s.pr||s.scores&&s.scores[p]),rows=ids.map(p=>[p,(s.scores||{})[p]||0]).sort((a,b)=>b[1]-a[1]);
       return`<div class="card"><h2>${title||"الترتيب"}</h2><ul class="list">${rows.map(([p,v])=>`<li><span class="av">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span>${s.phase!=="done"&&s.delta&&s.delta[p]?R.plus(s.delta[p]):""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`},
     winners(){const s=st,rows=Object.entries(s.scores||{}).filter(([p])=>nameOf(p)).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0;return{top,w:top>0?rows.filter(r=>r[1]===top).map(r=>nameOf(r[0])):[]}},
@@ -122,7 +122,7 @@ function start(G){
     if(up&&fresh){if(isHost&&H){
       // رجعنا بعد غياب: نسمع قبل ما ننشر، يمكن فيه مضيف جديد
       hold=Date.now()+(resumed?1500:0);clearTimeout(pubT);pubT=setTimeout(()=>{resumed=false;hold=0;if(isHost)pubState()},resumed?1550:60)}else hello()}
-    netT=setTimeout(()=>{const el=document.querySelector(".net"),bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000)}
+    netT=setTimeout(()=>{const el=document.querySelector(".net"),bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000)}
   // حركة لازم توصل (جرس، جواب): تنعاد لين تتغير المرحلة، لأن المضيف ممكن جواله مقفول. اللعبة لازم تتجاهل المكرر
   let kept=null;const stage=()=>[st.sid,st.phase,st.key,st.round,st.n].join();
   function keep(a){send(a);kept=isHost?null:{a,t:Date.now(),n:1,k:stage()}}
