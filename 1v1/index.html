@@ -208,8 +208,10 @@ Chat.attach({pub:m=>D.pub("chat",m),me:()=>({pid:D.me.pid,name:D.me.name}),team:
   active:()=>!!D.state&&D.inIt()&&!!D.opp()&&!D.state.left,room:()=>D.code||"",g:"1v1",people:()=>D.state?D.state.players.map(x=>x.pid):null});
 D.resume();
 render();
+// «الترتيب كامل» في الصفحة الرئيسية يجي على #board، ويفتح أول ما توصل البيانات
+let toBoard=location.hash==="#board";
 // اسم مكتوب وما انرسل ما يضيع لما توصل بيانات الترتيب
-BD.attach(force=>{const ph=D.code?D.state&&D.state.phase:view;if(!["home","board","final"].includes(ph))return;const i=$("inName"),v=i&&i.value,foc=i&&document.activeElement===i;if(foc&&!force){const c=$("lbHome");if(c)c.innerHTML=BD.home();return BD.after()}render(true);const j=$("inName");if(j&&v)j.value=v});
+BD.attach(force=>{if(toBoard&&BD.on()){toBoard=false;history.replaceState(null,"",location.pathname+location.search);if(!D.code)view="board"}const ph=D.code?D.state&&D.state.phase:view;if(!["home","board","final"].includes(ph))return;const i=$("inName"),v=i&&i.value,foc=i&&document.activeElement===i;if(foc&&!force){const c=$("lbHome");if(c)c.innerHTML=BD.home();return BD.after()}render(true);const j=$("inName");if(j&&v)j.value=v});
 loadEst();
 }
 </script>
