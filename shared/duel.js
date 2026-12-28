@@ -95,6 +95,9 @@
   function round(r){const s=st;if(s&&s.mn&&s.on&&inIt()&&opp()&&s.phase==="game")cnt(s.sid+"-"+s.mn,"r"+(r+1))}
   function count(){
     const s=st;if(!s||!s.mn||!inIt()||!opp())return;const id=s.sid+"-"+s.mn;
+    if(s.on)lb("start");
+    if(s.phase==="final"&&s.on){const g=s.players.find(x=>x.pid!==s.host).pid,r=s.log[0];
+      if(s.left)lb("end","left:"+(s.left===s.host?"h":"g"));else if(r)lb("end",(r.s[s.host]||0)+":"+(r.s[g]||0))}
     if(BOT)return cnt(id,"test");
     cnt(id,"pair");
     const q=ls.get("du_srch");if(q){cnt(q.id,"found",{m:id});ls.del("du_srch")}
@@ -102,6 +105,30 @@
     if(s.phase==="final"&&!s.left)cnt(id,"done",{n:s.log.length});
     if(s.phase==="final"&&s.left&&s.on)cnt(id,"quit",{n:s.log.length});
   }
+
+  /* ---------- الليدر بورد (سيرفرنا، board/worker.js) ----------
+     الجوالين يبلّغون عن بداية المباراة ونهايتها، والسيرفر يقارن. مثل العدّاد: البلاغ ينحفظ وينعاد لين يوصل، وكل واحد مرة وحدة.
+     du_key سر الجهاز (رقم اللاعب نفسه يشوفه الخصم)، وdu_tok جلسة المسجّل. du_lbr آخر رد عن نهاية مباراة، تقراه shared/board.js */
+  const BOARD=window.BOARD_URL||(LIVE&&!BOT?"https://rooms.playestraha.com/board":"");
+  let lbBusy=false,lbKey=ls.get("du_key");if(!lbKey){lbKey=uid()+uid();ls.set("du_key",lbKey)}
+  const mid=()=>st.sid+"-"+st.mn;
+  function lb(k,r){
+    if(!BOARD)return;const id=mid(),d=id+"|"+k,sent=ls.get("du_lbs")||[];if(sent.includes(d))return;ls.set("du_lbs",[...sent,d].slice(-40));
+    const x={k,id,side:isHost?"h":"g",key:lbKey,t:Date.now()};
+    if(k==="start")Object.assign(x,{pid:me.pid,opp:opp().pid,name:me.name});else x.r=r;
+    ls.set("du_lbq",[...(ls.get("du_lbq")||[]),x].slice(-20));flushLb();
+  }
+  async function flushLb(){
+    if(lbBusy||!BOARD)return;
+    // بلاغ عمره أكثر من 10 دقايق ما عاد ينفع، لأن السيرفر يحسب الوقت من وصوله
+    const q=(ls.get("du_lbq")||[]).filter(y=>Date.now()-y.t<6e5),x=q[0];ls.set("du_lbq",q);if(!x)return;lbBusy=true;let ok=false;
+    try{const r=await fetch(BOARD,{method:"POST",keepalive:true,body:JSON.stringify(Object.assign({token:ls.get("du_tok")||undefined},x))});ok=r.status!==429&&r.status<500;
+      if(ok){const j=await r.json().catch(()=>null);ls.set("du_lbq",(ls.get("du_lbq")||[]).filter(y=>y.id!==x.id||y.k!==x.k));
+        if(x.k==="end"){ls.set("du_lbr",{id:x.id,side:x.side,j:j&&j.st?j:{st:"no"}});call("board")}}
+    }catch(e){}
+    lbBusy=false;if(ok)flushLb();
+  }
+  setInterval(flushLb,5000);flushLb();
 
   /* ---------- الشبكة ---------- */
   const netUp=()=>clients.some(c=>c.connected);
@@ -262,7 +289,7 @@
     if(live()&&begun(st))ss.set("du_quit",opp().name);
     if(isHost&&H){if(opp()&&live()){if(begun(H))stat("انتهى بانسحاب");H.left=me.pid;phase("final");commit()}else if(opp()&&!H.left&&!H.off){H.off=1;H.offBy=me.pid;commit()}
       const C=clients,t=NS+code+"/state";setTimeout(()=>C.forEach(c=>{try{c.connected&&c.publish(t,"",{qos:1,retain:true})}catch(e){}}),700)}
-    else if(st&&!dead){send({k:"leave"});if(live()&&st.on)cnt(st.sid+"-"+st.mn,"quit",{n:st.log.length})}
+    else if(st&&!dead){send({k:"leave"});if(live()&&st.on)lb("end","left:g");if(live()&&st.on)cnt(st.sid+"-"+st.mn,"quit",{n:st.log.length})}
     ls.del("du_srch");
     forget();
     const cs=clients;clients=[];setTimeout(()=>cs.forEach(c=>{try{c.end(true)}catch(e){}}),1200);
@@ -270,7 +297,7 @@
     if(then)setTimeout(then,1000);else call("change");
   }
 
-  const D=window.Duel={GAMES,me,byId,esc,NS,BROKERS,
+  const D=window.Duel={BOARD,lbKey,mid:()=>st&&st.mn?mid():"",ls,GAMES,me,byId,esc,NS,BROKERS,
     get state(){return st},get isHost(){return isHost},get code(){return code},opp,inIt,
     on(o){Object.assign(cb,o)},search,round,send,pub,leave,openGame,finished,
     left:()=>st&&(isHost?H.endAt?Math.max(0,H.endAt-Date.now()):0:Math.max(0,(st.ms||0)-(performance.now()-rv))),
