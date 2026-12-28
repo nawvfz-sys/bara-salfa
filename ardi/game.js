@@ -7,7 +7,7 @@
 "use strict";
 const TP=window.ARDI,U=Rounds,A=window.Arena,e0=s=>R.esc(s),$=id=>document.getElementById(id),rnd=n=>Math.floor(Math.random()*n);
 const PASS=3000,PICK=30,READY=25,WIN2=5000,V="1";
-const COL=["#e2462f","#2f6fe2","#f0a500","#1f9d55","#8a4be0","#e0469b","#0f9fb5","#8d5a2b","#5c7a12","#c2185b","#3949ab","#00796b","#b8500f","#6d4c9f","#4b6b8a","#a3303f","#2e7d32","#ad7a00","#7b1fa2","#37617a"];
+const COL=["#e0469b","#2f6fe2","#f0a500","#1f9d55","#8a4be0","#e2462f","#0f9fb5","#8d5a2b","#5c7a12","#c2185b","#3949ab","#00796b","#b8500f","#6d4c9f","#4b6b8a","#a3303f","#2e7d32","#ad7a00","#7b1fa2","#37617a"];
 const Z=Stage({name:"خذ أرضه",tagl:"كل مربع عليه موضوع. هاجم جارك وخذ أرضه!",players:"اللعيبة",ready:n=>`جهّز أرضك يا ${n}`,cd:"clock",bar:"clock",q:"مواجهة",fem:1,cup:"cup",win:"راعي الأرض",wins:"رعاة الأرض"});
 let R=null;
 
@@ -32,19 +32,19 @@ const sq=(n)=>U.cnt(n,["مربع واحد","مربعين","مربعات","مرب
 const secs=ms=>Math.max(0,Math.ceil(ms/1000));
 
 /* ---------- المضيف ---------- */
-const chosen=H=>{const c=(H.set.tp||[]).filter(i=>TP[i]);return c.length?c:TP.map((_,i)=>i)};
+const ALL=TP.map((_,i)=>i);
 // موضوع جديد للمربع: الأقل لعباً، ومو موجود على الأرضية لو نقدر
-function fresh(H){const c=chosen(H),on=H.cells.map(x=>x.t),k=i=>on.filter(x=>x===i).length*100+(H.tu[i]||0),m=Math.min(...c.map(k)),l=c.filter(i=>k(i)===m);return l[rnd(l.length)]}
+function fresh(H){const c=ALL,on=H.cells.map(x=>x.t),k=i=>on.filter(x=>x===i).length*100+(H.tu[i]||0),m=Math.min(...c.map(k)),l=c.filter(i=>k(i)===m);return l[rnd(l.length)]}
 function begin(H,R){
   const ps=R.shuffle(H.players.map(x=>x.pid)),n=ps.length;H.kd=kind(H);H.ord=H.players.map(x=>x.pid);
   const m=H.kd==="out"?1:perOf(H),own=[];for(let i=0;i<m;i++)own.push(...R.shuffle(ps));
   H.tu={};H.cells=[];own.forEach(o=>H.cells.push({o,t:fresh(H)}));
   // توزيع يخلي لكل واحد جار غيره
   H.atk={};H.stk={};H.fan={};H.wins={};H.best={};H.fast=null;H.gone=[];H.du=null;H.lastA="";H.round=0;H.total=H.kd==="sq"?H.set.rounds:0;H.tb=0;mark(H);choose(H,R)}
-/* قبل أول مواجهة: كل لاعب يختار مواضيع مربعاته من مواضيع اللعبة. H.need كم موضوع يختار، وH.ow اللي اختاروه */
+/* قبل أول مواجهة: كل لاعب يختار مواضيع مربعاته من كل المواضيع. H.need كم موضوع يختار، وH.ow اللي اختاروه */
 function choose(H,R){
-  const c=chosen(H);H.ow={};H.need={};if(c.length<2)return turn(H,R);
-  alive(H).forEach(p=>H.need[p]=Math.min(own(H,p).length,c.length));
+  H.ow={};H.need={};
+  alive(H).forEach(p=>H.need[p]=own(H,p).length);
   R.show("own");H.key="";H.dur=15+6*Math.max(...Object.values(H.need));H.end=Date.now()+H.dur*1000}
 const full=(s,p)=>(s.ow[p]||[]).length===s.need[p]; // خلص اختياره. واللي اختار بعضها وانتهى الوقت تنحسب له
 // اللي اختاره ينحط على مربعاته، والباقي عشوائي بأقل تكرار
@@ -140,17 +140,16 @@ R=Room.start({
     ["clock","اللي يخلص وقته يخسر","والفايز ياخذ أرضه. فزت مرتين ورا بعض؟ لك 5 ثواني زيادة بالمواجهة الجاية."],
     ["cup","الأكبر أرض يفوز","مع عدد قليل كل خسارة بمربع واحد، ومع 6 وأكثر الخسران يطلع ويتوقع مين بيفوز."]]),
   head:s=>s.phase==="done"?"النتيجة":s.phase==="own"?"اختاروا مواضيعكم":s.tb?"مواجهة الحسم ⚔️":s.total?`مواجهة ${Math.max(1,s.round)} من ${s.total}`:`باقي ${U.cnt(alive(s).length,["لاعب","لاعبين","لاعبين","لاعب"])}`,
-  init(H){H.set={dur:30,ans:"type",kind:"",rounds:10,per:0,tp:[]}},
-  settings(s,R){const k=kind(s),n=s.players.length,pr=perOf(s),tp=s.set.tp||[];
+  init(H){H.set={dur:30,ans:"type",kind:"",rounds:10,per:0}},
+  settings(s,R){const k=kind(s),n=s.players.length,pr=perOf(s);
     const mins=Math.max(2,Math.round((k==="sq"?s.set.rounds:Math.max(1,n-1))*(s.set.dur*1.5+30)/60));
     return Z.col("لو خسر المواجهة",`<div class="seg"><button data-cfg="kind" data-v="sq" class="${k==="sq"?"on":""}" aria-pressed="${k==="sq"}">يخسر مربع</button><button data-cfg="kind" data-v="out" class="${k==="out"?"on":""}" aria-pressed="${k==="out"}">يطلع من اللعبة</button></div><p class="mute nt">${k==="sq"?"الأكبر أرض بالآخر يفوز":"كل واحد له مربع وموضوع واحد، وآخر واحد يبقى يفوز"}</p>`)
       +(k==="sq"?Z.col("كم مربع في الأرضية؟",`<div class="seg sz0">${sizes(Math.max(2,n)).map(x=>`<button data-cfg="per" data-v="${x}" class="${pr===x?"on":""}" aria-pressed="${pr===x}">${x*Math.max(2,n)}</button>`).join("")}</div><p class="mute nt">${sq(pr)} لكل لاعب، وكل واحد يختار مواضيع مربعاته بعد ما تبدأ</p>`):"")
       +(k==="sq"?Z.row("عدد المواجهات",Z.stp("rounds",s.set.rounds,[4,6,8,10,12,15,20])):"")
       +Z.row("وقت كل لاعب",Z.stp("dur",s.set.dur,[20,30,45,60],"ث"),"في كل مواجهة")
       +Z.col("طريقة الجواب",R.seg("ans",[["type","⌨️ كتابة"],["voice","🎙️ بالصوت"]])+(s.set.ans==="voice"?`<p class="mute nt">للي جالسين مع بعض: تقولها بصوتك، وواحد يشوف الجواب ويضغط «صح»</p>`:""))
-      +`<details class="more" id="tpd"><summary>مواضيع اللعبة: ${tp.length?`اخترت ${tp.length}`:"كلها"} ▾</summary>${Cats.sum(tp.length,(tp.length?tp:TP.map((_,i)=>i)).reduce((n,i)=>n+TP[i].q.length,0),"q")}<p class="mute nt">هذي لكل اللاعبين، وكل واحد يختار أرضه منها${tp.length&&k==="sq"&&tp.length<pr?". قليلة، فبعض المربعات بتتكرر مواضيعها":""}</p><div class="cg"><button data-cfg="tp" data-v="all" data-all class="${tp.length?"":"on"}"><span>كل المواضيع</span></button>${TP.map((t,i)=>`<button data-cfg="tp" data-v="${i}" class="${tp.includes(i)?"on":""}" aria-pressed="${tp.includes(i)}">${tpic(i,"cat-pic")}<span>${t.n}</span></button>`).join("")}</div></details>`
       +`<p class="mute mid">اللعبة تقريبا ${U.cnt(mins,["دقيقة","دقيقتين","دقايق","دقيقة"])}</p>`},
-  cfg(H,k,v){if(k==="per"){H.set.per=+v||0;return true}if(k!=="tp")return;const l=H.set.tp||[];H.set.tp=v==="all"?[]:l.includes(v)?l.filter(x=>x!==v):TP[v]?[...l,v].sort((a,b)=>a-b):l;return true},
+  cfg(H,k,v){if(k==="per"){H.set.per=+v||0;return true}},
   grid:Z.ui.grid,
   begin,
   enough:H=>alive(H).length>=2,
@@ -176,7 +175,7 @@ R=Room.start({
       if(now>=H.end+(D.pu||H.set.ans==="type"&&D.p[D.w]===H.host?0:900)){D.c[D.w]=0;over(H,R,1-D.w);return true}}
     if(H.phase==="res"&&now>=H.end){after(H,R);return true}},
   act(H,a,R){const D=H.du,p=a.pid;
-    if(a.k==="own"){const c=chosen(H),l=a.l;if(H.phase!=="own"||a.g!==H.gid||!H.need[p]||!Array.isArray(l)||l.length>H.need[p]||new Set(l).size!==l.length||!l.every(t=>c.includes(t)))return false;H.ow[p]=l;return true}
+    if(a.k==="own"){const l=a.l;if(H.phase!=="own"||a.g!==H.gid||!H.need[p]||!Array.isArray(l)||l.length>H.need[p]||new Set(l).size!==l.length||!l.every(t=>TP[t]))return false;H.ow[p]=l;return true}
     if(a.k==="atk"){if(H.phase!=="pick"||p!==H.at||a.r!==H.round||!targets(H,p).includes(a.c))return false;attack(H,R,a.c);return true}
     if(a.k==="rdy"){if(H.phase!=="vs"||a.r!==H.round||!D.p.includes(p)||D.rd[p])return false;D.rd[p]=1;return true}
     if(a.k==="vt"){if(H.phase!=="vs"||a.r!==H.round||D.p.includes(p)||a.v!==0&&a.v!==1)return false;D.vt[p]=a.v;return true}
@@ -189,10 +188,10 @@ R=Room.start({
   next(H,R){if(H.phase==="res")after(H,R)},
   close(){},
   view(s,R){const me=R.me.pid,D=s.du;
-    if(s.phase==="own"){const n=s.need[me]||0,c=chosen(s),sent=s.ow[me],all=online(s),dn=all.filter(p=>full(s,p)).length;if(L.og!==s.gid){L.og=s.gid;L.own=sent||[];L.oa=null}
+    if(s.phase==="own"){const n=s.need[me]||0,c=ALL,sent=s.ow[me],all=online(s),dn=all.filter(p=>full(s,p)).length;if(L.og!==s.gid){L.og=s.gid;L.own=sent||[];L.oa=null}
       const cnt=`<p class="mute mid">${dn===all.length?"يلا نبدأ":`اختاروا ${dn} من ${all.length}`}</p>`;
       return`<div class="who0" style="--c:${colOf(s,me)}"><p>${!n?"قبل ما نبدأ":n>1?`لكل مربع موضوع: ${L.own.length} من ${n}`:"لمربعك"}</p><h2 class="gt">${!n?"يختارون مواضيعهم":n>1?"اختر مواضيعك":"اختر موضوعك"}</h2></div>${Z.tb(s,R,"clock")}`
-        +(n?`<div class="cg ow0 ${c.length>9?"m":""}">${c.map(i=>`<button type="button" data-c="own" data-i="${i}" class="${L.own.includes(i)?"on":""}" aria-pressed="${L.own.includes(i)}">${tpic(i,"cat-pic")}<span>${TP[i].n}</span></button>`).join("")}</div>`:"")
+        +(n?`<div class="cg ow0">${c.map(i=>`<button type="button" data-c="own" data-i="${i}" class="${L.own.includes(i)?"on":""}" aria-pressed="${L.own.includes(i)}">${tpic(i,"cat-pic")}<span>${TP[i].n}</span></button>`).join("")}</div>`:"")
         +(n&&full(s,me)?`<p class="mid b">✓ وصل اختيارك، وتقدر تغيّره لين يخلصون</p>`:"")+cnt}
     if(s.phase==="pick"){const mine=s.at===me,t=mine?targets(s,me):null;if(!mine||!t.includes(L.sel))L.sel=-1;const c=L.sel>=0?s.cells[L.sel]:null;
       return`<div class="who0" style="--c:${colOf(s,s.at)}"><p>${s.again?"كمّل الهجوم":"الدور على"}</p><h2 class="gt" data-live id="spin">${mine?"أنت!":nm(s,s.at)}</h2></div>${Z.tb(s,R,"clock")}`
