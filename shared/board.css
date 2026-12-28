@@ -1,25 +1,27 @@
-/* ليدر بورد 1v1 (shared/board.js). الألوان والخطوط من shared/arena.css */
-.lb-h{display:flex;align-items:center;gap:10px;justify-content:space-between}
-.lb-h small{font-weight:800;font-size:14px;color:var(--mute)}
-.lb{list-style:none;margin:12px 0 0;padding:0}
-.lb li{display:flex;align-items:center;gap:10px;min-height:50px;padding:5px 10px;border-radius:15px;font-weight:800}
-.lb li+li{margin-top:4px}
-.lb li:nth-child(odd){background:var(--soft)}
-.lb .rk{flex:none;min-width:36px;height:36px;padding:0 6px;border-radius:12px;display:grid;place-items:center;font-size:18px}
-.lb .m1,.lb .m2,.lb .m3{color:#1d1a16;border:3px solid #1d1a16;border-radius:50%;padding:0;width:38px;height:38px}
-.lb .m1{background:#ffc93c}.lb .m2{background:#cfd6e0}.lb .m3{background:#e59a5c}
-.lb .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px}
-.lb .pt{flex:none;font-size:22px}
-.lb li.me{background:var(--me2);color:#fff}
-.lb .gap{justify-content:center;min-height:22px;background:none;color:var(--mute);letter-spacing:4px}
-.fl{flex:none;display:inline-flex;align-items:center;gap:3px;font-weight:800}.fl svg{width:22px;height:26px}.fl .num{font-size:17px}
-.lb-g{margin:14px 0 0;display:grid;justify-items:center;min-height:44px}
+/* ليدر بورد 1v1 (shared/board.js). المنصة والصفوف في podium.css، والألوان والخطوط من arena.css */
+.lb-home{margin:14px 0;border:3px solid var(--line);border-radius:26px;box-shadow:0 6px 0 var(--line);--lh:360px}
+.lb-h{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}.lb-h h2{color:var(--gold);font-size:30px}.lb-h small{font-weight:800;font-size:15px}
+.lb-home .pd-p{padding:0 12px;margin-top:-6px!important}
+.lb-ft{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;padding:0 12px 18px;background:#1d1a16}
+.lb-ft button,.lb-cta{font:400 21px/1.2 var(--head);min-height:54px;border-color:#000;box-shadow:inset 0 -5px 0 var(--k2),0 0 0 2px #4a3d28;--d:3px}
+.lb-ft button:active:not(:disabled),.lb-cta:active:not(:disabled){box-shadow:inset 0 -2px 0 var(--k2),0 0 0 2px #4a3d28}
+.lb-cta{background:var(--gold)!important;color:#1d1a16;--k2:var(--gold2)!important}.lb-all{background:#3a332a;color:#fff;--k2:#27221b!important}
 .lb-note{text-align:center;font-weight:700;margin:12px 0 0;text-wrap:balance}
+.lb-g{margin:14px 0 0;display:grid;justify-items:center;min-height:44px}
 
-/* بطاقتي فوق الترتيب */
-.lb-me{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.lb-me>div{background:var(--soft);border-radius:16px;padding:9px 4px 7px}
-.lb-me b{display:block;font-size:31px}.lb-me small{font-weight:800;font-size:14px;color:var(--mute)}
+/* صفحة الترتيب بعرض الشاشة */
+.lb-full{margin:0 calc(50% - 50vw) 18px;border-block:4px solid #1d1a16;--lh:590px}
+.lb-t{text-align:center;padding:20px 0 0}.lb-t h1{font-size:clamp(54px,16.5vw,80px)}.lb-t p{margin:12px 0 0;font-weight:800;font-size:16px}
+.lb-full .pd-p{padding:0 14px;margin-top:14px!important}
+.lb-full .pd-r,.lb-full .lb-me,.lb-full .lb-in{padding-inline:max(14px,calc(50vw - 264px))!important}
+.lb-me,.lb-in{position:relative;border-top:4px solid #1d1a16;background:linear-gradient(#ffd24d,#f0ae22);color:#1d1a16;text-align:center;font-weight:800;padding-block:12px 13px}
+.lb-me{display:grid;grid-template-columns:repeat(3,1fr);font-size:15px}.lb-me b{display:block;font-size:40px;margin-bottom:2px}.lb-me div+div{border-inline-start:3px solid rgba(29,26,22,.2)}
+.lb-me p{grid-column:1/-1;margin:10px 0 0;padding:7px 12px 6px;border-radius:14px;background:#1d1a16;color:#fff;font-size:16.5px}
+.lb-in p{margin:0;font-size:18px}.lb-in .lb-cta{width:100%;max-width:340px;margin-top:10px;background:#1d1a16!important;color:#fff;--k2:#000!important;box-shadow:none}
+/* مركزي مثبّت تحت لين يوصل لسطره */
+.lb-stick{position:fixed;z-index:8;inset-inline:max(12px,calc(50vw - 262px));bottom:max(12px,env(safe-area-inset-bottom));display:flex;align-items:center;gap:10px;height:58px;padding:0 14px;border:3px solid var(--gold);background:linear-gradient(90deg,#b52d1a,#e2462f);color:#fff;box-shadow:0 8px 22px rgba(0,0,0,.45);font-size:18px}
+.lb-stick span:nth-child(2){flex:1;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb-stick b{font-size:24px}
+@media(prefers-reduced-motion:no-preference){.lb-stick{animation:lbS .4s cubic-bezier(.2,1.3,.4,1)}@keyframes lbS{from{transform:translateY(90px)}}}
 
 /* الإنجازات */
 .bdgs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0 0;text-align:center}
