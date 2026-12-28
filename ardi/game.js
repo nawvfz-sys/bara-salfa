@@ -120,6 +120,8 @@ function floor(s,o){o=o||{};let i=0;const me=R.me.pid,N=near(s.cells.length);
 function legend(s){if(!(s.gone||[]).length&&s.kd==="out")return"";const l=[...new Set([...alive(s),...s.players.map(x=>x.pid)])].filter(p=>(s.ord||[]).includes(p)).map(p=>[p,own(s,p).length]).sort((a,b)=>b[1]-a[1]);
   return`<div class="lg">${l.map(([p,n])=>`<span class="${n?"":"z"}" style="--c:${colOf(s,p)}"><i></i>${p===R.me.pid?"أنت":nm(s,p)}<b class="num">${n}</b></span>`).join("")}</div>`}
 const role=s=>s.du?s.du.p.indexOf(R.me.pid):-1;
+// يلعب أو يختار الحين: زر الشات يختفي عشان ما يغطي المربعات
+const busy=s=>["vs","duel"].includes(s.phase)&&role(s)>=0||s.phase==="own"&&!!(s.need||{})[R.me.pid]&&!full(s,R.me.pid)||s.phase==="pick"&&s.at===R.me.pid;
 const isJ=s=>s.set.ans==="voice"&&s.du&&(s.du.jd?s.du.jd===R.me.pid:s.phase==="duel"&&s.du.p[1-s.du.w]===R.me.pid);
 const item=(s,i)=>TP[s.du.t].q[i],ansOf=(s,i)=>item(s,i)[1];
 const src=(t,q)=>`i/${q[0]}.webp?v=${V}`;
@@ -223,7 +225,7 @@ R=Room.start({
     if(d.c==="go")return R.keep({k:"go",v:+d.v,r:s.round});
     if(d.c==="ok")return fire("ok");
     if(d.c==="pass")return fire("pass")},
-  mute:(s,R)=>["vs","duel"].includes(s.phase)&&role(s)>=0?"الشات يفتح بعد المواجهة":""
+  mute:s=>busy(s)?"الشات يفتح بعد ما تخلص دورك":""
 });
 function fin(s,R){const sc=s.scores,ids=Object.keys(sc).filter(p=>(s.ord||[]).includes(p)),ord=s.kd==="out"?[...alive(s).sort((a,b)=>own(s,b).length-own(s,a).length),...s.gone.slice().reverse().filter(p=>ids.includes(p))]:ids.sort((a,b)=>sc[b]-sc[a]);
   const top=s.kd==="out"?ord.slice(0,1):ord.filter(p=>sc[p]===sc[ord[0]]),pl=p=>s.kd==="out"?ord.indexOf(p)+1:ids.filter(q=>sc[q]>sc[p]).length+1,p3=ord.slice(0,3),Hh=[0,140,120,106],C=["","#ffd23f","#d9dde6","#eda768"];
@@ -267,7 +269,7 @@ function turnLook(s){const b=document.body,d=s.phase==="duel",i=role(s),w=d?s.du
   if(d)b.style.setProperty("--tc",colOf(s,s.du.p[w]));if(!d)lastT="";
   const m=document.querySelector("meta[name=theme-color]");if(m){m.dataset.o=m.dataset.o||m.content;m.content=d&&i===w?colOf(s,R.me.pid):d&&i>=0?"#05070a":m.dataset.o}}
 function after2(s){
-  document.body.classList.toggle("hush",["vs","duel"].includes(s.phase)&&role(s)>=0);preload(s);form();
+  document.body.classList.toggle("hush",busy(s));preload(s);form();
   turnLook(s);
   if(s.phase==="duel"){const k=kOf(s);if(seen.n!==k){if(role(s)>=0){const my=s.du.p[s.du.w]===R.me.pid,t=s.gid+s.round+my;if(t!==lastT){lastT=t;if(window.FX){FX.sound(my?"go":"whoosh");if(my&&FX.buzz)FX.buzz([80,50,80])}}}seen={n:k,t:performance.now()};const im=$("im");if(im&&!im.complete)im.addEventListener("load",()=>{if(seen.n===k)seen.t=performance.now()},{once:true});
     const l=s.du.last;if(s.du.n&&l&&role(s)<0&&window.FX)FX.sound(l.ok?"good":"tap");if(A.on)A.G.fromTo(app.querySelector(".pic0"),{scale:.93},{scale:1,duration:.25,ease:"back.out(2)",clearProps:"transform"})}}
