@@ -63,7 +63,7 @@
 <script src="../shared/live.js?v=d352d016"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script src="../shared/room.js?v=568e6205"></script>
-<script src="../shared/rounds.js?v=fa8648ef"></script>
+<script src="../shared/rounds.js?v=734fd16a"></script>
 <script src="../shared/stage.js?v=d2e471c3"></script>
 <script src="data.js?v=a44d1e2f"></script>
 <script>
@@ -114,13 +114,13 @@ Z.bind(Rounds.start({ui:Z.ui,
     H.rv=rv;if(!Rounds.teams(H))return{p};
     rv.tc=[0,1].map(t=>A.filter((g,i)=>{const c=[0,0,0,0];for(const x in rv.a)if(Rounds.tOf(H,x)===t&&rv.a[x][i]>=0)c[rv.a[x][i]]++;const m=Math.max(...c);return m&&c[g]===m}).length);
     const[m,n]=rv.tc;return{p,t:[m&&m>=n?1:0,n&&n>=m?1:0]}},
-  q:(s,R)=>s.phase==="reveal"?(Rounds.isGold(s)?`<div class="mid"><span class="tag" style="background:var(--gold);color:#1d1a16">سؤال الذهب ×2</span></div>`:""):"",
+  q:(s,R)=>s.phase==="reveal"?(Rounds.isGold(s)?`<div class="mid"><span class="tag" style="background:var(--gold);color:#1d1a16">صورة الذهب ×2</span></div>`:""):"",
   in(s,R,o){if(!R.inRound&&!R.isPlayer)return"";const c=R.sent||cur(s);
     return s.qs.map((q,i)=>`<div class="card d3 rise"><p><b class="num">${i+1}</b>${R.esc(q.t)}</p><div class="d4">${q.o.map((x,j)=>`<button data-c="s" data-i="${i}" data-j="${j}" class="${c[i]===j?"on":o.did?"z":""}" ${o.can?"":"disabled"} aria-pressed="${c[i]===j}">${q.sw?`<i style="background:${q.sw[j]}"></i>`:""}${R.esc(x)}</button>`).join("")}</div></div>`).join("")+(o.can?`<button class="go" data-c="send" ${c.includes(-1)?"disabled":""}>أرسل الأجوبة</button>`:"")},
   result:(s,R,v)=>{const m=s.rv.a[R.me.pid],n=m?m.filter((k,i)=>k===s.rv.A[i]).length:0;return Rounds.teams(s)?`<div class="big out">${v>0?Rounds.plus(v):"0"}</div><p>فريقك جاب ${s.rv.tc[Rounds.tOf(s,R.me.pid)]} من 3</p>`:m?`<div class="big out" dir="ltr">${n}/3</div>${n===3?"<p>ذاكرة حديد! 📸</p>":""}`:""},
   rev:(s,R)=>pic(s.qq,"وهذي أماكن الأجوبة",s.rv.w)+who3(s,R)+(s.qq.ph?`<p class="cr">📷 ${R.esc(s.qq.cr[1])} · ${s.qq.cr[0]} · Wikimedia Commons</p>`:"")+s.qs.map((q,i)=>{const m=(s.rv.a[R.me.pid]||[])[i];return`<div class="card d3"><p><b class="num">${i+1}</b>${R.esc(q.t)}</p><div class="d4">${q.o.map((x,j)=>`<button disabled class="${j===s.rv.A[i]?"g":m===j?"b":"z"}">${q.sw?`<i style="background:${q.sw[j]}"></i>`:""}${j===s.rv.A[i]?"✓ ":m===j?"✗ ":""}${R.esc(x)}</button>`).join("")}</div></div>`}).join(""),
   awards(s,R){const t=Object.entries(s.stat).sort((a,b)=>b[1]-a[1])[0];return[t&&{i:"📸",t:"ذاكرة حديد",n:R.nameOf(t[0]),d:"جاب 3 من 3 "+(t[1]>2?"في ":"")+Rounds.cnt(t[1],["مرة وحدة","مرتين","صور","صورة"])}]},
-  tvArt:"daqqiq/art/cam",tvPre:s=>s.qq.ph?"daqqiq/img/"+s.qq.ph:"",
+  tvQ:"الصورة",tvArt:"daqqiq/art/cam",tvPre:s=>s.qq.ph?"daqqiq/img/"+s.qq.ph:"",
   // الصورة تطلع وقت الحفظ والكشف بس، ووقت الأسئلة تختفي مثل الجوال
   tv(s){const q=s.qq,im=q.ph?{img:"daqqiq/img/"+q.ph,imgb:1}:{sq:{c:q.sc.c,l:q.sc.cells.map((x,j)=>{const w=s.phase==="reveal"?s.rv.w.map((l,i)=>l&&l.includes(j)?i+1:0).filter(Boolean).join(" "):"";return x||w?[x?x[0]:"",x?COL[x[1]][0]:"",w]:null})}};
     if(s.phase==="mem")return Object.assign({big:"دقّقوا زين!"},im);

@@ -54,7 +54,7 @@
 <script src="../shared/live.js?v=d352d016"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script src="../shared/room.js?v=568e6205"></script>
-<script src="../shared/rounds.js?v=fa8648ef"></script>
+<script src="../shared/rounds.js?v=734fd16a"></script>
 <script src="../shared/stage.js?v=d2e471c3"></script>
 <script src="words.js?v=b5dff902"></script>
 <script>
@@ -122,7 +122,7 @@ Z.bind(Room.start({
     if(H.phase==="clue"){
       const c=[],f=[],m=mates(H);for(const p of H.inr)for(const t of R.S.a[p]||[])(m.includes(p)?c:f).push({p,t});
       c.forEach((x,i)=>{for(const y of c)if(y!==x&&same(x.t,y.t)){x.x=1;if(Room.norm(x.t)===Room.norm(y.t))x.d=1}const h=f.find(y=>same(x.t,y.t));if(h){x.x=x.d=1;x.f=h.p}});
-      R.S.c=R.shuffle(c);return R.open("check",25,mates(H))}
+      R.S.c=R.shuffle(c);const now=mates(H).filter(p=>H.inr.includes(p));return R.open("check",25,now.length?now:mates(H))}
     if(H.phase==="check"){H.clues=R.S.c.filter(x=>!x.x).map(x=>({p:x.p,t:x.t}));H.cut=R.S.c.filter(x=>x.x).length;return R.open("guess",H.set.tg,[H.g])}
     const g=R.S.a[H.g];fin(H,R,g||null,!!g&&same(g,WORDS[R.S.w]))},
   next(H,R){if(H.phase!=="reveal")return;if(H.round>=H.total)return R.show("done");H.round++;turn(H,R)},

@@ -176,15 +176,15 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
     // شاشة العرض. نعطيها أشياء محددة بالاسم، ولا شي من R.S
     tv(s,R){
       const tm=teams(s),g=isGold(s),ids=pr(s).map(x=>x.pid),inr=s.inr||[],f=p=>(s.phase==="play"||s.phase===s.mid)&&inr.includes(p)?{s:s.done[p]?1:0}:{};
-      const v={k:[s.phase,s.key,s.round,s.tb||0,s.phase==="cd"?s.goAt:""].join(),tag:s.tb?"جولة حسم":`السؤال ${s.round} من ${s.total}`,bg:G.id+"/art/stage"};
+      const v={k:[s.phase,s.key,s.round,s.tb||0,s.phase==="cd"?s.goAt:""].join(),tag:s.tb?"جولة حسم":`${G.tvQ||"السؤال"} ${s.round} من ${s.total}`,bg:G.id+"/art/stage"};
       if(tm)v.teams=UI.tvTeams(s,{f,not:p=>p===s.pr,x:t=>s.phase==="reveal"&&s.td[t]?"+"+fmt(s.td[t])+" هالسؤال":""});else v.ppl=TV.ppl(s,ids,f);
       if(s.phase==="lobby")return tm?{teams:v.teams.map(t=>Object.assign(t,{v:null}))}:{};
-      if(s.phase==="cd")return Object.assign(v,{dark:1,cd:1,ms:Math.max(1,s.goAt-Date.now()),kick:g?"سؤال الذهب ⭐":s.tb?"جولة حسم ⚔️":v.tag,big:g?"النقاط دبل ×2":"استعدوا!",sub:s.tb&&s.who&&!tm?s.who.map(R.nameOf).join(" ضد "):G.cap&&tm&&s.cap?"القائد يرسل عن فريقه: "+TV.names(s,s.cap.filter(Boolean)):"",art:G.tvArt},G.tvPre?{pre:G.tvPre(s)}:{});
+      if(s.phase==="cd")return Object.assign(v,{dark:1,cd:1,ms:Math.max(1,s.goAt-Date.now()),kick:g?(G.tvQ?"صورة الذهب ⭐":"سؤال الذهب ⭐"):s.tb?"جولة حسم ⚔️":v.tag,big:g?"النقاط دبل ×2":"استعدوا!",sub:s.tb&&s.who&&!tm?s.who.map(R.nameOf).join(" ضد "):G.cap&&tm&&s.cap?"القائد يرسل عن فريقه: "+TV.names(s,s.cap.filter(Boolean)):"",art:G.tvArt},G.tvPre?{pre:G.tvPre(s)}:{});
       if(s.phase==="tie")return Object.assign(v,{dark:1,tag:"جولة حسم",art:G.tvArt,big:"تعادل! ⚔️",sub:tm?"الفريقين متساوين، وسؤال واحد يحسمها":TV.names(s,s.who)+" متساوين، وسؤال يحسمها"});
       if(s.phase==="done"){return tm?UI.tvEnd(s,v.bg):TV.win(s,s.scores)}
       if(s.phase==="play"||s.phase===s.mid){if(s.end)v.ms=Math.max(1,s.end-Date.now()),v.dur=s.dur*1000;if(s.phase==="play")v.cnt=[inr.filter(p=>s.done[p]).length,inr.length,"جاوب"]}
       if(s.phase==="reveal"&&!tm){v.rows=TV.rank(s,Object.fromEntries(ids.map(p=>[p,s.scores[p]||0])),s.delta);delete v.ppl}
-      const o=G.tv?G.tv(s,R):{};if(g)o.kick="سؤال الذهب ×2"+(o.kick?" · "+o.kick:"");return Object.assign(v,o)},
+      const o=G.tv?G.tv(s,R):{};if(g)o.kick=(G.tvQ?"صورة":"سؤال")+" الذهب ×2"+(o.kick?" · "+o.kick:"");return Object.assign(v,o)},
     click(d,b,R){
       if(UI.teamClick(d,R))return;
       if(d.c==="cat"&&R.isHost&&R.H.phase==="lobby"){const c=R.H.set.cats;R.H.set.cats=!d.v?[]:c.includes(d.v)?c.filter(x=>x!==d.v):[...c,d.v];return R.commit()}
