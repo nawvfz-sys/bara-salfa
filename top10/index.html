@@ -919,13 +919,15 @@ function hostEnd(){return isHost&&!(st&&st.mm)?`<button class="wide link" id="bE
 
 // وش ناقصهم قبل يبدون؟
 function needMsg(s){const l=playing(s);if(l.length<2)return s.set.judge?"تحتاجون لاعبين اثنين على الأقل غير الحكم":"تحتاجون لاعبين اثنين على الأقل";return s.set.teams&&new Set(l.map(x=>x.team)).size<2?"وزّعوا اللاعبين على فريقين على الأقل":""}
+// زر البداية آخر شي، تحت الإعدادات والفرق واللعيبة
+function startBtn(s){return isHost?`${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>`:""}
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-recvAt))})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;if(s.one)return`${header()}
 <div class="card"><h2>📺 شاشة وحدة</h2><p>اعرض شاشة جوالك على التلفزيون. القائمة تطلع مخفية للكل، والفرق تتناوب: الفريق اللي عليه الدور يقول تخمينه، وأنت تكتبه. الصح ينكشف على الشاشة، والغلط يحسب ✗.</p></div>
-<button class="go" id="bStart">ابدأ اللعب</button>${settingsCard()}${s.round?scoreCard():""}${hostEnd()}`;return`${header()}${mmNote()}
+${settingsCard()}${s.round?scoreCard():""}<button class="go" id="bStart">ابدأ اللعب</button>${hostEnd()}`;return`${header()}${mmNote()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-${needMsg(s)?`<p class="err" style="text-align:center">${needMsg(s)}</p>`:""}<button class="go" id="bStart" ${needMsg(s)?"disabled":""}>ابدأ اللعب</button>${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
+${settingsCard()}`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${window.TV?TV.card():""}${teamPicker()}${playersCard()}${s.round?scoreCard():""}
-<details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}`}
+<details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${startBtn(s)}${hostEnd()}`}
 
 // ---- شاشة اللعب: الهيكل ثابت عشان ما ينقفل الكيبورد، والباقي يتحدث ----
 function vPlay(){return`${header()}
@@ -1015,7 +1017,7 @@ function vDone(){const s=st,n=Object.keys(s.found).length,over=gameOver(s);retur
 ${isHost&&!s.mm?hostPlayTools():""}
 ${(()=>{const wrong=s.log.map((e,j)=>({...e,j})).filter(e=>!e.ok&&!e.dup&&!e.to);return wrong.length&&isHost&&!s.mm?`<details class="card"><summary>تخمينات غلط (${wrong.length})، لو فيه وحدة صح احسبها</summary><ul class="log">${wrong.reverse().map(e=>`<li><i class="dot" style="background:${keyColor(e.k)}"></i><b>${esc(st.one?keyName(e.k):nameOf(e.p))}</b><span>«${esc(e.g)}»</span><button class="x" data-fix="${e.j}">احسبها صح</button></li>`).join("")}</ul></details>`:""})()}
 ${scoreCard(s.set.teams?"ترتيب الفرق":"الترتيب")}${s.set.teams?playerBoard("ترتيب اللاعبين"):""}
-${s.mm?"":isHost?`<button class="go" id="bStart">${over?"لعبة جديدة":s.set.rounds&&s.round===s.set.rounds-1?"الجولة الأخيرة":"التالي"}</button><details class="card" id="dSet" style="margin-top:14px"${L.setOpen?" open":""}><summary>غيّر الإعدادات أو الفرق</summary>${settingsCard().replace(/^\s*<div class="card">/,"<div>")}</details>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${over?"يبدأ لعبة جديدة":"يضغط التالي"}</p>`}
+${s.mm?"":isHost?`<details class="card" id="dSet" style="margin-top:14px"${L.setOpen?" open":""}><summary>غيّر الإعدادات أو الفرق</summary>${settingsCard().replace(/^\s*<div class="card">/,"<div>")}</details><button class="go" id="bStart" style="margin-bottom:18px">${over?"لعبة جديدة":s.set.rounds&&s.round===s.set.rounds-1?"الجولة الأخيرة":"التالي"}</button>`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} ${over?"يبدأ لعبة جديدة":"يضغط التالي"}</p>`}
 ${teamPicker()}${hostEnd()}`}
 function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${st?(st.set.teams?scoreCard("ترتيب الفرق النهائي")+playerBoard("ليدربورد اللاعبين"):scoreCard("ليدربورد اللاعبين")):""}<button class="go" data-go="home">الرئيسية</button>`}
 

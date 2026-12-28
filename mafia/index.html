@@ -469,7 +469,7 @@ function vLobby(){const s=st;return`${header()}
 ${isHost&&s.one?`<div class="card"><h2>📱 جوال واحد</h2><p>اكتبوا أسماءكم (4 على الأقل). الجوال بيدور عليكم: كل واحد يشوف دوره بالسر، وبالليل كل واحد يسوي حركته، وبالتصويت كل واحد يصوت بالسر.</p>
 <form id="fOneAdd" style="display:flex;gap:8px;align-items:center"><input id="inAdd" maxlength="18" autocomplete="off" placeholder="اسم اللاعب" style="flex:1;margin:0"><button type="submit" style="flex:none">أضف</button></form></div>`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${s.players.length<4?`<p>${Live.need(s.players.length,4)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يختار الأدوار ويبدأ</p>`}</div><div class="card"><h2>الأدوار هالجولة</h2><div>${rolesSummary(s)}</div></div>`}
 <h2>اللعيبة (${s.players.length})</h2>${playersCard()}
-${isHost?(window.TV?TV.card():"")+setupCard():""}${winsCard()}${endBtn()}`}
+${isHost&&window.TV?TV.card():""}${winsCard()}${isHost?setupCard():""}${endBtn()}`}
 
 function endBtn(){return isHost?`<button class="wide link" id="bEnd">${st&&st.one?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
