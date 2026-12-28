@@ -39,6 +39,7 @@
   const crowd=()=>`${num(A.L.total)} ${A.L.total>10||A.L.total<3?"لاعب":"لاعبين"}`;
   // بطاقتي بين المنصة والصفوف: مركزي، ونقاطي، وستريكي، ومن اللي قدامي
   const mine=()=>{const m=A.me;if(!m)return`<div class="lb-in"><p>سجّل عشان يطلع اسمك هنا وينحسب ستريكك</p><button type="button" class="lb-cta" data-lb="sign">ادخل الترتيب</button></div>`;
+    if(!m.u)return`<div class="lb-in"><p>باقي تختار اليوزر اللي يطلع في الترتيب</p><button type="button" class="lb-cta" data-lb="sign">اختر اليوزر</button></div>`;
     if(!m.rank)return`<div class="lb-in"><p>أنت مسجّل. اجمع أول نقطة وتدخل الترتيب.</p></div>`;
     return`<div class="lb-me"><div><b class="num">${m.rank}</b>ترتيبك</div><div><b class="num">${m.p}</b>نقاطك</div><div><b class="num">${m.s}</b>ستريكك</div><p>${m.next?`باقي لك ${wins(m.next.wins)} وتعدّي ${nm(m.next.n)}`:"أنت الأول! حافظ على مركزك"}</p></div>`};
   const opt=o=>({rank:A.me&&A.me.rank||0,me:A.me,...o});
@@ -89,8 +90,8 @@ ${nx?`<p class="nx">باقي لك ${wins(nx.wins)} وتعدّي ${nm(nx.n)}</p>`
     const k=b.dataset.lb;
     if(k==="open"){A.load();return"board"}
     if(k==="back")return"home";
-    if(k==="sign")A.ask("rank");
-    if(k==="acc")A.ask("me");
+    if(k==="sign")A.ask(A.need()?"name":"rank");
+    if(k==="acc")A.ask(A.need()?"name":"me");
     if(k==="mine"){const m=document.getElementById("pdMe");m&&m.scrollIntoView({block:"center",behavior:AR.on?"smooth":"auto"})}
   }
   window.Board={on,home,page,result:resultHtml,after,live,click,check,attach(f){cb=f;A.on(f);A.load();check()}};
