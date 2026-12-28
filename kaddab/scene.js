@@ -103,7 +103,7 @@ const spot=j=>flat(576+((j*31)%60-30),590+((j*17)%30-15),(j*47)%80-40);
 function drop(from,mid,z,wait=0,ms=800){const k={from,mid:mid||null,end:spot(pile.length),z,u:0,al:1,fl:0};pile.push(k);tw(k,{u:1},ms,wait,t=>cl(t));return k}
 function cards(){for(const k of pile){const u=k.u;let q=k.end;if(u<1)q=k.mid?k.from.map((a,j)=>mix(mix(a,k.mid[j],ez(u/.35)),k.end[j],ez((u-.55)/.45))):k.from.map((a,j)=>{const p=mix(a,k.end[j],ez(u));p[1]-=Math.sin(ez(u)*PI)*30;return p});
     depth=lerp(k.z,1,ez(u/.35));if(k.show&&k.up>0){const e=ez(k.up),f=ez(k.fl),w=Math.cos(f*PI);q=q.map((a,j)=>mix(a,k.show[j],e)).map((a,j,Q)=>{const m=(Q[0][0]+Q[2][0])/2;return[m+(a[0]-m)*Math.max(.02,Math.abs(w)),a[1]-Math.sin(f*PI)*24]});depth=1;
-      quad("back",shift(q,4,6),{sh:1,al:.4*k.al,bias:2.5});quad(f>.5?k.face:"back",q,{al:k.al});if(k.mk>0){const c=mix(q[0],q[1],.5),r=26*bk(k.mk);quad(k.ok?"yes":"no",box(c[0],c[1]-6,r,r),{al:k.al})}}
+      quad("back",shift(q,4,6),{sh:1,al:.4*k.al,bias:2.5});quad(f>.5?k.face:"back",q,{al:k.al});if(k.mk>0){const c=mix(q[0],q[1],.5),r=26*bk(k.mk);quad(k.ok?"yes":"no",box(c[0],c[1]-6,r,r),{al:k.al});if(k.trap){const b=mix(q[3],q[2],.5);quad("trap",box(b[0],b[1],64*bk(k.mk),36*bk(k.mk),-.08),{al:k.al})}}}
     else card(q,null,{al:k.al})}}
 const clearPile=()=>pile=[];
 
@@ -146,7 +146,7 @@ function put(p,n,left){const c=men[p];if(!c){for(let i=0;i<n;i++)drop(box(576+(i
   tw(c,{arm:0},480,d+1050);tw(c,{lean:0,tilt:3},420,d+1050);tw(c,{tilt:0},400,d+1700);if(two)tw(c,{fan:0},340,d+1480);later(d+1840,()=>{c.free=0})}
 function callOut(p){const c=men[p];shakeAt(280,5);if(!c)return;calm(c);c.free=1;if(c.n)tw(c,{fan:1},200);tw(c,{arm:1},200,120,t=>t*t);tw(c,{lean:16,tilt:-5},200,120);tw(c,{arm:0},420,1500);tw(c,{lean:0,tilt:0},500,1500);tw(c,{fan:0},300,1850);later(2170,()=>c.free=0)}
 const nope=c=>{if(!c)return;for(let i=0;i<4;i++)tw(c,{tilt:i%2?-6:6},150,i*150);tw(c,{tilt:0},200,600)};
-function reveal(r){const n=r.c.length;while(pile.length<n)drop(spot(pile.length),null,1,0,1);const l=pile.slice(-n);r.c.forEach((t,i)=>{const k=l[i],x=576+(i-(n-1)/2)*92;tws=tws.filter(w=>w.o!==k);Object.assign(k,{u:1,face:"f"+t,ok:t===S.tbl||t===3,up:0,mk:0,fl:0,show:box(x,556-(cam.dy||0)*560+Math.abs(i-(n-1)/2)*4,80,112,(i-(n-1)/2)*4*D)});tw(k,{up:1},340,150+i*60);tw(k,{fl:1},340,500+i*450);tw(k,{mk:1},260,820+i*450)})}
+function reveal(r){const n=r.c.length;while(pile.length<n)drop(spot(pile.length),null,1,0,1);const l=pile.slice(-n);r.c.forEach((t,i)=>{const k=l[i],x=576+(i-(n-1)/2)*92;tws=tws.filter(w=>w.o!==k);Object.assign(k,{u:1,face:"f"+t,ok:t===S.tbl||t===3,trap:r.tp===i,up:0,mk:0,fl:0,show:box(x,556-(cam.dy||0)*560+Math.abs(i-(n-1)/2)*4,80,112,(i-(n-1)/2)*4*D)});tw(k,{up:1},340,150+i*60);tw(k,{fl:1},340,500+i*450);tw(k,{mk:1},260,820+i*450)})}
 let shk=0,flash=0;const shakeAt=(ms,v)=>later(ms,()=>shk=v);
 function drink(p,u,bad){const c=men[p];let k=tray.find(x=>x.i===u)||tray[0];if(!k)return;k.fill=1;
   if(!c){mine=k;tw(k,{x:576,y:668,s:2.5},650,100);tw(k,{y:880,s:5},600,1050,t=>t*t);tw(k,{al:0},120,1560);if(bad)later(1750,()=>{shk=14;flash=1;burst(576,560,70,420,1,16)});return}
@@ -218,6 +218,7 @@ const face=(i,im)=>{const[l,k,,n]=FC[i];paint("f"+i,300,420,x=>{const r=(c,p,q)=
 function small(){
   paint("cof",16,2,x=>{const g=x.createLinearGradient(0,0,16,0);g.addColorStop(0,"#8a4a0c");g.addColorStop(.45,"#f0b04a");g.addColorStop(1,"#94520f");x.fillStyle=g;x.fillRect(0,0,16,2)});
   const rad=(n,a,b)=>paint(n,64,64,x=>{const g=x.createRadialGradient(32,32,n==="dark"?8:0,32,32,32);g.addColorStop(0,a);g.addColorStop(1,b);x.fillStyle=g;x.fillRect(0,0,64,64)});rad("dark","rgba(52,16,2,1)","rgba(52,16,2,0)");rad("puff","rgba(255,250,240,.9)","rgba(255,250,240,0)");
+  paint("trap",256,144,x=>{x.fillStyle="#1d1a16";x.beginPath();x.rect(0,0,256,144);x.fill();x.fillStyle="#ff5a1f";x.fillRect(12,12,232,120);x.fillStyle="#1d1a16";x.textAlign="center";x.font="96px Lalezar,Tajawal,sans-serif";x.fillText("فخ",128,106)});
   paint("salt",32,32,x=>{x.fillStyle="#fff";x.beginPath();x.arc(16,16,14,0,TAU);x.fill()});
   for(const[n,c,d]of[["yes","#1f8f52","M18 34l10 10 19-22"],["no","#e2462f","M21 21l22 22M43 21L21 43"]])paint(n,64,64,x=>{x.fillStyle="#1d1a16";x.beginPath();x.arc(32,32,31,0,TAU);x.fill();x.fillStyle=c;x.beginPath();x.arc(32,32,26,0,TAU);x.fill();x.strokeStyle="#fff";x.lineWidth=8;x.lineCap=x.lineJoin="round";x.stroke(new Path2D(d))})}
 function start(el,v=window.KRIGV||""){if(ready)return ready;host=el;ver=v;cv=document.createElement("canvas");dpr=Math.min(2,window.devicePixelRatio||1);
