@@ -36,6 +36,8 @@ button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
 button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 button:disabled{opacity:.45;cursor:default;transform:none}
 .go{background:var(--red);color:#fff;width:100%;font-size:22px;margin-top:8px}
+.cgo{position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:3}
+.cgo #bRound{display:block;width:calc(100% - 56px);margin-inline-end:56px} /* مكان زر الشات */
 .wide{width:100%;margin-top:10px}
 input{font:600 18px Tajawal,sans-serif;width:100%;padding:12px 14px;border:3px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);min-height:54px;margin:6px 0}
 label{font-weight:700;display:block;margin-top:8px}
@@ -87,9 +89,9 @@ label{font-weight:700;display:block;margin-top:8px}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
-<link rel="stylesheet" href="../shared/cats.css?v=83814469">
+<link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=0b1af0df"></script>
-<script src="../shared/cats.js?v=5ce821ab"></script>
+<script src="../shared/cats.js?v=01f41fc8"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="bara"></script>
 </head>
@@ -259,9 +261,9 @@ function removeP(p){
     else if(H.phase==="roles"&&H.inRound.every(x=>H.ready[x]||Live.away(H,x)))H.phase="vote";
     else if(H.phase==="vote"&&H.inRound.every(x=>H.votes[x]||Live.away(H,x)))reveal();}
 }
-function startRound(c){
+function startRound(cs){
 window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب",H.code);
-  const [cc,w]=pickWord(c);c=cc;
+  const [c,w]=pickWord(cs);
   H.round++;H.cat=c;H.word=w;{const a=H.players.map(x=>x.pid),on=a.filter(p=>!(H.off||[]).includes(p));H.inRound=on.length>=3?on:a} // المقطوع ما يدخل الجولة، يدخل مع اللي بعدها
   H.out=H.inRound[rnd(H.inRound.length)];{const l=H.inRound.filter(p=>!(H.off||[]).includes(p));H.starter=l[rnd(l.length)]}
   H.ready={};H.votes={};H.clues={};H.guess=null;H.options=[];H.delta={};H.caught=null;H.vo=0;H.bets={};H.betOn=0;H.phase="roles";commit();
@@ -270,10 +272,12 @@ window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب",H.code);
 function swapWord(s){const all=CATS[s.cat].w.map((_,i)=>i),u=new Set(used[s.cat]||[]);let pool=all.filter(i=>!u.has(i)&&i!==s.word);
   if(!pool.length)pool=all.filter(i=>i!==s.word);if(!pool.length)return false;
   const w=pool[rnd(pool.length)];used[s.cat]=[...(used[s.cat]||[]),w];ls.set("bs_used",used);s.word=w;s.wsw=s.round;return true}
-function pickWord(c){
-  if(c<0)c=rnd(CATS.length);
-  const all=CATS[c].w.map((_,i)=>i),u=new Set(used[c]||[]);let pool=all.filter(i=>!u.has(i));
-  if(!pool.length){used[c]=[];pool=all;toast(`خلصت كلمات «${CATS[c].n}»، بدينا القائمة من جديد`)}
+// cs الفئات المختارة، وفاضية = الكل. كل جولة من وحدة منها عشوائي، واللي خلصت كلماتها ننتظر لين يخلص الباقي
+const left=c=>CATS[c].w.length-new Set(used[c]||[]).size;
+function pickWord(cs){
+  const ids=cs&&cs.length?cs:CATS.map((_,i)=>i);let ok=ids.filter(c=>left(c)>0);
+  if(!ok.length){ids.forEach(c=>{used[c]=[]});ok=ids;toast(ids.length>1?"خلصت كلمات الفئات اللي اخترتوها، بدينا من جديد":`خلصت كلمات «${CATS[ids[0]].n}»، بدينا القائمة من جديد`)}
+  const c=ok[rnd(ok.length)],u=new Set(used[c]||[]),pool=CATS[c].w.map((_,i)=>i).filter(i=>!u.has(i));
   const w=pool[rnd(pool.length)];used[c]=[...(used[c]||[]),w];ls.set("bs_used",used);
   return[c,w];
 }
@@ -342,19 +346,19 @@ function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("bs_h
 // التصويت اختار لعبة ثانية: القائد يروح يفتح غرفتها بنفس الكود، والباقين يلحقونه
 function mmMove(g,c){Match.unadvertise();ls.del("bs_host");ls.del("bs_last");Match.nextGo(g,c,me.name,true)}
 function mmLeaveHost(){pub("hb",{sid:H.sid,h:me.pid,bye:1});Match.unadvertise();ls.del("bs_host");ls.del("bs_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;go("home")}
-const mmLobby=()=>{if(!Match.advertising())mmAdv();Match.lobbyTick({H,ids:H.players.map(x=>x.pid),commit,start:()=>startRound(-1),remove:p=>removeP(p)})};
+const mmLobby=()=>{if(!Match.advertising())mmAdv();Match.lobbyTick({H,ids:H.players.map(x=>x.pid),commit,start:()=>startRound(),remove:p=>removeP(p)})};
 const MMR=3;// كل ٣ جولات نصوّت وش نلعب بعدها
 const MMT={roles:60000,vote:45000,guess:25000,next:12000};
 setInterval(()=>{
   if(!isHost||!H||!H.mm||H.phase==="ended")return;const now=Date.now(),n=H.players.length;
   if(H.phase==="lobby")return mmLobby();
-  if(H.nv)return Match.nextTick({H,ids:H.players.map(x=>x.pid),cur:"bara",commit,again:()=>{H.scores={};H.delta={};if(H.players.length>=3)startRound(-1);else{H.phase="lobby";H.mmk="lobby";commit()}},go:mmMove});
-  if(H.phase==="pick"){if(n>=3)return startRound(-1);H.phase="lobby";return commit()}
+  if(H.nv)return Match.nextTick({H,ids:H.players.map(x=>x.pid),cur:"bara",commit,again:()=>{H.scores={};H.delta={};if(H.players.length>=3)startRound();else{H.phase="lobby";H.mmk="lobby";commit()}},go:mmMove});
+  if(H.phase==="pick"){if(n>=3)return startRound();H.phase="lobby";return commit()}
   // كل مرحلة لها وقت، ولو خلص نمشي للي بعدها
   const k=H.phase+H.round+(H.guess!=null?"g":"");
   if(H.mmk!==k){H.mmk=k;const d=H.phase==="reveal"?(H.guess!=null?MMT.next:MMT.guess):MMT[H.phase]||0;H.nextAt=d?now+d:0;return commit()}
   if(!H.nextAt||now<H.nextAt)return;H.nextAt=0;
-  if(H.phase==="reveal"&&H.guess!=null){if(H.round%MMR===0){Match.nextOpen(H);return commit()}if(n>=3)return startRound(-1);H.phase="lobby";H.nextAt=now+15000;H.mmk="lobby";return commit()}
+  if(H.phase==="reveal"&&H.guess!=null){if(H.round%MMR===0){Match.nextOpen(H);return commit()}if(n>=3)return startRound();H.phase="lobby";H.nextAt=now+15000;H.mmk="lobby";return commit()}
   forceNext();
 },1000);
 const mmLeft=()=>st&&st.nxl?Math.max(0,st.nxl-(performance.now()-L.rv)):0;
@@ -384,8 +388,8 @@ function enterLocal(){
 }
 function localAdd(){const el=$("lName");if(!el)return;let err="";String(el.value).split(/[،,\n]+/).forEach(n=>{err=addName(n)||err});
   ls.set("bs_local_names",P.players.map(x=>x.name));P.err=err;lSave();const n=$("lName");n&&n.focus()}
-function lStart(c){
-  const [cc,w]=pickWord(c);
+function lStart(){
+  const [cc,w]=pickWord(P.cs);
   P.round++;P.cat=cc;P.word=w;P.inRound=P.players.map(x=>x.pid);P.out=P.inRound[rnd(P.inRound.length)];P.starter=P.inRound[rnd(P.inRound.length)];
   P.votes={};P.guess=null;P.options=[];P.delta={};P.caught=null;P.vo=0;P.gs=0;P.phase="pass";P.i=0;P.shown=false;P.peek=null;
   window.FX&&FX.track&&FX.track("الدخيل · بدأ اللعب","local"+Date.now());lSave();
@@ -399,11 +403,12 @@ function lDrop(p){const i=P.inRound.indexOf(p);P.players=P.players.filter(x=>x.p
   else if(P.phase==="vote"){P.i=0;P.votes={};toast("نعيد التصويت من أول واحد")}}
 function localClick(b,id,d){
   const a=d.l;if(!a)return false;
+  if(a==="cat"){flipCat(P,+d.c);lSave();return true}
   if(Date.now()-lAt<350)return true;lAt=Date.now(); // ضغطتين ورا بعض بالغلط ما تنحسب على اللي بعده
   if(a==="rm"){P.players=P.players.filter(x=>x.pid!==d.p);ls.set("bs_local_names",P.players.map(x=>x.name));P.err="";lSave()}
   else if(a==="toPick"){if(P.players.length>=3){P.phase="pick";lSave()}}
   else if(a==="edit"){P.phase="setup";lSave()}
-  else if(a==="cat")lStart(+d.c);
+  else if(a==="start")lStart();
   else if(a==="show"){P.shown=true;lSave()}
   else if(a==="swapW"){if(swapWord(P)){P.i=0;P.shown=false;P.peek=null;toast("غيّرنا الكلمة، مرّروا الجوال من أول واحد")}lSave()}
   else if(a==="hide"){P.shown=false;if(P.peek){P.peek=null}else if(++P.i>=P.inRound.length){P.phase="talk";P.i=0}lSave()}
@@ -435,9 +440,9 @@ function vLocal(){
 ${s.err?`<p class="err">${esc(s.err)}</p>`:""}
 <div class="card">${n?`<ul class="list">${s.players.map((x,i)=>`<li><span class="av">${i+1}</span><span class="nm">${esc(x.name)}</span><button class="x" data-l="rm" data-p="${esc(x.pid)}" aria-label="شيل ${esc(x.name)}">شيل</button></li>`).join("")}</ul>`:`<p class="mute" style="margin:0">ما فيه أحد للحين</p>`}</div>
 <button class="go" data-l="toPick" ${n>=3?"":"disabled"}>${n>=3?"كمّل واختار الفئة":`باقي ${3-n} ${3-n===1?"لاعب":"لاعبين"}`}</button>`}
-  if(s.phase==="pick"){const left=c=>CATS[c].w.length-new Set(used[c]||[]).size;return`${lHeader()}
-<div class="card"><h2>${s.round?"اختار فئة الجولة الجاية":"اختار الفئة وابدأ"}</h2><p class="mute">بعدها الجوال يدور على ${s.players.length} لاعبين، كل واحد يشوف دوره بروحه.</p>
-<div class="cg">${CATS.map((c,i)=>`<button data-l="cat" data-c="${i}">${Cats.in(c.n,`<small>باقي ${left(i)}</small>`)}</button>`).join("")}<button class="all" data-l="cat" data-c="-1"><span>🎲 فئة عشوائية</span></button></div></div>
+  if(s.phase==="pick"){return`${lHeader()}
+<div class="card"><h2>${s.round?"فئات الجولة الجاية":"اختار الفئات وابدأ"}</h2><p class="mute">بعدها الجوال يدور على ${s.players.length} لاعبين، كل واحد يشوف دوره بروحه.</p>
+${catGrid(s,i=>`data-l="cat" data-c="${i}"`,'data-l="start"',1)}</div>
 <h2>اللعيبة (${s.players.length})</h2><div class="card"><ul class="list">${s.players.map((x,i)=>`<li><span class="av">${i+1}</span><span class="nm">${esc(x.name)}</span></li>`).join("")}</ul></div>
 ${scoreCard()}<button class="wide" data-l="edit">عدّل الأسماء</button>${s.round?`<button class="wide link" data-l="end">لعبة جديدة من الصفر</button>`:""}<button class="wide link" data-go="home">الرئيسية</button>`}
   if(s.phase==="pass"){const p=s.inRound[s.i],nx=s.inRound[s.i+1];return`${lHeader()}
@@ -511,9 +516,14 @@ function playersCard(mark){const s=st;return`<div class="card"><ul class="list">
 function scoreCard(){const s=st;if(!s.round)return"";const ids=Object.keys(s.scores);if(!ids.length)return"";const rows=[...new Set([...s.players.map(x=>x.pid),...ids])].map(p=>[p,s.scores[p]||0]).sort((a,b)=>b[1]-a[1]);return`
 <div class="card"><h2>الترتيب</h2><ul class="list">${rows.map(([p,v],i)=>`<li><span class="av">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span>${s.delta&&s.delta[p]?`<span class="plus">+${s.delta[p]}</span>`:""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`}
 
-function catPicker(){const left=c=>CATS[c].w.length-new Set(used[c]||[]).size;const ok=st.players.length>=3;return`
-<div class="card"><h2>${st.round?"اختار فئة الجولة الجاية":"اختار الفئة وابدأ"}</h2>${ok?"":`<p class="err">تحتاجون 3 لاعبين على الأقل</p>`}
-<div class="cg">${CATS.map((c,i)=>`<button data-cat="${i}" ${ok?"":"disabled"}>${Cats.in(c.n,`<small>باقي ${left(i)}</small>`)}</button>`).join("")}<button class="all" data-cat="-1" ${ok?"":"disabled"}><span>🎲 فئة عشوائية</span></button></div></div>`}
+// الفئات: كل جولة من وحدة من اللي اخترتوها، والاختيار يبقى للجولات الجاية
+function flipCat(s,c){s.cs=c<0?[]:Cats.flip(s.cs||[],c,CATS.length)}
+function catGrid(s,at,go,ok){const cs=s.cs||[],on=c=>`class="${c?"on":""}" aria-pressed="${!!c}" ${ok?"":"disabled"}`;return`${Cats.sum(cs.length,(cs.length?cs:CATS.map((_,i)=>i)).reduce((n,c)=>n+left(c),0),"w",15).replace(" · "," · باقي ")}<p class="mute" style="margin:0">اختار وحدة أو أكثر، وكل جولة تجي من وحدة منها.</p>
+<div class="cg"><button data-all ${at(-1)} ${on(!cs.length)}><span>كل الفئات</span></button>${CATS.map((c,i)=>`<button ${at(i)} ${on(cs.includes(i))}>${Cats.in(c.n,`<small>باقي ${left(i)}</small>`)}</button>`).join("")}</div>
+<div class="cgo"><button class="go" ${go} ${ok?"":"disabled"}>ابدأ الجولة</button></div>`}
+function catPicker(){const ok=st.players.length>=3;return`
+<div class="card"><h2>${st.round?"فئات الجولة الجاية":"اختار الفئات وابدأ"}</h2>${ok?"":`<p class="err">تحتاجون 3 لاعبين على الأقل</p>`}
+${catGrid(st,i=>`data-cat="${i}"`,'id="bRound"',ok)}</div>`}
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-L.rv))})}${hostEnd()}`;const s=st,link=location.origin+location.pathname+"#"+s.code;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>`:""}
@@ -609,7 +619,8 @@ app.addEventListener("click",e=>{
   if(id==="bResume"){const last=ls.get("bs_last",null);if(!last)return;if(last.host){H=ls.get("bs_host",null);if(!H)return;code=H.code;isHost=true;enterAsHost()}else{if(!me.name){code=last.code;return go("join")}enterAsPlayer(last.code)}return}
   if(id==="bShare"||id==="bSend"){const link=location.origin+location.pathname+"#"+st.code;const t=`تعال العب الدخيل، كود الغرفة ${st.code}\n${link}`;if(id==="bSend"){navigator.share({text:t}).catch(()=>{});return}const rl=document.querySelector(".roomlink");if(rl){rl.classList.add("hi");const r=document.createRange();r.selectNodeContents(rl);const sel=getSelection();sel.removeAllRanges();sel.addRange(r)}const done=()=>{toast("تم نسخ الرابط ✓");window.FX&&FX.sound("good")},old=()=>{const a=document.createElement("textarea");a.value=t;a.setAttribute("readonly","");a.style.cssText="position:fixed;opacity:0";document.body.append(a);a.select();let ok=false;try{ok=document.execCommand("copy")}catch(e){}a.remove();ok?done():toast("انسخ الرابط من فوق")};navigator.clipboard&&isSecureContext?navigator.clipboard.writeText(t).then(done,old):old();return}
   if(d.kick&&isHost){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}removeP(d.kick);H.ko=[...(H.ko||[]).filter(x=>x!==d.kick),d.kick].slice(-20);return commit()}
-  if(d.cat!=null&&isHost)return startRound(+d.cat);
+  if(d.cat!=null&&isHost){flipCat(H,+d.cat);return commit()}
+  if(id==="bRound"&&isHost){if(H.phase!=="lobby"&&H.phase!=="pick"||H.players.length<3)return;return startRound(H.cs)}
   if(id==="tapShow"){L.seen[r]="show";return render()}
   if(id==="tapHide"){L.seen[r]="hid";return render()}
   if(id==="bReady"){L.readySent[r]=1;send({k:"ready",r});return render()}
