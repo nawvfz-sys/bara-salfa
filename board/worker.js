@@ -159,9 +159,15 @@ async function resultOf(env, m, side) {
 }
 
 /* ---------- الطلبات ---------- */
+// المباريات اللي بلّغ عنها جوال واحد وخلص وقت انتظارها. مع كل قراءة للترتيب ومع الكرون، عشان الفايز ما ينتظر الكرون
+async function sweep(env, now) {
+  const { results } = await env.DB.prepare("SELECT * FROM matches WHERE st IS NULL AND (h_end<?1 OR g_end<?1) LIMIT 50").bind(now - WAIT).all();
+  for (const m of results) await settle(env, m, now);
+}
 let memo = null, memoAt = 0; // القائمة نفسها للكل كل 10 ثواني
 async function board(env) {
   if (!memo || Date.now() - memoAt > 1e4) {
+    await sweep(env, Date.now()).catch((e) => console.error(e));
     const [t, c] = await env.DB.batch([
       env.DB.prepare(`SELECT name n, pts p, w, streak s, best b FROM accounts WHERE pts>0 ORDER BY pts DESC, w DESC, last LIMIT ${TOP}`),
       env.DB.prepare("SELECT COUNT(*) n FROM accounts WHERE pts>0"),
@@ -258,11 +264,10 @@ export default {
     if (!r || typeof r !== "object") return res(400, { err: "bad" });
     return res(...(await post(env, r)));
   },
-  // كل دقيقة: المباريات اللي بلّغ عنها جوال واحد بس وخلص وقت انتظارها، وتنظيف القديم
+  // كل دقيقة: sweep، وتنظيف القديم
   async scheduled(ev, env) {
     const now = Date.now();
-    const { results } = await env.DB.prepare("SELECT * FROM matches WHERE st IS NULL AND (h_end<?1 OR g_end<?1) LIMIT 50").bind(now - WAIT).all();
-    for (const m of results) await settle(env, m, now);
+    await sweep(env, now);
     if (new Date(now).getUTCMinutes() === 7) await env.DB.batch([
       env.DB.prepare("DELETE FROM matches WHERE MAX(COALESCE(h_at,0),COALESCE(g_at,0))<?").bind(now - 7 * DAY),
       env.DB.prepare("DELETE FROM sessions WHERE at<?").bind(now - SESSION),
