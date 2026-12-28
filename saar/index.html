@@ -2112,11 +2112,10 @@ function settings(){const s=st,b=(k,v,t)=>`<button data-cfg="${k}" data-v="${v}"
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,need=needMsg(s),ok=!need;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
 ${window.TV?TV.card():""}
-<div class="card"><h2>الإعدادات</h2>${settings()}
-${ok?"":`<p class="err">${need}</p>`}<button class="go" id="bStart" ${ok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
+<div class="card"><h2>الإعدادات</h2>${settings()}</div>`
 :`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${splitCard()}
-<h2>اللعيبة (${ar(s.players.length)})</h2>${playersCard()}${hostEnd()}`}
+<h2>اللعيبة (${ar(s.players.length)})</h2>${playersCard()}${isHost?`${ok?"":`<p class="err" style="text-align:center">${need}</p>`}<button class="go" id="bStart" ${ok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button>`:""}${hostEnd()}`}
 
 function noteHtml(){const n=st.note,now=isHost?Date.now():Date.now()+L.off;return n&&now-n.at<8000?`<div class="card pop" style="padding:10px 14px;text-align:center;font-weight:800;background:var(--gold);color:var(--goldi)">${esc(n.t)}</div>`:""}
 // صورة المنتج من pics.js باسم المنتج، والمنتج اللي ما له صورة يطلع بدونها. «تقريبية» لو الصورة لنفس النوع مو لنفس المنتج بالضبط
