@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f4d38">
-<title>خمّن السعر</title>
-<meta name="description" content="لعبة خمّن السعر للجلسات: يطلع منتج من السوق السعودي، وكل واحد يكتب سعره من جواله. الأقرب للسعر الحقيقي ياخذ النقاط.">
+<title>خمّن السعر: لعبة أسعار السوق السعودي | ألعاب الاستراحة</title>
+<meta name="description" content="لعبة خمّن السعر للجلسات: يطلع منتج من السوق السعودي، وكل واحد يكتب سعره من جواله. الأقرب للسعر الحقيقي ياخذ النقاط. فردي أو فريقين، وبدون تحميل.">
+<link rel="canonical" href="https://playestraha.com/saar/">
 <link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="خمّن السعر · ألعاب الاستراحة">
-<meta property="og:description" content="لعبة خمّن السعر للجلسات: يطلع منتج من السوق السعودي، وكل واحد يكتب سعره من جواله. الأقرب للسعر الحقيقي ياخذ النقاط.">
+<meta property="og:description" content="لعبة خمّن السعر للجلسات: يطلع منتج من السوق السعودي، وكل واحد يكتب سعره من جواله. الأقرب للسعر الحقيقي ياخذ النقاط. فردي أو فريقين، وبدون تحميل.">
 <meta property="og:url" content="https://playestraha.com/saar/">
 <meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
@@ -194,7 +195,9 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
+<link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=0b1af0df"></script>
+<script src="../shared/cats.js?v=01f41fc8"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="saar"></script>
 </head>
@@ -2104,16 +2107,15 @@ function settings(){const s=st,b=(k,v,t)=>`<button data-cfg="${k}" data-v="${v}"
 <label>عدد الأسئلة</label><div class="seg">${[5,10,15,20].map(n=>b("total",n,ar(n))).join("")}</div>
 <label>وقت الجواب</label><div class="seg">${b("dur",20,"20 ث")}${b("dur",30,"30 ث")}${b("dur",45,"45 ث")}${b("dur",0,"بدون")}</div>
 <label>مين يفوز؟</label><div class="rules">${Object.entries(RULES).map(([k,t])=>`<button data-rule="${k}" class="rc ${s.rule===k?"on":""}" aria-pressed="${s.rule===k}">${s.rule===k?'<span class="ck">✓</span>':""}<span class="rt">${t}</span><span class="rs">${RULE_WHY[k]}</span>${ruleArt(k)}</button>`).join("")}</div>
-<label>الفئات</label><p class="mute" style="margin:0">ما تختار شي = كل الفئات</p><div class="chips"><button data-cat="all" class="${s.cats.length?"":"on"}">كل الفئات</button>${CATS.map((c,i)=>`<button data-cat="${i}" class="${s.cats.includes(i)?"on":""}" aria-pressed="${s.cats.includes(i)}">${esc(c)}</button>`).join("")}</div>`}
+<label>الفئات</label>${Cats.sum(s.cats.length,QS.filter(q=>!s.cats.length||s.cats.includes(q[3])).length,"p")}<div class="cg"><button data-cat="all" data-all class="${s.cats.length?"":"on"}"><span>كل الفئات</span></button>${CATS.map((c,i)=>`<button data-cat="${i}" class="${s.cats.includes(i)?"on":""}" aria-pressed="${s.cats.includes(i)}">${Cats.in(c)}</button>`).join("")}</div>`}
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,need=needMsg(s),ok=!need;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
 ${window.TV?TV.card():""}
-<div class="card"><h2>الإعدادات</h2>${settings()}
-${ok?"":`<p class="err">${need}</p>`}<button class="go" id="bStart" ${ok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
+<div class="card"><h2>الإعدادات</h2>${settings()}</div>`
 :`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${splitCard()}
-<h2>اللعيبة (${ar(s.players.length)})</h2>${playersCard()}${hostEnd()}`}
+<h2>اللعيبة (${ar(s.players.length)})</h2>${playersCard()}${isHost?`${ok?"":`<p class="err" style="text-align:center">${need}</p>`}<button class="go" id="bStart" ${ok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button>`:""}${hostEnd()}`}
 
 function noteHtml(){const n=st.note,now=isHost?Date.now():Date.now()+L.off;return n&&now-n.at<8000?`<div class="card pop" style="padding:10px 14px;text-align:center;font-weight:800;background:var(--gold);color:var(--goldi)">${esc(n.t)}</div>`:""}
 // صورة المنتج من pics.js باسم المنتج، والمنتج اللي ما له صورة يطلع بدونها. «تقريبية» لو الصورة لنفس النوع مو لنفس المنتج بالضبط

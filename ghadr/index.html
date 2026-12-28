@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#1b1838">
-<title>ليلة الغدر</title>
-<meta name="description" content="ليلة الغدر: لعبة جماعية بينكم خونة. كل صبح دليل، وكل ليلة غدر. غرفة بكود أو جوال واحد للكل.">
+<title>ليلة الغدر: لعبة خونة وأدوار جماعية | ألعاب الاستراحة</title>
+<meta name="description" content="ليلة الغدر: لعبة أدوار جماعية بينكم فيها خونة. كل صبح دليل، وكل ليلة غدر. من 5 لاعبين، غرفة بكود أو جوال واحد للكل، وبدون تحميل.">
+<link rel="canonical" href="https://playestraha.com/ghadr/">
 <link rel="icon" href="../shared/icon.svg?v=35600c92" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../shared/icon-180.png?v=1dd003f8">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="ألعاب الاستراحة">
 <meta property="og:title" content="ليلة الغدر · ألعاب الاستراحة">
-<meta property="og:description" content="ليلة الغدر: لعبة جماعية بينكم خونة. كل صبح دليل، وكل ليلة غدر. غرفة بكود أو جوال واحد للكل.">
+<meta property="og:description" content="ليلة الغدر: لعبة أدوار جماعية بينكم فيها خونة. كل صبح دليل، وكل ليلة غدر. من 5 لاعبين، غرفة بكود أو جوال واحد للكل، وبدون تحميل.">
 <meta property="og:url" content="https://playestraha.com/ghadr/">
 <meta property="og:image" content="https://playestraha.com/shared/og.jpg?v=e45d9778">
 <meta property="og:image:width" content="1200">
@@ -518,7 +519,7 @@ function vLobby(){const s=st;return`${header()}
 ${isHost&&s.one?`<div class="card"><h2>📱 جوال واحد</h2><p>اكتبوا أسماءكم (5 على الأقل). الجوال بيدور عليكم: كل واحد يشوف دوره بالسر، وبالليل كل واحد يسوي حركته، وبالتصويت كل واحد يصوت بالسر.</p>
 <form id="fOneAdd" style="display:flex;gap:8px;align-items:center"><input id="inAdd" maxlength="18" autocomplete="off" placeholder="اسم اللاعب" style="flex:1;margin:0"><button type="submit" style="flex:none">أضف</button></form></div>`:isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الرابط ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>`:`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${s.players.length<5?`<p>${Live.need(s.players.length,5)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يختار الأدوار ويبدأ</p>`}</div><div class="card"><h2>الأدوار هالجولة</h2><div>${rolesSummary(s)}</div></div>`}
 ${window.TV?TV.card():""}<h2>اللعيبة (${s.players.length})</h2>${playersCard()}
-${isHost?setupCard():""}${winsCard()}${endBtn()}`}
+${winsCard()}${isHost?setupCard():""}${endBtn()}`}
 
 function endBtn(){return isHost?`<button class="wide link" id="bEnd">${st&&st.one?"إنهاء اللعبة":"إنهاء الغرفة"}</button>`:`<button class="wide link" id="bLeave">اطلع من الغرفة</button>`}
 
