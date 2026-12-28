@@ -746,7 +746,7 @@ ${isHost?`<button class="go" id="bScore">احسب النقاط</button><button c
 function resCard(){const s=st,inr=s.inRound.includes(me.pid),diff=s.rt==="diff";
   if(isTeams()){const t=tOf(me.pid);if(!s.players.some(x=>x.pid===me.pid))return"";const v=s.tdelta?.[t]||0;
     const ms=s.inRound.filter(p=>tOf(p)===t);
-    const msg=diff?(s.bust?.[t]?"تطابق اثنين من فريقكم، الفريق ياخذ 0 💥":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم جوابهم ما طابق أحد`:s.groups.some(g=>g.x&&g.p.length===1&&ms.includes(g.p[0]))?"جواباتكم طابقت غيركم أو ما انحسبت":"كل جواباتكم طابقت أحد من الفرق الثانية")
+    const msg=diff?(s.bust?.[t]?"تطابق اثنين من فريقكم، الفريق ياخذ 0 💥":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم جوابهم ما طابق أحد`:!ms.some(p=>s.ans[p])?"ما جاوب أحد من فريقكم":s.groups.some(g=>g.x&&g.p.length===1&&ms.includes(g.p[0]))?"جواباتكم طابقت غيركم أو ما انحسبت":"كل جواباتكم طابقت أحد من الفرق الثانية")
       :(s.bonus?.[t]?"الفريق كله جاوب نفس الجواب! وعليها +1 زيادة":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم طابقوا بعض`:"محد طابق زميله في الفريق");
     return`<div class="card res pop ${v>0?"jack":""}" style="border-color:${TEAMS[t].c}">${v>0?COINS:""}<p class="mute" style="margin:0">${tName(t)}</p><div class="big">${plus(v)}</div><p style="margin:0">${msg}</p></div>`}
   if(!inr)return"";const d=s.delta[me.pid]||0,g=s.groups.find(g=>g.p.includes(me.pid)),o=g?g.p.length-1:0;

@@ -101,7 +101,7 @@ function start(G){
   const RR=Room.start({
     id:G.id,key:G.key,name:G.name,min:G.min||2,max:G.max||30,tag:G.tag,rules:G.rules,morph:1,hero:X.hero||UI.hero(G),top:X.top,grid:X.grid,waiting:X.waiting,
     took:G.took,
-    head:s=>s.tb?"جولة حسم ⚔️":s.phase==="done"?"النتيجة":`${s.round} من ${s.total}`,
+    head:s=>s.phase==="done"?"النتيجة":s.tb?"جولة حسم ⚔️":`${s.round} من ${s.total}`,
     init(H,R){H.set=Object.assign({mode:"solo",n:nDef[0],dur:dDef[0],gold:1,cats:[],diff:0},G.set);H.ts=[0,0];H.players.forEach(x=>{x.team=0});G.init&&G.init(H,R)},
     join(H,p){H.players.find(x=>x.pid===p).team=small(H)},
     enough:H=>pr(H).length>=2&&!(teams(H)&&[0,1].some(t=>!mem(H,t).length)),

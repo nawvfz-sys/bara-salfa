@@ -8,6 +8,8 @@ const short=v=>v>=1e6?fmt(Math.round(v/1e4)/100)+" مليون":fmt(v/1e3)+" أل
 const sum=a=>a.reduce((x,y)=>x+y,0),all=s=>s.players.map(x=>x.pid);
 const grant=r=>r===1?START:UP*(r-1); // 100 ألف، وبعدها 10 ثم 20 ثم 30…
 const again=n=>U.cnt(n,["مرة وحدة","مرتين","مرات","مرة"]);
+// المكان ضيق على البطاقة: الاسم الأول يكفي، و«أبو سلطان» يبقى كامل
+const first=n=>{const w=String(n).trim().split(/\s+/);return/^(أبو|ابو|أم|ام|بنت|ابن|عبد|آل)$/.test(w[0])?w.slice(0,2).join(" "):w[0]};
 let RR=null;
 
 /* ---------- الجولة عند المضيف ---------- */
@@ -17,7 +19,7 @@ function ask(H,R){
   const l=level(H),i=R.pick("q",D.map((_,i)=>i).filter(i=>D[i].d===l)),q=D[i],o=R.shuffle([0,1,2,3]);
   Object.assign(H,{qi:i,qq:{q:q.q,o:o.map(k=>q.o[k])},x:null,rv:null,delta:{}});R.S.x=o.indexOf(0);
   R.show("cd");H.goAt=Date.now()+CD}
-function round(H,R){H.gv=grant(H.round);all(H).forEach(p=>{H.scores[p]=(H.scores[p]||0)+H.gv});ask(H,R)}
+function round(H,R){H.gv=grant(H.round);all(H).forEach(p=>{if(H.round===1||!(H.aw||[]).includes(p))H.scores[p]=(H.scores[p]||0)+H.gv});ask(H,R)} // الطالع «راجع لكم» تبقى فلوسه، بس ما ياخذ المبلغ الجديد
 const who=H=>H.tb?H.who:all(H);
 function finish(H,R){
   const l=all(H),m=Math.max(...l.map(p=>H.scores[p]||0)),w=l.filter(p=>(H.scores[p]||0)===m);
@@ -87,7 +89,7 @@ RR=Room.start({
         +`<div class="done8">${s.inr.map(p=>`<span class="${s.done[p]?"y":""}">${s.done[p]?"✓ ":window.Live?Live.mark(s,p):""}${e(R.nameOf(p))}</span>`).join("")}</div>`+R.hostTools()}
     if(s.phase==="reveal"){
       const v=s.rv,o=order(s),b=v.b[me],had=v.was[me],last=s.tb||s.round>=s.total,T=Math.max(1,...v.t);
-      const names=i=>{const l=Object.keys(v.b).filter(p=>v.b[p][i]).sort((x,y)=>v.b[y][i]-v.b[x][i]);return l.slice(0,3).map(p=>`${e(R.nameOf(p))} ${short(v.b[p][i])}`).join("، ")+(l.length>3?` و${l.length-3} غيرهم`:"")};
+      const names=i=>{const l=Object.keys(v.b).filter(p=>v.b[p][i]).sort((x,y)=>v.b[y][i]-v.b[x][i]);return l.slice(0,3).map(p=>`${e(first(R.nameOf(p)))} ${short(v.b[p][i])}`).join("، ")+(l.length>3?` و${l.length-3} غيرهم`:"")};
       const front=i=>`<div class="tl fr c${i}"><span class="t">${e(s.qq.o[i])}</span>${stack(v.t[i],T)}${v.t[i]?`<span class="wh">${names(i)}</span>`:`<span class="a e">محد حط</span>`}</div>`;
       const doors=[0,1,2,3].map(i=>i===s.x?`<div class="dr r">${front(i)}</div>`:`<div class="dr" style="--at:${o.d[i]}s"><div class="hl">${Z.img("door","h")}<span class="t">${e(s.qq.o[i])}</span>${v.t[i]?`<span class="a">طار ${short(v.t[i])}</span>`:"<span></span>"}</div>${front(i)}${v.t[i]?[14,42,66].map((x,n)=>Z.img("cash","fl",`style="left:${x}%;--n:${n};--r:${[-70,40,95][n]}deg"`)).join(""):""}</div>`).join("");
       const kept=b?b[s.x]:0,res=!b?`<div class="res n aft"><p>${s.tb?"كنت تتفرج على الحسم":s.inr.includes(me)?"كنت طالع شوي، وفلوسك مثل ما هي":"بتدخل معهم السؤال الجاي"}</p></div>`

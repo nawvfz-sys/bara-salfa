@@ -981,6 +981,8 @@ function updPlay(){
 }
 // المضيف عنده زر «شيل» جنب الاسم، فمساحة الاسم عنده أقل
 // صف التعادل اللي ما انكشف: نعرض اسم من الأسماء الباقية بدل «نادي فاز ببطولتين»
+// مركز متعادل: كل الأسماء اللي ما انكشفت فيه، عشان يعرف المضيف مين يقصد
+const tieN=(s,i)=>{const its=LISTS[s.li].items,it=its[i];if(!it.g)return esc(it.label);const l=it.mem.map((m,c)=>c).filter(c=>!its.some((x,j)=>x.g&&x.label===it.label&&s.found[j]&&s.found[j].c===c)).map(c=>it.mem[c][0]);return esc(l.join(" أو ")||it.label)};
 const missed=(s,i)=>{const its=LISTS[s.li].items,it=its[i];if(!it.g)return esc(it.label);
   const same=its.map((x,j)=>j).filter(j=>its[j].g&&its[j].label===it.label),left=it.mem.map((m,c)=>c).filter(c=>!same.some(j=>s.found[j]&&s.found[j].c===c)),k=same.filter(j=>!s.found[j]).indexOf(i),c=left[k];
   if(c==null)return esc(it.label);const nm=it.mem[c][0];return esc(nm)+(it.label.includes(nm)?" (تعادل)":` <small style="font-weight:600;opacity:.8">${esc(it.label)}</small>`)};
@@ -1001,7 +1003,7 @@ function hostPlayTools(){const s=st;let h="";
     else h+=`<div class="msg info">أنت الحكم 👀 القائمة كاملة عندك بس. ${turns?`لو ${esc(keyName(k))} قال إجابة صح اضغط عليها، ولو غلط اضغط ✗.`:"لما أحد يقول إجابة صح اضغط عليها واختار مين قالها."}</div>`;
     if(turns)h+=`<button class="wide" id="bJNo" style="background:var(--acc,#e2462f);color:#fff">✗ جواب غلط على ${esc(keyName(k))}</button>`}
   if(L.fix!=null&&s.log[L.fix]&&canFix()){const e=s.log[L.fix];const left=[...Array(10).keys()].filter(i=>s.found[i]==null);
-    h+=`<div class="card"><h2 style="font-size:22px">«${esc(e.g)}» من ${esc(nameOf(e.p))}، وش يقصد؟</h2><p class="mute">هذي الإجابات اللي ما انكشفت. اختار وحدة وتنحسب له.</p><div class="fix">${left.map(i=>`<button data-acc="${i}">${i+1}. ${esc(disp(s.li,i))}</button>`).join("")}</div><button class="wide link" id="bFixX">إلغاء</button></div>`}
+    h+=`<div class="card"><h2 style="font-size:22px">«${esc(e.g)}» من ${esc(nameOf(e.p))}، وش يقصد؟</h2><p class="mute">هذي الإجابات اللي ما انكشفت. اختار وحدة وتنحسب له.</p><div class="fix">${left.map(i=>`<button data-acc="${i}">${i+1}. ${tieN(s,i)}</button>`).join("")}</div><button class="wide link" id="bFixX">إلغاء</button></div>`}
   if(s.phase==="play")h+=`${s.mm||s.fun&&s.set.rounds&&s.round>=s.set.rounds?"":`<button class="wide" id="bSkipL">🔄 غيّر القائمة لأنها مكررة</button>`}<div class="seg">${s.set.mode==="turns"&&!s.fun?`<button id="bSkip">تخطّى الدور</button>`:""}<button id="bStop">أنهِ الجولة واكشف</button></div>`;
   return h}
 function tick(){if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=sec;const low=sec<=10;tm.classList.toggle("low",low);if(tb){const tot=+$("pTurn").dataset.total||1;tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}}
