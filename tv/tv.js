@@ -166,7 +166,7 @@ var B={
   // المزايدات: كل رقم على لوحة بلون فريقه
   lad:function(l){return'<div class="lad">'+arr(l,9).map(function(x,i,a){return'<b class="num'+(i===a.length-1?" new":"")+'" style="background:'+hex(x[1])+'">'+esc(x[0])+"</b>"}).join("")+"</div>"},
   // كذّاب المجلس: t الورقة المطلوبة، n كم ورقة بالكومة، l كم منها توها نزلت، c [النوع، صح] بعد الكشف، u الفناجيل اللي انشربت، p اللي يشربه الحين، b مالح أو لا
-  kd:function(o){var N=[["dallah","دلة","#7a3fd0"],["tamr","تمرة","#1f8f52"],["mabkhara","مبخرة","#1f76c9"],["bisht","بشت","#c8361f"]],i,h="",
+  kd:function(o){var N=[["ka","إكه","#1d1a16"],["kk","شايب","#c2241c"],["kq","بنت","#a3278f"],["kj","جوكر","#1f8f52"]],i,h="",
       cd=function(t,c,x){t=N[clamp(t,0,3)|0];return'<span class="kc '+(c||"")+'" style="--c:'+t[2]+";"+(x||"")+'"><img src="../kaddab/art/'+t[0]+'.webp" alt=""><b>'+t[1]+"</b></span>"};
     if(o.u)return'<div class="kcu">'+arr(o.u,6).map(function(u,i){var p=o.p===i;return'<div class="'+(p?o.b==null?"sp":o.b?"bad":"ok":u?"u":"")+'"><img src="../kaddab/art/'+(p&&o.b?"salt":u&&!p?"m_off":"m_yellow")+'.webp" alt="">'+num(i+1)+"</div>"}).join("")+"</div>";
     if(o.c)return'<div class="kcr">'+arr(o.c,3).map(function(c,i){return'<div class="'+(c[1]?"y":"n")+'">'+cd(c[0],"in","--d:"+i*.35+"s")+"<i>"+(c[1]?"✓":"✕")+"</i></div>"}).join("")+"</div>";
