@@ -27,7 +27,7 @@ var GAMES={
   mazad:{n:"مزاد الكلمات",c:"#173a8a",a:"mazad/art/card"},
   kilma:{n:"كلمة وحدة",c:"#c8692c",a:"kilma/art/card"},
   wazzi3:{n:"وزّع فلوسك",c:"#0a7d50",a:"wazzi3/art/card"},
-  lisan:{n:"على كل لسان",c:"#0b7285",a:"lisan/art/card"},
+  feud:{n:"فاميلي فيود",c:"#0b7285",a:"feud/art/card"},
   bain:{n:"بين بين",c:"#9a1f8f",a:"bain/art/card"},
   saar:{n:"خمّن السعر",c:"#148a5b",a:"shared/card-art/saar"},
   mafia:{n:"المافيا",c:"#7c1f2b",a:"shared/card-art/mafia"},
@@ -165,7 +165,7 @@ var B={
   mt:function(o){return'<div class="mt"><b>'+esc(o.a)+"</b><i>"+num(arr(o.s,2)[0])+"<u>-</u>"+num(arr(o.s,2)[1])+"</i><b>"+esc(o.b)+"</b></div>"},
   // المزايدات: كل رقم على لوحة بلون فريقه
   lad:function(l){return'<div class="lad">'+arr(l,9).map(function(x,i,a){return'<b class="num'+(i===a.length-1?" new":"")+'" style="background:'+hex(x[1])+'">'+esc(x[0])+"</b>"}).join("")+"</div>"},
-  // لوحة «على كل لسان»: l كل لوح {t الجواب، v نقاطه، c لون الفريق، m محد عرفه} أو 0 لو مقلوب، x غلطات، b نقاط اللوحة
+  // لوحة «فاميلي فيود»: l كل لوح {t الجواب، v نقاطه، c لون الفريق، m محد عرفه} أو 0 لو مقلوب، x غلطات، b نقاط اللوحة
   fam:function(o){var x="",i;for(i=0;i<3;i++)x+='<i class="'+(i<o.x?"on":"")+(i===o.x-1&&nw("fx",o.x)?" new":"")+'">✗</i>';
     return'<ol class="fam">'+arr(o.l,8).map(function(a,i){var n=nw("f"+i,a?1:0);return a?'<li class="'+(a.m?"ms":"ok")+(n?" new":"")+'"'+(a.c?' style="--c:'+hex(a.c)+'"':"")+"><span>"+esc(a.t)+'</span><b class="num">'+esc(a.v)+"</b></li>":'<li class="hid"><b class="num">'+(i+1)+"</b></li>"}).join("")+'</ol><div class="fmb"><span>على اللوحة '+num(o.b)+'</span><span class="fx3">'+x+"</span></div>"},
   dots:function(l){return'<div class="dots">'+arr(l,40).map(function(x){return'<i class="'+(x===1?"y":x===0?"n":"")+'"></i>'}).join("")+"</div>"},

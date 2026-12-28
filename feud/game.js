@@ -1,4 +1,4 @@
-/* «على كل لسان»: على طريقة Family Feud. سؤال أجوبته آراء مرتبة من الأشهر، وفريقين يدورونها على اللوحة.
+/* «فاميلي فيود»: سؤال أجوبته آراء مرتبة من الأشهر، وفريقين يدورونها على اللوحة.
    المراحل: face مواجهة واحد من كل فريق، pick نلعب أو نمررها، play فريق بالدور و3 غلطات، steal الفريق الثاني يسرق بجواب واحد، reveal.
    بعدها الكنز للفريق الفايز: fintro، fast (لاعب ورا لاعب، 5 أسئلة)، fmid بينهم، frev، done.
    الجواب ينرسل كـ act ومعه H.n، وكل جواب انحسب يزيد H.n عشان المكرر ما ينحسب مرتين. أجوبة الكنز سر في R.S.f لين frev */
@@ -6,7 +6,7 @@
 const U=Rounds,GOLD=200,FQ=5,FT=[50,60];
 /* ---------- الأسئلة والمطابقة ---------- */
 const CN=[],QQ=[];
-LISAN.trim().split("\n").forEach(l=>{if(l[0]==="#")return void CN.push(l.slice(1).trim());const[q,...a]=l.split("|");
+FEUD.trim().split("\n").forEach(l=>{if(l[0]==="#")return void CN.push(l.slice(1).trim());const[q,...a]=l.split("|");
   QQ.push({c:CN.length-1,q,a:a.map(x=>{const[t,v,k]=x.split(":");return{t,v:+v,k:[t,...(k||"").split(",")].filter(Boolean)}}).sort((x,y)=>y.v-x.v)})});
 const bare=w=>{const x=w.replace(/^و?(ال|بال|لل|كال)(?=..)/,"");return x.length>1?x:w};
 const toks=t=>Room.words(t).map(bare);
@@ -26,10 +26,10 @@ function hit(q,t){const w=toks(t);if(!w.length)return-1;let best=-1,bs=0;
   // كلمة وحدة من جواب طويل («يخفف» من «يخفف السرعة») تكفي، لو ما فيه جواب ثاني يشاركه فيها
   if(best<0&&w.length===1&&w[0].length>3&&!COM.has(w[0])){const m=QQ[q].a.map((a,i)=>toks(a.t).some(x=>x.length>3&&!COM.has(x)&&one(x,w[0]))?i:-1).filter(i=>i>=0);if(m.length===1)return m[0]}
   return best}
-window.LisanBank={QQ,CN,hit};
+window.FeudBank={QQ,CN,hit};
 
 /* ---------- قوانين اللعبة ---------- */
-const Z=Stage({name:"على كل لسان",tagl:"وش أول شي بيقولونه الناس؟ دوروا الأجوبة قبل الفريق الثاني",players:"اللعيبة",ready:n=>`مكانك جاهز يا ${n}`,cd:"m_yellow",bar:"m_yellow",q:"جولة",fem:1,teams:1,cup:"/cup",win:"على كل لسان",wins:"كلامهم على كل لسان"});
+const Z=Stage({name:"فاميلي فيود",tagl:"وش أول شي بيقولونه الناس؟ دوروا الأجوبة قبل الفريق الثاني",players:"اللعيبة",ready:n=>`مكانك جاهز يا ${n}`,cd:"m_yellow",bar:"m_yellow",q:"جولة",fem:1,teams:1,cup:"/cup",win:"فاميلي فيود",wins:"جابوا أشهر الأجوبة"});
 const on=(H,p)=>!!p&&!(H.off||[]).includes(p)&&H.players.some(x=>x.pid===p);
 const mem=(s,t)=>U.mem(s,t),tm=(s,p)=>U.tOf(s,p);
 // اللي بعده في الفريق، من المتصلين لو فيه
@@ -87,7 +87,7 @@ const secret=(s,R)=>(R.peek().f||[])[0]||[];
 const cats=(s)=>{const c=s.set.cats||[];return`<div class="cg"><button data-c="cat" data-v="" data-all class="${c.length?"":"on"}"><span>الكل</span></button>${CN.map((n,i)=>`<button data-c="cat" data-v="${i}" class="${c.includes(i)?"on":""}" aria-pressed="${c.includes(i)}">${Cats.in(n)}</button>`).join("")}</div>`};
 
 RR=Room.start({
-  id:"lisan",key:"ln",name:"على كل لسان",min:2,max:20,morph:1,tag:"وش أول شي بيقولونه الناس؟",
+  id:"feud",key:"ln",name:"فاميلي فيود",min:2,max:20,morph:1,tag:"وش أول شي بيقولونه الناس؟",
   hero:Z.ui.hero,top:Z.ui.top,grid:Z.ui.grid,waiting:Z.ui.waiting,
   rules:Z.how([["board","لوحة مخفية","سؤال مثل «شي تنساه إذا سافرت»، وأشهر الأجوبة مخفية على اللوحة. الأشهر نقاطه أكثر."],
     ["buzz","المواجهة","واحد من كل فريق يكتب جواب، والأسرع ينحسب أول. اللي جوابه أشهر يختار: فريقه يلعبها أو يمررها."],
@@ -175,14 +175,14 @@ RR=Room.start({
     if(d.c==="slot"){const l=R.L.fx&&R.L.fx.k===R.st.round?R.L.fx.l:-1;R.L.fx=null;R.send({k:"fix",i:+d.i,l})}},
   // الشاشة ما يوصلها إلا الأجوبة اللي انكشفت، ومن الكنز ولا شي لين النتيجة
   mute:s=>["face","pick","play","steal","fast","fmid"].includes(s.phase)?"الشات يفتح بعد الجولة":"",
-  tv(s){const ph=s.phase,nm=p=>TV.names(s,[p]),bg="lisan/art/stage",act=["face","play","steal","pick"].includes(ph);
+  tv(s){const ph=s.phase,nm=p=>TV.names(s,[p]),bg="feud/art/stage",act=["face","play","steal","pick"].includes(ph);
     const teams=U.tvTeams(s,{on:ph==="play"||ph==="pick"?s.tt:ph==="steal"?1-s.tt:-1,f:p=>act&&(s.inr||[]).includes(p)?{s:s.done[p]?1:0}:{}});
     if(ph==="lobby")return{teams:teams.map(t=>Object.assign(t,{v:null}))};
     if(ph==="done")return U.tvEnd(s,bg);
     const v={bg,teams};if(s.end)Object.assign(v,{ms:Math.max(1,s.end-Date.now()),dur:s.dur*1000});
     if(s.fs){const f=s.fs,p=nm(f.pl[f.i]);Object.assign(v,{tag:"الكنز",teams:teams.map((t,i)=>Object.assign(t,{on:i===f.t?1:0}))});
       if(ph==="frev")return Object.assign(v,{big:f.won?"فتحوا الكنز! 💰":"الكنز يبقى مقفل",clu:f.r.map((l,k)=>[k+1,l.map(x=>x.t||"ما جاوب").join(" · "),l[0].v+l[1].v]),ansK:"المجموع",ans:`${f.sum} من ${GOLD}`});
-      return Object.assign(v,{k:ph+f.i,kick:ph==="fast"?"يجاوب بسرعة":"الدور على",big:p,art:"lisan/art/fast",sub:ph==="fast"?"لا أحد يساعده!":`المطلوب ${GOLD} نقطة`})}
+      return Object.assign(v,{k:ph+f.i,kick:ph==="fast"?"يجاوب بسرعة":"الدور على",big:p,art:"feud/art/fast",sub:ph==="fast"?"لا أحد يساعده!":`المطلوب ${GOLD} نقطة`})}
     const m=mult(s),all=ph==="reveal",l=s.last;
     Object.assign(v,{k:"r"+s.round+"."+s.q+(all?"v":""),tag:(s.tb?"جولة الحسم":`الجولة ${s.round} من ${s.total}`)+(m>1?` · النقاط ×${m}`:""),big:QQ[s.q].q,
       fam:{l:QQ[s.q].a.map((a,i)=>{const f=s.f[i];return f||all?{t:a.t,v:a.v*m,c:f?teams[f.g||0].c:"",m:f?0:1}:0}),x:ph==="play"||ph==="steal"?s.x:0,b:bank(s)}});
