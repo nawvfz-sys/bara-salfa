@@ -55,11 +55,11 @@
 <button type="button" class="ac-x" data-r="guest">العب ضيف</button><p class="ac-s">الضيف يلعب عادي، بس مبارياته ما تنحسب في الترتيب.</p></div>`,
     save:()=>`<div class="ac-b"><h2 id="acT" tabindex="-1" autofocus>خلّ أسئلتك ما تتكرر</h2><p>سجّل، ونحفظ الأسئلة اللي مرت عليك في حسابك. تلقاها محفوظة لو غيّرت جوالك أو مسحت بيانات المتصفح.</p><p>وبنفس الحساب تدخل ترتيب 1v1.</p><div data-g></div><button type="button" class="ac-x" data-r="">مو الحين</button>${prv}</div>`,
     name:()=>`<form class="ac-b ac-f"><h2 id="acT">اختر اليوزر</h2><p>هذا اسمك في 1v1 وفي الترتيب. تختاره مرة وحدة وما يتغيّر بعدها.</p>
-<input id="acU" maxlength="18" autocomplete="off" autofocus aria-label="اليوزر" aria-describedby="acE" placeholder="لا تكتب اسمك الحقيقي" value="${esc(A.me&&A.me.n!=="لاعب"?A.me.n:nameOf())}"><p class="ac-e" id="acE" role="alert"></p>
+<input id="acU" maxlength="18" autocomplete="off" autofocus aria-label="اليوزر" aria-describedby="acE" placeholder="اكتب أي يوزر تبيه" value="${esc(A.me&&A.me.n!=="لاعب"?A.me.n:nameOf())}"><p class="ac-e" id="acE" role="alert"></p>
 <button class="ac-x ac-go">ثبّت اليوزر</button><button type="button" class="ac-l" data-r="">مو الحين</button><button type="button" class="ac-l" data-r="out">سجّل خروج</button></form>`,
     me:()=>{const m=A.me;return`<div class="ac-b"><h2 id="acT" tabindex="-1" autofocus>${esc(m.n)}</h2><p class="ac-k">✓ الأسئلة اللي تمر عليك محفوظة في حسابك</p>${m.rank?`<div class="ac-n"><div><b>${m.rank}</b>ترتيبك</div><div><b>${m.p}</b>نقاطك</div><div><b>${m.s}</b>ستريكك</div></div>`:`<p>اجمع أول نقطة في 1v1 وتدخل الترتيب.</p>`}<a class="ac-x" href="${ROOT}1v1/#board">شوف الترتيب</a><button type="button" class="ac-l" data-r="out">سجّل خروج</button><button type="button" class="ac-l" data-r="del">احذف حسابي وكل بياناته</button></div>`}};
   function close(v){if(dlg&&dlg.open){const f=end;end=null;dlg.close();f&&f(v)}}
-  const BAD={taken:"هذا اليوزر مأخوذ. جرّب غيره",bad:"اليوزر لازم يكون فيه حرفين على الأقل"};
+  const BAD={taken:"هذا اليوزر مأخوذ. جرّب غيره",bad:"هذا اليوزر ما ينفع. اكتب فيه حروف أو أرقام"};
   async function pick(f){const i=f.querySelector("input"),b=f.querySelector(".ac-go"),n=i.value.trim(),say=t=>{f.querySelector(".ac-e").textContent=t;b.disabled=false;i.focus()};
     if(b.disabled)return;if(!n)return say("اكتب اليوزر أول");if(window.Match&&Match.bad(n,"name"))return say("اختر يوزر ثاني، هذا ما ينفع");
     b.disabled=true;let j;try{j=await post({k:"name",token:A.tok(),name:n})}catch(e){return say("ما ضبطت. تأكد من النت وجرّب مرة ثانية")}

@@ -73,7 +73,7 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=464ef765"></script>
 <script src="../shared/podium.js?v=b5e268e4"></script>
-<script src="../shared/account.js?v=346be9a4"></script>
+<script src="../shared/account.js?v=13b54906"></script>
 <script src="../shared/board.js?v=d37eafa1"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
@@ -137,7 +137,7 @@ const VS=`<span class="out g num" style="font-size:112px;margin-top:22px">VS</sp
 
 function vHome(){return`${AR.stage(`<div class="mid" style="padding-top:14px"><span class="sub out">تحدي</span><h1 class="logo out" dir="ltr">1<i>v</i>1</h1></div>${both()}`,"286px")}
 ${quitMsg?`<p class="msgq" role="status">انسحبت من التحدي، وانحسب الفوز لـ${esc(quitMsg)}</p>`:""}
-<form class="card" id="fName">${Acct.user()?`<p class="c" style="margin:0 0 12px">تلعب باسم <b>${esc(D.me.name)}</b></p>`:Acct.need()?"":`<label for="inName">اسمك باللعبة</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(D.me.name)}" placeholder="لا تكتب اسمك الحقيقي">`}
+<form class="card" id="fName">${Acct.user()?`<p class="c" style="margin:0 0 12px">تلعب باسم <b>${esc(D.me.name)}</b></p>`:Acct.need()?"":`<label for="inName">اسمك باللعبة</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(D.me.name)}" placeholder="اكتب أي اسم">`}
 ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go" type="submit">أنشئ غرفة</button><p class="mute c" style="margin:16px 0 0;font-size:15px">تطلع غرفتك للكل، وتبدون أول ما يدخل أحد</p></form>
 <div class="card"><h2>غرف تنتظرك</h2><div id="rooms">${roomsHtml()}</div></div>
 <div id="lbHome">${BD.home()}</div>
