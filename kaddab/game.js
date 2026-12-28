@@ -6,7 +6,9 @@
 {
 const T=[{k:"ka",l:"A",n:"إكه",the:"الإكه",c:["إكه وحدة","إكتين","3 إكك"],col:"#1d1a16"},{k:"kk",l:"K",n:"شايب",the:"الشايب",c:["شايب واحد","شايبين","3 شيّاب"],col:"#c2241c"},{k:"kq",l:"Q",n:"بنت",the:"البنت",c:["بنت وحدة","بنتين","3 بنات"],col:"#a3278f"},{k:"kj",l:"★",n:"جوكر",the:"الجوكر",c:[],col:"#1f8f52"}];
 // أوضاع اللعب: n الاسم، d وش يفرق
-const MD={basic:{n:"العادي",d:"الغلطان يشرب"},trap:{n:"ورقة الفخ",d:"ورقة من المطلوبة فيها فخ: اللي يكذّب صاحبها يشرّب الكل إلا هو"},pass:{n:"صبّها لغيرك",d:"اللي يكسب التحدي يختار مين يشرب"}};
+const MD={basic:{n:"العادي",d:"الغلطان يشرب"},trap:{n:"ورقة الفخ",d:"ورقة وحدة فيها فخ: لو كذّبوك وهي بين أوراقك وأنت صادق، يشربون كلهم إلا أنت. يحلى من 3 وفوق"},pass:{n:"صبّها لغيرك",d:"اللي يكسب التحدي يختار مين يشرب. يحلى من 3 وفوق"}};
+// في «صبّها لغيرك» لو ما بقى إلا اثنين ما فيه اختيار: الغلطان يشرب
+const pours=s=>s.set.mode==="pass"&&s.al.length>2;
 const JK=3,HAND=5,SEATS=6,SK=6,ty=c=>Math.floor(c/100),hit=(c,t)=>ty(c)===t||ty(c)===JK;
 const U=Rounds,Z=Stage({name:"كذّاب المجلس",tagl:"نزّل أوراقك مقلوبة، واكذب عليهم بدون ما تنكشف",players:"الجالسين",ready:n=>`فنجالك مصبوب يا ${n}`,cd:"m_yellow",bar:"m_yellow",q:"جولة",cup:"/cup",win:"كذّاب المجلس",wins:"كذّابين المجلس"});
 const plur=(n,a)=>U.cnt(n,a),CUPS=["فنجال واحد","فنجالين","فناجيل","فنجال"],CARDS=["ورقة وحدة","ورقتين","أوراق","ورقة"];
@@ -57,6 +59,8 @@ const pickSkin=(s,R)=>{const my=skin(s,R.me.pid),t=s.players.filter(x=>x.pid!==R
 // يشتغل من أول الغرفة في الخلفية. لو الجوال ما يدعمه أو ما تحمّل، تبقى اللعبة بالرسم العادي
 const D3={ok:0,try(){if(this.t||!window.Majlis)return;this.t=1;const h=document.createElement("div");h.id="mj";document.body.prepend(h);
     Majlis.start(h).then(()=>{this.ok=1;RR.st&&RR.render()}).catch(()=>{h.remove()})},
+  // طلع من الغرفة: المجلس ما يبقى فوق الصفحة الرئيسية
+  off:()=>document.body.classList.remove("m3","mnu","hush"),
   on:s=>D3.ok&&Majlis.live&&s&&!["lobby","done","wait","ended"].includes(s.phase),
   sync(s,R){if(this.ok&&Majlis.live&&s.players.length<=SK)Majlis.warm(s.players.map(x=>skin(s,x.pid)));const on=this.on(s)&&!!document.querySelector(".hud");document.body.classList.toggle("m3",!!on);if(!on)return;
     const b=document.querySelector(".hud .hb"),pad=Math.min(innerHeight*.45,b?b.offsetHeight:0);
@@ -64,7 +68,7 @@ const D3={ok:0,try(){if(this.t||!window.Majlis)return;this.t=1;const h=document.
     Majlis.set(s,{me:R.me.pid,pad,top:ht?ht.getBoundingClientRect().bottom:110,skin:p=>skin(s,p),lost:()=>{this.ok=0;R.render()},tag:p=>tag3(RR.st||s,p,R)});if(this.pad!==pad){this.pad=pad;Majlis.size()}}};
 const tag3=(s,p,R)=>{const dead=s.dead.includes(p),gone=!dead&&!s.al.includes(p),l=s.last,act=["turn","pick","cup","sip","sipped"].includes(s.phase)&&s.cur===p;
   return`${s.phase==="turn"&&l&&l.p===p?`<q>${T[s.tbl].c[l.n-1]}</q>`:s.phase==="reveal"&&s.rv.by===p?`<q class="r">كذّاب!</q>`:""}<div class="${act?"on":""} ${dead||gone?"x":""}"><strong>${R.esc(R.nameOf(p))}</strong>${dead?"<small>طلع 🧂</small>":gone?"<small>راح</small>":`${s.rd.includes(p)?`<em class="${holds(s,p)?"":"z"}">${s.nc[p]}</em>`:""}${pips(s.cl[p].length,s.set.cups)}`}</div>`};
-const hud=(s,R,o)=>`<div class="hud"><div class="ht">${o.rq===0?"":`<span class="rq3" aria-label="المطلوب ${T[s.tbl].the}">${card(s.tbl)}</span>`}<p>${o.t}</p><button class="mn3" data-c="mn" aria-label="خيارات الغرفة">⋯</button></div>${o.big?`<div class="hm ${o.cls||""}"><div class="big gt ${o.red?"":"gd"}">${o.big}</div>${o.sub?`<p>${o.sub}</p>`:""}</div>`:""}<div class="hb">${o.b||""}</div></div>`;
+const hud=(s,R,o)=>`<div class="hud"><div class="ht">${o.rq===0?"":`<span class="rq3" aria-label="المطلوب ${T[s.tbl].the}">${card(s.tbl)}</span>`}<p>${o.t}</p><button class="mn3" data-c="mn" aria-label="خيارات الغرفة">⋯</button></div>${o.big?`<div class="hm ${o.cls||""}"><div class="big gt ${o.red?"":"gd"}">${o.big}</div>${o.sub?`<p>${o.sub}</p>`:""}</div>`:""}<div class="hb">${o.b||""}</div></div><div class="card mr8"><p class="mid"><b>${cfg(s)}</b></p><p class="mute mid">${(MD[s.set.mode]||MD.basic).d}</p><details class="hw8"><summary>طريقة اللعب</summary>${RULES}</details></div>`;
 
 /* ---------- الرسم ---------- */
 const card=(t,c="",x="")=>`<span class="kc ${c}" style="--c:${T[t].col};${x}"><u>${T[t].l}</u>${Z.img(T[t].k)}<b>${T[t].n}</b></span>`;
@@ -81,22 +85,28 @@ const mine=(s,R)=>((R.peek().h||{})[R.me.pid]||[]);
 function sel(s,R){const k=s.gid+s.round;if(Sel.k!==k)Object.assign(Sel,{k,l:[]});const h=mine(s,R);Sel.l=Sel.l.filter(c=>h.includes(c));return Sel.l}
 function hand(s,R){const h=mine(s,R),l=sel(s,R),m=(h.length-1)/2;if(!h.length)return"";
   return`<div class="hnd" role="group" aria-label="أوراقك">${h.map((c,i)=>`<button data-c="cd" data-i="${c}" class="${l.includes(c)?"up":""} ${R.peek().tp===c?"tp":""}" aria-pressed="${l.includes(c)}" aria-label="${T[ty(c)].n}" style="--r:${((i-m)*4).toFixed(1)}deg;--y:${(Math.abs(i-m)**2*3).toFixed(0)}px">${card(ty(c),hit(c,s.tbl)?"ok":"")}</button>`).join("")}</div>`}
-const cups=(s,can)=>`<div class="cps c${s.set.cups}">${Array.from({length:s.set.cups},(_,i)=>{const u=s.cl[s.cur].includes(i);return u?`<div class="u">${Z.off()}<span>شربه</span></div>`:can?`<button data-c="cup" data-i="${i}" aria-label="فنجال ${i+1}">${Z.img("m_yellow","bz")}<b class="num">${i+1}</b></button>`:`<div>${Z.img("m_yellow","bz")}<b class="num">${i+1}</b></div>`}).join("")}</div>`;
+const cups=(s,can)=>`<div class="cps c${s.set.cups}">${Array.from({length:s.set.cups},(_,i)=>{const u=s.cl[s.cur].includes(i);return u?`<div class="u">${Z.off()}<span>${can?"شربته":"شربه"}</span></div>`:can?`<button data-c="cup" data-i="${i}" aria-label="فنجال ${i+1}">${Z.img("m_yellow","bz")}<b class="num">${i+1}</b></button>`:`<div>${Z.img("m_yellow","bz")}<b class="num">${i+1}</b></div>`}).join("")}</div>`;
+
+const RULES=Z.how([["ka","ورقة مطلوبة","كل جولة لها ورقة وحدة: إكه أو شايب أو بنت. ومعك 5 أوراق ما يشوفها غيرك."],
+    ["cards","نزّل واكذب","في دورك نزّل من 1 إلى 3 أوراق مقلوبة، وكأنها كلها المطلوبة. صدق ولا كذب، بكيفك."],
+    ["kj","الجوكر","يمشي مع أي ورقة، فما ينحسب كذب أبد."],
+    ["call","كذّاب!","تشك في اللي قبلك؟ اكشف أوراقه. لو كذب يشرب هو، ولو كان صادق تشرب أنت. وآخر واحد باقي معه ورق لازم يكشف اللي قبله."],
+    ["kk","كم ورقة؟","لين 4 لاعبين: 6 من كل نوع وجوكرين. ومع 5 أو 6: 9 من كل نوع و3 جوكر. وبعد كل كشف نوزّع ورق جديد، والفناجيل اللي شربتها تبقى محسوبة عليك."],
+    ["salt","الفنجال المالح","اللي يشرب يختار فنجال من فناجيله، وواحد منها مالح. طحت فيه؟ طلعت. وآخر واحد يبقى يفوز."],["kq","أوضاع اللعب","غير العادي فيه «ورقة الفخ»: لو كذّبوك وهي بين أوراقك وأنت صادق، يشربون كلهم إلا أنت. و«صبّها لغيرك»: اللي يكسب التحدي يختار مين يشرب."]]);
+// سطر الإعدادات للضيوف، وطريقة اللعب لأنهم يدخلون بالرابط وما يمرون على الرئيسية
+const cfg=s=>`${(MD[s.set.mode]||MD.basic).n} · ${plur(s.set.cups,CUPS)} · ${s.set.t?`${s.set.t} ثانية للدور`:"بدون وقت"}`;
+const guide=(s,R)=>R.isHost?"":`<div class="card"><h2>إعدادات المضيف</h2><p class="mid" style="margin:0 0 4px"><b>${cfg(s)}</b></p><p class="mute mid" style="margin:0 0 10px">${(MD[s.set.mode]||MD.basic).d}</p><details class="hw8"><summary>طريقة اللعب</summary>${RULES}</details></div>`;
 
 const RR=Room.start({
   id:"kaddab",key:"kd",name:"كذّاب المجلس",min:2,max:20,morph:1,tag:"نزّل أوراقك مقلوبة، واكذب عليهم بدون ما تنكشف",
-  hero:Z.ui.hero,top:Z.ui.top,
+  hero:(...a)=>(D3.off(),Z.ui.hero(...a)),top:(...a)=>(D3.off(),Z.ui.top(...a)),
   waiting:(s,R)=>Z.stg(`<p class="t1">${`فنجالك مصبوب يا ${R.esc(R.nameOf(R.me.pid))}`}</p><p>${R.waitT()}</p>${Z.mk(s,R.me.pid,"me press")}`,"","270px"),
   grid:(s,R)=>`<div class="card"><h2>الجالسين (${s.players.length})</h2><div class="slots">${s.players.map(x=>`<div class="${x.pid===R.me.pid?"me":""}">${Z.mk(s,x.pid)}<strong>${x.pid===s.host?"👑 ":""}${R.esc(x.name)}${x.pid===R.me.pid?"<em>أنت</em>":""}</strong>${R.isHost&&x.pid!==R.me.pid?`<span class="hb"><button data-give="${R.esc(x.pid)}" aria-label="سلّم الغرفة لـ${R.esc(x.name)}">سلّمه</button><button data-kick="${R.esc(x.pid)}" aria-label="طلّع ${R.esc(x.name)}">طلّع</button></span>`:""}</div>`).join("")}</div></div>`,
-  lobby:pickSkin,
+  lobby:(s,R)=>pickSkin(s,R)+guide(s,R),
   act(H,a,R){const v=a.v;if(a.k!=="skin"||H.phase!=="lobby"||!Number.isInteger(v)||v<0||v>=SK)return;if(H.players.length<=SK&&H.players.some(x=>x.pid!==a.pid&&skin(H,x.pid)===v))return;
     // نثبّت شخصيات الباقين عشان ما تتبدل عليهم
     H.players.forEach(x=>H.skin[x.pid]=skin(H,x.pid));H.skin[a.pid]=v;return true},
-  rules:Z.how([["ka","ورقة مطلوبة","كل جولة لها ورقة وحدة: إكه أو شايب أو بنت. ومعك 5 أوراق ما يشوفها غيرك."],
-    ["cards","نزّل واكذب","في دورك نزّل من 1 إلى 3 أوراق مقلوبة، وكأنها كلها المطلوبة. صدق ولا كذب، بكيفك."],
-    ["kj","الجوكر","يمشي مع أي ورقة، فما ينحسب كذب أبد."],
-    ["call","كذّاب!","تشك في اللي قبلك؟ اكشف أوراقه. لو كذب يشرب هو، ولو كان صادق تشرب أنت."],
-    ["salt","الفنجال المالح","اللي يشرب يختار فنجال من فناجيله، وواحد منها مالح. طحت فيه؟ طلعت. وآخر واحد يبقى يفوز."],["kq","أوضاع اللعب","غير العادي فيه «ورقة الفخ»: اللي يكذّب صاحبها يشرّب الكل إلا هو. و«صبّها لغيرك»: اللي يكسب التحدي يختار مين يشرب."]]),
+  rules:RULES,
   head:s=>s.phase==="done"?"النتيجة":`الجولة ${s.round}`,
   init(H){Object.assign(H,{set:{mode:"basic",cups:6,t:30},seat:[],al:[],dead:[],cl:{},rd:[],nc:{},gone:{},skin:{},wins:{},sat:{},stat:{got:{},hon:{}}})},
   settings:(s,R)=>Z.col("وضع اللعب",R.seg("mode",Object.entries(MD).map(([k,m])=>[k,m.n])))+`<p class="mute mid" style="margin:2px 0 8px">${(MD[s.set.mode]||MD.basic).d}</p>`+Z.row("كم فنجال لكل واحد؟",Z.stp("cups",s.set.cups,[3,4,5,6]),"أقل يعني أسرع")
@@ -109,7 +119,8 @@ const RR=Room.start({
     H.players.forEach(x=>H.skin[x.pid]=skin(H,x.pid));
     l.forEach(p=>H.sat[p]=(H.sat[p]||0)+1);
     Object.assign(H,{seat:l,al:l.slice(),dead:[],cl:{},gone:{},tbl:-1,stat:{got:{},hon:{}}});l.forEach(p=>H.cl[p]=[]);R.S.lz={};round(H,R,l[R.rnd(l.length)])},
-  enough:H=>H.al.filter(p=>here(H,p)).length>1,
+  // لو بقى واحد في المجلس ما نوقف: خلها توصل للنتيجة
+  enough:H=>H.al.length<2||H.al.filter(p=>here(H,p)).length>1,
   redo(H,R,w){if(H.al.includes(H.cur)){if(["cup","sip"].includes(w))return cup(H,R);if(w==="pick")return pick1(H,R)}round(H,R,H.cur||H.al[0])},
   // طلع وسط اللعبة ورجع: يكمل بنفس فناجيله
   join(H,p){if(!H.gone[p]||["lobby","done"].includes(H.phase))return;delete H.gone[p];H.al=H.seat.filter(q=>q===p||H.al.includes(q))},
@@ -118,7 +129,7 @@ const RR=Room.start({
     const nxt=after(H,p,q=>q!==p&&H.al.includes(q));H.al=H.al.filter(q=>q!==p);H.gone[p]=1;
     if(H.al.length<2)return finish(H,R);
     H.q=(H.q||[]).filter(q=>q!==p);
-    const inR=H.rd.includes(p),drink=H.phase==="reveal"?(H.set.mode==="pass"?H.rv.win:H.rv.who):H.cur;
+    const inR=H.rd.includes(p),drink=H.phase==="reveal"?(pours(H)?H.rv.win:H.rv.who):H.cur;
     if(["deal","turn"].includes(H.phase)&&inR||["reveal","pick","cup","sip","sipped"].includes(H.phase)&&drink===p){round(H,R,p===H.cur?nxt:H.cur);R.note(`${R.nameOf(p)} طلع، وزّعنا من جديد`)}},
   sub(H,p,v){
     if(p!==H.cur||!v)return;
@@ -138,11 +149,13 @@ const RR=Room.start({
     else if(H.phase==="cup"){const l=Array.from({length:H.set.cups},(_,i)=>i).filter(i=>!H.cl[p].includes(i));
       H.sp={u:a?a.u:l[R.rnd(l.length)],n:l.length};go(H,R,"sip",2600)}},
   every(H,R){
+    // انطرد أو طلع واللعبة موقفة: نشيله أول ما نكمل
+    const g=!["lobby","done"].includes(H.phase)&&H.al.find(p=>!here(H,p));if(g){this.left(H,g,R);return true}
     // صاحب الدور انقطع أو قال «راجع لكم»: نعطيه لحظات ثم نمشي عنه
     if(H.key&&["turn","pick","cup"].includes(H.phase)){if(on(H,H.cur)){H.ofa=0;return}H.ofa=H.ofa||Date.now();if(Date.now()-H.ofa>4000&&!R.late()){this.close(H,R);return true}return}
     if(!H.nextAt||Date.now()<H.nextAt||R.late())return;
     if(H.phase==="deal"){turn(H,R);return true}
-    if(H.phase==="reveal"){if(H.set.mode==="pass"){H.cur=H.rv.win;pick1(H,R)}else{H.cur=H.rv.who;cup(H,R)}return true}
+    if(H.phase==="reveal"){if(pours(H)){H.cur=H.rv.win;pick1(H,R)}else{H.cur=H.rv.who;cup(H,R)}return true}
     if(H.phase==="sip"){const p=H.cur,bad=R.rnd(H.sp.n)===0;H.cl[p]=[...H.cl[p],H.sp.u];H.sp.bad=bad?1:0;
       if(bad){H.al=H.al.filter(q=>q!==p);H.dead.push(p);score(H)}
       go(H,R,"sipped",bad?5200:3800);return true}
@@ -161,23 +174,23 @@ const RR=Room.start({
       const act=can?s.fc?`<p class="say8 hot">خلصت أوراق الباقين! ما لك إلا تكشف ${nm(ls.p)}</p><div class="act one"><button class="liar" data-c="liar">كذّاب!</button></div>`
           :`<div class="act ${ls?"":"one"}"><button class="go" data-c="put" ${l.length?"":"disabled"}>${l.length?`نزّل ${plur(l.length,CARDS)}`:"اختر من 1 إلى 3"}</button>${ls?`<button class="liar" data-c="liar">كذّاب!</button>`:""}</div>`
         :me?`<p class="say8 dots">وصل</p>`:watch||`<p class="say8"><b>${nm(s.cur)}</b> <span class="dots">يفكر</span></p>`;
-      if(d3)return hud(s,R,{t:me&&ls?`${say}<br>تصدّقه؟`:me||!ls?say:`${say}<br><small>دور ${nm(s.cur)}</small>`,b:tm+(playing?hand(s,R):"")+(me||watch?act:"")+force});
+      if(d3)return hud(s,R,{t:me&&ls?`${say}<br>تصدّقه؟`:me||!ls?say:`${say}<br><small>دور ${nm(s.cur)}</small>`,b:tm+(alive?`<p class="my8">فناجيلك ${pips(s.cl[my].length,s.set.cups)}</p>`:"")+(playing?hand(s,R):"")+(me||watch?act:"")+force});
       return seats(s,R)+table(s,R,say)+tm+(playing?hand(s,R):"")+act+(playing&&!holds(s,my)&&!me?`<p class="mute mid">خلصت أوراقك، أنت بأمان لين تنكشف آخر ورقة لك</p>`:"")+force}
     if(s.phase==="reveal"){const r=s.rv,n=r.c.length;
-      if(d3)return hud(s,R,{t:`${r.fc?`${nm(r.by)} ${r.by===my?"لازم تكشف":"لازم يكشف"} ${nm(r.p)}`:`${r.by===my?"قلت":`${nm(r.by)} قال`} ${r.p===my?"لك":`لـ${nm(r.p)}`}: كذّاب!`}`,b:`<div class="vrd ${r.lie?"l":"h"}" style="--w:${(.9+n*.45).toFixed(2)}s"><div class="big gt ${r.lie?"":"gd"}">${r.lie?"كذّاب! 🤥":"صادق! 😎"}</div><p>${r.tp>=0?`فخ! 💥 الكل يشرب إلا ${r.p===my?"أنت":nm(r.p)}`:s.set.mode==="pass"?`${r.win===my?"تختار":`${nm(r.win)} يختار`} مين يشرب ☕`:`${r.who===my?"عليك فنجال":`${nm(r.who)} عليه فنجال`} ☕`}</p></div>`+watch});
+      if(d3)return hud(s,R,{t:`${r.fc?`${nm(r.by)} ${r.by===my?"لازم تكشف":"لازم يكشف"} ${nm(r.p)}`:`${r.by===my?"قلت":`${nm(r.by)} قال`} ${r.p===my?"لك":`لـ${nm(r.p)}`}: كذّاب!`}`,b:`<div class="vrd ${r.lie?"l":"h"}" style="--w:${(1.4+n*.45).toFixed(2)}s"><div class="big gt ${r.lie?"":"gd"}">${r.lie?"كذّاب! 🤥":"صادق! 😎"}</div><p>${r.tp>=0?`فخ! 💥 الكل يشرب إلا ${r.p===my?"أنت":nm(r.p)}`:pours(s)?`${r.win===my?"تختار":`${nm(r.win)} يختار`} مين يشرب ☕`:`${r.who===my?"عليك فنجال":`${nm(r.who)} عليه فنجال`} ☕`}</p></div>`+watch});
       return seats(s,R)+`<div class="tbl2 rvl" style="--w:${(.9+n*.45).toFixed(2)}s">${Z.img("stage","bgi")}<p class="t1">${r.fc?`${nm(r.by)} ${r.by===my?"لازم تكشف":"لازم يكشف"} ${nm(r.p)}`:`${r.by===my?"قلت":`${nm(r.by)} قال`} ${r.p===my?"لك":`لـ${nm(r.p)}`}: كذّاب!`}</p><p>المطلوب ${t.the}</p><div class="rcs">${r.c.map((c,i)=>`<div class="fl ${hit(c*100,s.tbl)?"y":"n"}" style="--d:${(.5+i*.45).toFixed(2)}s"><div>${back()}${card(c)}</div><i>${hit(c*100,s.tbl)?"✓":"✕"}</i></div>`).join("")}</div>
-<div class="vrd ${r.lie?"l":"h"}"><div class="big gt ${r.lie?"":"gd"}">${r.lie?"كذّاب! 🤥":"صادق! 😎"}</div><p>${r.tp>=0?`فخ! 💥 الكل يشرب إلا ${r.p===my?"أنت":nm(r.p)}`:s.set.mode==="pass"?`${r.win===my?"تختار":`${nm(r.win)} يختار`} مين يشرب ☕`:`${r.who===my?"عليك فنجال":`${nm(r.who)} عليه فنجال`} ☕`}</p></div></div>`+watch}
+<div class="vrd ${r.lie?"l":"h"}"><div class="big gt ${r.lie?"":"gd"}">${r.lie?"كذّاب! 🤥":"صادق! 😎"}</div><p>${r.tp>=0?`فخ! 💥 الكل يشرب إلا ${r.p===my?"أنت":nm(r.p)}`:pours(s)?`${r.win===my?"تختار":`${nm(r.win)} يختار`} مين يشرب ☕`:`${r.who===my?"عليك فنجال":`${nm(r.who)} عليه فنجال`} ☕`}</p></div></div>`+watch}
     if(s.phase==="pick"){const me=s.cur===my,can=me&&R.sent===undefined&&!s.done[my];
-      if(d3)return hud(s,R,{rq:0,t:me?"صبّها لمين؟":`${nm(s.cur)} يختار مين بيشرب 😬`,b:Z.tb(s,R)+(can?`<div class="pk8">${targets(s).map(p=>`<button data-c="who" data-p="${e(p)}">${Z.mk(s,p)}<strong>${nm(p)}</strong></button>`).join("")}</div>`:"")+(me?"":watch)+force});
-      return seats(s,R)+`<div class="tbl2 cpp">${Z.img("stage","bgi")}<div class="big gt gd">${me?"صبّها لمين؟":`${nm(s.cur)} يختار`}</div><p>${me?"اختر مين يشرب":"مين بيشرب؟ 😬"}</p>${can?`<div class="pk8">${targets(s).map(p=>`<button data-c="who" data-p="${e(p)}">${Z.mk(s,p)}<strong>${nm(p)}</strong></button>`).join("")}</div>`:""}</div>`+Z.tb(s,R)+(me?"":watch)+force}
+      if(d3)return hud(s,R,{rq:0,t:me?"صبّها لمين؟":`${nm(s.cur)} يختار مين بيشرب 😬`,b:Z.tb(s,R)+(can?`<div class="pk8">${targets(s).map(p=>`<button data-c="who" data-p="${e(p)}">${Z.mk(s,p)}<strong>${nm(p)}</strong>${pips(s.cl[p].length,s.set.cups)}</button>`).join("")}</div>`:"")+(me?"":watch)+force});
+      return seats(s,R)+`<div class="tbl2 cpp">${Z.img("stage","bgi")}<div class="big gt gd">${me?"صبّها لمين؟":`${nm(s.cur)} يختار`}</div><p>${me?"اختر مين يشرب":"مين بيشرب؟ 😬"}</p>${can?`<div class="pk8">${targets(s).map(p=>`<button data-c="who" data-p="${e(p)}">${Z.mk(s,p)}<strong>${nm(p)}</strong>${pips(s.cl[p].length,s.set.cups)}</button>`).join("")}</div>`:""}</div>`+Z.tb(s,R)+(me?"":watch)+force}
     if(s.phase==="cup"){const me=s.cur===my,n=s.set.cups-s.cl[s.cur].length,can=me&&R.sent===undefined&&!s.done[my];
-      if(d3)return hud(s,R,{rq:0,t:`${me?"اختر فنجالك":`${nm(s.cur)} يختار فنجاله`}<br><small>${n<2?"ما بقى إلا المالح! 😬":`واحد من الـ${n} مالح 🧂`}</small>`,b:Z.tb(s,R)+(can?cups(s,1):"")+(me?"":watch)+force});
+      if(d3)return hud(s,R,{rq:0,t:`${me?(pours(s)&&s.rv&&s.rv.win!==my?`${nm(s.rv.win)} صبّها لك! `:"")+"اختر فنجالك":`${nm(s.cur)} يختار فنجاله`}<br><small>${n<2?"ما بقى إلا المالح! 😬":`واحد من الـ${n} مالح 🧂`}</small>`,b:Z.tb(s,R)+(can?cups(s,1):"")+(me?"":watch)+force});
       return seats(s,R)+`<div class="tbl2 cpp">${Z.img("stage","bgi")}<div class="big gt gd">${me?"اختر فنجالك":`${nm(s.cur)} يختار`}</div><p>${n<2?"ما بقى إلا المالح! 😬":`واحد من الـ${n} مالح 🧂`}</p>${cups(s,can)}</div>`+Z.tb(s,R)+(me?"":watch)+force}
     if(d3&&s.phase==="sip")return hud(s,R,{rq:0,t:`القهوجي يصب ${s.cur===my?"لك":`لـ${nm(s.cur)}`} ☕`});
     if(s.phase==="sip")return seats(s,R)+`<div class="tbl2 spp">${Z.img("stage","bgi")}<p class="t1">${s.cur===my?"تشرب":`${nm(s.cur)} يشرب`} الفنجال ${s.sp.u+1}</p>${Z.img("m_yellow","sip1")}<div class="big gt gd dots">يا ساتر</div></div>`;
     if(s.phase==="sipped"){const me=s.cur===my,b=s.sp.bad,n=s.sp.n-1;
-      if(d3)return hud(s,R,{rq:0,t:`${me?"تشرب":`${nm(s.cur)} يشرب`} الفنجال ${s.sp.u+1}`,b:`<div class="vrd" style="--w:1.9s"><div class="big gt ${b?"":"gd"}">${b?"مالح! 🧂":"قهوة زينة ☕"}</div><p>${b?`${me?"طلعت":"طلع"} من المجلس${s.al.length>1?`، وباقي ${s.al.length}`:""}`:`${me?"سلمت":"سلم"}! باقي ${me?"لك":"له"} ${plur(n,CUPS)}`}</p></div>`});
-      return seats(s,R)+`<div class="tbl2 spp ${b?"bad":"fine"}">${Z.img("stage","bgi")}<p class="t1">${nm(s.cur)}</p>${Z.img(b?"salt":"m_yellow","sip2")}<div class="big gt ${b?"":"gd"}">${b?"مالح! 🧂":"قهوة زينة ☕"}</div><p>${b?`${me?"طلعت":"طلع"} من المجلس${s.al.length>1?`، وباقي ${s.al.length}`:""}`:`${me?"سلمت":"سلم"}! باقي ${me?"لك":"له"} ${plur(n,CUPS)}`}</p></div>`}
+      if(d3)return hud(s,R,{rq:0,t:`${me?"تشرب":`${nm(s.cur)} يشرب`} الفنجال ${s.sp.u+1}`,b:`<div class="vrd" style="--w:1.9s"><div class="big gt ${b?"":"gd"}">${b?"مالح! 🧂":"قهوة زينة ☕"}</div><p>${b?`${me?"طلعت":"طلع"} من المجلس${s.al.length>1?`، وباقي ${s.al.length}`:""}`:`${me?"سلمت":"سلم"}! باقي ${me?"لك":"له"} ${plur(n,CUPS)}${n===1?"، وهو المالح 😬":""}`}</p></div>`});
+      return seats(s,R)+`<div class="tbl2 spp ${b?"bad":"fine"}">${Z.img("stage","bgi")}<p class="t1">${nm(s.cur)}</p>${Z.img(b?"salt":"m_yellow","sip2")}<div class="big gt ${b?"":"gd"}">${b?"مالح! 🧂":"قهوة زينة ☕"}</div><p>${b?`${me?"طلعت":"طلع"} من المجلس${s.al.length>1?`، وباقي ${s.al.length}`:""}`:`${me?"سلمت":"سلم"}! باقي ${me?"لك":"له"} ${plur(n,CUPS)}${n===1?"، وهو المالح 😬":""}`}</p></div>`}
     /* النهاية */
     const w=s.al,one=w.length===1,ord=[...s.al,...s.dead.slice().reverse()].filter(p=>R.nameOf(p)),g=s.stat,bst=o=>Object.entries(o||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1])[0],times=n=>plur(n,["مرة وحدة","مرتين","مرات","مرة"]),a=bst(g.lz),b=bst(g.got),c=bst(g.hon);
     return`<div ${one?"":"data-nowin"}>${Z.stg(Z.hd(one?"كذّاب المجلس":"وقفتوا قبل النهاية",one?e(R.nameOf(w[0])):"محد فاز")+Z.img("/cup","cup")+(one?`<div class="tw">${Z.mk(s,w[0])}</div><p>${s.gone&&Object.keys(s.gone).length&&!s.dead.length?"الباقين طلعوا":`شرب ${plur((s.cl[w[0]]||[]).length,CUPS).replace(/^0 .*/,"ولا فنجال")} وما طاح في المالح`}</p>`:""),"fin")}</div>`
@@ -191,7 +204,7 @@ const RR=Room.start({
     const my=R.me.pid;
     if(s.phase==="deal"&&A.on)A.G.from(A.all(app,".hnd button"),{y:-420,rotation:-60,duration:.5,ease:"back.out(1.1)",stagger:.09,delay:.2,clearProps:"transform"});
     if(s.phase==="turn"){if(s.last&&A.on)A.G.from(A.all(app,".pile .nw1"),{y:s.last.p===my?260:-220,rotation:180,duration:.42,ease:"power3.out",stagger:.07,clearProps:"transform"});if(s.cur===my){F("alert",350);window.FX&&FX.buzz&&FX.buzz([70,50,70])}}
-    if(s.phase==="reveal"){const n=s.rv.c.length;for(let i=0;i<n;i++)F("tap",600+i*450);app._v=setTimeout(()=>window.FX&&FX.sound(s.rv.who===my?"bad":"good"),950+n*450)}
+    if(s.phase==="reveal"){const n=s.rv.c.length;for(let i=0;i<n;i++)F("tap",600+i*450);app._v=setTimeout(()=>window.FX&&FX.sound(s.rv.who===my?"bad":"good"),(D3.on(s)?1450:950)+n*450)}
     const d3=D3.on(s);
     if(s.phase==="cup"){A.pop(A.all(app,".cps>*"),{duration:.4,stagger:.05})}
     if(s.phase==="sip")F("drum",d3?1300:0);
@@ -214,7 +227,7 @@ const RR=Room.start({
     if(s.end)Object.assign(v,{ms:Math.max(1,s.end-Date.now()),dur:s.dur*1000});
     if(ph==="deal")return Object.assign(v,{kick:"الورقة المطلوبة",big:t.the,sub:`${nm(s.cur)} يبدأ`,...kd({n:0})});
     if(ph==="turn")return Object.assign(v,{kick:s.last?`${nm(s.last.p)} يقول`:"أول الجولة",big:s.last?`«${t.c[s.last.n-1]}»`:`${nm(s.cur)} يبدأ`,sub:s.last?`${nm(s.cur)}: يصدّقه ولا يقول كذّاب؟`:"ينزّل من 1 إلى 3 أوراق",...kd({l:s.last?s.last.n:0})});
-    if(ph==="reveal"){const r=s.rv;return Object.assign(v,{kick:`${nm(r.by)} كشف ${nm(r.p)}`,big:r.lie?"كذّاب! 🤥":"صادق! 😎",sub:r.tp>=0?`فخ! 💥 الكل يشرب إلا ${nm(r.p)}`:s.set.mode==="pass"?`${nm(r.win)} يختار مين يشرب`:`${nm(r.who)} عليه فنجال ☕`,...kd({c:r.c.map(c=>[c,hit(c*100,s.tbl)?1:0])})})}
+    if(ph==="reveal"){const r=s.rv;return Object.assign(v,{kick:`${nm(r.by)} كشف ${nm(r.p)}`,big:r.lie?"كذّاب! 🤥":"صادق! 😎",sub:r.tp>=0?`فخ! 💥 الكل يشرب إلا ${nm(r.p)}`:pours(s)?`${nm(r.win)} يختار مين يشرب`:`${nm(r.who)} عليه فنجال ☕`,...kd({c:r.c.map(c=>[c,hit(c*100,s.tbl)?1:0])})})}
     if(ph==="pick")return Object.assign(v,{kick:nm(s.cur),big:"صبّها لمين؟",sub:"يختار مين يشرب"});
     const cp=o=>kd({u:Array.from({length:k},(_,i)=>s.cl[s.cur].includes(i)?1:0),...o});
     if(ph==="cup")return Object.assign(v,{kick:`${nm(s.cur)} يختار فنجال`,big:`واحد من ${k-s.cl[s.cur].length} مالح 🧂`,...cp()});
@@ -222,4 +235,8 @@ const RR=Room.start({
     return Object.assign(v,{kick:nm(s.cur),big:s.sp.bad?"مالح! 🧂":"قهوة زينة ☕",sub:s.sp.bad?"طلع من المجلس":"سلم!",...cp({p:s.sp.u,b:s.sp.bad})})}
 });
 Z.bind(RR);
+// المضيف لما يحدّث الصفحة ينرسم قبل ما يتحمّل ملف المجلس
+addEventListener("DOMContentLoaded",()=>RR.st&&RR.render());
+// لمسة برا القائمة تقفلها
+document.addEventListener("click",e=>{if(document.body.classList.contains("mnu")&&!e.target.closest(".hud~*,[data-c=mn]"))document.body.classList.remove("mnu")});
 }

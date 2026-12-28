@@ -47,8 +47,9 @@ const sound=n=>window.FX&&FX.sound(n);
 const near={y:325,k:.8,z:.93,cup:[0,628,1.25]},far={y:300,k:.47,z:1,cup:[0,548,.86]};
 const SLOT={R:{...near,x:1032,side:1,look:892,cup:[752,626,1.1]},L:{...near,x:120,side:-1,look:260,cup:[400,626,1.1]},
   FR:{...far,x:822,side:1,look:748,cup:[742,552,.86]},FL:{...far,x:330,side:-1,look:404,cup:[410,552,.86]},
-  MR:{...far,x:712,side:1,look:656,cup:[668,546,.86]},ML:{...far,x:440,side:-1,look:496,cup:[484,546,.86]},C:{...far,x:576,k:.44,side:0,look:576,cup:[576,538,.84]}};
-const PLAN=[[],["C"],["MR","ML"],["R","C","L"],["R","MR","ML","L"],["R","FR","C","FL","L"]],BACKROW=["C","FL","ML","FR","MR"];
+  MR:{...far,x:712,side:1,look:656,cup:[668,546,.86]},ML:{...far,x:440,side:-1,look:496,cup:[484,546,.86]},C:{...far,x:576,k:.44,side:0,look:576,cup:[576,538,.84]},
+  XR:{...far,x:850,side:1,look:780,cup:[752,556,.86]},XL:{...far,x:302,side:-1,look:372,cup:[400,556,.86]},YR:{...far,x:668,side:1,look:640,cup:[640,544,.86]},YL:{...far,x:484,side:-1,look:512,cup:[512,544,.86]}};
+const PLAN=[[],["C"],["MR","ML"],["R","C","L"],["R","MR","ML","L"],["R","FR","C","FL","L"],["R","XR","YR","YL","XL","L"]],BACKROW=["C","XL","XR","YL","YR","FL","ML","FR","MR"];
 let men={},order=[];
 function man(p,slot,sk){const a=SLOT[slot],r=(a.side?"s":"c")+(sk+1),R=window.KRIG[r];
   // s: اتجاه الرسمة. لو الرسمة تطالع الجهة الثانية نقلبها
@@ -125,7 +126,7 @@ function steam(x,y,k,f){const s=k*46,t=now/1000;for(let i=0;i<3;i++){const u=(t*
 function lay(p,left,total){const c=men[p],b=c?c.a.cup:[576,640,1.35],w=(c?c.a.k>.6?44:33:56)*b[2]/1.1;tray=[];for(let i=0;i<total;i++){if(!left.includes(i))continue;const o=i-(total-1)/2;tray.push({i,x:cl(b[0]+o*w*.8,TB[0]-TB[2]+50,TB[0]+TB[2]-50),y:b[1]+Math.abs(o)*(c&&c.a.k<.6?2:-1.5),s:b[2]*.72,s0:b[2],al:0,fill:0});tw(tray[tray.length-1],{al:1},260,i*50)}}
 function qahGo(p,u){const c=men[p],me=!c,sl=c?c.slot:"me";let k=tray.find(x=>x.i===u);if(!k){lay(p,[u],S.set.cups);k=tray[0]}
   // وين يوقف: جنب الشارب، والبلبلة فوق الفنجال
-  const at={me:[572,1],R:[738,1],L:[414,-1],C:[742,-1],FR:[610,1],FL:[542,-1],MR:[545,1],ML:[607,-1]}[sl],x=at[0],f=at[1],cx=x+f*47,cy=me?600:c.a.k>.6?600:565;
+  const at={me:[572,1],R:[738,1],L:[414,-1],C:[742,-1],FR:[610,1],FL:[542,-1],MR:[545,1],ML:[607,-1],XR:[610,1],XL:[542,-1],YR:[520,1],YL:[632,-1]}[sl],x=at[0],f=at[1],cx=x+f*47,cy=me?600:c.a.k>.6?600:565;
   Object.assign(Q,{on:1,fl:f,x:x-f*430,rot:-13,lean:0,bob:0,pour0:0,pour1:0,cup:k});
   for(const o of tray)if(o!==k)tw(o,{al:0},250,200);tw(k,{x:cx,y:cy,s:1.35},420,250);
   tw(Q,{x},950,0,t=>1-Math.pow(1-cl(t),1.7));tw(Q,{bob:PI*4},950,0,cl);tw(Q,{rot:5,lean:.55},300,950);tw(Q,{pour0:1},260,1200,cl);tw(k,{fill:1},900,1420);tw(Q,{pour1:1},220,2280,cl);tw(Q,{rot:-13,lean:0},300,2280);
@@ -156,9 +157,8 @@ function drink(p,u,bad){const c=men[p];let k=tray.find(x=>x.i===u)||tray[0];if(!
 
 /* ---------- الحالة ---------- */
 const aim=x=>view.to=x,lookOf=p=>men[p]?men[p].a.look:W/2;
-function seat(){const s=S,me=s.seat.indexOf(O.me),n=s.seat.length,ids=me<0?s.seat.slice():Array.from({length:n-1},(_,i)=>s.seat[(me+1+i)%n]),pl=PLAN[Math.min(5,ids.length)];
-  // المتفرج يشوف الكل، ولو كانوا 6 فالسادس مكانه مكانك أنت
-  const next={};order=[];ids.slice(0,5).forEach((p,i)=>{const sl=pl[i],sk=(O.skin(p)||0)%6,o=men[p];const c=o&&o.slot===sl&&o.sk===sk?o:man(p,sl,sk);next[p]=c;order.push(c);need(c.r)});men=next}
+function seat(){const s=S,me=s.seat.indexOf(O.me),n=s.seat.length,ids=me<0?s.seat.slice():Array.from({length:n-1},(_,i)=>s.seat[(me+1+i)%n]),pl=PLAN[Math.min(6,ids.length)];
+  const next={};order=[];ids.slice(0,6).forEach((p,i)=>{const sl=pl[i],sk=(O.skin(p)||0)%6,o=men[p];const c=o&&o.slot===sl&&o.sk===sk?o:man(p,sl,sk);next[p]=c;order.push(c);need(c.r)});men=next}
 const fans=()=>order.forEach(c=>{calm(c);c.n=S.rd.includes(c.p)?S.nc[c.p]||0:0});
 function set(s,o){S=s;O=o;if(!gl||!s.seat||!s.seat.length)return;const k=s.gid+s.phase+s.round+(s.key||"")+s.cur,first=prev.g!==s.gid,fresh=k!==prev.k;if(first){prev={g:s.gid};men={};pile=[];tray=[];timers=[];tws=[];Q.on=0;Q.out=0}seat();
   for(const c of order){const out=!s.al.includes(c.p);if(out&&!(s.phase==="sipped"&&s.cur===c.p))c.on=0;else if(!out&&(!c.on||c.fall)){Object.assign(c,{on:1,al:1,fall:0});calm(c)}}
@@ -169,6 +169,7 @@ function set(s,o){S=s;O=o;if(!gl||!s.seat||!s.seat.length)return;const k=s.gid+s
       if(prev.n===undefined&&n>3){for(let i=0;i<n;i++)drop(spot(i),null,1,0,1);fans()}else put(l.p,Math.min(3,n),s.nc[l.p]||0);aim(lookOf(l.p));const cur=s.cur;later(me(l.p)?900:2100,()=>{if(S.phase==="turn"&&S.cur===cur)aim(lookOf(cur))})}
     else{fans();aim(lookOf(s.cur))}}
   if(ph==="reveal"){fans();aim(lookOf(s.rv.by));callOut(s.rv.by);later(620,()=>aim(W/2));const r=s.rv;later(700,()=>S.rv&&reveal(r));later(1300+r.c.length*450,()=>nope(men[r.who]))}
+  if(prev.ph===undefined&&["pick","sip","sipped"].includes(ph))fans();
   if(ph==="pick"){tray=[];aim(lookOf(s.cur));clearPile()}
   if(ph==="cup"){pile.forEach(k=>tw(k,{al:0},300));later(320,clearPile);qahOut();if(prev.ph!=="reveal"&&prev.ph!=="pick")fans();if(me(s.cur))tray=[];else lay(s.cur,left(s),s.set.cups);const c=men[s.cur];aim(lookOf(s.cur)-(c&&c.a.k>.6?70*c.a.side:0))}
   if(ph==="sip"){clearPile();if(!tray.length)lay(s.cur,[s.sp.u],s.set.cups);qahGo(s.cur,s.sp.u)}
@@ -178,7 +179,9 @@ const left=s=>Array.from({length:s.set.cups},(_,i)=>i).filter(i=>!s.cl[s.cur].in
 
 /* ---------- الكاميرا ---------- */
 let cam={};
-function frame(t){raf=requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||.016);last=t;if(document.hidden||!S||!S.seat||!document.body.classList.contains("m3"))return;now+=dt*1000;
+function frame(t){raf=requestAnimationFrame(frame);const gap=t-last,dt=Math.min(.1,gap/1000||.016);last=t;if(document.hidden||!S||!S.seat||!document.body.classList.contains("m3"))return;
+  // رجع للصفحة بعد غياب: نبدأ من حالة اللعبة الحالية بدل ما نشغّل اللي فات كله
+  if(gap>1500){prev={};set(S,O)}now+=dt*1000;
   // جوال ضعيف: نقلل الدقة
   slow=lerp(slow,dt>.034?1:0,.02);if(slow>.75&&dpr>1){slow=0;dpr=Math.max(1,dpr-.5);size()}
   step();render(dt)}
