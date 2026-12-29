@@ -15,7 +15,7 @@
    ضد الغش: الجوالين يبلّغون، وما تنحسب إلا لو بدأت عند الاثنين واتفقوا على النتيجة.
    بلاغ «أنا خسرت» نصدقه على طول، وبلاغ «أنا فزت» لحاله ينتظر WAIT، عشان اللي سكّر جواله ما يحرم الفايز.
    اللي يضبط كود المباراة هو جوال القائد مو السيرفر، فاللي عنده خبرة يقدر يغش. لو صارت فيه جائزة لازم مراجعة الفايز قبل ما ياخذها. */
-export const PTS = { w: 3, d: 1, l: 0 };
+export const PTS = { w: 3, d: 1, l: -1 }; // والمجموع ما ينزل تحت الصفر
 export const STREAKS = [3, 5, 10, 20];
 const WAIT = 45e3;          // ننتظر بلاغ الخصم
 const FULL = 60e3;          // أقصر مباراة كاملة ممكنة أطول من كذا (3 جولات بمقدماتها)
@@ -134,11 +134,12 @@ async function score(env, id, m, r, side, opp, at) {
   const res = !r.win ? "d" : r.win === side ? "w" : "l";
   const r0 = played(a) ? await rankOf(env, a) : null;
   const streak = res === "w" ? a.streak + 1 : res === "l" ? 0 : a.streak; // التعادل ما يكسر الستريك
-  const b = { ...a, pts: a.pts + PTS[res], [res]: a[res] + 1, streak, best: Math.max(a.best, streak), last: at };
+  const p = Math.max(PTS[res], -a.pts); // اللي عنده صفر ما ينقص
+  const b = { ...a, pts: a.pts + p, [res]: a[res] + 1, streak, best: Math.max(a.best, streak), last: at };
   const q = [
     env.DB.prepare("INSERT OR IGNORE INTO results (acc,mid,opp,res,pts,mine,his,at,streak,broke,r0) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
-      .bind(id, m.id, opp, res, PTS[res], r.left ? null : r[side], r.left ? null : r[side === "h" ? "g" : "h"], at, streak, res === "l" ? a.streak : 0, r0),
-    env.DB.prepare(`UPDATE accounts SET pts=pts+?2, ${res}=${res}+1, streak=?3, best=MAX(best,?3), last=?4 WHERE id=?1`).bind(id, PTS[res], streak, at),
+      .bind(id, m.id, opp, res, p, r.left ? null : r[side], r.left ? null : r[side === "h" ? "g" : "h"], at, streak, res === "l" ? a.streak : 0, r0),
+    env.DB.prepare(`UPDATE accounts SET pts=MAX(0,pts+?2), ${res}=${res}+1, streak=?3, best=MAX(best,?3), last=?4 WHERE id=?1`).bind(id, p, streak, at),
   ];
   if (res === "w" && STREAKS.includes(streak)) q.push(env.DB.prepare("INSERT OR IGNORE INTO achievements (acc,k,mid,at) VALUES (?,?,?,?)").bind(id, "s" + streak, m.id, at));
   await env.DB.batch(q);
