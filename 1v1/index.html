@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <link rel="stylesheet" href="../shared/podium.css?v=2e46db23">
-<link rel="stylesheet" href="../shared/account.css?v=d263cdb9">
+<link rel="stylesheet" href="../shared/account.css?v=ce327ed7">
 <link rel="stylesheet" href="../shared/board.css?v=ffb4b7ec">
 <style>
 main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
@@ -63,7 +63,7 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
-<script src="../shared/fx.js?v=5ec180ed"></script>
+<script src="../shared/fx.js?v=e8446793"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">تحدي 1v1</h1><p class="mute c">جاري التحميل…</p></main>
@@ -71,10 +71,10 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.DUEL_HUB=1</script>
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/duel.js?v=11f81291"></script>
+<script src="../shared/duel.js?v=a49a1365"></script>
 <script src="../shared/podium.js?v=b5e268e4"></script>
-<script src="../shared/account.js?v=a15aceb2"></script>
-<script src="../shared/board.js?v=9c3afa55"></script>
+<script src="../shared/account.js?v=13b54906"></script>
+<script src="../shared/board.js?v=941d37df"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
@@ -99,12 +99,13 @@ function roomsHtml(){const l=B?B.list():[];
   return l.map(r=>`<button type="button" class="room${r.end?" "+r.end:""}" ${r.end?`disabled aria-label="${esc(r.nm)}: ${r.end==="ok"?"لقى خصم":"طلع"}"`:`data-room="${r.code}"`}><span class="e" aria-hidden="true" style="background-image:url(${AR.BASE}blue.webp?v=${AR.V})"></span><span class="x"><strong>${esc(r.nm)}</strong><small>ينتظر خصم</small></span><b>ادخل</b></button>`).join("")}
 function drawRooms(){const e=$("rooms");if(!e)return;const f=document.activeElement,c=f&&f.dataset.room;e.innerHTML=roomsHtml();const n=c&&e.querySelector(`[data-room="${c}"]`);if(n)n.focus({preventScroll:true})}
 // الاسم لازم قبل ما ينشئ أو يدخل
-function named(){const i=$("inName");if(!i)return!!D.me.name;const n=i.value.trim().slice(0,18);
+function named(go){if(Acct.need()){Acct.ask("name").then(r=>{if(r==="in"){render(true);go()}});return false}
+  const i=$("inName");if(!i)return!!D.me.name;const n=i.value.trim().slice(0,18);
   err=!n?"اكتب اسمك أول":Match.bad(n,"name")?"اختار اسم ثاني، هذا الاسم ما ينفع":"";
   if(err){render(true);const x=$("inName");x&&x.focus();return false}
   D.setName(n);return true}
 function create(){D.search();view="home";t0=Date.now();quitMsg=err="";D.host(D.GAMES[0].id);B&&B.tick()}
-function enter(c){if(!named())return;const go=()=>{D.search(again);again=false;quitMsg=err="";D.join(c)};
+function enter(c){if(!named(()=>enter(c)))return;const go=()=>{D.search(again);again=false;quitMsg=err="";D.join(c)};
   if(D.isHost){moving=true;B&&B.tick();moving=false;D.leave(go)}else go();
   B&&B.drop(c)}
 D.on({
@@ -136,7 +137,7 @@ const VS=`<span class="out g num" style="font-size:112px;margin-top:22px">VS</sp
 
 function vHome(){return`${AR.stage(`<div class="mid" style="padding-top:14px"><span class="sub out">تحدي</span><h1 class="logo out" dir="ltr">1<i>v</i>1</h1></div>${both()}`,"286px")}
 ${quitMsg?`<p class="msgq" role="status">انسحبت من التحدي، وانحسب الفوز لـ${esc(quitMsg)}</p>`:""}
-<form class="card" id="fName"><label for="inName">اسمك باللعبة</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(D.me.name)}" placeholder="لا تكتب اسمك الحقيقي">
+<form class="card" id="fName">${Acct.user()?`<p class="c" style="margin:0 0 12px">تلعب باسم <b>${esc(D.me.name)}</b></p>`:Acct.need()?"":`<label for="inName">اسمك باللعبة</label><input id="inName" maxlength="18" autocomplete="off" value="${esc(D.me.name)}" placeholder="اكتب أي اسم">`}
 ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go" type="submit">أنشئ غرفة</button><p class="mute c" style="margin:16px 0 0;font-size:15px">تطلع غرفتك للكل، وتبدون أول ما يدخل أحد</p></form>
 <div class="card"><h2>غرف تنتظرك</h2><div id="rooms">${roomsHtml()}</div></div>
 <div id="lbHome">${BD.home()}</div>
@@ -177,6 +178,8 @@ function render(force){
   if(typeof mqtt==="undefined"){app.innerHTML=`<div class="card"><p class="err">ما قدرنا نحمّل الصفحة. حدّثها.</p></div>`;return}
   try{const q=sessionStorage.getItem("du_quit");if(q&&!D.code){quitMsg=JSON.parse(q);sessionStorage.removeItem("du_quit")}}catch(e){}
   const s=D.state,ph=!D.code?view:!s||!D.inIt()?"join":s.phase;
+  // المسجّل يلعب باليوزر حقه، وما يتغيّر وهو داخل غرفة
+  const un=Acct.user();if(un&&!D.code&&D.me.name!==un)D.setName(un);
   lobby(["home","wait","join"].includes(ph));
   if(B&&!D.code)B.tick(); // ألغى غرفته: تنشال من القائمة على طول
   const ae=document.activeElement;if(ph==="home"&&lastKey==="home"&&ae&&ae.id==="inName"&&!force)return;
@@ -195,9 +198,11 @@ function render(force){
   if(ph==="home")gate();
   tick();
 }
-// أول ما يفتح 1v1: يلعب ضيف أو يسجّل ويدخل الترتيب. مرة وحدة في كل زيارة، والمسجّل ما تطلع له
-let asking=false;
-function gate(){if(asking||D.code||view!=="home"||!BD.on()||Acct.tok())return;try{if(sessionStorage.getItem("du_guest"))return}catch(e){}
+// أول ما يفتح 1v1: يلعب ضيف أو يسجّل ويدخل الترتيب. مرة وحدة في كل زيارة. والمسجّل بدون يوزر يختاره
+let asking=false,askedU=false;
+function gate(){if(asking||D.code||view!=="home"||!BD.on())return;
+  if(Acct.need()&&!askedU&&!document.querySelector(".acd[open]")){askedU=true;return void Acct.ask("name")}
+  if(Acct.tok())return;try{if(sessionStorage.getItem("du_guest"))return}catch(e){}
   asking=true;Acct.ask("play").then(r=>{asking=false;if(r!=="in")try{sessionStorage.setItem("du_guest","1")}catch(e){}window.FX&&FX.track&&FX.track(r==="in"?"1v1 · سجّل":"1v1 · ضيف")})}
 function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Date.now()-(t0||D.state.t))/1000));e.textContent=Math.floor(x/60)+":"+String(x%60).padStart(2,"0");
   const w=est?estSec():0;$("wp").style.strokeDashoffset=w?100-Math.min(1,x/w)*100:100;
@@ -205,7 +210,7 @@ function tick(){const e=$("el");if(e&&D.state){const x=Math.max(0,Math.floor((Da
   if(Date.now()-estAt>30000&&!document.hidden)loadEst()}}
 setInterval(tick,1000);
 
-app.addEventListener("submit",e=>{e.preventDefault();if(named())create()});
+app.addEventListener("submit",e=>{e.preventDefault();if(named(create))create()});
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const s=D.state;
   if(b.dataset.lb){const v=BD.click(b);if(v){view=v;render(true)}return}
   if(b.dataset.room)return enter(b.dataset.room);
@@ -221,7 +226,7 @@ D.resume();
 render();
 // «الترتيب كامل» في الصفحة الرئيسية يجي على #board، ويفتح أول ما توصل البيانات
 let toBoard=location.hash==="#board";
-BD.attach(force=>{if(toBoard&&BD.on()){toBoard=false;history.replaceState(null,"",location.pathname+location.search);if(!D.code)view="board"}const ph=D.code?D.state&&D.state.phase:view;if(!["home","board","final"].includes(ph)||BD.live(ph))return;const i=$("inName"),foc=i&&document.activeElement===i;if(foc&&!force){const c=$("lbHome");if(c)c.innerHTML=BD.home();BD.after(ph);return gate()}render(true)});
+BD.attach(force=>{if(toBoard&&BD.on()){toBoard=false;history.replaceState(null,"",location.pathname+location.search);if(!D.code)view="board"}const ph=D.code?D.state&&D.state.phase:view;if(!["home","board","final"].includes(ph)||BD.live(ph))return;const i=$("inName"),foc=i&&document.activeElement===i;if(foc&&!force&&!Acct.me){const c=$("lbHome");if(c)c.innerHTML=BD.home();BD.after(ph);return gate()}render(true)});
 loadEst();
 }
 </script>

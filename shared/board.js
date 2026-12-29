@@ -38,15 +38,18 @@
   /* ---------- الشاشات ---------- */
   const crowd=()=>`${num(A.L.total)} ${A.L.total>10||A.L.total<3?"لاعب":"لاعبين"}`;
   // بطاقتي بين المنصة والصفوف: مركزي، ونقاطي، وستريكي، ومن اللي قدامي
+  // طلع من المباراة قبل ما تنحسب (خصمه سكّر وما بلّغ، والسيرفر ينتظره 45 ثانية)
+  const late=()=>{const r=ls.get("du_lbr");return r&&r.j.st==="wait"&&Date.now()-r.t<70000?`<p class="dots">نحسب مباراتك الأخيرة، وتطلع هنا خلال دقيقة</p>`:""};
   const mine=()=>{const m=A.me;if(!m)return`<div class="lb-in"><p>سجّل عشان يطلع اسمك هنا وينحسب ستريكك</p><button type="button" class="lb-cta" data-lb="sign">ادخل الترتيب</button></div>`;
-    if(!m.rank)return`<div class="lb-in"><p>أنت مسجّل. العب مباراة وتدخل الترتيب.</p></div>`;
-    return`<div class="lb-me"><div><b class="num">${m.rank}</b>ترتيبك</div><div><b class="num">${m.p}</b>نقاطك</div><div><b class="num">${m.s}</b>ستريكك</div><p>${m.next?`باقي لك ${wins(m.next.wins)} وتعدّي ${nm(m.next.n)}`:"أنت الأول! حافظ على مركزك"}</p></div>`};
+    if(!m.u)return`<div class="lb-in"><p>باقي تختار اليوزر اللي يطلع في الترتيب</p><button type="button" class="lb-cta" data-lb="sign">اختر اليوزر</button></div>`;
+    if(!m.rank)return`<div class="lb-in">${late()||"<p>أنت مسجّل. اجمع أول نقطة وتدخل الترتيب.</p>"}</div>`;
+    return`<div class="lb-me"><div><b class="num">${m.rank}</b>ترتيبك</div><div><b class="num">${m.p}</b>نقاطك</div><div><b class="num">${m.s}</b>ستريكك</div><p>${m.next?`باقي لك ${wins(m.next.wins)} وتعدّي ${nm(m.next.n)}`:"أنت الأول! حافظ على مركزك"}</p>${late()}</div>`};
   const opt=o=>({rank:A.me&&A.me.rank||0,me:A.me,...o});
   const home=()=>!on()?"":`<section class="pd lb-home" id="lbPod" aria-labelledby="lbT">${P.html(A.L.top,opt({n:5,head:`<div class="lb-h"><h2 id="lbT">أبطال 1v1</h2>${A.L.total?`<small>${crowd()}</small>`:""}</div>`}))}<div class="lb-ft">${A.me?"":`<button type="button" class="lb-cta" data-lb="sign">ادخل الترتيب</button>`}<button type="button" class="lb-all" data-lb="open">الترتيب كامل</button></div></section>`;
   const ach=()=>`<div class="card"><h2>إنجازات الستريك</h2><p class="mute" style="margin:2px 0 0">كم مباراة تفوزها ورا بعض</p><div class="bdgs">${ACH.map(a=>{const ok=A.me&&A.me.b>=a[0];return`<div class="bdg${ok?"":" off"}">${badge(a)}<small>${a[1]}<span class="mute" style="display:block">${ok?"أخذته":a[0]+" فوز"}</span></small></div>`}).join("")}</div></div>`;
   const full=()=>P.html(A.L.top,opt({n:50,head:`<div class="lb-t"><h1 class="out g">الترتيب</h1>${A.L.total?`<p>${crowd()} يتنافسون</p>`:""}</div>`,mid:mine()}));
   const page=()=>!on()?"":`<section class="pd lb-full" id="lbPod">${full()}</section>${ach()}
-<div class="card"><h2>كيف تنحسب؟</h2><p>الفوز ${num(3)} نقاط، والتعادل نقطة، والخسارة ما تنقصك شي. بس الخسارة ترجّع ستريكك صفر.</p><p>تنحسب لك ${num(3)} مباريات باليوم ضد نفس الخصم، والباقي للتسلية.</p></div>
+<div class="card"><h2>كيف تنحسب؟</h2><p>الفوز ${num(3)} نقاط، والتعادل نقطة، والخسارة تنقصك نقطة وترجّع ستريكك صفر. ونقاطك ما تنزل تحت الصفر.</p><p>تنحسب لك ${num(3)} مباريات باليوم ضد نفس الخصم، والباقي للتسلية.</p></div>
 <button type="button" class="go" data-lb="back">العب 1v1</button>
 ${A.me?`<button type="button" class="link" data-lb="acc">حسابي</button>`:""}
 <button type="button" class="lb-stick" id="lbSt" data-lb="mine" hidden></button>`;
@@ -57,9 +60,10 @@ ${A.me?`<button type="button" class="link" data-lb="acc">حسابي</button>`:""
     if(!r||r.st==="guest")return"";
     if(r.st==="wait")return`<div class="card lr"><p class="b dots" style="margin:4px 0">نحسب ترتيبك</p></div>`;
     if(r.st!=="ok")return`<div class="card lr"><p class="b" style="margin:4px 0">${r.st==="late"?"ما وصلتنا النتيجة للحين. بتلقاها في الترتيب بعد شوي":WHY[r.why]||"هذي المباراة ما انحسبت بالترتيب"}</p></div>`;
+    if(!r.r1)return`<div class="card lr"><p class="b" style="margin:4px 0">${r.r0?`نقصت نقطة وصار عندك ${num(0)}، فطلعت من الترتيب. ترجع له مع أول نقطة`:"تدخل الترتيب مع أول نقطة"}. الفوز بـ${num(3)}، والتعادل بنقطة</p></div>`;
     const up=r.r0?r.r0-r.r1:0,a=r.ach.map(k=>ACH.find(x=>"s"+x[0]===k)).filter(Boolean).pop(),nx=r.me&&r.me.next;
-    return`<div class="card lr"><div class="rw"><div><small>ترتيبك</small><b class="num big" id="lrN" data-v="${r.r0||r.r1}" data-t="${r.r1}">${r.r1}</b></div><div><span class="up ${!r.r0?"new":up>0?"":"same"}">${!r.r0?"دخلت الترتيب!":up>0?`طلعت ${places(up)}`:up<0?`نزلت ${places(-up)}`:"نفس مركزك"}</span><small style="margin-top:7px">${r.p?`${num("+"+r.p)} ${r.p===1?"نقطة":"نقاط"}`:"ما نقصت نقاطك"}</small></div></div>
-${r.s>1?`<div class="st">${flame}<span>${num(r.s)} فوز ورا بعض</span></div>`:r.broke>1?`<div class="st out0">انكسر ستريكك عند ${num(r.broke)}. ابدأ واحد جديد</div>`:""}
+    return`<div class="card lr"><div class="rw"><div><small>ترتيبك</small><b class="num big" id="lrN" data-v="${r.r0||r.r1}" data-t="${r.r1}">${r.r1}</b></div><div><span class="up ${!r.r0?"new":up>0?"":"same"}">${!r.r0?"دخلت الترتيب!":up>0?`طلعت ${places(up)}`:up<0?`نزلت ${places(-up)}`:"نفس مركزك"}</span><small style="margin-top:7px">${r.p<0?"نقصت نقطة":r.p?`${num("+"+r.p)} ${r.p===1?"نقطة":"نقاط"}`:"ما نقصت نقاطك"}</small></div></div>
+${r.s>1?`<div class="st">${flame}<span>${num(r.s)} فوز ورا بعض</span></div>`:r.broke>1?`<div class="st out0"><span>انكسر ستريكك عند ${num(r.broke)}. ابدأ واحد جديد</span></div>`:""}
 ${a?`<div class="ac">${badge(a)}<div><strong>إنجاز جديد: ${a[1]}</strong><span>فزت ${num(a[0])} مرات ورا بعض</span></div></div>`:""}
 ${nx?`<p class="nx">باقي لك ${wins(nx.wins)} وتعدّي ${nm(nx.n)}</p>`:r.r1===1?`<p class="nx">أنت الأول! حافظ على مركزك</p>`:""}</div>`}
 
@@ -88,8 +92,8 @@ ${nx?`<p class="nx">باقي لك ${wins(nx.wins)} وتعدّي ${nm(nx.n)}</p>`
     const k=b.dataset.lb;
     if(k==="open"){A.load();return"board"}
     if(k==="back")return"home";
-    if(k==="sign")A.ask("rank");
-    if(k==="acc")A.ask("me");
+    if(k==="sign")A.ask(A.need()?"name":"rank");
+    if(k==="acc")A.ask(A.need()?"name":"me");
     if(k==="mine"){const m=document.getElementById("pdMe");m&&m.scrollIntoView({block:"center",behavior:AR.on?"smooth":"auto"})}
   }
   window.Board={on,home,page,result:resultHtml,after,live,click,check,attach(f){cb=f;A.on(f);A.load();check()}};

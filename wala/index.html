@@ -115,7 +115,8 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=497923e2">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=5ec180ed"></script>
+<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=01f41fc8"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="wala"></script>
@@ -1942,7 +1943,9 @@ const me=ls.get("wk_me",null)||{pid:uid(),name:""};ls.set("wk_me",me);
 
 // ===== الحالة =====
 let view="home",code=null,isHost=false,H=null,st=null,recvAt=0;
-let used=ls.get("wk_used",[]);
+let used=ls.get("wk_used",[]);window.FX&&FX.keep("wk_used",()=>used=ls.get("wk_used",[]));
+const IX=new Map();CARDS.forEach((c,i)=>IX.has(c.w)||IX.set(c.w,i));
+const SAW=Saw({key:"wk",me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>({w:used.map(w=>IX.get(w))})});
 const L={err:"",joinT:null,pend:null,lastEv:0,buzzed:-1};
 
 // ===== الشبكة =====
@@ -1984,7 +1987,7 @@ function onMsg(sub,m){
     }else L.back=0;
     if(view==="join"){view="room";ls.set("wk_last",{code,host:false})}
     afterState();render();
-  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
 }
 function afterState(){
   if(L.pend&&(st.cn!==L.pend.cn||st.phase!=="play"||L.pend.k==="rdy"&&st.deadline||L.pend.k==="rt"&&(st.rs||0)!==L.pend.n))L.pend=null;
@@ -2022,35 +2025,26 @@ const teamPlayers=(s,t)=>s.players.filter(x=>x.team===t);
 function smallestTeam(){const a=teamPlayers(H,0).length,b=teamPlayers(H,1).length;return a<=b?0:1}
 function shuffleTeams(){const p=shuffle(H.players);p.forEach((x,i)=>x.team=i%2)}
 // ===== وش شاف كل لاعب =====
-// كل جوال يحفظ البطاقات اللي مرت عليه، ويرسلها للمضيف (بصمة قصيرة لكل كلمة). كذا ما تتكرر حتى لو تغيّر المضيف أو تغيّرت الشلة
-const hs3=w=>{let h=7;for(let i=0;i<w.length;i++)h=(h*31+w.charCodeAt(i))>>>0;return(h%46656).toString(36).padStart(3,"0")};
-CARDS.forEach(c=>c.h=hs3(c.w));
-let SN=ls.get("wk_sn",{});
-function sawCard(){
-  const c=st.card>=0&&CARDS[st.card];if(!isHost&&c&&!used.includes(c.w)){used.push(c.w);ls.set("wk_used",used)}
-  const k=st.sid+st.host;if(!isHost&&!st.one&&L.snTo!==k&&st.players.some(x=>x.pid===me.pid)&&netUp()){L.snTo=k;const u=new Set(used);send({k:"seen",s:CARDS.filter(c=>u.has(c.w)).map(c=>c.h).join("")})}
-}
-function seenBy(){const m={};if(H.one)return m;for(const x of H.players){const s=SN[x.pid];if(s)for(let i=0;i<s.length;i+=3){const h=s.slice(i,i+3);m[h]=(m[h]||0)+1}}return m}
+// كل جوال يحفظ البطاقات اللي مرت عليه، ويرسلها للمضيف (shared/saw.js)
+function sawCard(){const c=st.card>=0&&CARDS[st.card];if(!isHost&&c&&used[used.length-1]!==c.w){used=Saw.add(used,c.w);ls.set("wk_used",used)}}
 // ===== السحب =====
 // H.sq ترتيب الدورين: [فئة، صعوبة] لكل بطاقة. الفريقين يلعبون نفس الترتيب، فالبطاقة الثالثة عند الأحمر بنفس فئة وصعوبة الثالثة عند الأزرق
 function drawCard(swap){
-  const cs=csOf(H.set),may=cs.length?cs:CATS.map((_,i)=>i),inTurn=new Set(H.res.map(r=>r.i)),us=new Set(used),sn=seenBy();if(H.card>=0)inTurn.add(H.card);
-  const all=CARDS.map((c,i)=>i),of=c=>{const a=all.filter(i=>CARDS[i].c===c),b=a.filter(i=>!inTurn.has(i));return b.length?b:a},free=a=>a.filter(i=>!us.has(CARDS[i].w)),fresh=a=>free(a).filter(i=>!sn[CARDS[i].h]);
+  const cs=csOf(H.set),may=cs.length?cs:CATS.map((_,i)=>i),inTurn=new Set(H.res.map(r=>r.i)),seenN=SAW.count("w"),wi=i=>IX.get(CARDS[i].w);if(H.card>=0)inTurn.add(H.card);
+  const all=CARDS.map((c,i)=>i),of=c=>{const a=all.filter(i=>CARDS[i].c===c),b=a.filter(i=>!inTurn.has(i));return b.length?b:a},fresh=a=>a.filter(i=>!seenN(wi(i))),least=a=>SAW.sort("w",a,wi)[0];
   H.sq=H.sq||[];if(!swap)H.sk=(H.sk==null?-1:H.sk)+1;
   let q=H.sq[H.sk];
   if(!q||!may.includes(q[0])){
     // من الفئات المختارة بس، وما نكرر نفس الفئة مرتين ورا بعض إلا لو ما بقى جديد في غيرها
-    const last=H.sk?H.sq[H.sk-1][0]:-1,oth=may.filter(i=>i!==last),l=[[oth,fresh],[may,fresh],[oth,free],[may,free]].map(([a,f])=>a.filter(i=>f(of(i)).length)).find(a=>a.length)||(oth.length?oth:may),c=l[rnd(l.length)];
+    const last=H.sk?H.sq[H.sk-1][0]:-1,oth=may.filter(i=>i!==last),l=[oth,may].map(a=>a.filter(i=>fresh(of(i)).length)).find(a=>a.length),c=l?l[rnd(l.length)]:CARDS[least((oth.length?oth:may).flatMap(of))].c;
     // الصعوبة على قد الباقي من كل مستوى، عشان ما يخلص السهل ويبقى الصعب
-    let p=fresh(of(c));if(!p.length)p=free(of(c));if(!p.length)p=of(c);
-    q=H.sq[H.sk]=[c,CARDS[p[rnd(p.length)]].d];
+    const p=fresh(of(c));
+    q=H.sq[H.sk]=[c,CARDS[p.length?p[rnd(p.length)]:least(of(c))].d];
   }
   const near=(f)=>{for(const d of [[1,0,2],[0,1,2],[2,1,0]][q[1]===0?1:q[1]===1?0:2]){const a=f(of(q[0])).filter(i=>CARDS[i].d===d);if(a.length)return a}return[]};
-  let pool=near(fresh);
-  if(!pool.length){pool=near(free); // كلهم مروا على أحد: الأقل
-    if(!pool.length){const names=new Set(CARDS.filter(c=>may.includes(c.c)).map(c=>c.w));used=used.filter(w=>!names.has(w));us.clear();pool=near(a=>a);toast(may.length>1?"خلصت بطاقات الفئات اللي اخترتوها، بدينا من جديد":"خلصت بطاقات «"+CATS[q[0]]+"»، بدينا من جديد")}
-    const m=Math.min(...pool.map(i=>sn[CARDS[i].h]||0));pool=pool.filter(i=>(sn[CARDS[i].h]||0)===m)}
-  const i=pool[rnd(pool.length)];used.push(CARDS[i].w);ls.set("wk_used",used);
+  // كلهم مروا على أحد: الأقل شوفة والأقدم من نفس الفئة
+  const pool=near(fresh),i=pool.length?pool[rnd(pool.length)]:least(of(q[0]));
+  if(SAW.old("w",wi(i)))toast(Saw.OLD);used=Saw.add(used,CARDS[i].w);ls.set("wk_used",used);
   H.card=i;H.cn++;
 }
 function recompute(){H.scores=H.base.slice();H.res.forEach(r=>{if(r.r==="ok")H.scores[r.t]++;else if(r.r==="taboo")H.scores[r.t]--})}
@@ -2098,7 +2092,6 @@ function hostAct(a){
     if(!x||!(t===0||t===1)||x.team===t)return;x.team=t;return commit();
   }
   if(a.k==="go"){if(H.phase==="ready"&&(p===H.desc||p===H.host))beginPlay();return}
-  if(a.k==="seen"){if(typeof a.s==="string"&&a.s.length<=9000&&H.players.some(x=>x.pid===p)){SN[p]=a.s;for(const x in SN)if(!H.players.some(y=>y.pid===x))delete SN[x];ls.set("wk_sn",SN)}return}
   if(a.k==="rdy"){if((p===H.desc||p===H.host)&&a.cn===H.cn)startClock();return}
   if(a.k==="rt"){if(p===H.desc||p===H.host)resetClock(p,a.n);return}
   if(a.k==="ok"||a.k==="skip"||a.k==="flag"){
