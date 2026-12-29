@@ -40,3 +40,20 @@
 .g.bain{--fs:46px;--c:#9a1f8f;--ts:#2e0530}
 .g.wazzi3{--fs:36px;--c:#0a6b45;--ts:#01281a}
 .g.gx .nw:has(br){width:82px;height:80px;font-size:17px;line-height:.95;text-align:center}
+/* الجوال في الصفحة الرئيسية (class="grid two"): لعبتين جنب بعض، الصورة فوق والاسم تحتها. الدعم والإعلان ياخذون الصف كله، واللعبة اللي بعدهم تسد الفراغ */
+@media(max-width:559px){
+.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:14px 12px}
+.two .sup{grid-column:1/-1;box-shadow:4px 4px 0 var(--line)}
+.two .g.gx{display:flex;flex-direction:column;height:auto;border-radius:22px;box-shadow:4px 4px 0 var(--line)}
+.two .g.gx .sc{position:static;width:100%;height:auto;aspect-ratio:3/2;object-position:50% 50%;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
+.two .g.gx .tx{position:static;width:auto;flex:1;align-items:center;justify-content:flex-start;text-align:center;margin-top:-14px;padding:0 6px 8px;gap:5px}
+.two .g.gx h2{font-size:calc(var(--fs,46px)*.8)}
+.two .g.gx p{font-size:14.5px;line-height:1.3}
+.two .g.gx .md{margin:auto 0 0;font-size:15px;border-width:10px}
+.two .g.gx .md img{display:none}
+.two .g.gx .nw{width:54px;height:52px;font-size:16px}
+.two .g.gx .nw:has(br){width:66px;height:64px;font-size:14px}
+.two .g.gx .live,.two .g.gx .lastp{inset:8px 8px auto auto}
+.two .g.gx .live~.nw{display:none}
+}
+@media(max-width:350px){.two .g.gx h2{font-size:calc(var(--fs,46px)*.66)}.two .g.gx p{font-size:14px}.two .g.gx .md{font-size:14px;border-width:9px}}
