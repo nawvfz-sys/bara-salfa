@@ -68,7 +68,7 @@ form button{flex:none;min-width:86px;background:var(--acc);color:#fff;font:400 2
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
-<script src="../shared/fx.js?v=5ec180ed"></script>
+<script src="../shared/fx.js?v=e8446793"></script>
 </head>
 <body>
 <main id="app"><div id="hud" hidden></div><div id="body"><p class="c mute dots">جاري التحميل</p></div>
@@ -114,7 +114,7 @@ const me=ls.get("qk_me",null)||{pid:uid(),name:""};ls.set("qk_me",me);
 let code=null,isHost=false,H=null,st=null,off=0,A={},pend=null,ended=false;
 let mine=ls.get("qk_mine",null)||{};   // جوابي في السؤال الحالي {key,v,e}
 // اللي مر علي من كل جولة، والضيف يرسله للقائد عشان ما يتكرر على أحد منهم
-let seen=ls.get("qk_seen",null);if(!Array.isArray(seen)||seen.length!==3)seen=[[],[],[]];
+let seen;const readSeen=()=>{seen=ls.get("qk_seen",null);if(!Array.isArray(seen)||seen.length!==3)seen=[[],[],[]]};readSeen();window.FX&&FX.keep("qk_seen",readSeen);
 
 // وقت الجولة من القائد (H.tm)، عشان لو أحد فاتح نسخة أقدم يبقى الزوم نفسه بالجوالين. النسخة اللي قبله ما ترسله، ووقت صورتها 30 ثانية وكل 3 ثواني
 const askMs=r=>r!==1?ROUNDS[r].ask:st.tm?st.tm.ask:30000,zStep=()=>st.tm?st.tm.z:3000;
@@ -177,8 +177,10 @@ function hostAct(a){
 // اللي صفحته أقدم قوائمه أقصر، فما نختار إلا من اللي عند الاثنين. أول نسخة ما كانت ترسل الطول، وكانت 127 سؤال و93 صورة و154 منتج
 const OLD=[127,93,154];
 function pick(r,theirs,size){
-  const n=ROUNDS[r].count,a=new Set(seen[r]),b=new Set(Array.isArray(theirs)?theirs:[]);
-  return shuffle(POOLS[r].map((_,i)=>i).slice(0,size>0?size:OLD[r])).sort((x,y)=>(a.has(x)+b.has(x))-(a.has(y)+b.has(y))).slice(0,n);
+  // ما مر على أحد منهم، ثم اللي مر على واحد، ثم الأقدم. والقائمة من الأقدم للأحدث
+  const n=ROUNDS[r].count,m=[seen[r],Array.isArray(theirs)?theirs:[]].map(l=>new Map(l.map((x,i)=>[x,1+(i+1)/l.length])));
+  const v=x=>m.reduce((t,l)=>t+(l.has(x)?10+l.get(x):0),0);
+  return shuffle(POOLS[r].map((_,i)=>i).slice(0,size>0?size:OLD[r])).sort((x,y)=>v(x)-v(y)).slice(0,n);
 }
 function makePlan(sn,sz){
   sn=Array.isArray(sn)?sn:[];sz=Array.isArray(sz)?sz:[];
@@ -342,7 +344,7 @@ function render(){
   if(keep){body.querySelector(".pic").replaceWith(keep);keep.classList.add("show");void keep.offsetWidth;$("im").style.transform="scale(1)"}
   if(!(show&&s.r===2))drawHud(s,show&&phase0?.25:null);else drawHud(s,null,true);
   if(phase0)enter(s);else if(show&&s.r===2)swing(ROUNDS[2].show-left());
-  if(st.phase==="ask"&&!seen[s.r].includes(s.id)){seen[s.r].push(s.id);seen[s.r]=seen[s.r].slice(-Math.floor(POOLS[s.r].length*.8));ls.set("qk_seen",seen)}
+  if(st.phase==="ask"&&seen[s.r][seen[s.r].length-1]!==s.id){seen[s.r]=seen[s.r].filter(x=>x!==s.id);seen[s.r].push(s.id);ls.set("qk_seen",seen)}
   if(phase0){
     if(st.phase==="intro")FX.sound("go");
     if(st.phase==="ask"&&s.r===1)FX.sound("whoosh");

@@ -22,6 +22,7 @@ const GAMES={
   jaras:{i:"🔔",n:"الجرس",d:"أول جواب صح في الشات ياخذها",c:"#4b7bff",t:"#fff",dur:45,durs:[30,45,60]},
 };
 let set=Object.assign({tw:"",kk:"",rounds:10,auto:1,dur:{},off:{},prove:60,ko:1},ls.get("sc_set",{}));
+window.FX&&FX.keep("sc_used",()=>used=ls.get("sc_used",{}));
 let used=ls.get("sc_used",{}),S=null,view="setup",err="",net={twitch:"",kick:""},demo=false,seen=[],loading=false;
 const D={}; // بيانات الألعاب بعد التحميل
 const save=()=>{ls.set("sc_set",set);ls.set("sc_used",used);S?ss.set("sc_live",{S,demo,t:Date.now()}):ss.del("sc_live")};
@@ -46,10 +47,10 @@ function pool(g){const off=set.off[g]||[],ok=c=>!off.includes(String(c));
 // ما يتكرر سؤال لين تخلص كلها، ومحفوظ في جهاز الستريمر
 function pick(g){
   const all=pool(g),u=new Set(used[g]||[]);let p=all.filter(x=>!u.has(x));
-  if(!p.length){used[g]=(used[g]||[]).filter(x=>!all.includes(x));p=all.filter(x=>!S||x!==S.q);if(!p.length)p=all;toast("خلصت الأسئلة كلها، بدينا من جديد")}
+  if(!p.length){const old=(used[g]||[]).filter(x=>all.includes(x));toast("خلص الجديد، فنرجع للي مر من زمان");p=[old[0]]}
   // الجرس: 30% سهل و70% متوسط، مثل اللعبة نفسها
   if(g==="jaras"){const lv=Math.random()<.3?1:2,z=p.filter(x=>D.jaras.qb[x].lv===lv);if(z.length)p=z}
-  const q=p[rnd(p.length)];(used[g]=used[g]||[]).push(q);return q;
+  const q=p[rnd(p.length)];used[g]=[...(used[g]||[]).filter(x=>x!==q),q];return q;
 }
 const qSaar=()=>D.saar.qs.find(q=>q[0]===S.q),qTop=()=>D.top10.lists.findIndex(l=>l.q===S.q),qMz=()=>MAZAD.find(c=>c.n===S.q);
 
