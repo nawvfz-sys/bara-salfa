@@ -78,8 +78,11 @@ function start(G){
     left(){if(!st||!st.end)return -1;return Math.max(0,st.end-(Date.now()+(isHost?0:L.off)))},
     add(pts){H.delta=pts;for(const p in pts)H.scores[p]=(H.scores[p]||0)+pts[p]},
     // ينتقي شي ما مر على أحد في الغرفة (shared/saw.js)، ولو خلصوا: الأقل شوفة والأقدم
-    pick(name,all){const on=(H&&H.seen&&H.seen[name])||[],pool=all.filter(i=>!on.includes(i)),q=SAW.sort(name,pool.length?pool:all)[0];
-      if(H&&SAW.old(name,q))toast(Saw.OLD);ls.set(K("u_"+name),Saw.add(ls.get(K("u_"+name),[]),q));if(H){H.seen=H.seen||{};H.seen[name]=[...on,q].slice(-200)}return q},
+    pick(name,all){const q=R.best(name,all);R.mark(name,q);return q},
+    // للي يجهّز أسئلة قبل وقتها: best يختار بدون تسجيل، وmark يسجّل السؤال أول ما يطلع لهم
+    best(name,all){const on=(H&&H.seen&&H.seen[name])||[],pool=all.filter(i=>!on.includes(i));return SAW.sort(name,pool.length?pool:all)[0]},
+    mark(name,q){const on=(H&&H.seen&&H.seen[name])||[];
+      if(H&&SAW.old(name,q))toast(Saw.OLD);ls.set(K("u_"+name),Saw.add(ls.get(K("u_"+name),[]),q));if(H){H.seen=H.seen||{};H.seen[name]=[...on,q].slice(-200)}},
     timer(){if(!st.end)return"";const ms=R.left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" data-tm>${Math.ceil(ms/1000)}</span></div><div class="tmr"><i data-tb style="width:${ms/(st.dur*1000)*100}%"></i></div>`},
     // مين أرسل ومين باقي
     prog(){return`<div class="prog">${st.inr.map(p=>`<span class="${st.done[p]?"ok":""}">${st.done[p]?"✓ ":window.Live?Live.mark(st,p):""}${esc(nameOf(p))}</span>`).join("")}</div>`},
