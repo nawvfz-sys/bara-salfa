@@ -170,7 +170,7 @@ ol li{margin:4px 0}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
-<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/fx.js?v=cc69b6fa"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="talmiha"></script>
@@ -180,9 +180,9 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/party.js?v=c34f0358"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=d352d016"></script>
+<script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
@@ -316,7 +316,7 @@ function onMsg(sub,m){
       if(view==="join"&&(ls.get("sh_last",null)||{}).code!==code)L.back=1;
       if(!L.back){ls.del("sh_last");disconnect();st=null;go("home");return toast("المضيف طلّعك من الغرفة")}
     }else L.back=0;
-    if(view==="join"){view="room";ls.set("sh_last",{code,host:false})}
+    if(view==="join"){view="room";ls.set("sh_last",{code,host:false,t:Date.now()})}
     afterState();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat){if(!sawKey(m.pid))Chat.recv(m)}
@@ -345,7 +345,7 @@ function newHost(name){
      cap:[null,null],words:[],kx:"",ks:0,rev:[],first:0,turn:0,stage:"clue",clue:null,left:0,clues:[],picks:{},last:null,wins:[0,0],win:null};
 }
 function pubState(){pub("state",H,true)}
-function commit(){window.Party&&Party.fix(H,"talmiha");if(H.phase==="play"){H.saw=H.saw||[];H.cap.forEach(p=>p&&!H.saw.includes(p)&&H.saw.push(p))}L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;H.seq++;st=H;KEY=dec(H);pubState();window.TV&&TV.push();ls.set("sh_host",H);ls.set("sh_last",{code,host:true});afterState();render()}
+function commit(){window.Party&&Party.fix(H,"talmiha");if(H.phase==="play"){H.saw=H.saw||[];H.cap.forEach(p=>p&&!H.saw.includes(p)&&H.saw.push(p))}L.recv=performance.now();H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;H.seq++;st=H;KEY=dec(H);pubState();window.TV&&TV.push();ls.set("sh_host",H);ls.set("sh_last",{code,host:true,t:Date.now()});afterState();render()}
 const teamOf=p=>{const x=(st||H).players.find(y=>y.pid===p);return x?x.team:-1};
 function myTeam(){return st?teamOf(me.pid):-1}
 function teamSize(t){return H.players.filter(x=>x.team===t).length}
