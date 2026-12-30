@@ -115,7 +115,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=497923e2">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=730f0606"></script>
+<script src="../shared/fx.js?v=cc69b6fa"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=e5f62db5"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
@@ -126,9 +126,9 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=dea7d829"></script>
+<script src="../shared/party.js?v=f9a4c6f5"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=d352d016"></script>
+<script src="../shared/live.js?v=b7ab5bef"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -1985,7 +1985,7 @@ function onMsg(sub,m){
       if(view==="join"&&(ls.get("wk_last",null)||{}).code!==code)L.back=1;
       if(!L.back){ls.del("wk_last");disconnect();st=null;go("home");return toast("المضيف طلّعك من الغرفة")}
     }else L.back=0;
-    if(view==="join"){view="room";ls.set("wk_last",{code,host:false})}
+    if(view==="join"){view="room";ls.set("wk_last",{code,host:false,t:Date.now()})}
     afterState();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
 }
@@ -2018,7 +2018,7 @@ function newHost(name){
 }
 function newOne(){newHost("");H.one=1;H.players=[];H.names={};for(const x of ls.get("wk_names",[])){const pid="l_"+uid();H.players.push({pid,name:x.n,team:x.t});H.names[pid]=x.n}window.FX&&FX.track&&FX.track("مثّلها · جوال واحد")}
 function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;if(st===H)recvAt=performance.now();pub("state",H,true)}
-function commit(){window.Party&&Party.fix(H,"wala");H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();window.TV&&TV.push();ls.set("wk_host",H);ls.set("wk_last",{code,host:true});afterState();render()}
+function commit(){window.Party&&Party.fix(H,"wala");H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();window.TV&&TV.push();ls.set("wk_host",H);ls.set("wk_last",{code,host:true,t:Date.now()});afterState();render()}
 function ev(t,extra){H.evn++;H.ev={n:H.evn,t,...extra}}
 const teamOf=(s,p)=>{const x=s.players.find(y=>y.pid===p);return x?x.team:-1};
 const teamPlayers=(s,t)=>s.players.filter(x=>x.team===t);
@@ -2122,7 +2122,7 @@ function handTake(){
   
   toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
-function handDemote(){isHost=false;H=null;st=null;ls.del("wk_host");ls.set("wk_last",{code,host:false})}
+function handDemote(){isHost=false;H=null;st=null;ls.del("wk_host");ls.set("wk_last",{code,host:false,t:Date.now()})}
 function handLeave(){ls.del("wk_host");ls.del("wk_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;go("home")}
 
 // ===== الواجهة =====
