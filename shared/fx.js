@@ -142,6 +142,12 @@ if(!/^(localhost|127\.|192\.168\.|[^/]*\.workers\.dev$|$)/.test(location.hostnam
   phLoad();
   beat();setInterval(beat,3e4);document.addEventListener("visibilitychange",beat);
 }
+/* سفاري يخلي الشاشة بيضا والصفحة جاهزة وراها لين يخلص كل شي (الخطوط والإحصائيات)، لو الصفحة ما فيها صورة كبيرة مثل الجَمعة ورابط الغرفة.
+   رسمة شفافة 40×40 تنضاف وتنشال على طول، وتكفي يعرض الصفحة أول ما تجهز. الشرط في WebKit: checkAndDispatchDidReachVisuallyNonEmptyState.
+   بس لمتصفحات أبل (كل متصفحات الآيفون)، والأندرويد ما يتغير عليه شي */
+if(/^Apple/.test(navigator.vendor))document.addEventListener("DOMContentLoaded",()=>{try{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  s.setAttribute("aria-hidden","true");s.style.cssText="position:fixed;top:0;left:0;width:40px;height:40px;pointer-events:none";
+  document.body.append(s);s.getBoundingClientRect();s.remove()}catch(e){}});
 let ctx=null;
 function ac(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){ctx=null}return ctx}
 function tone(f,d,type,vol,when,to){
