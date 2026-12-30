@@ -26,11 +26,13 @@ var GAMES={
   daqqiq:{n:"دقّق",c:"#5b2fb8",a:"daqqiq/art/card"},
   mazad:{n:"مزاد الكلمات",c:"#173a8a",a:"mazad/art/card"},
   kilma:{n:"كلمة وحدة",c:"#c8692c",a:"kilma/art/card"},
+  ardi:{n:"خذ أرضه",c:"#0e7c86",a:"ardi/art/card"},
   wazzi3:{n:"وزّع فلوسك",c:"#0a7d50",a:"wazzi3/art/card"},
   feud:{n:"فاميلي فيود",c:"#0b7285",a:"feud/art/card"},
   bain:{n:"بين بين",c:"#9a1f8f",a:"bain/art/card"},
   saar:{n:"خمّن السعر",c:"#148a5b",a:"shared/card-art/saar"},
   mafia:{n:"المافيا",c:"#7c1f2b",a:"shared/card-art/mafia"},
+  kaddab:{n:"كذّاب المجلس",c:"#9c3d12",a:"kaddab/art/card"},
   koora:{n:"طور الكورة",c:"#157a35",a:"koora/art/card"}
 };
 var mnH="",sdH="",app=document.getElementById("tv"),clients=[],code="",v=null,last={},heard=0,dl=0,sceneAt=0,scene="",prev={},rollT=0,err="",tried=0,shell="",hiT=0,offAt=0;
@@ -168,11 +170,22 @@ var B={
   // لوحة «فاميلي فيود»: l كل لوح {t الجواب، v نقاطه، c لون الفريق، m محد عرفه} أو 0 لو مقلوب، x غلطات، b نقاط اللوحة
   fam:function(o){var x="",i;for(i=0;i<3;i++)x+='<i class="'+(i<o.x?"on":"")+(i===o.x-1&&nw("fx",o.x)?" new":"")+'">✗</i>';
     return'<ol class="fam">'+arr(o.l,8).map(function(a,i){var n=nw("f"+i,a?1:0);return a?'<li class="'+(a.m?"ms":"ok")+(n?" new":"")+'"'+(a.c?' style="--c:'+hex(a.c)+'"':"")+"><span>"+esc(a.t)+'</span><b class="num">'+esc(a.v)+"</b></li>":'<li class="hid"><b class="num">'+(i+1)+"</b></li>"}).join("")+'</ol><div class="fmb"><span>على اللوحة '+num(o.b)+'</span><span class="fx3">'+x+"</span></div>"},
+  // كذّاب المجلس: t الورقة المطلوبة، n كم ورقة بالكومة، l كم منها توها نزلت، c [النوع، صح] بعد الكشف، u الفناجيل اللي انشربت، p اللي يشربه الحين، b مالح أو لا
+  kd:function(o){var N=[["ka","إكه","#1d1a16"],["kk","شايب","#c2241c"],["kq","بنت","#a3278f"],["kj","جوكر","#1f8f52"]],i,h="",
+      cd=function(t,c,x){t=N[clamp(t,0,3)|0];return'<span class="kc '+(c||"")+'" style="--c:'+t[2]+";"+(x||"")+'"><img src="../kaddab/art/'+t[0]+'.webp" alt=""><b>'+t[1]+"</b></span>"};
+    if(o.u)return'<div class="kcu">'+arr(o.u,6).map(function(u,i){var p=o.p===i;return'<div class="'+(p?o.b==null?"sp":o.b?"bad":"ok":u?"u":"")+'"><img src="../kaddab/art/'+(p&&o.b?"salt":u&&!p?"m_off":"m_yellow")+'.webp" alt="">'+num(i+1)+"</div>"}).join("")+"</div>";
+    if(o.c)return'<div class="kcr">'+arr(o.c,3).map(function(c,i){return'<div class="'+(c[1]?"y":"n")+'">'+cd(c[0],"in","--d:"+i*.35+"s")+"<i>"+(c[1]?"✓":"✕")+"</i></div>"}).join("")+"</div>";
+    var n=clamp(o.n,0,40),l=clamp(o.l,0,3),a=Math.max(0,n-12);for(i=a;i<n;i++)h+='<span class="kc bk'+(i>=n-l?" nw":"")+'" style="--r:'+((i*47)%50-25)+"deg;--x:"+((i*31)%44-22)/9+";--y:"+((i*17)%26-13)/12+'"><i></i></span>';
+    return'<div class="kdt">'+(n?'<div class="pl">'+h+"</div>":"")+"<div><small>المطلوب</small>"+cd(o.t)+"</div></div>"},
   dots:function(l){return'<div class="dots">'+arr(l,40).map(function(x){return'<i class="'+(x===1?"y":x===0?"n":"")+'"></i>'}).join("")+"</div>"},
   ans:function(t){return'<div class="ans"><small>'+esc(v.ansK||"الجواب")+'</small><b>'+esc(t)+"</b></div>"},
+  // أرضية «خذ أرضه»: r كم مربع بكل صف، c المربعات {t الموضوع، n صاحبه، c لونه، a صورته، h يلمع}
+  floor:function(o){var c=arr(o.c,48),i=0;return'<div class="flr" style="--rw:'+arr(o.r,12).length+'">'+arr(o.r,12).map(function(k){var h="",j;for(j=0;j<clamp(k,0,4)&&i<c.length;j++,i++){var x=c[i];h+='<div class="'+(x.h?"h":"")+(nw("f"+i,x.n)?" new":"")+'" style="background:'+hex(x.c)+'">'+(arr(o.r,12).length<5?pic(x.a,""):"")+"<b>"+esc(x.t)+"</b><small>"+esc(x.n)+"</small></div>"}return"<div>"+h+"</div>"}).join("")+"</div>"},
+  // وقتين: واحد يمشي (on) والثاني واقف
+  clk:function(o){return'<div class="clk">'+arr(o.l,2).map(function(x){return'<div class="'+(x.on?"on":"")+'" style="background:'+hex(x.c)+'" data-ck="'+(x.on?Date.now()+clamp(x.ms,0,2e5):"")+'"><span>'+esc(x.n)+"<small>"+esc(x.x)+' صح</small></span><b class="num">'+f1(clamp(x.ms,0,2e5)/1000)+"</b></div>"}).join("")+"</div>"},
   n:function(x){return'<div class="bn">'+num(x)+"</div>"}
 };
-var ORD=["gm","dots","art","ws","sub","img","lines","n","line","dial","cells","hex","box","bd","env","sq","zm","pch","xo","mt","clu","cards","opts","top","fam","lad","ans"];
+var ORD=["gm","kd","clk","dots","art","ws","sub","img","lines","n","line","dial","cells","hex","box","bd","env","sq","zm","pch","xo","mt","floor","clu","cards","opts","top","fam","lad","ans"];
 function teams(){
   var l=arr(v.teams,4);if(!l.length)return"";var big=0;l.forEach(function(t){big=Math.max(big,arr(t.m,20).length)});
   return'<div class="tms" style="--f:'+(big>6||l.length>2?2.1:2.7)+'">'+l.map(function(t,i){return'<div class="te'+(t.on?" on":"")+'" style="--b:'+hex(t.c)+'"><div class="h"><b>'+esc(t.n)+"</b>"+(t.v!=null?'<b class="num'+(nw("s"+i,t.v)?" new":"")+'">'+esc(t.v)+"</b>":"")+"</div>"+(t.x?"<p>"+esc(t.x)+"</p>":"")+(arr(t.m,20).length?'<ul>'+arr(t.m,20).map(function(p){return'<li class="'+(p.s===1?"y":p.s===0?"w":"")+(p.off?" of":"")+(nw("m"+i+p.n,p.s==null?2:p.s)?" new":"")+'">'+face(p)+"<span>"+esc(p.n)+"</span>"+(p.s===1?"<i>✓</i>":"")+"</li>"}).join("")+"</ul>":"")+"</div>"}).join("")+"</div>"}
@@ -230,6 +243,7 @@ var lastS=-1;
 function tick(){
   if(dl){var ms=Math.max(0,dl-Date.now()),e=app.querySelector("[data-t]"),b=app.querySelector("[data-b]"),s=Math.ceil(ms/1000);
     if(e){var pc=Math.min(100,ms/(v.dur||ms||1)*100),r=app.querySelector("[data-r]");var tx=s>99?(s/60|0)+":"+("0"+s%60).slice(-2):String(s);if(e.textContent!==tx)e.textContent=tx;if(b)b.style.transform="translateX("+(100-pc)+"%)";if(r)r.style.strokeDashoffset=(326.7*(1-pc/100)).toFixed(1);e.parentNode.className=(r?"ring":"tm")+(s<=5?" low":"");if(s!==lastS){lastS=s;if(s<=5&&s>0)snd("tap")}}}
+  var ck=app.querySelector('[data-ck]:not([data-ck=""])');if(ck){var cl=Math.max(0,ck.getAttribute("data-ck")-Date.now()),cb=ck.querySelector("b");cb.textContent=f1(cl/1000);ck.className="on"+(cl<6000?" low":"")}
   var cd=app.querySelector("[data-cd]");if(cd&&dl){var c=String(Math.max(1,Math.min(3,Math.ceil((dl-Date.now())/1000))));if(cd.textContent!==c){cd.textContent=c;cd.className="cdn";cd.getBoundingClientRect();cd.className="cdn new";snd("tap")}}
   if(!code)return;var now=Date.now();
   if(now-hiT>(v?20000:4000))hi();
