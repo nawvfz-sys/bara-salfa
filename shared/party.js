@@ -8,7 +8,7 @@
      {host,code,name}  المضيف يسوي غرفة بهالكود، والباقي يدخلونها بنفس الاسم
 
    الرسائل (party/v1/<كود>/...):
-     state (محفوظة، من المضيف) {sid,seq,code,host,hostName,phase:"lobby"|"game",game,gcode,gen,players:[{pid,name}],played:[]}
+     state (محفوظة، من المضيف) {sid,seq,code,host,hostName,phase:"lobby"|"starting"|"game",game,gcode,up,gen,players:[{pid,name}],played:[]}
      act   (من اللاعبين)       {k:"hello",pid,name,j} | {k:"leave",pid}
      state.ko=[pid]  اللي طلّعهم المضيف: ما يرجعون لحالهم، بس لو كتبوا الكود من جديد (j)
 
@@ -261,6 +261,19 @@
   function gameURL(s){const q=keep(new URLSearchParams());q.set("party",s.code);q.set("pg",s.gcode);return base+s.game+"/?"+q}
   function cleanupGame(){if(gamePrefix){ls.del(gamePrefix+"_last");ls.del(gamePrefix+"_host")}}
   function nav(u){if(leaving)return;leaving=true;cleanupGame();setTimeout(()=>location.replace(u),isHost?400:0)}
+  /* لعبة المضيف انفتحت عنده (up) وباقي ثواني لين تجهز غرفته: اللاعب ينزّل صفحتها وملفاتها (js وcss) فيها، فتنفتح من الكاش.
+     ما نبدأ قبل up: لو الشلة كلهم على نت واحد يبطّون المضيف، وكلهم ينتظرونه.
+     fetch عادي لنفس الرابط، لأن prefetch مقفل في سفاري. وملفين ملفين: اللي ما كمل وقت الانتقال ينزل من جديد، فما نبيه كثير على النت البطيء.
+     لو المضيف غيّر اللعبة أو ألغاها نوقف، ولو فشل شي الصفحة تنزّله بنفسها مثل أول */
+  let warmG="",warmC=null;
+  function warm(s){
+    if(PAGE!=="lobby")return;
+    const g=!isHost&&s&&byId(s.game)&&(s.phase==="starting"&&s.up===s.gcode||s.phase==="game"&&s.gcode===warmG)?s.gcode:"";if(g===warmG)return;
+    warmG=g;if(warmC)warmC.abort();warmC=null;if(!g||(navigator.connection||{}).saveData)return;
+    const u=new URL(gameURL(s),location.href),o={signal:(warmC=new AbortController()).signal};
+    fetch(u,o).then(r=>r.ok?r.text():"").then(t=>{const q=[...t.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+\.(?:js|css)\?v=\w+)"/g)],one=()=>{const m=q.shift();return m&&fetch(new URL(m[1],u),o).then(r=>r.blob()).then(one)};
+      return Promise.all([one(),one()])}).catch(()=>{})}
+  subs.push(warm);
   // آخر لعبة دخلها هالجوال (أو اختار يطلع منها). ما نسحبه تلقائياً إلا للعبة أجدد منها
   const seenGen=()=>{const v=ls.get("pt_gen",null);return v&&v.code===code?v.gen:-1};
   const setGen=g=>ls.set("pt_gen",{code,gen:g});
@@ -349,7 +362,7 @@
     // تستدعيها اللعبة في كل commit عند المضيف: تثبت الفرق وتحفظ آخر نتيجة
     fix(G,id){
       try{
-        if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();G.pc=code;koSync(G);const L=H.league;if(!L||!L.on||!L.locked)return;
+        if(!isHost||!H||!G||PAGE!==id||H.gcode!==curG)return;gameUp=Date.now();G.pc=code;if(H.phase==="starting"&&H.up!==curG){H.up=curG;commit()}koSync(G);const L=H.league;if(!L||!L.on||!L.locked)return;
         // الفرق مثبتة: اللعبة اللي فيها الطورين تبدأ على «فريقين»، والمضيف يقدر يغيّرها
         if(BOTH.includes(id)&&setOf(id,G)&&!G.vsDef){G.vsDef=1;const c=[0,0];H.players.forEach(x=>c[L.teams[x.pid]]++);
           if(Math.min(...c)>=(id==="jawib"||id==="kilma"||id==="bain"?2:1))setOf(id,G).mode="teams"}
