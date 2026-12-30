@@ -36,6 +36,18 @@ stamp(path.join(root,'rooms/client.js'),inJs);
 const inHtml=/(<(?:script|link)\b[^>]*?\b(?:src|href)=")(?![a-z]+:|\/\/)([^"?]+\.(?:js|css))(?:\?v=\w+)?(")/g;
 for(const d of ['.',...fs.readdirSync(root).filter(d=>!d.startsWith('.')&&fs.statSync(path.join(root,d)).isDirectory())])
   for(const f of fs.readdirSync(path.join(root,d)).filter(f=>f.endsWith('.html')))stamp(path.join(root,d,f),inHtml);
+// بنك سؤال وجواب sitmiya/bank.js ينزل بعد الصفحة، فنكتب فيها بصمته وأسماء فئاته وعدد أسئلتها، بنفس الدالة اللي تقراه في اللعبة
+{const bad=m=>{console.error('✗ '+m);process.exit(1)},bf=path.join(root,'sitmiya/bank.js'),pf=path.join(root,'sitmiya/index.html'),old=fs.readFileSync(pf,'utf8'),w={};
+  if(/^\s*[0-3]\|[^|\n]+\|/m.test(old))bad('فيه أسئلة مكتوبة داخل sitmiya/index.html. انقلها إلى sitmiya/bank.js، هو مكان أسئلة سؤال وجواب الحين');
+  try{new Function('window',fs.readFileSync(bf,'utf8'))(w)}catch(e){bad('sitmiya/bank.js فيه غلط وما ينقرا: '+e.message)}
+  if(!w.SM_BANK)bad('sitmiya/bank.js لازم يبدأ بـ window.SM_BANK=`');
+  const ids=new Set();w.SM_BANK.trim().split('\n').map(l=>l.trim()).forEach(l=>{if(!l)return;const c=/^#\s*([a-z0-9]+)\|[^|]+\|[^|]+$/.exec(l);
+    if(c?ids.has(c[1]):!ids.size||!/^[1-3]\|[^|]+\|[^|]+(\|[^|]*)?$/.test(l))bad('sitmiya/bank.js، '+(c?'رمز الفئة مكرر':'سطر مو على الشكل «المستوى|السؤال|الجواب|أجوبة ثانية»')+': '+l);if(c)ids.add(c[1])});
+  const fn=/function readBank\(t\)\{[^]*?\nreturn\{CATS,QB\}\}/.exec(old),box=/(<!-- <bank>[^\n]*\n)[^]*?(<!-- <\/bank> -->)/;
+  if(!fn||!box.test(old))bad('sitmiya/index.html ناقصها دالة readBank أو سطور <bank>');
+  const rows=new Function(fn[0]+';return readBank')()(w.SM_BANK).CATS.map(c=>[c.id,c.n,c.e,Object.values(c.q).flat().length].join('|'));
+  const now=old.replace(box,(x,a,b)=>a+`<link id="bank" rel="bank" href="bank.js?v=${hash(bf)}">\n<script>const SM_CATS=${JSON.stringify(rows.join('\n')).replace(/\\n/g,'\\n\\\n')}</script>\n`+b);
+  if(now!==old){stale.push('sitmiya/index.html (تغيّرت الأسئلة في sitmiya/bank.js)');if(!check)fs.writeFileSync(pf,now)}}
 // خريطة الموقع لـ Google: كل صفحة لعبة تدخلها لحالها، إلا اللي فيها noindex
 const pages=['',...fs.readdirSync(root).filter(d=>fs.existsSync(path.join(root,d,'index.html'))).sort().map(d=>d+'/')]
   .filter(d=>!/<meta name="robots" content="noindex/.test(fs.readFileSync(path.join(root,d,'index.html'),'utf8')));
