@@ -1,5 +1,5 @@
 /* توزيع الغرف على أكثر من سيرفر.
-   ينضاف بعد mqtt.min.js. الألعاب تكتب في BROKERS الرابط "route:hosted"، وهذا الملف يختار
+   مكتبة mqtt.min.js ينزّلها هذا الملف بنفسه (تحت). الألعاب تكتب في BROKERS الرابط "route:hosted"، وهذا الملف يختار
    لكل غرفة سيرفر واحد من HOSTED حسب كود الغرفة. كل اللي بنفس الكود يروحون لنفس السيرفر،
    والسيرفرات العامة المجانية (emqx وhivemq) تبقى شغالة جنبه كاحتياط مثل قبل.
    Cloudflare ياخذ كل الغرف، والباقين احتياط (overflow) بس لو وقف أو وصل حد الصرف.
@@ -21,7 +21,7 @@
    w = الوزن: كم نصيبه من الغرف مقارنة بالباقين.
    للتجربة: ?via=2 يجبر الغرفة تروح للسيرفر رقم ٢ في القائمة (من صفر). */
 (function(){
-  if(!window.mqtt)return;
+  const SELF=(document.currentScript&&document.currentScript.src)||location.href;
   const HOSTED=[
     {type:"mqtt",overflow:true,url:"wss://f6f08efc.aka.eu-central-1.emqxsl.com:8084/mqtt",username:"games-public",password:"Wd75F7LNxvG7kzXEKiUx"},
     {type:"ably",off:true,overflow:true,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
@@ -29,8 +29,26 @@
     {type:"cf",w:1},
   ];
   const SWITCH_MS=25000,HOME_MS=120000;
-  const M=window.mqtt,orig=M.connect.bind(M);
-  const SELF=(document.currentScript&&document.currentScript.src)||location.href;
+
+  /* ---------- مكتبة MQTT بعد أول شاشة ----------
+     غرف Cloudflare ما تحتاجها، بس الاحتياطي والسيرفرات العامة. فتنزل بعد ما تفتح الصفحة (أو أول ما ينطلب اتصال)،
+     ولين توصل نعطي اللعبة بديل يحفظ طلباتها ويسلّمها للمكتبة. ما نزلت؟ نعيد المحاولة والغرف تشتغل على Cloudflare.
+     صفحة فيها المكتبة من أول (1v1، أو صفحة قديمة محفوظة)؟ نكمل عليها مثل قبل.
+     ولو هذا الملف نفسه ما نزل، سطر document.write اللي بعده في كل صفحة ينزّل المكتبة، والغرف تمشي على السيرفرات العامة. */
+  function lazy(){
+    let on=false,n=0,got;const lib=new Promise(ok=>got=ok);
+    const get=()=>{const s=document.createElement("script"),was=window.mqtt;s.src=new URL("../1v1/mqtt.min.js?v=eb38fa97",SELF).href;
+      const fail=()=>{s.remove();setTimeout(get,Math.min(20000,2000*Math.pow(2,n++)))};
+      // المكتبة تكتب نفسها فوق window.mqtt، فنرجّع نسختنا
+      s.onload=()=>{const l=window.mqtt;window.mqtt=was;l&&l!==was?got(l):fail()};s.onerror=fail;document.head.append(s)};
+    const need=()=>{if(!on){on=true;get()}};
+    if(document.readyState==="complete")setTimeout(need,300);else addEventListener("load",()=>setTimeout(need,300));
+    return{connect(url,opt){
+      let r=null,end=false;const q=[],f=k=>(...a)=>{if(r)r[k](...a);else q.push([k,a]);return c};
+      const c={get connected(){return!!(r&&r.connected)},on:f("on"),subscribe:f("subscribe"),publish:f("publish"),end(...a){end=true;if(r)r.end(...a);return c}};
+      lib.then(l=>{if(end)return;r=l.connect(url,opt);q.forEach(([k,a])=>r[k](...a))}).catch(()=>{});
+      need();return c}}}
+  const M=window.mqtt||lazy(),orig=M.connect.bind(M);
 
   function match(filter,topic){const f=filter.split("/"),t=topic.split("/");
     for(let i=0;i<f.length;i++){if(f[i]==="#")return true;if(i>=t.length)return false;if(f[i]!=="+"&&f[i]!==t[i])return false}
