@@ -105,7 +105,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=1e8de262">
-<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/fx.js?v=d4d20a8e"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="ghadr"></script>
 </head>
@@ -114,9 +114,9 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=71ef9a1f"></script>
 <script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
-<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/party.js?v=f7e20127"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=d352d016"></script>
+<script src="../shared/live.js?v=b7ab5bef"></script>
 <script>
 {
 // ===== الأدوار =====
@@ -191,7 +191,7 @@ function onMsg(sub,m){
       if(view==="join"&&(ls.get("lg_last",null)||{}).code!==code)L.back=1;
       if(!L.back){ls.del("lg_last");disconnect();st=null;go("home");return toast("المضيف طلّعك من الغرفة")}
     }else L.back=0;
-    if(view==="join"){view="room";ls.set("lg_last",{code,host:false})}
+    if(view==="join"){view="room";ls.set("lg_last",{code,host:false,t:Date.now()})}
     resync();render();
   }else if(sub==="p_"+me.pid){priv=m;render()}
 }
@@ -238,7 +238,7 @@ function pubAll(force){
   if(!H._s)return;
   H.inGame.forEach(p=>{if(p===me.pid)return;const o=privFor(p),j=JSON.stringify(o);if(force||privCache[p]!==j){privCache[p]=j;pub("p_"+p,o,true)}});
 }
-function commit(){window.Party&&Party.fix(H,"ghadr");H.seq++;st=pubView();pubAll(false);window.TV&&TV.push();ls.set("lg_host",H);ls.set("lg_last",{code,host:true});ls.set("lg_cfg",H.cfg);render()}
+function commit(){window.Party&&Party.fix(H,"ghadr");H.seq++;st=pubView();pubAll(false);window.TV&&TV.push();ls.set("lg_host",H);ls.set("lg_last",{code,host:true,t:Date.now()});ls.set("lg_cfg",H.cfg);render()}
 const isIn=p=>H.inGame.includes(p);
 const aliveIn=()=>H.inGame.filter(p=>H.alive[p]);
 function gamePool(){return H.cfg.hostPlays?H.players.map(x=>x.pid):H.players.filter(x=>x.pid!==H.host).map(x=>x.pid)}
@@ -431,7 +431,7 @@ function handTake(keep,sec){
   if(ok&&H.phase==="night")for(const p in H.done)if(!H._s.picks[p])delete H.done[p];
   toast("👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
-function handDemote(){setTimeout(hello,500);isHost=false;H=null;st=null;priv=null;ls.del("lg_host");ls.set("lg_last",{code,host:false})}
+function handDemote(){setTimeout(hello,500);isHost=false;H=null;st=null;priv=null;ls.del("lg_host");ls.set("lg_last",{code,host:false,t:Date.now()})}
 function handLeave(){ls.del("lg_host");ls.del("lg_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;priv=null;go("home")}
 
 // ===== الواجهة =====
