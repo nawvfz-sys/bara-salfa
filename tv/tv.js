@@ -28,6 +28,7 @@ var GAMES={
   kilma:{n:"كلمة وحدة",c:"#c8692c",a:"kilma/art/card"},
   ardi:{n:"خذ أرضه",c:"#0e7c86",a:"ardi/art/card"},
   wazzi3:{n:"وزّع فلوسك",c:"#0a7d50",a:"wazzi3/art/card"},
+  feud:{n:"فاميلي فيود",c:"#0b7285",a:"feud/art/card"},
   bain:{n:"بين بين",c:"#9a1f8f",a:"bain/art/card"},
   saar:{n:"خمّن السعر",c:"#148a5b",a:"shared/card-art/saar"},
   mafia:{n:"المافيا",c:"#7c1f2b",a:"shared/card-art/mafia"},
@@ -165,6 +166,9 @@ var B={
   mt:function(o){return'<div class="mt"><b>'+esc(o.a)+"</b><i>"+num(arr(o.s,2)[0])+"<u>-</u>"+num(arr(o.s,2)[1])+"</i><b>"+esc(o.b)+"</b></div>"},
   // المزايدات: كل رقم على لوحة بلون فريقه
   lad:function(l){return'<div class="lad">'+arr(l,9).map(function(x,i,a){return'<b class="num'+(i===a.length-1?" new":"")+'" style="background:'+hex(x[1])+'">'+esc(x[0])+"</b>"}).join("")+"</div>"},
+  // لوحة «فاميلي فيود»: l كل لوح {t الجواب، v نقاطه، c لون الفريق، m محد عرفه} أو 0 لو مقلوب، x غلطات، b نقاط اللوحة
+  fam:function(o){var x="",i;for(i=0;i<3;i++)x+='<i class="'+(i<o.x?"on":"")+(i===o.x-1&&nw("fx",o.x)?" new":"")+'">✗</i>';
+    return'<ol class="fam">'+arr(o.l,8).map(function(a,i){var n=nw("f"+i,a?1:0);return a?'<li class="'+(a.m?"ms":"ok")+(n?" new":"")+'"'+(a.c?' style="--c:'+hex(a.c)+'"':"")+"><span>"+esc(a.t)+'</span><b class="num">'+esc(a.v)+"</b></li>":'<li class="hid"><b class="num">'+(i+1)+"</b></li>"}).join("")+'</ol><div class="fmb"><span>على اللوحة '+num(o.b)+'</span><span class="fx3">'+x+"</span></div>"},
   dots:function(l){return'<div class="dots">'+arr(l,40).map(function(x){return'<i class="'+(x===1?"y":x===0?"n":"")+'"></i>'}).join("")+"</div>"},
   ans:function(t){return'<div class="ans"><small>'+esc(v.ansK||"الجواب")+'</small><b>'+esc(t)+"</b></div>"},
   // أرضية «خذ أرضه»: r كم مربع بكل صف، c المربعات {t الموضوع، n صاحبه، c لونه، a صورته، h يلمع}
@@ -173,7 +177,7 @@ var B={
   clk:function(o){return'<div class="clk">'+arr(o.l,2).map(function(x){return'<div class="'+(x.on?"on":"")+'" style="background:'+hex(x.c)+'" data-ck="'+(x.on?Date.now()+clamp(x.ms,0,2e5):"")+'"><span>'+esc(x.n)+"<small>"+esc(x.x)+' صح</small></span><b class="num">'+f1(clamp(x.ms,0,2e5)/1000)+"</b></div>"}).join("")+"</div>"},
   n:function(x){return'<div class="bn">'+num(x)+"</div>"}
 };
-var ORD=["gm","clk","dots","art","ws","sub","img","lines","n","line","dial","cells","hex","box","bd","env","sq","zm","pch","xo","mt","floor","clu","cards","opts","top","lad","ans"];
+var ORD=["gm","clk","dots","art","ws","sub","img","lines","n","line","dial","cells","hex","box","bd","env","sq","zm","pch","xo","mt","floor","clu","cards","opts","top","fam","lad","ans"];
 function teams(){
   var l=arr(v.teams,4);if(!l.length)return"";var big=0;l.forEach(function(t){big=Math.max(big,arr(t.m,20).length)});
   return'<div class="tms" style="--f:'+(big>6||l.length>2?2.1:2.7)+'">'+l.map(function(t,i){return'<div class="te'+(t.on?" on":"")+'" style="--b:'+hex(t.c)+'"><div class="h"><b>'+esc(t.n)+"</b>"+(t.v!=null?'<b class="num'+(nw("s"+i,t.v)?" new":"")+'">'+esc(t.v)+"</b>":"")+"</div>"+(t.x?"<p>"+esc(t.x)+"</p>":"")+(arr(t.m,20).length?'<ul>'+arr(t.m,20).map(function(p){return'<li class="'+(p.s===1?"y":p.s===0?"w":"")+(p.off?" of":"")+(nw("m"+i+p.n,p.s==null?2:p.s)?" new":"")+'">'+face(p)+"<span>"+esc(p.n)+"</span>"+(p.s===1?"<i>✓</i>":"")+"</li>"}).join("")+"</ul>":"")+"</div>"}).join("")+"</div>"}
