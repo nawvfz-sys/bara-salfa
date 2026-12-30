@@ -113,7 +113,8 @@ h1{margin:0;line-height:0}
 .newq .a b{flex:none;direction:ltr;width:2.7em;text-align:center;background:#e2462f;border:3px solid #f7efe2;border-radius:14px;padding:.17em 0 .03em;font:400 clamp(30px,9.8vw,52px)/1 NumQ,Lalezar,sans-serif;font-variant-numeric:tabular-nums;transform:rotate(-3deg)}
 .newq img{position:absolute;left:8px;bottom:-6px;width:auto;height:calc(100% - 2px)}
 @media(min-width:560px){.newq .up{padding:16px 26px 10px}.newq img{left:30px}}
-@media(prefers-reduced-motion:no-preference){.newq::before{animation:dRays 120s linear infinite}.newq img{transform-origin:50% 100%;animation:nqPop .7s .25s cubic-bezier(.2,.9,.3,1.4) both,nqBob 3s 1s ease-in-out infinite}@keyframes nqPop{from{transform:scale(.5,.3)}to{transform:none}}@keyframes nqBob{50%{transform:scale(.985,1.025)}}}
+/* الحركات الدايمة transform وopacity بس، عشان تمشي بدون ما تشغّل الصفحة 60 مرة بالثانية. nqPop على scale عشان ما تتعارض مع nqBob، والآيفون قبل 14.5 يشوف الرسمة بدون النطّة */
+@media(prefers-reduced-motion:no-preference){.newq::before{animation:dRays 120s linear infinite}.newq img{transform-origin:50% 100%;animation:nqPop .7s .25s cubic-bezier(.2,.9,.3,1.4) backwards,nqBob 3s 1s ease-in-out infinite}@keyframes nqPop{from{scale:.5 .3}to{scale:none}}@keyframes nqBob{50%{transform:scale(.985,1.025)}}}
 /* الجَمعة: خدمة للشلة مو لعبة، فهي شريط بعرض الشاشة فوق الألعاب، بألوان صفحتها (party/index.html) */
 .jam{position:relative;margin:20px calc(50% - 50vw) 0;padding:15px max(16px,calc(50vw - 294px)) 20px;text-align:center;color:#f7f2ff;overflow:hidden;
   background:radial-gradient(90% 90% at 50% -20%,#6a35cf 0%,rgba(91,43,184,0) 70%),radial-gradient(50% 70% at 100% 100%,rgba(255,79,163,.24),transparent 70%),radial-gradient(50% 70% at 0 100%,rgba(56,225,255,.14),transparent 70%),#1b0e3f}
@@ -140,7 +141,9 @@ h1{margin:0;line-height:0}
 .jam .mk:focus-visible,.jam form button:focus-visible{outline:3px solid #38e1ff;outline-offset:3px}
 .jam+.grid{margin-top:22px}
 @media(max-width:350px){.jam form button{padding:0 9px}.jam input::placeholder{font-size:14px}}
-@media(prefers-reduced-motion:no-preference){.jam .st{animation:jamHop 6s ease-in-out infinite}.jam .st:nth-of-type(3){animation-delay:.6s}.jam .st:nth-of-type(4){animation-delay:1.2s}.jam .st:nth-of-type(5){animation-delay:1.8s}@keyframes jamHop{0%,14%,100%{transform:none;box-shadow:none}7%{transform:translateY(-8px) scale(1.07);box-shadow:0 0 0 4px rgba(255,79,163,.55),0 10px 24px rgba(255,79,163,.5)}}}
+/* التوهج طبقة لحالها تظهر وتختفي. و2.3px مو 2.5 لأن الشاشة تقرّب سماكة الإطار، وغيرها يطلع خط بينهم، وشاشة الكمبيوتر العادية إطارها 2px */
+@media(prefers-reduced-motion:no-preference){.jam .st{overflow:visible;animation:jamHop 6s ease-in-out infinite}.jam .st:nth-of-type(3){animation-delay:.6s}.jam .st:nth-of-type(4){animation-delay:1.2s}.jam .st:nth-of-type(5){animation-delay:1.8s}.jam .st::after{content:"";position:absolute;inset:-2.3px;border-radius:14px;opacity:0;box-shadow:0 0 0 4px rgba(255,79,163,.55),0 10px 24px rgba(255,79,163,.5);animation:jamGlow 6s ease-in-out infinite;animation-delay:inherit}@keyframes jamHop{0%,14%,100%{transform:none}7%{transform:translateY(-8px) scale(1.07)}}@keyframes jamGlow{0%,14%,100%{opacity:0}7%{opacity:1}}}
+@media(max-resolution:1.4dppx){.jam .st::after{inset:-2px}}
 .stream{--c:#0f5a61;--t:#fff}.stream .meta b{background:transparent}
 /* بانر المعلن 1280×209. الكلام كله في النص، فعلى الجوال نقص الأطراف الفاضية عشان يكبر وينقرا */
 .kx-slot{position:relative;display:block;margin:22px 0 0;border:3px solid var(--line);border-radius:22px;background:#f4f4f6}
