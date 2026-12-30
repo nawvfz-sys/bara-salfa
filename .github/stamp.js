@@ -1,6 +1,7 @@
 // يحط بصمة ?v= على كل ملف js وcss تناديه الصفحات، عشان الجوال ما يخلط ملف قديم محفوظ مع صفحة جديدة.
 //   node .github/stamp.js          يحدّث البصمات (شغّله بعد أي تعديل على ملف js أو css، وبعد حل أي تعارض دمج)
 //   node .github/stamp.js --check  يفشل لو فيه بصمة قديمة أو ناقصة
+// والاثنين يفشلون لو بطاقة في الرئيسية ما لها نسخة صغيرة للجوال
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const root=path.join(__dirname,'..'),check=process.argv.includes('--check'),stale=[];
 const hash=f=>crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0,8);

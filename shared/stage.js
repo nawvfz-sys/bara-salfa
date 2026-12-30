@@ -21,7 +21,8 @@ const img=(n,c="",x="")=>`<img class="z ${c}" src="${src(n)}" alt="" draggable="
 const team=(s,p)=>o.teams||U.teams(s)?U.tOf(s,p):null;
 const mk=(s,p,c="",x="")=>{const t=team(s,p),i=s.players.findIndex(y=>y.pid===p);return img("m_"+(t!=null?["red","blue"][t]:COL[Math.max(0,i)%8]),"bz "+c,x)};
 const off=(c="")=>img("m_off","bz "+c);
-const stg=(inner,c="",h="")=>`<div class="stg ${c}" ${h?`style="--h:${h}"`:""}>${img(c==="hero"?"card":"stage","bgi")}${inner}</div>`;
+// المشهد: تحته نسخة البطاقة الصغيرة، محفوظة من الرئيسية فتطلع على طول لين ينزل الكبير
+const stg=(inner,c="",h="")=>`<div class="stg ${c}" ${h?`style="--h:${h}"`:""}>${c==="hero"?img("card","bgi",'style="background:url(art/card-s.webp) 50% 100%/cover"'):img("stage","bgi")}${inner}</div>`;
 // الأقل والأكثر: كل زر يحمل القيمة اللي بعده
 const stp=(k,v,l,u)=>{const i=l.indexOf(v),b=(d,t,a)=>`<button data-cfg="${k}" data-v="${l[i+d]}" ${l[i+d]===undefined?"disabled":""} aria-label="${a}">${t}</button>`;
   return`<div class="stp">${b(-1,"−","أقل")}<b class="num" aria-live="polite">${v}${u?`<i>${u}</i>`:""}</b>${b(1,"+","أكثر")}</div>`};
