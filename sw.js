@@ -1,34 +1,41 @@
 /* يحفظ في الجوال كل ملف رابطه فيه بصمة محتواه (‎?v= من ‎.github/stamp.js)، فما ينزل مرة ثانية بعد كل نشر.
    GitHub Pages يغيّر etag كل الملفات مع كل نشر، حتى اللي ما تغيرت. الصفحات نفسها وأي رابط ثاني ما نلمسها أبد.
-   الملف ما ينحفظ إلا لو محتواه يطابق بصمته، فمستحيل يعلق ملف قديم أو ناقص على رابط جديد.
-   الإطفاء: خل ON=0 وانشر، وكل جوال يمسح المحفوظ من أول صفحة يفتحها وترجع الملفات من النت. ولو انحذف هذا الملف (revert) يطفي نفسه لحاله */
-const ON=1,C="v1",RE=/^\?v=([0-9a-f]{8})$/;
-let off=!ON,asked;
-const bye=async()=>{off=true;for(const k of await caches.keys())await caches.delete(k);await registration.unregister()};
+   الملف ما ينحفظ إلا لو محتواه يطابق بصمته، فمستحيل يعلق ملف قديم أو ناقص على رابط جديد. وأي خطأ يعني نكمل من النت.
+   مين يشتغل عنده: SWP في shared/fx.js.
+   الإطفاء: خل ON=0 وانشر، وكل جوال يمسح المحفوظ من أول صفحة أو صفحتين يفتحها وترجع الملفات من النت. ولو انحذف هذا الملف (revert) يطفي نفسه لحاله */
+const ON=1,C="es-v1",MAX=400,BIG=4e6,RE=/^\?v=([0-9a-f]{8})$/,TYPE=/^(text\/css|(application|text)\/javascript|image\/|font\/)/;
+let off=!ON,asked=0;
+const mine=async all=>{for(const k of await caches.keys())if(k.startsWith("es-")&&(all||k!==C))await caches.delete(k)};
+const bye=async()=>{off=true;try{await mine(1)}catch(e){}await registration.unregister()};
 const stamp=url=>{const u=new URL(url),m=u.origin===location.origin&&RE.exec(u.search);return m&&m[1]};
-// لو ذاكرة الجوال خربانة أو معلقة نكمل من النت
-const hit=async url=>{try{return await Promise.race([caches.match(url,{cacheName:C,ignoreVary:true}),new Promise(r=>setTimeout(r,1e3))])}catch(e){}};
+// المحفوظ نقراه كامل قبل نعطيه الصفحة: لو ناقص أو خربان نمسحه وننزله من النت
+async function read(url){
+  const h=await caches.match(url,{cacheName:C});if(!h)return;
+  try{const b=await h.arrayBuffer();if(b.byteLength===+h.headers.get("x-n"))return new Response(b,{headers:h.headers})}catch(e){}
+  await(await caches.open(C)).delete(url)}
+// لو ذاكرة الجوال معلقة نعطيها ثانية وحدة، وبعدها ما نرجع لها أبد
+const hit=url=>{let t;return Promise.race([read(url).catch(()=>{}),new Promise(r=>t=setTimeout(()=>{off=true;r()},1e3))]).then(h=>(clearTimeout(t),h))};
 async function keep(url,v,r){try{
-  if(r.status!==200||r.type!=="basic"||r.redirected)return;
-  const copy=r.clone();if(md5(await r.arrayBuffer())!==v)return;
-  const c=await caches.open(C);await c.put(url,copy);if(off)return caches.delete(C);
-  for(const o of await c.keys(url,{ignoreSearch:true}))if(o.url!==url)await c.delete(o); // نسخة وحدة لكل ملف
+  const type=r.headers.get("content-type")||"";
+  if(off||r.status!==200||r.type!=="basic"||r.redirected||!TYPE.test(type))return;
+  const b=await r.arrayBuffer();if(b.byteLength>BIG||md5(b)!==v)return;
+  const c=await caches.open(C);await c.put(url,new Response(b,{headers:{"content-type":type,"x-n":b.byteLength}}));if(off)return mine(1);
+  const p=new URL(url).pathname,all=await c.keys();
+  for(const o of all)if(o.url!==url&&new URL(o.url).pathname===p)await c.delete(o); // نسخة وحدة لكل ملف
+  for(const o of all.slice(0,-MAX))await c.delete(o);
 }catch(e){}}
-// ملف جديد يعني فيه نشر: نتأكد مرة إن هذا الملف باقي في الموقع
-const alive=()=>asked=asked||fetch(location.href,{cache:"no-store"}).then(r=>r.status===404&&bye()).catch(()=>{});
+// ملف جديد يعني فيه نشر: نتأكد إن هذا الملف باقي في الموقع
+const alive=async()=>{if(Date.now()-asked<5e3)return;asked=Date.now();try{if((await fetch(location.href,{cache:"no-store"})).status===404)await bye()}catch(e){}};
 addEventListener("install",e=>{skipWaiting();
   // Chrome: فتح الصفحة ما ينتظر هذا الملف يشتغل
   try{e.addRoutes&&e.waitUntil(e.addRoutes({condition:{requestMode:"navigate"},source:"network"}).catch(()=>{}))}catch(x){}});
-addEventListener("activate",e=>e.waitUntil(ON?caches.keys().then(a=>Promise.all(a.map(k=>k!==C&&caches.delete(k)))):bye()));
+addEventListener("activate",e=>e.waitUntil(ON?mine().catch(()=>{}):bye()));
 // وهو مطفي ما له مستمع fetch أبد، فالمتصفح يتخطاه
 if(ON)addEventListener("fetch",e=>{
-  const q=e.request,v=!off&&q.method==="GET"&&q.mode!=="navigate"&&!q.headers.has("range")&&stamp(q.url);
-  if(v)e.respondWith(hit(q.url).then(h=>h||fetch(q).then(r=>{e.waitUntil(Promise.all([keep(q.url,v,r.clone()),alive()]));return r})));
+  const q=e.request,v=!off&&q.method==="GET"&&q.mode!=="navigate"&&!/^(reload|no-store|no-cache)$/.test(q.cache)&&!q.headers.has("range")&&stamp(q.url);
+  if(v)e.respondWith(hit(q.url).then(async h=>{if(h)return h;
+    const r=await fetch(q);try{e.waitUntil(Promise.all([keep(q.url,v,r.clone()),alive()]))}catch(x){}return r}));
 });
-// كل صفحة ترسل روابط ملفاتها بعد ما تخلص، واللي ما انحفظ (أول زيارة) نحفظه من ذاكرة المتصفح بدون ما ينزل ثاني
-async function seed(a){if(off)return bye();
-  for(const u of Array.isArray(a)?a:[]){const v=stamp(u);if(v&&!await hit(u))try{await keep(u,v,await fetch(u,{cache:"force-cache"}))}catch(e){}}}
-addEventListener("message",e=>e.waitUntil(seed(e.data)));
 const S=[7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21],K=Int32Array.from({length:64},(_,i)=>Math.abs(Math.sin(i+1))*2**32|0);
 // أول 8 أحرف من md5، مثل stamp.js
 function md5(buf){
