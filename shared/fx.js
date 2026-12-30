@@ -154,6 +154,17 @@ FX.confetti=(n=140)=>{
     if(e<2700)requestAnimationFrame(f);else cv.remove()})(t0);
 };
 
+/* الضغطة ما تضيع: لو وصل جواب لاعب ثاني وإصبعك على زر، الشاشة كانت تنرسم من جديد ويروح الزر من تحت إصبعك.
+   render تسأل أول: FX.hold(render, مفتاح الشاشة). ترجع 1 = فيه إصبع على الشاشة ونفس المفتاح، فلا ترسم الحين وأنا أناديك لما يرفع.
+   أكثر تأخير 700 جزء من الثانية. لو تغيّر المفتاح (مرحلة، سؤال) ترسم على طول مثل قبل */
+let hTill=0,hT=0,hF,hK;
+const hAt=()=>{hT=setTimeout(hF,Math.max(0,hTill-performance.now())+1)};
+const hCut=ms=>{hTill=Math.min(hTill,performance.now()+ms);if(hT){clearTimeout(hT);hAt()}};
+FX.hold=(f,k)=>{clearTimeout(hT);hT=0;if(k===hK&&performance.now()<hTill){hF=f;hAt();return 1}hK=k;return 0};
+addEventListener("pointerdown",()=>{if(!hT)hTill=performance.now()+700},{capture:true,passive:true}); // فيه رسمة تنتظر؟ إصبع ثاني ما يمددها
+for(const n of["pointerup","pointercancel"])addEventListener(n,()=>hCut(120),{capture:true,passive:true}); // الضغطة نفسها توصل بعد رفع الإصبع بشوي
+addEventListener("click",()=>hCut(0),true);
+
 const PH={roles:"whoosh",pick:"whoosh",ready:"whoosh",play:"go",night:"night",morning:"morning",vote:"alert",verdict:"drum",reveal:"drum",done:"win",over:"win"};
 const WIN={done:1,over:1};
 /* تنادى من render لما تتغير الشاشة */

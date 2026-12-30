@@ -104,7 +104,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=61dac2db">
-<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/fx.js?v=3e3fa2a2"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="tabiqhum"></script>
@@ -872,7 +872,7 @@ let lastKey="";
 document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.kopen)L.kOpen=e.target.open},true);
 // بعد تحديث الصفحة يرجع يبان جوابي اللي أرسلته
 function unsent(){if(!st||st.phase!=="answer"||L.ansSent[st.round]!=null||L.edit[st.round])return;const z=ls.get("mw_sent",null);if(z&&z.s===st.sid&&z.r===st.round&&z.q===st.q&&(st.done||{})[me.pid])L.ansSent[st.round]=z.t}
-function render(){unsent();
+function render(){if(window.FX&&FX.hold&&FX.hold(render,view+(st?st.phase+st.round+"/"+st.q:"")))return;unsent();
   // نحافظ على اللي ينكتب في خانة الجواب لو وصلت حالة جديدة وانت تكتب
   const ae=document.activeElement,keep=ae&&ae.tagName==="INPUT"&&ae.id?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
   const k=view+"|"+(st?st.phase+st.round:"");document.body.dataset.ph=view==="room"&&st?st.phase:view;app.innerHTML=VIEWS[view]();

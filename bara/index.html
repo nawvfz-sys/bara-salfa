@@ -90,7 +90,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/fx.js?v=3e3fa2a2"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=04bf4641"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
@@ -590,7 +590,7 @@ function vRoom(){
 }
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:()=>vRoom()+(window.TV?TV.foot(st):""),local:vLocal};
 let lastKey="";
-function render(){const k=view+"|"+(st?st.phase+st.round+(st.local?"/"+st.i+(st.shown?"s":"")+(st.peek||""):""):"");app.innerHTML=VIEWS[view]();if(k!==lastKey){window.FX&&FX.change(view,st,lastKey,typeof isHost!=="undefined"&&isHost);lastKey=k;scrollTo(0,0)}}
+function render(){const k=view+"|"+(st?st.phase+st.round+(st.local?"/"+st.i+(st.shown?"s":"")+(st.peek||""):""):"");if(window.FX&&FX.hold&&FX.hold(render,k+(st?"/"+st.word+"/"+st.guess:"")))return;app.innerHTML=VIEWS[view]();if(k!==lastKey){window.FX&&FX.change(view,st,lastKey,typeof isHost!=="undefined"&&isHost);lastKey=k;scrollTo(0,0)}}
 function go(v){view=v;L.err="";render();if(v==="join"||v==="create")setTimeout(()=>{const el=(v==="join"&&!code)?$("inCode"):$("inName");el&&!el.value&&el.focus()},50)}
 
 let wl=null;async function wake(){try{wl=await navigator.wakeLock?.request("screen")}catch(e){}}
