@@ -30,12 +30,14 @@ const save=()=>{ls.set("sc_set",set);ls.set("sc_used",used);S?ss.set("sc_live",{
 // ===== الأسئلة من صفحات الألعاب =====
 async function load(g){
   if(g==="mazad"||D[g])return;
-  const r=await fetch(`../${g}/index.html`);if(!r.ok)throw new Error(r.status);const h=await r.text();
+  const r=await fetch(`../${g}/index.html`,{cache:"no-cache"});if(!r.ok)throw new Error(r.status);const h=await r.text();
   const cut=(a,b)=>{const i=h.indexOf(a),j=h.indexOf(b,i+1);if(i<0||j<0)throw new Error("ما لقينا "+a);return h.slice(i,j)};
   // كود من نفس موقعنا: القوائم ومعها دوال تصحيح الجواب، مثل ما هي في اللعبة
   if(g==="saar")D.saar=new Function(cut("const CATS=","const NS=")+";return{cats:CATS,qs:QS}")(),D.saar.pics=await fetch("../saar/pics.js").then(r=>r.ok?r.text():"").then(t=>{const w={};new Function("window",t)(w);return w.SAAR_PICS||{}}).catch(()=>({}));
   if(g==="top10")D.top10=new Function(cut("const LISTS=[","const TEAMS=")+cut("function norm(s){","const me=").replace(/^\/\/ =.*$/gm,"")+";return{lists:LISTS,find:findItem}")();
-  if(g==="jaras")D.jaras=new Function(cut("const BANK=`","const TEAMS=")+cut("function jn(s)","// المضيف يمشّي")+";return{cats:CATS,qb:QB,ok:ansOk}")();
+  // أسئلة الجرس في ملف لحالها، ورابطه في الصفحة
+  if(g==="jaras"){const b=await fetch("../jaras/"+/bank\.js\?v=\w+/.exec(h)[0]);if(!b.ok)throw new Error(b.status);
+    D.jaras=new Function("window",await b.text()+cut("function readBank(t)","const CAT=")+cut("function jn(s)","// المضيف يمشّي")+";const b=readBank(window.JR_BANK);return{cats:b.CATS,qb:b.QB,ok:ansOk}")({})}
 }
 const catsOf=g=>g==="mazad"?MAZAD.map(c=>({id:c.n,n:c.n,e:c.e})):g==="saar"?D.saar.cats.map((n,i)=>({id:String(i),n})):g==="jaras"?D.jaras.cats.map(c=>({id:c.id,n:c.n,e:c.e})):[];
 function pool(g){const off=set.off[g]||[],ok=c=>!off.includes(String(c));

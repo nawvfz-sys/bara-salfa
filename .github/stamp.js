@@ -12,6 +12,20 @@ const stamp=(file,re)=>{
   if(now===old)return;
   stale.push(path.relative(root,file));if(!check)fs.writeFileSync(file,now);
 };
+// بنك الجرس jaras/bank.js ينزل بعد الصفحة، فنكتب فيها بصمته وأسماء فئاته وعدد أسئلتها، بنفس الدالة اللي تقراه في اللعبة
+const stop=m=>{console.error('✗ '+m);process.exit(1)};
+{const bf=path.join(root,'jaras/bank.js'),pf=path.join(root,'jaras/index.html'),old=fs.readFileSync(pf,'utf8'),w={};
+  if(/^\s*[0-3]\|[^|\n]+\|/m.test(old))stop('فيه أسئلة مكتوبة داخل jaras/index.html. انقلها إلى jaras/bank.js، هو مكان أسئلة الجرس الحين');
+  const src=fs.readFileSync(bf,'utf8');
+  try{new Function('window',src)(w)}catch(e){stop('jaras/bank.js فيه غلط وما ينقرا: '+e.message)}
+  if(!w.JR_BANK)stop('jaras/bank.js لازم يبدأ بـ window.JR_BANK=`');
+  const ids=new Set();w.JR_BANK.trim().split('\n').map(l=>l.trim()).forEach((l,i)=>{if(!l)return;const c=/^#\s*([a-z0-9]+)\|[^|]+\|[^|]+$/.exec(l);
+    if(c?ids.has(c[1]):!ids.size||!/^[0-3]\|[^|]+\|[^|]+$/.test(l))stop('jaras/bank.js، '+(c?'رمز الفئة مكرر':'سطر مو على الشكل «المستوى|السؤال|الجواب»')+': '+l);if(c)ids.add(c[1])});
+  const fn=/function readBank\(t\)\{[^]*?\nreturn\{CATS,QB\}\}/.exec(old),box=/(<!-- <bank>[^\n]*\n)[^]*?(<!-- <\/bank> -->)/;
+  if(!fn||!box.test(old))stop('jaras/index.html ناقصها دالة readBank أو سطور <bank>');
+  const rows=new Function(fn[0]+';return readBank')()(w.JR_BANK).CATS.map(c=>[c.id,c.n,c.e,Object.values(c.q).flat().length,c.q[1].length,c.q[2].length].join('|'));
+  const now=old.replace(box,(x,a,b)=>a+`<link id="bank" rel="bank" href="bank.js?v=${hash(bf)}">\n<script>const JR_CATS=${JSON.stringify(rows.join('\n')).replace(/\\n/g,'\\n\\\n')}</script>\n`+b);
+  if(now!==old){stale.push('jaras/index.html (تغيّرت الأسئلة في jaras/bank.js)');if(!check)fs.writeFileSync(pf,now)}}
 // الملفات اللي تنادي ملفات ثانية أول، لأن بصمتها هي تتغير معها
 const inJs=/(")([\w./-]+\.js)(?:\?v=\w+)?(")/g;
 stamp(path.join(root,'shared/fx.js'),inJs);
