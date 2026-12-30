@@ -55,12 +55,12 @@
 <script src="../shared/live.js?v=726ddb6d"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script src="../shared/room.js?v=61f6ec8f"></script>
-<script src="../shared/rounds.js?v=9d1e905d"></script>
+<script src="../shared/rounds.js?v=366ca010"></script>
 <script src="../shared/stage.js?v=d2e471c3"></script>
-<script src="data.js?v=a4f56274"></script>
+<link id="bank" rel="bank" href="data.js?v=a4f56274">
 <script>
 {
-const fmt=Rounds.fmt,D=window.QD_DATA;
+const fmt=Rounds.fmt,D={cats:[],q:[]};
 // السنوات بالفرق بالسنين، والحساب الذهني أدق، والباقي بنسبة الخطأ
 const YT=[[0,5],[2,4],[5,3],[10,2],[25,1]],PT=[[0,5],[5,4],[15,3],[30,2],[50,1]],MT=[[0,5],[1,4],[3,3],[7,2],[15,1]];
 const kind=q=>q[0]==="qmath"?"m":Number.isInteger(+q[3])&&+q[3]>0&&+q[3]<=2100&&(/^(سنة|عام|هجرية|هـ)/.test(q[4]||"")||/^في أي (عام|سنة)/.test(q[2]))?"y":"p";
@@ -74,7 +74,7 @@ function parse(t){const x=Room.words?String(t||"").replace(/[٠-٩]/g,d=>"٠١٢
 const Z=Stage({name:"قدّرها",tagl:"الجواب رقم. صوّب عليه، وكل ما قربت أخذت أكثر",players:"الرماة",ready:n=>`سهمك جاهز يا ${n}`,cd:"m_yellow",bar:"m_red",q:"سؤال",cup:"/cup",win:"أدق رامي",wins:"أدق الرماة",cats:1,diff:1,
   cdNote:(s,R)=>Rounds.teams(s)&&s.cap?`<p>القائد يرسل عن فريقه: ${s.cap.filter(Boolean).map(p=>R.esc(R.nameOf(p))).join(" و")}</p>`:"",
   move:(s,app,A)=>{if(s.phase==="reveal"){A.G.from(A.all(app,".dl .bz"),{x:260,opacity:0,duration:.6,ease:"power3.out",stagger:.12,delay:.25,clearProps:"transform,opacity"});A.pop(A.all(app,".bull"),{duration:.5})}}});
-Z.bind(Rounds.start({ui:Z.ui,
+Z.bind(Rounds.start({ui:Z.ui,bank:"QD_DATA",fill(d){D.cats.push(...d.cats);D.q=d.q},
   id:"qaddir",key:"qd",name:"قدّرها",tag:"سؤال جوابه رقم، وكل ما قربت أكثر أخذت نقاط أكثر",data:D,noAll:["qmath"],cap:1,late:.5,
   n:[10,[5,8,10,15,20]],dur:[30,[15,30,45,60]],
   rules:Z.how([["m_red","صوّب على الرقم","كل سؤال جوابه رقم: سنة، طول، مسافة، عدد. اكتب تقديرك."],
