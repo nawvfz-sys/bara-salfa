@@ -84,8 +84,8 @@ body.tv main{max-width:900px}body.tv .q{font-size:clamp(32px,6.5vw,60px)}body.tv
 .turn{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
 .timer{font-family:Lalezar,sans-serif;font-size:30px;min-width:2.2em;text-align:center;direction:ltr}
 .timer.low{color:var(--acc)}
-.tbar{height:8px;border-radius:9px;background:color-mix(in srgb,var(--line) 15%,transparent);overflow:hidden;margin-top:6px}
-.tbar i{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .25s linear}
+.tbar{height:8px;border-radius:9px;background:color-mix(in srgb,var(--line) 15%,transparent);overflow:hidden;isolation:isolate;margin-top:6px}
+.tbar i{display:block;height:100%;background:var(--ink);border-radius:9px}
 .tbar i.low{background:var(--acc)}
 .bell{display:block;margin:16px auto 6px;width:min(64vw,240px);aspect-ratio:1;border-radius:50%;background:var(--acc);color:#fff;font-family:Lalezar,sans-serif;font-size:clamp(34px,10vw,46px);border-width:5px;box-shadow:0 9px 0 var(--line);line-height:1.1}
 .bell small{display:block;font:800 16px Tajawal,sans-serif;opacity:.9}
@@ -128,7 +128,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/fx.js?v=631b335d"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=04bf4641"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
@@ -8743,9 +8743,9 @@ function vRoom(){
   return st.mm&&st.nv&&window.Match&&st.phase!=="ended"?v.replace(header(),header()+`${Match.nextHtml({s:st,me:me.pid,isHost,nameOf,ms:Math.max(0,(st.nxl||0)-(performance.now()-recvAt)),cur:"jaras",name:me.name})}`):v;
 }
 function tick(){if(!st||(st.phase!=="play"&&st.phase!=="buzz"))return;const tm=$("tm"),tb=$("tb");if(!tm)return;
-  const ms=st.paused||timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=st.paused?"⏸":AR(sec);const low=sec<=3;tm.classList.toggle("low",low);
+  const ms=st.paused||timeLeft(),sec=Math.ceil(ms/1000),tx=st.paused?"⏸":AR(sec);if(tm.textContent!==tx)tm.textContent=tx;const low=sec<=3;tm.classList.toggle("low",low);
   if(st.phase==="buzz"&&!st.paused&&ms<=0){const tl=$("tl");if(tl&&!tl.dataset.up){tl.dataset.up=1;tl.textContent="خلص الوقت!";tl.style.color="var(--acc)";FX.sound&&FX.sound("bad")}}
-  if(tb){const tot=st.phase==="buzz"?st.set.ta*1000:(st.cur.lock.length?Math.max(5,Math.round(st.set.tq/2)):st.set.tq)*1000;tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}}
+  if(tb){const tot=st.phase==="buzz"?st.set.ta*1000:(st.cur.lock.length?Math.max(5,Math.round(st.set.tq/2)):st.set.tq)*1000;window.FX&&FX.bar(tb,ms,tot,!st.paused);tb.classList.toggle("low",low)}}
 setInterval(tick,250);
 
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:()=>vRoom()+(window.TV?TV.foot(st):"")};

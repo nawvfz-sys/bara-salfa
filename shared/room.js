@@ -80,7 +80,8 @@ function start(G){
     // ينتقي شي ما مر على أحد في الغرفة (shared/saw.js)، ولو خلصوا: الأقل شوفة والأقدم
     pick(name,all){const on=(H&&H.seen&&H.seen[name])||[],pool=all.filter(i=>!on.includes(i)),q=SAW.sort(name,pool.length?pool:all)[0];
       if(H&&SAW.old(name,q))toast(Saw.OLD);ls.set(K("u_"+name),Saw.add(ls.get(K("u_"+name),[]),q));if(H){H.seen=H.seen||{};H.seen[name]=[...on,q].slice(-200)}return q},
-    timer(){if(!st.end)return"";const ms=R.left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" data-tm>${Math.ceil(ms/1000)}</span></div><div class="tmr"><i data-tb style="width:${ms/(st.dur*1000)*100}%"></i></div>`},
+    timer(){if(!st.end)return"";const ms=R.left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" data-tm>${Math.ceil(ms/1000)}</span></div><div class="tmr"><i data-tb style="transform:translateX(${100-ms/(st.dur*1000)*100}%)"></i></div>`},
+    bar(){const b=app.querySelector("[data-tb]"),ms=R.left();if(b&&ms>=0)window.FX&&FX.bar(b,ms,st.dur*1000)},
     // مين أرسل ومين باقي
     prog(){return`<div class="prog">${st.inr.map(p=>`<span class="${st.done[p]?"ok":""}">${st.done[p]?"✓ ":""}${esc(nameOf(p))}</span>`).join("")}</div>`},
     scores(title){const s=st,ids=[...new Set([...s.players.map(x=>x.pid),...Object.keys(s.scores||{})])].filter(p=>p!==s.pr||s.scores&&s.scores[p]),rows=ids.map(p=>[p,(s.scores||{})[p]||0]).sort((a,b)=>b[1]-a[1]);
@@ -216,7 +217,7 @@ function start(G){
     tick()},250);
   function tick(){const el=app.querySelector("[data-tm]");if(!el)return;const ms=R.left();if(ms<0)return;
     const s=String(Math.ceil(ms/1000));if(el.textContent!==s){el.textContent=s;if(+s<=5&&+s>0&&R.inRound&&R.sent===undefined)window.FX&&FX.sound("tap")}
-    const b=app.querySelector("[data-tb]");if(b)b.style.width=ms/(st.dur*1000)*100+"%";
+    R.bar();
     // كتب وما أرسل: نرسله عنه قبل يخلص الوقت بلحظة
     if(ms<900&&ms>0&&L.auto!==st.end){L.auto=st.end;const f=app.querySelector("form[data-auto]"),i=f&&f.querySelector("input");if(i&&i.value.trim())f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))}}
 
@@ -295,7 +296,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
     if(L.arm){const el=[...app.querySelectorAll("button")].find(b=>[b.dataset.h||"",b.dataset.give||"",b.dataset.kick||""].join("|")===L.arm.k);if(el&&Date.now()<L.arm.t)el.textContent=L.arm.w}
     if(k0){const el=$(k0.id);if(el&&el.dataset.keep===k0.keep){if(!k0.keep&&el.value!==k0.v&&k===lastKey)el.value=k0.v;el.focus({preventScroll:true});try{el.setSelectionRange(k0.s,k0.e)}catch(e){}}}
     if(k!==lastKey){window.FX&&FX.change(view,st,lastKey,isHost);lastKey=k;scrollTo(0,0)}else scrollTo(0,y);
-    G.after&&view==="room"&&st&&G.after(st,R)}
+    G.after&&view==="room"&&st&&G.after(st,R);R.bar()}
   function go(v){view=v;L.err="";render();if(v==="join"||v==="create")setTimeout(()=>{const el=v==="join"&&!code?$("inCode"):$("inName");el&&!el.value&&el.focus()},50)}
   let wl=null;async function wake(){try{wl=await navigator.wakeLock?.request("screen")}catch(e){}}
   document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&view==="room"){wake();if(!isHost&&netUp())hello()}});

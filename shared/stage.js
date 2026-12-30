@@ -34,7 +34,7 @@ const hd=(t,n)=>`<p class="t1">${t}</p><div class="big gt gd">${n}</div>`;
 const how=l=>`<div class="how">${l.map(([g,t,d])=>`<div>${img(g)}<p><b>${t}</b><span>${d}</span></p></div>`).join("")}</div>`;
 const left=(s,R)=>s.goAt-(Date.now()+(R.isHost?0:R.L.off));
 const lit=(n,k)=>`<div class="chg">${[3,2,1].map(i=>`<i data-l="${i}" class="${n<=i?"on":""}">${img(k)}</i>`).join("")}</div>`;
-const tb=(s,R,ic)=>{if(!s.end)return"";const ms=R.left(),T=s.dur*1000;return`<div class="tw2 ${ms<5500?"hot":""}"><b class="num" data-tm>${Math.ceil(ms/1000)}</b><div class="pw ${ms<5500?"hot":""}" data-pw style="--p:${Math.max(0,Math.min(1,ms/T)).toFixed(3)}"><i></i>${img(ic||o.bar)}</div></div>`};
+const tb=(s,R,ic)=>{if(!s.end)return"";const ms=R.left(),T=s.dur*1000;return`<div class="tw2 ${ms<5500?"hot":""}"><b class="num" data-tm>${Math.ceil(ms/1000)}</b><div class="pw ${ms<5500?"hot":""}" data-pw style="--p:${Math.max(0,Math.min(1,ms/T)).toFixed(3)}"><i><s></s></i><u>${img(ic||o.bar)}</u></div></div>`};
 const ui={
   hero:()=>stg("","hero",o.heroH||"min(66vw,390px)")+`<div class="hz"><h1 class="gt">${o.name}</h1></div><p class="tagl">${o.tagl}</p>`,
   top:t=>stg(`<h1 class="gt">${t}</h1>`,"low"),
@@ -68,5 +68,10 @@ const ui={
 let RR=null;
 setInterval(()=>{const R=RR,s=R&&R.st;if(!s)return;
   if(s.phase==="cd"){const n=Math.ceil(left(s,R)/1000);document.querySelectorAll(".chg i").forEach(e=>e.classList.toggle("on",n<=+e.dataset.l))}
-  const b=document.querySelector("[data-pw]");if(b&&s.end){const ms=R.left(),h=ms<5500;b.style.setProperty("--p",Math.max(0,Math.min(1,ms/(s.dur*1000))).toFixed(3));b.classList.toggle("hot",h);b.parentNode.classList.toggle("hot",h)}},120);
-return{bind:R=>RR=R,ui,img,mk,off,stg,stp,row,col,sw,modes,how,hd,lit,tb,left,SOLO}};
+  pw()},120);
+// الشحنة ما تقصر عن 28px. وdata-t: جاوب بعد كذا ملي ثانية، فشريطه يوقف عندها (sabbaq)
+const back=p=>`translateX(${(p-1)*100}%)`,go=p=>`translateX(${p*100}%)`;
+function pw(){const R=RR,s=R&&R.st,b=document.querySelector("[data-pw]");if(!b||!s||!s.end)return;const ms=R.left(),h=ms<5500,T=s.dur*1000,v=b.dataset.t,l=v?Math.max(0,T-v):ms,c=b.querySelector("s");
+  b.classList.toggle("hot",h);b.parentNode.classList.toggle("hot",h);if(!window.FX)return;
+  FX.bar(c,l,T,!v,back,c._m=c._m||28/Math.max(56,c.clientWidth));FX.bar(b.querySelector("u"),l,T,!v,go)}
+return{bind(R){RR=R;const f=R.bar;R.bar=()=>{f();pw()};return R},ui,img,mk,off,stg,stp,row,col,sw,modes,how,hd,lit,tb,left,SOLO}};

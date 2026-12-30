@@ -20,17 +20,17 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/room.css?v=6e1b15bf">
+<link rel="stylesheet" href="../shared/room.css?v=888b09dc">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
-<link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=86916c26">
+<link rel="stylesheet" href="../shared/rounds.css?v=33125f30">
+<link rel="stylesheet" href="../shared/stage.css?v=8ca6f6f7">
 <link rel="stylesheet" href="theme.css?v=1dd959d6">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/cats.js?v=04bf4641"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
-<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/fx.js?v=631b335d"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 </head>
 <body>
@@ -42,9 +42,9 @@
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=726ddb6d"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
-<script src="../shared/room.js?v=61f6ec8f"></script>
-<script src="../shared/rounds.js?v=9d1e905d"></script>
-<script src="../shared/stage.js?v=d2e471c3"></script>
+<script src="../shared/room.js?v=797641c1"></script>
+<script src="../shared/rounds.js?v=2e0415af"></script>
+<script src="../shared/stage.js?v=7376961b"></script>
 <script src="data.js?v=7c434923"></script>
 <script>
 {
@@ -321,7 +321,7 @@ const ui=Object.assign({},Z.ui,{
       +Z.row("المضيف يلعب معهم",Z.sw("hp",st.hp,"المضيف يلعب معهم",mine),mine?"ما يقدر، لأنه يعرف الأجوبة":st.hp?"":"يقدّم الأسئلة بس")
       +(st.src==="bank"?`<details class="more"><summary>الفئات: ${o.catN} ▾</summary>${o.chips()}</details>`:"")},
   timer(s,R){const T=s.dur*1000,ms=R.left(),v=R.sent,el=v?v.ms:T-ms;
-    return`<div class="worth"><span>⏱️ <b class="num" data-tm>${Math.ceil(ms/1000)}</b></span><span class="p">${v?`جاوبت بعد <b class="num">${sec(v.ms)}</b> ث`:`الصح الحين بـ <b class="num" data-pts>${worth(s,el)}</b>`}</span></div><div class="pw ${ms<5500?"hot":""}" data-t="${v?v.ms:""}" style="--p:${(1-el/T).toFixed(3)}"><i></i>${img("bolt")}</div>`}
+    return`<div class="worth"><span>⏱️ <b class="num" data-tm>${Math.ceil(ms/1000)}</b></span><span class="p">${v?`جاوبت بعد <b class="num">${sec(v.ms)}</b> ث`:`الصح الحين بـ <b class="num" data-pts>${worth(s,el)}</b>`}</span></div><div class="pw ${ms<5500?"hot":""}" data-pw data-t="${v?v.ms:""}" style="--p:${Math.max(0,1-el/T).toFixed(3)}"><i><s></s></i><u>${img("bolt")}</u></div>`}
 });
 // ما ينحسب في متوسط فريقه: نته مقطوع، أو ساكت من سؤالين ورا بعض
 const idle=(H,q)=>(H.off||[]).includes(q)||window.Live&&Live.quiet(q)||((H.stat.mi||{})[q]||[0])[0]>1;
@@ -368,7 +368,7 @@ Z.bind(Rounds.start({ui,
     return Object.assign({kp:!q.tf&&q.k?Cats.path(q.k):"",kick:q.tf?"صح أو خطأ؟":q.k||"",big:q.q,opts:q.c.map((t,i)=>r?{t,g:i===r.x?1:0,p:TV.ppl(s,r.l.filter(x=>x.i===i).map(x=>x.p))}:{t})},r?{sub:l.length?`⚡ الأسرع: ${TV.names(s,[l[0].p])} في ${sec(l[0].ms)} ث`:"محد عرفها!",lines:r.why?[r.why]:[]}:{})},
   tick(s,R){
     const r=s.phase==="play"&&document.querySelector(".pw");if(!r)return;const T=s.dur*1000,ms=R.left(),v=r.dataset.t,el=v?+v:T-ms,p=document.querySelector("[data-pts]");
-    r.classList.toggle("hot",ms<5500);r.style.setProperty("--p",Math.max(0,1-el/T).toFixed(3));if(p)p.textContent=worth(s,el)},
+    if(p&&p.textContent!==String(worth(s,el)))p.textContent=worth(s,el)},
   click(d,b,R){if(d.c==="a")R.submit({i:+d.i,ms:Math.round(performance.now()-t0)});
     if(d.c==="del"){my.splice(+d.i,1);save();if(R.H){R.H.my=my.length;R.commit()}}}
 }));
