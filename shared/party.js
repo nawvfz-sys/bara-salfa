@@ -45,10 +45,11 @@
     {id:"bain",i:"🧭",n:"بين بين",d:"لمّح لهم وين الهدف",min:3,k:"bn",c:"#9a1f8f",t:"#fff"},
     {id:"wazzi3",i:"💸",n:"وزّع فلوسك",d:"الغلط يطيّر فلوسك",min:2,k:"wz",c:"#0a7d50",t:"#fff"},
     {id:"darb",i:"🐝",n:"خلية الحروف",d:"وصّلوا دربكم حرف حرف",min:2,k:"db",c:"#4338ca",t:"#fff"},
+    {id:"feud",i:"💬",n:"فاميلي فيود",d:"دوروا أشهر الأجوبة واسرقوها",min:2,k:"ln",c:"#0b7285",t:"#fff"},
     {id:"koora",i:"⚽",n:"طور الكورة",d:"3 ألعاب كورة من 12",min:2,k:"kr",c:"#157a35",t:"#fff"},
   ];
   const byId=id=>GAMES.find(g=>g.id===id);
-  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad","koora"];
+  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad","koora","feud"];
   // ألعاب فيها الطورين: كل واحد لحاله أو فريقين (shared/rounds.js)
   const BOTH=["bain","sabbaq","kilma","jawib","qaddir","talmih","daqqiq","saar"],setOf=(id,G)=>id==="saar"?G:G.set,vsNow=(id,G)=>BOTH.includes(id)&&!!setOf(id,G)&&setOf(id,G).mode==="teams"; // خمّن السعر إعداداتها في الحالة نفسها
   const SOLO_PTS=[5,3,2];
@@ -57,7 +58,7 @@
   function resultOf(id,G){
     if(!G||!G.players)return null;
     const obj=o=>{const r={};for(const k in o||{})if(typeof o[k]==="number")r[k]=o[k];return r};
-    if(id==="mazad"||id==="koora"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(id==="saar"?G.scores:G.ps)};
+    if(id==="mazad"||id==="koora"||id==="feud"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(id==="saar"?G.scores:G.ps)};
     if(BOTH.includes(id))return{kind:"solo",s:obj(G.scores)};
     switch(id){
       case"bara":case"tabiqhum":case"laffiq":case"wazzi3":return{kind:"solo",s:obj(G.scores)};
@@ -92,7 +93,7 @@
     switch(id){
       case"bara":return ph==="lobby"||ph==="reveal";
       case"saar":return ph==="lobby"||ph==="done"&&G.round>=G.total; // المضيف يقدر ينهيها قبل آخر سؤال
-      case"tabiqhum":case"laffiq":case"bain":case"wazzi3":case"darb":case"mazad":case"koora":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
+      case"tabiqhum":case"laffiq":case"bain":case"wazzi3":case"darb":case"mazad":case"koora":case"feud":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
       case"talmiha":return ph!=="play";
       case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
       case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}
@@ -433,8 +434,8 @@
      لما تخلص اللعبة يطلع للمضيف 3 ألعاب تحت زر الإعادة. ضغطة وحدة وينتقل الكل لها بدون كود جديد.
      داخل الجَمعة: Party.pick. وفي غرفة عادية: نسوي جَمعة من الغرفة نفسها ونحط كودها في H.pc، والجوالات تلحقه لحالها (Party.pull).
      لعبة جديدة؟ حطها أول NEW. وHOT مرتبة من الأكثر لعب. ما يطلع مع العشوائيين ولا في الجوال الواحد (Live.room يرجع null) */
-  const NEW=["wazzi3","bain","koora"],HOT=["top10","saar","sabbaq","talmih","bara","daqqiq","jawib","laffiq","jaras","tabiqhum","wala","qool","darb","mazad","sitmiya","talmiha","qaddir","mafia","kilma","ghadr"];
-  const ART={own:["bain","daqqiq","jawib","kilma","koora","mazad","qaddir","sabbaq","talmih","wazzi3"]},artOf=id=>ART.own.includes(id)?`${base}${id}/art/card.webp`:`${base}shared/card-art/${id}.webp`;
+  const NEW=["feud","koora","bain"],HOT=["top10","wazzi3","saar","sabbaq","talmih","bara","daqqiq","jawib","laffiq","jaras","tabiqhum","wala","qool","darb","mazad","sitmiya","talmiha","qaddir","mafia","kilma","ghadr"];
+  const ART={own:["bain","daqqiq","feud","jawib","kilma","koora","mazad","qaddir","sabbaq","talmih","wazzi3"]},artOf=id=>ART.own.includes(id)?`${base}${id}/art/card.webp`:`${base}shared/card-art/${id}.webp`;
   const isOver=(id,G)=>!["lobby","ended","wait"].includes(G.phase)&&(["mafia","ghadr"].includes(id)?G.phase==="over":finOf(id,G));
   let nxKey="",nxIds=[],moving=false;
   function nextIds(G){
