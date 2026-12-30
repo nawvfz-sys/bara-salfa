@@ -80,7 +80,9 @@
     if(gone>=lim+c.indexOf(me)*T.step&&c.includes(me))take(false)}
   function recv(sub,m){
     if(!O||!m)return;
+    {const p=sub==="hb"?m.h:sub==="lv"?m.p:sub==="act"?m.pid:null;if(window.Rooms&&p&&p!==O.me()&&!m.x&&!m.bye&&!m.mv&&m.k!=="leave")Rooms.heard()}
     if(sub==="state"){
+      const o=act()&&O.st(),me=O.me();if(o&&o.sid===m.sid&&!O.isHost()&&o.players.some(x=>x.pid===me)&&!(m.players||[]).some(x=>x.pid===me)&&[...(m.ko||[]),...(m.out||[])].includes(me))kicked();
       // لاعب دخل بكود اللعبة وهي جزء من جَمعة: نوديه للجَمعة، عشان ما يبقى لحاله إذا رجعوا لها
       if(m.pc&&window.Party&&Party.pull&&Party.pull(m.pc)){const p=O.me();if(Party.me.pid!==p)for(const t of[0,300,570])setTimeout(()=>{try{O.pub({p,h:0,mv:1})}catch(e){}},t);return} // بيرجع برقمه في الجَمعة، فنشيل الرقم القديم
       const k=m.kn&&m.kn.id||"";if(knL!==null&&k&&k!==knL&&!O.isHost()&&m.kn.p!==O.me()){flash(`🚪 المضيف طلّع ${esc(m.kn.n)}`);msgT+=3000;setTimeout(draw,50)}knL=k}
@@ -100,6 +102,7 @@
     tick();
   }
   function tick(){
+    {const s=O.st();if(window.Rooms&&s&&s.code&&s.phase!=="ended")Rooms.touch(s.code)}
     if(!act()){if(el&&!el.hidden){el.hidden=true;html=""}room="";awBox();return}
     const s=O.st(),now=Date.now(),r=s.code+"|"+O.isHost();
     if(r!==room){if(room.split("|")[0]!==s.code)seen={};room=r;beats={};gone={};hostSeen=O.hand?now:0;hbOn=0;byeAt=0;last=0}
@@ -185,6 +188,11 @@
     const k=Array.isArray(H.out)?"out":"ko";H[k]=[...(H[k]||[]).filter(x=>x!==p),p].slice(-20); // سؤال وجواب يسمّيها out
     H.kn={id:Math.random().toString(36).slice(2,8),p,n};
     H.off=(H.off||[]).filter(x=>x!==p);delete beats[p];delete gone[p];flash(`🚪 طردت ${esc(n)}`);O.commit();return true}
+  // المطرود يشوف السبب لين يقفله بنفسه: لو كان نته مقطوع، الرسالة القصيرة تروح قبل ما يطالع جواله
+  function kicked(){if(window.Party&&Party.code||document.querySelector("[data-lv-ko]"))return;const d=document.createElement("div");d.dataset.lvKo="1";d.setAttribute("role","alertdialog");d.setAttribute("aria-label","المضيف طلّعك من الغرفة");
+    d.style.cssText="position:fixed;inset:0;z-index:9996;background:rgba(10,6,20,.78);display:grid;place-items:center;padding:16px;direction:rtl;font-family:Tajawal,system-ui,sans-serif";
+    d.innerHTML='<div style="width:100%;max-width:380px;box-sizing:border-box;background:#fff;color:#1d1a16;border-radius:22px;padding:22px;text-align:center"><b style="font-size:24px">🚪 المضيف طلّعك من الغرفة</b><p style="margin:8px 0 0;font-size:18px;line-height:1.6">تبي ترجع؟ اكتب كود الغرفة من جديد.</p><button type="button" style="display:block;width:100%;min-height:52px;margin:14px 0 0;border:0;border-radius:14px;background:#1d1a16;color:#fff;font:800 19px Tajawal,sans-serif;box-shadow:none;cursor:pointer">فهمت</button></div>';
+    d.querySelector("button").onclick=()=>d.remove();document.body.append(d);d.querySelector("button").focus({preventScroll:true})}
   function askKick(){
     if(dlg||!canKick())return;let sure=null,sureT=0,key="";
     const d=dlg=document.createElement("div"),from=document.activeElement;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","اطرد لاعب");
@@ -210,7 +218,7 @@
   let want=null,wantT=0,box=null,boxK="";
   const awKey=()=>"lv_aw_"+(window.Party&&Party.code||(O.st()||{}).code),keepAw=v=>{try{v===undefined||(v?sessionStorage.setItem(awKey(),"1"):sessionStorage.removeItem(awKey()));return sessionStorage.getItem(awKey())}catch(e){return null}};
   const inRoom=s=>!!s&&s.players.some(x=>x.pid===O.me()),isAw=(s,p)=>(s.aw||[]).includes(p);
-  const canAway=()=>{if(!O||!(O.hand||O.kick)||!act())return false;const s=O.st();return inRoom(s)&&s.phase!=="lobby"&&s.phase!=="ended"&&s.players.length>1};
+  const canAway=()=>{if(!O||!(O.hand||O.kick)||!act())return false;const s=O.st();return inRoom(s)&&!["lobby","ended","done"].includes(s.phase)&&s.players.length>1};
   function setAway(p,on){const H=O.H();if(!H||!H.players.some(x=>x.pid===p)||isAw(H,p)===!!on)return;
     H.aw=(H.aw||[]).filter(x=>x!==p&&H.players.some(y=>y.pid===x));H.off=(H.off||[]).filter(x=>x!==p);if(on){H.aw.push(p);H.off.push(p)}beats[p]=Date.now();delete gone[p];
     if(on&&O.away)O.away(p);O.commit()}
@@ -251,9 +259,10 @@
   // كم غاب المضيف وجواله مقفول؟ يرجع الرقم مرة وحدة، عشان اللعبة ترجّع الوقت اللي ضاع
   function gap(){const g=gapMs;gapMs=0;return g}
   window.Live={late,gap,people,
+    mark:(s,p)=>(s.aw||[]).includes(p)?"☕ ":(s.off||[]).includes(p)?"📵 ":"", // جنب اسم اللي ما ننتظره
     away:(H,p)=>(H.aw||[]).includes(p), // قال «راجع لكم»، فما ننتظره
     // للي ينتظرون في غرفة الانتظار: «ناقصكم 2»
-    need:(n,min)=>n>=min?"":`ناقصكم ${min-n===1?"لاعب واحد":min-n===2?"لاعبين":min-n+" لاعبين"}`,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn();a&&new MutationObserver(kickBtn).observe(a,{childList:true,subtree:true});kickBtn()}},recv,give,kick,kickHtml:KB,awayHtml:AB,
+    need:(n,min)=>n>=min?"":`ناقصكم ${min-n===1?"لاعب واحد":min-n===2?"لاعبين":min-n+" لاعبين"}`,attach(o){O=o;setInterval(tick,1000);window.Rooms&&Rooms.watch(()=>act()?[O.st().code,window.Party&&Party.code]:null,()=>!off&&(!O.hand||O.hand.net()));const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn();a&&new MutationObserver(kickBtn).observe(a,{childList:true,subtree:true});kickBtn()}},recv,give,kick,kickHtml:KB,awayHtml:AB,
     // آخر نبضة وصلت من هاللاعب قديمة؟ يعني نته مقطوع حتى لو ما أكدنا بعد
     quiet:p=>!!beats[p]&&Date.now()-beats[p]>BEAT*1.4};
 })();
