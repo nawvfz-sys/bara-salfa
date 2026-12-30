@@ -185,7 +185,7 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 .nq{width:46px;height:46px;display:grid;place-items:center;font:30px/1 Lalezar,sans-serif;top:6px;animation:qout .2s linear both}
 .labels{position:relative;margin:8px 6px 0}
 .lbl{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;min-width:64px;max-width:96px;padding:3px 8px;border-radius:10px;background:var(--card);border:2px solid var(--sh);border-top:6px solid var(--c);font-size:12px;line-height:1.25;text-align:center}
-.lbl b{font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbl b{direction:rtl;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbl i{display:none}
 .after{animation:after .45s ease-out both}
 @keyframes gapin{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
@@ -195,22 +195,23 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
-<link rel="stylesheet" href="../shared/cats.css?v=83814469">
-<script src="../shared/fx.js?v=0b1af0df"></script>
-<script src="../shared/cats.js?v=ad1aefa7"></script>
+<link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
+<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/saw.js?v=0574e1e0"></script>
+<script src="../shared/cats.js?v=04bf4641"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="saar"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>خمّن السعر</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="pics.js?v=d9d6cdaf"></script>
+<script src="pics.js?v=90a62cce"></script>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/party.js?v=0aca9e20"></script>
-<script src="../shared/live.js?v=9683aad0"></script>
+<script src="../shared/live.js?v=5e29a1af"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/duel.js?v=d79b4787"></script>
+<script src="../shared/duel.js?v=a49a1365"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script>
@@ -1812,7 +1813,8 @@ let code=null,isHost=false;
 let H=null;            // حالة المضيف (المرجع)
 let st=null;           // آخر حالة وصلت
 let A={};              // إجابات الجولة الحالية، عند المضيف بس لين تنكشف
-let used=ls.get("pr_used",[]);
+let used=ls.get("pr_used",[]);window.FX&&FX.keep("pr_used",()=>used=ls.get("pr_used",[]));
+const SAW=Saw({key:"pr",me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>({q:used})});
 const L={ansSent:{},edit:{},draft:{},err:"",joinT:null,off:0,bad:0,big:false};
 
 // ===== الشبكة =====
@@ -1835,7 +1837,7 @@ function onNet(){
   clearTimeout(netT);
   const up=netUp();
   if(up){if(isHost&&H){H.now=Date.now();pub("state",H,true)}else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room")send({k:"hello",name:me.name,j:L.back?1:0})}
@@ -1857,9 +1859,9 @@ function onMsg(sub,m){
     }else L.back=0;
     if(view==="join"){view="room";ls.set("pr_last",{code,host:false,t:Date.now()})}
     // الضيف كمان يتذكر الأسئلة اللي مرت عليه، عشان لو سوى غرفة بعدين ما تتكرر عليه
-    if(st.round&&QS[st.q]&&!used.includes(st.q)){used.push(st.q);ls.set("pr_used",used)}
+    if(st.round&&QS[st.q]&&used[used.length-1]!==st.q){used=Saw.add(used,st.q);ls.set("pr_used",used)}
     resync();render();
-  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
   else if(sub==="hb")mmOnHb(m);
 }
@@ -1939,9 +1941,8 @@ function removeP(p){
 }
 function pickQ(){
   const ok=i=>!H.cats.length||H.cats.includes(QS[i][3]);
-  const u=new Set(used);let pool=QS.map((_,i)=>i).filter(i=>ok(i)&&!u.has(i)&&i!==H.q);
-  if(!pool.length){used=used.filter(i=>!ok(i));pool=QS.map((_,i)=>i).filter(i=>ok(i)&&i!==H.q);toast("خلصت أسئلة الفئات اللي اخترتوها، بدينا فيها من جديد")}
-  const q=pool[rnd(pool.length)];used.push(q);ls.set("pr_used",used);return q;
+  const q=SAW.sort("q",QS.map((_,i)=>i).filter(i=>ok(i)&&i!==H.q))[0];
+  if(SAW.old("q",q))toast(Saw.OLD);used=Saw.add(used,q);ls.set("pr_used",used);return q;
 }
 function startGame(){window.FX&&FX.track&&FX.track("خمّن السعر · بدأ اللعب",H.code);H.scores={};H.ts=[0,0];H.td=[0,0];H.lt={};H.round=0;nextQ()}
 function nextQ(){
@@ -2107,16 +2108,15 @@ function settings(){const s=st,b=(k,v,t)=>`<button data-cfg="${k}" data-v="${v}"
 <label>عدد الأسئلة</label><div class="seg">${[5,10,15,20].map(n=>b("total",n,ar(n))).join("")}</div>
 <label>وقت الجواب</label><div class="seg">${b("dur",20,"20 ث")}${b("dur",30,"30 ث")}${b("dur",45,"45 ث")}${b("dur",0,"بدون")}</div>
 <label>مين يفوز؟</label><div class="rules">${Object.entries(RULES).map(([k,t])=>`<button data-rule="${k}" class="rc ${s.rule===k?"on":""}" aria-pressed="${s.rule===k}">${s.rule===k?'<span class="ck">✓</span>':""}<span class="rt">${t}</span><span class="rs">${RULE_WHY[k]}</span>${ruleArt(k)}</button>`).join("")}</div>
-<label>الفئات</label><p class="mute" style="margin:0">ما تختار شي = كل الفئات</p><div class="cg"><button data-cat="all" data-all class="${s.cats.length?"":"on"}"><span>كل الفئات</span></button>${CATS.map((c,i)=>`<button data-cat="${i}" class="${s.cats.includes(i)?"on":""}" aria-pressed="${s.cats.includes(i)}">${Cats.in(c)}</button>`).join("")}</div>`}
+<label>الفئات</label>${Cats.sum(s.cats.length,QS.filter(q=>!s.cats.length||s.cats.includes(q[3])).length,"p")}<div class="cg"><button data-cat="all" data-all class="${s.cats.length?"":"on"}"><span>كل الفئات</span></button>${CATS.map((c,i)=>`<button data-cat="${i}" class="${s.cats.includes(i)?"on":""}" aria-pressed="${s.cats.includes(i)}">${Cats.in(c)}</button>`).join("")}</div>`}
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,need=needMsg(s),ok=!need;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
 ${window.TV?TV.card():""}
-<div class="card"><h2>الإعدادات</h2>${settings()}
-${ok?"":`<p class="err">${need}</p>`}<button class="go" id="bStart" ${ok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
+<div class="card"><h2>الإعدادات</h2>${settings()}</div>`
 :`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${splitCard()}
-<h2>اللعيبة (${ar(s.players.length)})</h2>${playersCard()}${hostEnd()}`}
+<h2>اللعيبة (${ar(s.players.length)})</h2>${playersCard()}${isHost?`${ok?"":`<p class="err" style="text-align:center">${need}</p>`}<button class="go" id="bStart" ${ok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button>`:""}${hostEnd()}`}
 
 function noteHtml(){const n=st.note,now=isHost?Date.now():Date.now()+L.off;return n&&now-n.at<8000?`<div class="card pop" style="padding:10px 14px;text-align:center;font-weight:800;background:var(--gold);color:var(--goldi)">${esc(n.t)}</div>`:""}
 // صورة المنتج من pics.js باسم المنتج، والمنتج اللي ما له صورة يطلع بدونها. «تقريبية» لو الصورة لنفس النوع مو لنفس المنتج بالضبط

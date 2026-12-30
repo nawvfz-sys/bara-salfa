@@ -57,8 +57,8 @@ const G={
     host:(h,H)=>tap(h,{judge:"#bScore",reveal:"#bNext"}[H.phase]),sec:"s=>0",leak:(s,S,v)=>s.phase==="answer"&&(v.cards||has(v,"سري"))},
   qool:{own:1,ns:"qoolbas",set:{target:2,t:30},shots:2,k:H=>[H.phase,H.turn,H.cn],bot(H,p,S,i){if(H.phase==="ready")return p===H.desc?{k:"go",pid:p}:null;if(H.phase!=="play"||H.res.length>=3)return null;const a=H.team?["ok","skip","flag"][H.res.length]:H.res.length===1?"skip":"ok";return p===H.desc?{k:a,pid:p,cn:H.cn}:null},
     host:(h,H)=>H.phase==="play"&&H.res.length>=3?tap(h,"#bStop"):H.phase==="done"?tap(h,"#bStart"):0,fin:H=>H.phase==="done"&&H.turn%2===0&&H.scores[0]!==H.scores[1],
-    sec:"s=>s.card>=0&&CARDS[s.card]?[CARDS[s.card].w,...(CARDS[s.card].f||[]),...s.res.map(r=>CARDS[r.i].w)]:[]",leak:(s,S,v)=>["ready","play"].includes(s.phase)&&S.some(x=>x.length>2&&has({...v,teams:0,kick:0},x))},
-  bara:{own:1,ns:"barasalfa",start:'[data-cat="0"]',half:1,k:H=>[H.phase,H.round],bot(H,p,S,i){if(H.phase==="roles")return{k:"ready",pid:p,r:H.round};if(H.phase==="vote")return{k:"vote",pid:p,r:H.round,t:p===H.out||i===1?H.inRound.find(x=>x!==p&&x!==H.out):H.out};return null},
+    sec:"s=>s.card>=0&&CARDS[s.card]?[CARDS[s.card].w,...(CARDS[s.card].f||[]),...s.res.map(r=>CARDS[r.i].w)]:[]",leak:(s,S,v)=>["ready","play"].includes(s.phase)&&S.some(x=>x.length>2&&has({...v,teams:0,kick:0,who:{...v.who,t:0}},x))},
+  bara:{own:1,ns:"barasalfa",start:'#bRound',half:1,k:H=>[H.phase,H.round],bot(H,p,S,i){if(H.phase==="roles")return{k:"ready",pid:p,r:H.round};if(H.phase==="vote")return{k:"vote",pid:p,r:H.round,t:p===H.out||i===1?H.inRound.find(x=>x!==p&&x!==H.out):H.out};return null},
     host:async(h,H)=>{if(H.phase!=="reveal")return;await h.evaluate(([t,m])=>__b.publish(t,JSON.stringify(m)),["barasalfa/v2/"+H.code+"/act",{k:"guess",pid:H.out,r:H.round,i:H.word}]);if(H.out===H.players[0].pid)await tap(h,`[data-guess="${H.word}"]`)},
     fin:H=>H.phase==="reveal"&&H.guess!=null,late:1500,sec:"s=>s.word==null?null:[CATS[s.cat].w[s.word],s.out]",leak:(s,S,v)=>(["roles","vote"].includes(s.phase)||s.phase==="reveal"&&s.guess==null)&&(has(v,S[0])||s.phase!=="reveal"&&(v.bars||v.ans||has(v,"كان")))},
   ghadr:{own:1,ns:"ghadr",n:6,half:1,shots:3,init:H=>{H.cfg.counts={traitor:1,chief:0,guard:1,seer:1,avenger:1}},k:H=>[H.phase,H.night,H.vk,H.rev&&H.rev.k],bot(H,p,S,i){const s=H._s,al=H.inGame.filter(x=>H.alive[x]&&x!==p),R=s&&s.roles,tr=R&&H.inGame.filter(x=>R[x]==="traitor");
@@ -67,7 +67,8 @@ const G={
     host:(h,H)=>tap(h,H.phase==="morning"?H.winner?"#bOver":"#bVote":H.phase==="verdict"?H.winner?"#bOver":"#bNightGo":""),sec:"s=>H._s&&H._s.roles",
     leak:(s,S,v)=>["roles","night"].includes(s.phase)&&(v.ppl.some(x=>x.r)||s.phase==="night"&&v.ppl.some(x=>x.s!==undefined&&x.s!=="x"))||s.phase==="vote"&&(v.bars||v.ppl.some(x=>x.r))||s.phase!=="over"&&/"(خاين|الخاين|الحارس|العرّاف|المنتقم)"/.test(JSON.stringify(v.ppl||""))&&s.phase!=="morning"}
 };
-G.wala={...G.qool,ns:"walakalma",set:{target:2,t:30}};
+// مثّلها: البطاقة تطلع والوقت واقف لين الممثل يقول جاهز
+G.wala={...G.qool,ns:"walakalma",set:{target:2,t:30},k:H=>[H.phase,H.turn,H.cn,!!H.deadline],bot:(H,p,S,i)=>H.phase==="play"&&!H.deadline?(p===H.desc?{k:"rdy",pid:p,cn:H.cn}:null):G.qool.bot(H,p,S,i)};
 const kset=l=>({m:l,n:{quiz:1,zoom:1,career:1,lineup:1,more:1,whoami:1,xo:1,link:1,fee:1,score:1,rank:1,bid:1}});
 const VAR={k1:kset(["quiz","zoom","career"]),k2:kset(["lineup","more","whoami"]),k3:kset(["xo","link","fee"]),k4:kset(["score","rank","bid"]),t:{mode:"teams"},s:{mode:"solo"},team:{kind:"team"},pick:{pm:"pick"},ph:{src:"ph"},sq:{src:"sq"},race:{mode:"race",teams:0}};
 const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","qaddir:t","wazzi3","daqqiq:ph","daqqiq:t","laffiq","darb","mazad","mazad:team","kilma:s","kilma:t","bain:s","bain:t","koora:k1","koora:k2","koora:k3","koora:k4","jaras","sitmiya","top10","top10:race","talmiha","tabiqhum","tabiqhum:t","qool","wala","bara","ghadr"];

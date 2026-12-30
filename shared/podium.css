@@ -1,0 +1,68 @@
+/* منصة تتويج 1v1: أول 3 على المنصة والباقي تحتها. الصفحة الرئيسية و1v1 (shared/podium.js).
+   القفازات duel-art/gold وsilver وbronze هي نفس قفاز red_win بلون معدن */
+@font-face{font-family:PdN;src:url(digits-p.woff2?v=390b4c5d) format("woff2");font-weight:100 900;font-display:block;unicode-range:U+25,U+2B-2E,U+30-3A,U+76;ascent-override:82%;descent-override:20%;line-gap-override:0%}
+.pd{--k:#1d1a16;--g:#ffc93c;--h:PdN,Lalezar,Tajawal,sans-serif;position:relative;isolation:isolate;overflow:hidden;overflow:clip;color:#fff;background:#15110c;font-family:Tajawal,system-ui,sans-serif;line-height:1.3}
+.pd *{box-sizing:border-box;min-width:0}
+.pd ol{list-style:none;margin:0;padding:0}
+/* الإضاءة: وهج ذهبي ورا الأول، وأشعة، وكشّافين */
+.pd-l{position:absolute;z-index:-1;inset:0 0 auto;height:var(--lh,430px);overflow:hidden;pointer-events:none;background:radial-gradient(58% 62% at 50% 46%,#a86a06 0,#5b3a08 34%,rgba(43,29,10,.7) 62%,transparent 84%);-webkit-mask:linear-gradient(#000 74%,transparent);mask:linear-gradient(#000 74%,transparent)}
+.pd-l i{position:absolute;left:50%;top:46%;width:max(1100px,150vw);height:max(1100px,150vw);translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(rgba(255,214,102,.13) 0 8deg,transparent 8deg 18deg)}
+.pd-l b{position:absolute;top:-40px;left:50%;width:170px;height:560px;margin-left:-85px;transform-origin:50% 0;background:linear-gradient(rgba(255,240,200,.34),rgba(255,240,200,0) 82%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);transform:translateX(-150px) rotate(-24deg)}
+.pd-l b+b{transform:translateX(150px) rotate(24deg)}
+
+.pd-p{display:grid;grid-template-columns:1fr 1.16fr 1fr;align-items:end;max-width:470px;margin:0 auto!important;direction:ltr}
+.pd-p>li{position:relative;text-align:center;grid-row:1}
+.pd-p>li:nth-child(1){grid-column:2;z-index:2}.pd-p>li:nth-child(2){grid-column:1}.pd-p>li:nth-child(3){grid-column:3}
+.pd-g{position:relative;display:block;width:100%;aspect-ratio:1;margin-bottom:-7px;z-index:1}
+.pd-p>li:nth-child(n+2) .pd-g{width:104%;margin-inline:-2%}
+.pd-g img{display:block;width:100%;height:100%;filter:drop-shadow(0 7px 5px rgba(0,0,0,.45))}
+/* رقم المركز على القفاز */
+.pd-g em{position:absolute;left:50%;top:51%;translate:-46% -50%;font:800 clamp(38px,12.4vw,58px)/1 var(--h);font-style:normal;color:#fff;-webkit-text-stroke:7px var(--k);paint-order:stroke fill;text-shadow:0 4px 0 var(--k)}
+.pd-p>li:nth-child(n+2) .pd-g em{font-size:clamp(31px,10vw,47px);top:52%}
+/* لمعة تمر على ذهب الأول */
+.pd-g u{position:absolute;inset:0;-webkit-mask:var(--m) center/100% 100%;mask:var(--m) center/100% 100%;overflow:hidden}
+.pd-g u::before{content:"";position:absolute;inset:-20% 0;width:34%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.85),transparent);transform:translateX(-160%) skewX(-18deg)}
+.pd-b{position:relative;display:flex;flex-direction:column;align-items:center;height:var(--bh);padding:19px 6px 0;direction:rtl;color:var(--k);background:linear-gradient(var(--c1),var(--c2));border:3px solid var(--k);border-bottom:0;transform-origin:50% 100%}
+.pd-b::before{content:"";position:absolute;inset:0 0 auto;height:11px;background:var(--c0);border-bottom:3px solid var(--k)}
+.pd-p>li:nth-child(1) .pd-b{--bh:140px;--c0:#fff0b3;--c1:#ffd24d;--c2:#e09a12;border-radius:14px 14px 0 0;margin-inline:-2px}
+.pd-p>li:nth-child(1) .pd-b::before{border-radius:11px 11px 0 0}
+.pd-p>li:nth-child(2) .pd-b{--bh:118px;--c0:#fff;--c1:#dbe2ec;--c2:#9aa6b8;border-radius:14px 0 0 0}.pd-p>li:nth-child(2) .pd-b::before{border-radius:11px 0 0 0}
+.pd-p>li:nth-child(3) .pd-b{--bh:108px;--c0:#ffdcbd;--c1:#eea56c;--c2:#b8652c;border-radius:0 14px 0 0}.pd-p>li:nth-child(3) .pd-b::before{border-radius:0 11px 0 0}
+.pd-b strong{max-width:100%;font-weight:800;font-size:clamp(15px,4.3vw,19px);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-b b{font:800 clamp(29px,8.6vw,40px)/1 var(--h);display:flex;align-items:baseline;gap:4px}.pd-b b small{font:800 13px Tajawal,sans-serif}
+.pd-p>li:nth-child(n+2) b{font-size:clamp(25px,7.4vw,33px)}
+.pd-f{display:inline-flex;align-items:center;gap:3px;font:800 17px/1 var(--h);flex:none}.pd-f svg{width:19px;height:23px;display:block}
+.pd-b .pd-f{background:var(--k);color:#fff;border-radius:99px;padding:3px 10px 3px 8px;margin-top:4px;font-size:15px}.pd-b .pd-f svg{width:15px;height:18px}
+.pd-p>li:nth-child(3) .pd-f{margin-top:1px}
+/* مركز فاضي: ظل القفاز ينتظر صاحبه */
+.pd-p>li.no .pd-g img{filter:brightness(0) opacity(.5)}.pd-p>li.no em{color:rgba(255,255,255,.55)}
+.pd-p>li.no .pd-b{--c0:#5a4d38!important;--c1:#403628!important;--c2:#2a2319!important;color:#f3e4c4}
+.pd-p>li.no strong{white-space:normal;font-size:15.5px;line-height:1.25}.pd-p>li.no small{font-weight:700;font-size:14px;color:var(--g)}
+
+.pd-r{position:relative;display:grid;gap:6px;padding:14px 12px 16px!important;background:#1d1a16;border-top:4px solid var(--k);box-shadow:0 3px 0 #4a3d28 inset}
+.pd-r>li{position:relative;display:flex;align-items:center;gap:10px;height:54px;padding:0 6px 0 14px;border-radius:17px;background:#2d2820;font-weight:800;font-size:18px}
+.pd-r .n{flex:none;width:42px;text-align:center;font:800 22px/1 var(--h);color:#cbbd9f}
+.pd-r .nm{flex:1;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-r .p{flex:none;min-width:40px;text-align:end;font:800 25px/1 var(--h);color:var(--g)}
+.pd-r .no{background:none;box-shadow:inset 0 0 0 2px #3a332a}.pd-r .no .nm{color:#a99c85;font-weight:700}
+.pd-r .me{background:linear-gradient(90deg,#b52d1a,#e2462f);box-shadow:inset 0 0 0 3px #ffc93c}.pd-r .me .n,.pd-r .me .p{color:#fff}
+.pd-p .me strong::after{content:" (أنت)"}
+.pd-r .gap{height:22px;justify-content:center;background:none;color:#8d8068;letter-spacing:5px}
+
+@media(prefers-reduced-motion:no-preference){
+  .pd-l i{animation:pdR 80s linear infinite}@keyframes pdR{to{transform:rotate(1turn)}}
+  .pd-l b{animation:pdS 7s ease-in-out infinite alternate}.pd-l b+b{animation-name:pdS2}
+  @keyframes pdS{from{transform:translateX(-150px) rotate(-29deg)}to{transform:translateX(-150px) rotate(-14deg)}}
+  @keyframes pdS2{from{transform:translateX(150px) rotate(14deg)}to{transform:translateX(150px) rotate(29deg)}}
+  .pd-p>li:nth-child(1):not(.no) .pd-g{animation:pdB 3s ease-in-out infinite}@keyframes pdB{50%{transform:translateY(-6px)}}
+  .pd-p>li:not(.no) u::before{animation:pdG 5.5s 2s ease-in-out infinite}@keyframes pdG{0%{transform:translateX(-160%) skewX(-18deg)}22%,100%{transform:translateX(420%) skewX(-18deg)}}
+  /* الدخول: المنصة تطلع 3 ثم 2 ثم 1، والقفاز ينزل عليها، والصفوف وراها */
+  .pd.pre .pd-b{transform:scaleY(0)}.pd.pre .pd-g img,.pd.pre .pd-g em{opacity:0}.pd.pre .pd-r>li{opacity:0}
+  .pd.in .pd-b{animation:pdU .5s var(--d) cubic-bezier(.2,1.3,.4,1) both}@keyframes pdU{from{transform:scaleY(0)}}
+  .pd.in .pd-b>*{animation:pdF .3s calc(var(--d) + .3s) both}@keyframes pdF{from{opacity:0;transform:translateY(8px)}}
+  .pd.in .pd-g img,.pd.in .pd-g em{animation:pdD .55s calc(var(--d) + .22s) cubic-bezier(.3,1.5,.5,1) both}@keyframes pdD{from{opacity:0;transform:translateY(-70px) scale(.8)}45%{opacity:1}}
+  .pd-p>li:nth-child(3){--d:0s}.pd-p>li:nth-child(2){--d:.16s}.pd-p>li:nth-child(1){--d:.36s}
+  .pd.in .pd-r>li{animation:pdI .42s calc(.62s + var(--i,0)*.045s) cubic-bezier(.2,1.1,.4,1) both}@keyframes pdI{from{opacity:0;transform:translateX(36px)}}
+  /* لهب الستريك حي */
+  .pd-f svg{transform-origin:50% 90%;animation:pdFl 1s ease-in-out infinite alternate}@keyframes pdFl{from{transform:scale(1,.94) rotate(-3deg)}to{transform:scale(.95,1.07) rotate(3deg)}}
+}
