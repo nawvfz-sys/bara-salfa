@@ -40,10 +40,14 @@
       const a=tail(flat(game[k]),flat(s));
       game[k]=s;if(a.length)note(k,a);const f=build(k,apply(flat(full[k]),{a}));full[k]=f;put(k,f);give(k);sy.h[k]=hash(f);ch=true}
     if(ch)save();return ch}
-  // نسخة السيرفر وصلت: ندمج عليها اللي ما انرسل
-  function take(r){for(const k in r)if(KEY.test(k)){const m=flat(r[k].d);if(sy.o[k])apply(m,sy.o[k]);const f=build(k,m);full[k]=f;if(!put(k,f))continue;give(k);sy.v[k]=r[k].v;sy.h[k]=hash(f)}save()}
+  // نسخة السيرفر وصلت: ندمج عليها اللي ما انرسل، ومعه اللي انكتب وحنا ننتظر الرد (collect أول، وإلا نكتب فوقه ويضيع)
+  function take(r){collect();for(const k in r)if(KEY.test(k)){const m=flat(r[k].d);if(sy.o[k])apply(m,sy.o[k]);
+    // في الجوال ومو في الحساب (قاعدة البيانات رجعت لنسخة قديمة): يبقى وينرفع
+    const a=[...flat(full[k]).keys()].filter(x=>!m.has(x));if(a.length){note(k,a);apply(m,{a})}
+    const f=build(k,m);full[k]=f;if(!put(k,f))continue;give(k);sy.v[k]=r[k].v;sy.h[k]=hash(f)}save()}
   const dirty=()=>Object.keys(sy.o).filter(k=>sy.o[k].a.length);
-  async function send(body,last){const s=JSON.stringify({k:"seen",token:get("du_tok"),have:sy.v,...body});
+  // تغيّر الحساب وحنا ننتظر: النسخ اللي معنا للحساب الأول، فما نرسلها للثاني. المزامنة الجاية تبدأ من جديد
+  async function send(body,last){if(sy.t!==ses())throw new Error("seen acc");const s=JSON.stringify({k:"seen",token:get("du_tok"),have:sy.v,...body});
     const r=await fetch(URL_,{method:"POST",body:s,keepalive:!!last&&s.length<60000});if(!r.ok)throw new Error("seen "+r.status);return r.json()}
   async function run(last){
     if(!get("du_tok"))return;
