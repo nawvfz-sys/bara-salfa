@@ -53,7 +53,8 @@
     for(let n=0;n<3;n++){const ks=dirty();if(!ks.length)return;const p={},was={};let size=0;
       for(const k of ks){if(size>4e5)break;size+=full[k].length;p[k]={v:sy.v[k]||0,d:full[k]};was[k]=JSON.stringify(sy.o[k])}
       const j=await send({put:p},last);
-      for(const k in j.ok||{}){sy.v[k]=j.ok[k];if(JSON.stringify(sy.o[k])===was[k])delete sy.o[k]}
+      // ok = السيرفر عنده full كامل: نحفظ بصمته، وإلا نرفع وننزّل كل القوائم مرة ثانية في الصفحة الجاية
+      for(const k in j.ok||{}){sy.v[k]=j.ok[k];sy.h[k]=hash(full[k]);if(JSON.stringify(sy.o[k])===was[k])delete sy.o[k]}
       save();if(j.seen)take(j.seen)}}
   const sync=last=>busy=(busy||Promise.resolve()).catch(()=>{}).then(()=>run(last));
   begin();sync().catch(()=>{});

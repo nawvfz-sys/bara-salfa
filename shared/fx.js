@@ -201,7 +201,7 @@ document.addEventListener("DOMContentLoaded",()=>{
 /* المسجّل: الأسئلة اللي مرت عليه تنحفظ في حسابه (shared/seen.js). الضيف ما يتحمّل له شي */
 // لعبة تقرأ قائمتها مرة وحدة أول ما تفتح: FX.keep(المفتاح, دالة تعيد قراءتها). تنادى لما توصل أسئلة من حسابه وهو داخل اللعبة
 FX.kept={};FX.keep=(k,f)=>{FX.kept[k]=f};
-FX.seen=()=>{if(window.Seen)return void Seen.sync().catch(()=>{});const s=document.createElement("script");s.src=new URL("seen.js?v=a92ccd4f",HERE).href;document.head.append(s)};
+FX.seen=()=>{if(window.Seen)return void Seen.sync().catch(()=>{});const s=document.createElement("script");s.src=new URL("seen.js?v=07d1dc3d",HERE).href;document.head.append(s)};
 try{if(HERE&&localStorage.getItem("du_tok")&&(window.BOARD_URL||location.hostname==="playestraha.com")){
   // نسخة من القوائم قبل ما تكتب عليها اللعبة
   const c=window.__seen0={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/_(used2?|seen|u_\w+)$/.test(k)&&!/^(du|pt)_/.test(k))c[k]=localStorage.getItem(k)}FX.seen()}}catch(e){}
