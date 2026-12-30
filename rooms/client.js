@@ -58,38 +58,66 @@
     return all.filter(i=>!bad[i]).concat(all.filter(i=>bad[i]));
   }
 
-  /* ---------- Cloudflare: سيرفر الغرف حقنا ---------- */
+  /* ---------- Cloudflare: سيرفر الغرف حقنا ----------
+     الاتصال ممكن يموت وشكله مفتوح (تبديل واي فاي، قفل الجوال). كل رسالة نرسلها ترجع لنا من السيرفر، فلو سكت بعدها
+     نفتح اتصال ثاني جنب الأول، واللي يرد أول هو اللي يبقى: النت البطيء ما ينقطع، والميت يتبدل خلال ثانية أو ثنتين.
+     والضغطات (act وchat) اللي ما رجعت لنا نعيدها على الاتصال الجديد لو عمرها أقل من 10 ثواني. وكل act معه رقم (_) عشان المضيف
+     ما يحسبه مرتين. الرسايل المحفوظة (retain) ما نعيدها أبد، لأن القديمة تمسح الجديدة، والألعاب تنشر حالتها لحالها مع كل connect */
   function CF(base,opt){
-    const q=[];let ws=null,room=null,subs=[],closed=false,tmr=null,ping=null,fails=0,heard=0,dead=null;
-    // تأخير متزايد بين محاولات إعادة الاتصال: ٢٫٥ث ثم ٥ ثم ١٠… لين دقيقة، مع شوية عشوائية عشان ما يرجع الكل بنفس اللحظة
-    const rp=opt.reconnectPeriod||2500,MAXD=60000;
+    let ws=null,spare=null,room=null,subs=[],closed=false,tmr=null,late=0,fails=0,heard=0,quiet=0,said=0,up=0,rtt=200,pingAt=0,calm=1,raced=0,sent=[];const got=new Set(),mine={};
+    // تأخير متزايد بين محاولات إعادة الاتصال: 2.5ث ثم 5 ثم 10… لين دقيقة، مع شوية عشوائية عشان ما يرجع الكل بنفس اللحظة
+    const rp=opt.reconnectPeriod||2500,MAXD=60000,AGE=10000,PING='{"t":"ping"}',now=()=>Date.now();
     const delay=()=>{const d=Math.min(MAXD,rp*Math.pow(2,Math.min(fails,10)));return d/2+Math.random()*d/2};
+    // كان شغال وتسكّر (تحديث السيرفر): نرجع خلال ثانية، كل جوال بوقت. ولو تسكّر أول ما فتح ننتظر أكثر
+    const soon=()=>now()-up>10000?100+Math.random()*900:rp*(.75+Math.random()/2);
+    // كم نصبر على السكوت: حسب سرعة النت، ونصبر أكثر على اتصال توه فتح وما رد للحين، أو لو فتحنا اتصال ثاني قبل أقل من دقيقة
+    const wary=()=>now()-raced>60000?1:calm,slow=()=>Math.min(8000,Math.max(heard===up?3000:700,rtt*4)*wary());
     const c={connected:false};const emit=emitter(c);
-    // اتصال ميت وشكله مفتوح (تبديل واي فاي، قفل الجوال): لو السيرفر ما رد على ping خلال ٨ ثواني نسكّره ونتصل من جديد
-    function check(ms){const w=ws,t=Date.now();if(!w||w.readyState!==1)return;w.send('{"t":"ping"}');
-      clearTimeout(dead);dead=setTimeout(()=>{if(w===ws&&heard<t&&w.drop)w.drop()},ms||8000)}
+    const kill=w=>{if(!w)return;clearTimeout(w.to);w.onopen=w.onclose=w.onmessage=null;try{w.close()}catch(e){}};
+    const ping=()=>{if(ws&&ws.readyState===1){if(!pingAt)pingAt=now();ws.send(PING)}};
+    // نتوقع رد من السيرفر خلال ms. لو سكت: اتصال ثاني. والعشوائية عشان لو علّق السيرفر ما يفتح الكل بنفس اللحظة
+    function expect(ms){if(late)return;const t=now();late=setTimeout(()=>{late=0;if(closed||!ws)return;sent=sent.filter(x=>now()-x.t<AGE);
+      if(heard<=t)race();else if(sent.length||said>heard)expect(slow())},ms*(1+Math.random()/2))}
+    function race(){if(spare)return;calm=Math.min(8,wary()*2);raced=now();quiet=quiet||raced;ping();spare=dial()}
     // رجع للصفحة أو رجع النت: نتأكد من الاتصال على طول، وما ننتظر دور المحاولة الجاية
     function back(){if(closed||!room||document.visibilityState==="hidden")return;
-      if(c.connected)check(4000);else if(tmr){clearTimeout(tmr);fails=0;open()}}
+      if(c.connected){ping();clearTimeout(late);late=0;expect(Math.min(1500,Math.max(400,rtt*2)))}else if(tmr){clearTimeout(tmr);fails=0;open()}else if(ws)race()}
     document.addEventListener("visibilitychange",back);addEventListener("online",back);
-    function open(){
-      if(closed||!room)return;tmr=null;
-      const w=ws=new WebSocket(base.replace(/\/$/,"")+"/room/"+encodeURIComponent(room));
-      const to=setTimeout(()=>{try{w.close()}catch(e){}},opt.connectTimeout||8000);
-      ws.onopen=()=>{clearTimeout(to);fails=0;c.connected=true;
-        // ping كل ٣٠ ثانية يخلي الاتصال حي، والسيرفر يرد عليه بدون ما تصحى الغرفة
-        clearInterval(ping);ping=setInterval(()=>check(),30000);emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
-      ws.onmessage=e=>{heard=Date.now();if(e.data==='{"t":"pong"}')return;let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic)emit("message",m.topic,{toString:()=>m.p})};
-      const down=()=>{if(w!==ws)return;ws=null;clearTimeout(to);clearTimeout(dead);clearInterval(ping);const was=c.connected;if(!was)fails++;c.connected=false;if(was){emit("offline");emit("close")}else emit("close");if(!closed)tmr=setTimeout(open,was?rp:delay())};
-      w.onclose=down;w.onerror=()=>{};
-      w.drop=()=>{w.onclose=w.onmessage=null;try{w.close()}catch(e){}down();if(!closed){clearTimeout(tmr);open()}};
-    }
+    // ping كل 30 ثانية يخلي الاتصال حي، والسيرفر يرد عليه بدون ما تصحى الغرفة
+    const beat=setInterval(()=>{if(c.connected){ping();expect(slow())}},30000);
+    function open(){tmr=null;if(!closed&&room)ws=dial()}
+    function dial(){
+      const w=new WebSocket(base.replace(/\/$/,"")+"/room/"+encodeURIComponent(room)),t=now();
+      w.to=setTimeout(()=>gone(w),opt.connectTimeout||8000);w.onclose=()=>gone(w);
+      w.onopen=()=>{clearTimeout(w.to);const o=w===ws?spare:ws;ws=w;spare=null;
+        // الأول يمكن بطيء مو ميت: نسمع منه 10 ثواني ضغطات الناس اللي علقت فيه (اللي معها رقم بس، عشان ما تتكرر)
+        if(o&&o.readyState===1){clearTimeout(o.to);o.onclose=null;setTimeout(()=>kill(o),AGE)}else kill(o);
+        fails=quiet=pingAt=0;up=heard=now();rtt=(up-t)/3;c.connected=true;
+        const lost=sent.filter(x=>up-x.t<AGE);sent=[];emit("connect");for(const x of lost){sent.push(x);w.send(x.s)}if(lost.length)expect(slow())};
+      w.onmessage=e=>{const old=w!==ws;if(closed)return;if(!old){heard=now();quiet=0;if(spare){kill(spare);spare=null}}
+        if(!old&&e.data==='{"t":"pong"}'){if(pingAt)rtt=heard-pingAt;pingAt=0;return}
+        let m;try{m=JSON.parse(e.data)}catch(x){return}if(!m.topic)return;
+        const i=old?-1:sent.findIndex(x=>x.p===m.p);if(i>=0)sent.splice(0,i+1); // السيرفر يمشي بالترتيب، فاللي قبله وصل بعد
+        // حالة قديمة حقتي وصلت السيرفر متأخرة من الاتصال الأول ومسحت الجديدة: أنشر الجديدة من جديد. ولو غيري نشر بعدي ما أتدخل
+        const k=!old&&mine[m.topic];if(k){const j=k.old.indexOf(m.p);if(k.p===m.p)k.ok=1;else if(j<0)delete mine[m.topic];else if(k.ok){k.old.splice(j,1);c.publish(m.topic,k.p,{retain:true})}}
+        const id=/\/act$/.test(m.topic)&&/"_":"(\w+)"}$/.exec(m.p);if(id){if(got.has(id[1]))return;got.add(id[1]);if(got.size>300)got.delete(got.values().next().value)}else if(old&&!/\/chat$/.test(m.topic))return;
+        emit("message",m.topic,{toString:()=>m.p})};
+      return w}
+    function gone(w){kill(w);if(closed)return;
+      // الثاني ما فتح: نخلي الأول، يمكن السيرفر نفسه علّق. ولو طال السكوت نعتبره مقطوع
+      if(w===spare){spare=null;if(now()-quiet<15000){clearTimeout(late);late=0;return expect(rp*(1+Math.random()))}w=ws;kill(w)}
+      if(w!==ws)return;ws=spare;spare=null;quiet=pingAt=0;const was=c.connected;if(!was)fails++;c.connected=false;if(was)emit("offline");emit("close");
+      if(!ws&&!closed){clearTimeout(tmr);tmr=setTimeout(open,was?soon():delay())}}
     c.subscribe=(f)=>{const add=[].concat(f);subs=[...new Set([...subs,...add])];
       if(!room){room=add[0].replace(/\/[^/]*$/,"");open();return c}
       if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:"sub",f:add}));return c};
-    c.publish=(topic,p,o)=>{const s=JSON.stringify({t:"pub",topic,p:String(p),r:!!(o&&o.retain)});
-      if(ws&&ws.readyState===1)ws.send(s);else{q.push(s);if(q.length>50)q.shift()}return c};
-    c.end=()=>{closed=true;clearTimeout(tmr);clearTimeout(dead);clearInterval(ping);c.connected=false;document.removeEventListener("visibilitychange",back);removeEventListener("online",back);try{ws&&ws.close()}catch(e){}};
+    c.publish=(topic,p,o)=>{p=String(p);const r=!!(o&&o.retain),act=!r&&/\/(act|chat)$/.test(topic),echo=subs.some(f=>match(f,topic));
+      if(act&&/act$/.test(topic)&&/[^{]}$/.test(p))p=p.slice(0,-1)+',"_":"'+Math.random().toString(36).slice(2,10)+'"}';
+      if(r&&echo){const k=mine[topic]=mine[topic]||{p,old:[]};if(k.p!==p){k.old=[...k.old,k.p].slice(-9);k.p=p;k.ok=0}}
+      const s=JSON.stringify({t:"pub",topic,p,r});
+      if(act&&echo){sent.push({p,s,t:now()});if(sent.length>20)sent.shift()}
+      if(ws&&ws.readyState===1){ws.send(s);if(echo){said=now();expect(slow())}}return c};
+    c.end=()=>{closed=true;clearTimeout(tmr);clearTimeout(late);clearInterval(beat);c.connected=false;document.removeEventListener("visibilitychange",back);removeEventListener("online",back);kill(spare);kill(ws)};
     c.kick=back;
     // الألعاب تشترك داخل حدث connect، فأول connect نطلقه قبل فتح الاتصال عشان نعرف الغرفة
     setTimeout(()=>emit("connect"),0);
