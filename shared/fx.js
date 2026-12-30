@@ -141,6 +141,12 @@ if(!/^(localhost|127\.|192\.168\.|[^/]*\.workers\.dev$|$)/.test(location.hostnam
   (document.head||document.documentElement).append(ga);
   phLoad();
   beat();setInterval(beat,3e4);document.addEventListener("visibilitychange",beat);
+  /* sw.js يحفظ ملفات الموقع في الجوال، ويشتغل بعد ما تخلص الصفحة. رابطه بدون بصمة، عشان إطفاؤه يكون بتعديله لحاله.
+     SWP: كم جوال من كل 100 يشتغل عنده، والباقي ينمسح منه لو كان فيه. للتجربة في جوال واحد: ‎?sw=1 يشغله فيه و‎?sw=0 يطفيه */
+  try{const SWP=0,sw=navigator.serviceWorker,L=localStorage,q=/[?&]sw=([01])\b/.exec(location.search);
+    let n=q?q[1]==="1"?-1:100:parseInt(L.getItem("sw_n"));if(isNaN(n))n=Math.random()*100|0;L.setItem("sw_n",n);
+    if(sw)addEventListener("load",()=>setTimeout(()=>(n<SWP?sw.register(new URL(`../sw.js`,HERE),{updateViaCache:"none"})
+      :sw.getRegistration().then(r=>r&&r.unregister().then(()=>caches.delete("es-v1")))).catch(()=>{}),n<SWP?2e3:0))}catch(e){}
 }
 /* سفاري يخلي الشاشة بيضا والصفحة جاهزة وراها لين يخلص كل شي (الخطوط والإحصائيات)، لو الصفحة ما فيها صورة كبيرة مثل الجَمعة ورابط الغرفة.
    رسمة شفافة 40×40 تنضاف وتنشال على طول، وتكفي يعرض الصفحة أول ما تجهز. الشرط في WebKit: checkAndDispatchDidReachVisuallyNonEmptyState.
