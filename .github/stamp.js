@@ -22,7 +22,8 @@ for(const d of ['.',...fs.readdirSync(root).filter(d=>!d.startsWith('.')&&fs.sta
   for(const f of fs.readdirSync(path.join(root,d)).filter(f=>f.endsWith('.html')))stamp(path.join(root,d,f),inHtml);
 // بطاقات الرئيسية: كل مشهد 1200×800 لازم معه نسخة صغيرة للجوال (-s.webp عرضها 672) مذكورة في srcset. نسخة ناقصة = صورة مكسورة
 const small=new Set();
-for(const [tag] of fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<img\b[^>]*>/g)){
+for(const [raw] of fs.readFileSync(path.join(root,'index.html'),'utf8').matchAll(/<img\b[^>]*>/g)){
+  const tag=raw.replace(/\?v=\w+/g,'');
   if(!/class="sc"|\/card\.webp"|width="1200"/.test(tag))continue;
   const b=(tag.match(/ src="([^"?]+)\.webp"/)||[])[1];
   if(!b||!tag.includes(` srcset="${b}-s.webp 672w,${b}.webp 1200w" sizes="`))small.add('ناقصها srcset وsizes، انسخهم من أي بطاقة ثانية: '+tag.slice(0,90));
