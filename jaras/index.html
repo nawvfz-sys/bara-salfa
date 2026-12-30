@@ -392,17 +392,17 @@ function hostAct(a){
   }
   if(a.k==="leave"){dropP(p);return commit()}
 }
-function fresh(id){const c=CAT[id],seenN=SAW.count("q");return LVS.reduce((n,lv)=>n+c.q[lv].filter(q=>!seenN(IX.get(q))).length,0)}
+function fresh(id,seenN){const c=CAT[id];return LVS.reduce((n,lv)=>n+c.q[lv].filter(q=>!seenN(IX.get(q))).length,0)}
 // نجمع أسئلة الجولة: من الفئات المختارة بس، بالتساوي بينها. ولو ما اختاروا شي نختار لهم عشوائي
 const qN=s=>s.cats.length?Math.min(s.q,s.cats.reduce((n,id)=>n+(CAT[id]?sizeOf(id):0),0)):s.q;
 const sizeOf=id=>LVS.reduce((m,l)=>m+CAT[id].q[l].length,0);
 function buildList(){
-  const s=H.set;let ids=shuffle(s.cats.filter(id=>CAT[id]));
-  if(!ids.length){const low=id=>fresh(id)<PER*2?1:0;ids=shuffle(CATS.map(c=>c.id)).sort((a,b)=>low(a)-low(b)).slice(0,nCats(H))} // العشوائي يبعد عن الفئة اللي قربت أسئلتها الجديدة تخلص
+  const s=H.set,seenN=SAW.count("q");let ids=shuffle(s.cats.filter(id=>CAT[id]));
+  if(!ids.length){const low=Object.fromEntries(CATS.map(c=>[c.id,fresh(c.id,seenN)<PER*2?1:0]));ids=shuffle(CATS.map(c=>c.id)).sort((a,b)=>low[a]-low[b]).slice(0,nCats(H))} // العشوائي يبعد عن الفئة اللي قربت أسئلتها الجديدة تخلص
   const k=ids.length,easy=Math.round(s.q*EASY),part=(n,i)=>Math.floor(n/k)+(i<n%k?1:0);
   // اللي ما مر على أحد أول، ثم الأقل شوفة والأقدم من نفس الفئة والمستوى
   const take=(all,n)=>SAW.sort("q",all,q=>IX.get(q)).slice(0,n);
-  const seenN=SAW.count("q"),nf=a=>a.filter(q=>!seenN(IX.get(q))).length;
+  const nf=a=>a.filter(q=>!seenN(IX.get(q))).length;
   // فئة أسئلتها أقل من نصيبها: الباقي ياخذه غيرها من المختارة
   const has=ids.map(sizeOf),need=ids.map((_,i)=>Math.min(part(s.q,i),has[i]));let more=s.q-need.reduce((a,b)=>a+b,0);
   while(more>0){const i=need.reduce((b,n,j)=>n<has[j]&&(b<0||n<need[b])?j:b,-1);if(i<0)break;need[i]++;more--}
