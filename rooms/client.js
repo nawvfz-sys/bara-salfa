@@ -31,24 +31,23 @@
   const SWITCH_MS=25000,HOME_MS=120000;
 
   /* ---------- مكتبة MQTT بعد أول شاشة ----------
-     غرف Cloudflare ما تحتاجها، بس الاحتياطي والسيرفرات العامة. فتنزل بعد ما تفتح الصفحة، ولين توصل
-     نعطي اللعبة بديل يحفظ طلباتها ويسلّمها للمكتبة. صفحة قديمة محفوظة فيها المكتبة نفسها؟ نكمل عليها. */
-  let need=()=>{},routes=0; // need = نزّلها الحين. routes = كم route:hosted مفتوح
+     غرف Cloudflare ما تحتاجها، بس الاحتياطي والسيرفرات العامة. فتنزل بعد ما تفتح الصفحة (أو أول ما ينطلب اتصال)،
+     ولين توصل نعطي اللعبة بديل يحفظ طلباتها ويسلّمها للمكتبة. ما نزلت؟ نعيد المحاولة والغرف تشتغل على Cloudflare.
+     صفحة فيها المكتبة من أول (1v1، أو صفحة قديمة محفوظة)؟ نكمل عليها مثل قبل.
+     ولو هذا الملف نفسه ما نزل، سطر document.write اللي بعده في كل صفحة ينزّل المكتبة، والغرف تمشي على السيرفرات العامة. */
   function lazy(){
     let on=false,n=0,got;const lib=new Promise(ok=>got=ok);
-    const get=()=>{const s=document.createElement("script"),was=window.mqtt;s.src=new URL("../shared/mqtt.min.js?v=eb38fa97",SELF).href;
+    const get=()=>{const s=document.createElement("script"),was=window.mqtt;s.src=new URL("../1v1/mqtt.min.js?v=eb38fa97",SELF).href;
       const fail=()=>{s.remove();setTimeout(get,Math.min(20000,2000*Math.pow(2,n++)))};
       // المكتبة تكتب نفسها فوق window.mqtt، فنرجّع نسختنا
       s.onload=()=>{const l=window.mqtt;window.mqtt=was;l&&l!==was?got(l):fail()};s.onerror=fail;document.head.append(s)};
-    need=()=>{if(!on){on=true;get()}};
+    const need=()=>{if(!on){on=true;get()}};
     if(document.readyState==="complete")setTimeout(need,300);else addEventListener("load",()=>setTimeout(need,300));
     return{connect(url,opt){
       let r=null,end=false;const q=[],f=k=>(...a)=>{if(r)r[k](...a);else q.push([k,a]);return c};
       const c={get connected(){return!!(r&&r.connected)},on:f("on"),subscribe:f("subscribe"),publish:f("publish"),end(...a){end=true;if(r)r.end(...a);return c}};
       lib.then(l=>{if(end)return;r=l.connect(url,opt);q.forEach(([k,a])=>r[k](...a))}).catch(()=>{});
-      // فيه غرفة تشتغل بدونها؟ ننتظر الصفحة تخلص تحميل، بس مو أكثر من ثانية
-      if(routes)setTimeout(need,1000);else need();
-      return c}}}
+      need();return c}}}
   const M=window.mqtt||lazy(),orig=M.connect.bind(M);
 
   function match(filter,topic){const f=filter.split("/"),t=topic.split("/");
@@ -188,7 +187,7 @@
 
   function make(p,opt){
     if(p.type==="cf")return CF(window.ROOMS_URL,opt);
-    if(p.type==="mqtt"){need();return orig(p.url,Object.assign({},opt,{username:p.username,password:p.password}))}
+    if(p.type==="mqtt")return orig(p.url,Object.assign({},opt,{username:p.username,password:p.password}));
     if(p.type==="ably")return Bus((room,h)=>ablyT(p,room,h));
     if(p.type==="supabase")return Bus((room,h)=>supaT(p,room,h));
     throw new Error("unknown provider");
@@ -254,8 +253,8 @@
       else if(real&&real.connected)real.subscribe(add,{qos:1});
       return c};
     c.publish=(t,p,o)=>{if(real&&real.connected)real.publish(t,p,o);return c};
-    c.end=()=>{if(!closed)routes--;closed=true;clearInterval(chk);if(home)try{home.end(true)}catch(e){}home=null;if(real)try{real.end(true)}catch(e){}};
-    routes++;setTimeout(()=>emit("connect"),0);
+    c.end=()=>{closed=true;clearInterval(chk);if(home)try{home.end(true)}catch(e){}home=null;if(real)try{real.end(true)}catch(e){}};
+    setTimeout(()=>emit("connect"),0);
     return c;
   }
 
