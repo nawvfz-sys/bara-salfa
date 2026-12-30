@@ -195,7 +195,7 @@ function draw(){
   var lw=v.line&&v.line.wait||v.box&&v.box.wait,wait=lw?Math.max(0,Math.min(12000,+lw)-(Date.now()-sceneAt)):0;
   var side=v.rows?'<div data-late'+(wait?' style="visibility:hidden"':"")+">"+(v.tr?teams():"")+rows()+"</div>":teams()||people(),bg=v.bg||g.a;
   // الخلفية والإطار ما ينرسمون من جديد إلا لو تغيّر المشهد، عشان ما ترمش الشاشة
-  if(fresh||shell!=="g"){shell="g";app.innerHTML=pic(bg,"bgi")+'<div class="shade"></div><div class="fr in"><div class="hd"></div><div class="bd"><section class="mn"></section><aside class="sd"></aside></div></div>'}
+  if(fresh||shell!=="g"){shell="g";app.className="play";app.innerHTML=pic(bg,"bgi")+'<div class="shade"></div><div class="fr in"><div class="hd"></div><div class="bd"><section class="mn"></section><aside class="sd"></aside></div></div>'}
   var $=function(s){return app.querySelector(s)};
   $(".hd").innerHTML='<h1 class="o">'+esc(g.n)+"</h1>"+(v.tag?'<span class="pill tg">'+esc(v.tag)+"</span>":"<i></i>")+'<i class="sp"></i>'+(v.join||!v.code?"<i></i>":'<span class="pill">الكود '+num(v.code)+"</span>");
   $(".bd").className="bd"+(side?v.wide?" wide":"":" full");$(".mn").className="mn"+(v.win?" dk wn":v.dark?" dk":"")+(v.cls==="spl"?" spl":"");
@@ -218,14 +218,14 @@ var lastN=null,lastZ=null;
 // الصورة المقرّبة تبعد بنعومة من آخر تكبير، والصورة الجديدة تبدا من مكانها
 function zoomOut(){var e=app.querySelector("[data-z]"),t=e&&e.style.transform,o=e&&e.firstChild.src;if(e&&lastZ&&lastZ[0]===o&&lastZ[1]!==t){e.style.transform=lastZ[1];e.getBoundingClientRect();e.style.transform=t}lastZ=e?[o,t]:null}
 function turn(){zoomOut();var e=app.querySelector("[data-nd]"),t=e&&e.style.transform;if(!e){lastN=null;return}if(lastN&&lastN!==t){e.style.transform=lastN;e.getBoundingClientRect();e.style.transform=t}lastN=t}
-function put(k,h){if(shell===k)return;shell=k;app.innerHTML=h}
+function put(k,h){if(shell===k)return;shell=k;app.className="";app.innerHTML=h}
 function form(){app.style.setProperty("--hc","#2f6fe2");
   put("f"+err,'<form class="st"><h1 class="o">شاشة العرض</h1><p>المضيف يضغط «📺 اعرضوا اللعبة على التلفزيون» بجواله، واكتبوا هنا الكود اللي يطلع له.</p><input id="c" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="12345" aria-label="كود الشاشة"><button>اعرض</button><p class="er">'+err+"</p></form>");
   var i=document.getElementById("c");if(i)i.focus()}
 var lastS=-1;
 function tick(){
   if(dl){var ms=Math.max(0,dl-Date.now()),e=app.querySelector("[data-t]"),b=app.querySelector("[data-b]"),s=Math.ceil(ms/1000);
-    if(e){var pc=Math.min(100,ms/(v.dur||ms||1)*100),r=app.querySelector("[data-r]");var tx=s>99?(s/60|0)+":"+("0"+s%60).slice(-2):String(s);if(e.textContent!==tx)e.textContent=tx;if(b)b.style.width=pc+"%";if(r)r.style.strokeDashoffset=(326.7*(1-pc/100)).toFixed(1);e.parentNode.className=(r?"ring":"tm")+(s<=5?" low":"");if(s!==lastS){lastS=s;if(s<=5&&s>0)snd("tap")}}}
+    if(e){var pc=Math.min(100,ms/(v.dur||ms||1)*100),r=app.querySelector("[data-r]");var tx=s>99?(s/60|0)+":"+("0"+s%60).slice(-2):String(s);if(e.textContent!==tx)e.textContent=tx;if(b)b.style.transform="translateX("+(100-pc)+"%)";if(r)r.style.strokeDashoffset=(326.7*(1-pc/100)).toFixed(1);e.parentNode.className=(r?"ring":"tm")+(s<=5?" low":"");if(s!==lastS){lastS=s;if(s<=5&&s>0)snd("tap")}}}
   var cd=app.querySelector("[data-cd]");if(cd&&dl){var c=String(Math.max(1,Math.min(3,Math.ceil((dl-Date.now())/1000))));if(cd.textContent!==c){cd.textContent=c;cd.className="cdn";cd.getBoundingClientRect();cd.className="cdn new";snd("tap")}}
   if(!code)return;var now=Date.now();
   if(now-hiT>(v?20000:4000))hi();
