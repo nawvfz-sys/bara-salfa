@@ -245,12 +245,29 @@
     return c;
   }
 
+  /* ---------- كل ضغطة توصل المضيف مرة وحدة ----------
+     الضغطة (act) تروح على كل السيرفرات احتياط، فكانت توصل المضيف 3 مرات وينشر حالة الغرفة كاملة مع كل نسخة. الحين معها رقم (_)
+     نفسه في كل السيرفرات: أول نسخة توصل من أي سيرفر تنحسب، والباقي ينترك. وضغطتين نفس الشي لهم رقمين، فينحسبون ثنتين.
+     واللي ما نشر حالة الغرفة (مو مضيف) ما نحفظ عنده أرقام، عشان لو استلم الغرفة بين نسخة ونسخة ما تضيع الضغطة */
+  const HOST=new Set(),GOT=new Set(),isAct=t=>/\/act$/.test(t);let tap=null;
+  function stamp(c,t,p){if(!/[^{]}$/.test(p))return p;
+    // نفس الرسالة لسيرفر ثاني في نفس اللحظة = نفس الضغطة
+    if(!tap||tap.k!==t+p||tap.c.has(c)){const x=tap={k:t+p,c:new Set(),id:Math.random().toString(36).slice(2,10)};Promise.resolve().then(()=>{if(tap===x)tap=null})}
+    tap.c.add(c);return p.slice(0,-1)+',"_":"'+tap.id+'"}'}
+  function repeat(t,m){if(!isAct(t)||!HOST.has(roomOf(t)))return false;
+    const id=/"_":"(\w+)"(?:,"_":"\w+")?}$/.exec(m.toString());if(!id)return false;if(GOT.has(id[1]))return true;
+    GOT.add(id[1]);if(GOT.size>500)GOT.delete(GOT.values().next().value);return false}
+  function once(c){const on=c.on,pub=c.publish;
+    c.on=(n,f)=>{on.call(c,n,n==="message"?(t,m)=>{if(!repeat(t,m))f(t,m)}:f);return c};
+    c.publish=(t,p,...a)=>{if(isAct(t))p=stamp(c,t,String(p));else if(p&&/\/state$/.test(t))HOST.add(roomOf(t));return pub.call(c,t,p,...a)};
+    return c}
+
   // mqtt.connect في المكتبة ما ينكتب فوقه، فنحط نسخة منها فيها connect حقنا
   const W=Object.create(M);
   Object.defineProperty(W,"connect",{value:(url,opt)=>{opt=opt||{};const u=String(url),R=window.ROOMS_URL;
-    if(u==="route:hosted")return Route(opt);
-    if(R&&u.startsWith(R))return CF(u,opt);
-    return orig(url,opt)}});
+    if(u==="route:hosted")return once(Route(opt));
+    if(R&&u.startsWith(R))return once(CF(u,opt));
+    return once(orig(url,opt))}});
   window.mqtt=W;
   window.NetRoute={HOSTED,order,roomOf};
 })();
