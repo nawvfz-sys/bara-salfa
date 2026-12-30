@@ -44,9 +44,9 @@
 <script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script src="../shared/room.js?v=f5993fe0"></script>
-<script src="../shared/rounds.js?v=5e7ca11d"></script>
+<script src="../shared/rounds.js?v=d3087386"></script>
 <script src="../shared/stage.js?v=6b239907"></script>
-<script src="data.js?v=974836cd"></script>
+<link id="bank" rel="bank" href="data.js?v=974836cd">
 <script>
 {
 // السؤال | الصح | ثلاث خيارات غلط
@@ -304,8 +304,7 @@ const N4=BANK.length;
 شركة نينتندو بدأت بصناعة أوراق اللعب|صح|في اليابان عام 1889
 `.trim().split("\n").forEach(l=>{const [q,a,why]=l.split("|");BANK.push({q,tf:a==="صح"?0:1,why})});
 // بنك الفئات (data.js) ينضاف بعد أسئلتنا
-const N0=BANK.length,D=window.SQ_DATA;
-D.q.forEach(q=>BANK.push({q:q[2],c:q.slice(3,7),k:q[0],d:q[1]}));
+const N0=BANK.length,D={cats:[],q:[]};
 const SH=["أ","ب","ج","د"];
 let my=[];try{my=JSON.parse(localStorage.getItem("sq_mine"))||[]}catch(e){}
 const save=()=>{try{localStorage.setItem("sq_mine",JSON.stringify(my))}catch(e){}};
@@ -327,7 +326,7 @@ const ui=Object.assign({},Z.ui,{
 // ما ينحسب في متوسط فريقه: نته مقطوع، أو ساكت من سؤالين ورا بعض
 const idle=(H,q)=>(H.off||[]).includes(q)||window.Live&&Live.quiet(q)||((H.stat.mi||{})[q]||[0])[0]>1;
 const worth=(s,el)=>Math.max(500,Math.round((1-Math.max(0,el)/(s.dur*1000)/2)*1000))*(Rounds.isGold(s)?2:1);
-Z.bind(Rounds.start({ui,
+Z.bind(Rounds.start({ui,bank:"SQ_DATA",fill(d){D.cats.push(...d.cats);D.q=d.q;D.q.forEach(q=>BANK.push({q:q[2],c:q.slice(3,7),k:q[0],d:q[1]}))},
   id:"sabbaq",key:"sq",name:"أسرع إجابة",min:2,max:40,tag:"سؤال وخيارات على كل جوال. الصح ياخذ نقاط، والأسرع ياخذ أكثر",data:D,extraQ:N0,
   n:[12,[5,8,12,15,20,30]],dur:[20,[10,15,20,30]],set:{src:"bank",hp:1},
   rules:Z.how([["clock","الأسرع ياخذ أكثر","السؤال يطلع للكل بنفس اللحظة. الصح ياخذ لين 1000 نقطة، وتنقص لين 500 كل ما تأخرت."],["star","سؤال الذهب","سؤال واحد مفاجئ، نقاطه دبل."],["/team","لحالك أو فريقين","نقاط الفريق متوسط لاعبيه، واللي نته مقطوع أو ساكت ما ينحسب. ولو تعادلتوا، سؤال حسم."]])+`<p class="mute" style="margin:14px 0 0">وتقدرون تكتبون أسئلتكم عن الشلة، وتنحفظ بجوالك.</p>`,
