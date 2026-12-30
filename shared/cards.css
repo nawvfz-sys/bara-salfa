@@ -6,9 +6,9 @@
 .g.gx h2{margin:0;font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:var(--fs,46px);line-height:1;white-space:nowrap;color:var(--tc,#ffd23f);transform:skewX(-6deg);text-shadow:0 4px 0 var(--ts,#1d1a16),2.5px 0 0 var(--ts,#1d1a16),-2.5px 0 0 var(--ts,#1d1a16),0 -2.5px 0 var(--ts,#1d1a16),2px 2px 0 var(--ts,#1d1a16),-2px 2px 0 var(--ts,#1d1a16),2px -2px 0 var(--ts,#1d1a16),-2px -2px 0 var(--ts,#1d1a16)}
 .g.gx p{margin:0;font-weight:700;font-size:15px;line-height:1.35;opacity:1;text-shadow:0 1px 3px rgba(0,0,0,.45);text-wrap:balance}
 /* لوحة اللمبات (مرسومة بـ FLUX.2 klein من هاجن فيس): طريقة اللعب */
-.g.gx .md{display:inline-flex;align-items:center;gap:5px;margin-top:2px;border:11px solid transparent;border-image:url(card-art/plate.webp) 44 fill/11px round;font:400 16px/1 Lalezar,sans-serif;color:#ffe9a8;white-space:nowrap;margin-inline-start:-4px}
+.g.gx .md{display:inline-flex;align-items:center;gap:5px;margin-top:2px;border:11px solid transparent;border-image:url(card-art/plate.webp?v=d0eb2ef4) 44 fill/11px round;font:400 16px/1 Lalezar,sans-serif;color:#ffe9a8;white-space:nowrap;margin-inline-start:-4px}
 .g.gx .md img{width:auto;height:21px;margin-block:-2px}
-.g.gx .nw{position:absolute;left:5px;top:5px;width:62px;height:60px;display:grid;place-items:center;font:400 19px/1 Lalezar,sans-serif;color:#fff;text-shadow:0 2px 0 #6e0a3c,1px 0 0 #6e0a3c,-1px 0 0 #6e0a3c,0 -1px 0 #6e0a3c;background:url(card-art/burst.webp) center/contain no-repeat;transform:rotate(-12deg)}
+.g.gx .nw{position:absolute;left:5px;top:5px;width:62px;height:60px;display:grid;place-items:center;font:400 19px/1 Lalezar,sans-serif;color:#fff;text-shadow:0 2px 0 #6e0a3c,1px 0 0 #6e0a3c,-1px 0 0 #6e0a3c,0 -1px 0 #6e0a3c;background:url(card-art/burst.webp?v=a828c6f6) center/contain no-repeat;transform:rotate(-12deg)}
 .g.gx .play{display:none}
 .g.gx .live,.g.gx .lastp{z-index:2;inset:auto auto 9px 9px}
 @media(max-width:350px){.g.gx{--h:138px}.g.gx h2{font-size:calc(var(--fs,46px)*.84)}.g.gx p{font-size:14px}.g.gx .md{font-size:14.5px;border-width:9px}}

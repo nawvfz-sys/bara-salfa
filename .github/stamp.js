@@ -1,4 +1,4 @@
-// يحط بصمة ?v= على كل ملف js وcss تناديه الصفحات، عشان الجوال ما يخلط ملف قديم محفوظ مع صفحة جديدة.
+// يحط بصمة ?v= على كل ملف js وcss تناديه الصفحات وعلى صور الرئيسية، عشان الجوال ما يخلط ملف قديم محفوظ مع صفحة جديدة.
 //   node .github/stamp.js          يحدّث البصمات (شغّله بعد أي تعديل على ملف js أو css، وبعد حل أي تعارض دمج)
 //   node .github/stamp.js --check  يفشل لو فيه بصمة قديمة أو ناقصة
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
@@ -16,8 +16,13 @@ const stamp=(file,re)=>{
 const inJs=/(")([\w./-]+\.js)(?:\?v=\w+)?(")/g;
 stamp(path.join(root,'shared/fx.js'),inJs);
 stamp(path.join(root,'rooms/client.js'),inJs);
+// الصور والخطوط المكتوبة في css وفي صور الرئيسية: بصمتها تخلي sw.js يحفظها، والصورة الجديدة تظهر على طول
+const dirs=['.',...fs.readdirSync(root).filter(d=>!d.startsWith('.')&&fs.statSync(path.join(root,d)).isDirectory())];
+const inCss=/(url\(["']?)(?![a-z]+:)([\w./-]+\.(?:webp|woff2))(?:\?v=\w+)?(["']?\))/g;
+for(const d of dirs)for(const f of fs.readdirSync(path.join(root,d)).filter(f=>f.endsWith('.css')))stamp(path.join(root,d,f),inCss);
+stamp(path.join(root,'index.html'),/(["\s,](?=[\w-]+\/))([\w./-]+\.(?:webp|jpg))(?:\?v=\w+)?("|\s+\d+[wx]\b)/g);
 const inHtml=/(<(?:script|link)\b[^>]*?\b(?:src|href)=")(?![a-z]+:|\/\/)([^"?]+\.(?:js|css))(?:\?v=\w+)?(")/g;
-for(const d of ['.',...fs.readdirSync(root).filter(d=>!d.startsWith('.')&&fs.statSync(path.join(root,d)).isDirectory())])
+for(const d of dirs)
   for(const f of fs.readdirSync(path.join(root,d)).filter(f=>f.endsWith('.html')))stamp(path.join(root,d,f),inHtml);
 // خريطة الموقع لـ Google: كل صفحة لعبة تدخلها لحالها، إلا اللي فيها noindex
 const pages=['',...fs.readdirSync(root).filter(d=>fs.existsSync(path.join(root,d,'index.html'))).sort().map(d=>d+'/')]
