@@ -105,7 +105,7 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="theme.css?v=1e8de262">
-<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/fx.js?v=7e9232cc"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="ghadr"></script>
 </head>
@@ -721,7 +721,7 @@ function speak(t){try{const u=new SpeechSynthesisUtterance(t);u.lang="ar-SA";con
 function enterAsHost(){view="room";if(!H.one)connect();commit();wake()}
 function enterAsPlayer(c){window.FX&&FX.track&&FX.track("ليلة الغدر · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;priv=null;view="join";L.err="";connect();render();
-  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
+  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…";window.FX&&FX.look&&FX.look(b,netUp,()=>{clearTimeout(L.joinT);disconnect()})}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("lg_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن الهوست فاتح الرابط.";render()}},9000);
   wake();
 }

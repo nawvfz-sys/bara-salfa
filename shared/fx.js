@@ -205,6 +205,15 @@ FX.seen=()=>{if(window.Seen)return void Seen.sync().catch(()=>{});const s=docume
 try{if(HERE&&localStorage.getItem("du_tok")&&(window.BOARD_URL||location.hostname==="playestraha.com")){
   // نسخة من القوائم قبل ما تكتب عليها اللعبة
   const c=window.__seen0={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/_(used2?|seen|u_\w+)$/.test(k)&&!/^(du|pt)_/.test(k))c[k]=localStorage.getItem(k)}FX.seen()}}catch(e){}
+/* كتب كود غلط: بعد ثانيتين ونص نقول له يتأكد ونرجّع له الزر، والبحث يكمل للمهلة العادية. ولو لقى الغرفة يدخل على طول.
+   b زر الدخول، up هل السيرفر متصل، stop توقف البحث أول ما يعدّل الكود. بس للي كتب الكود بنفسه، مو للي نقلته الجَمعة أو المباراة */
+let sub=0;document.addEventListener("submit",()=>{sub=performance.now()},true);
+FX.look=(b,up,stop)=>{const t0=performance.now();if(t0-sub>300||!b.form)return;let on=0;const f=b.form;
+  const iv=setInterval(()=>{const now=performance.now();if(!b.isConnected||!b.disabled)return clearInterval(iv);
+    if(!up())return void(on=0);on=on||now;if(now-t0<2500||now-on<1500)return;
+    clearInterval(iv);b.disabled=false;b.textContent="ادخل";
+    const p=f.querySelector(".err")||document.createElement("p");p.className="err";p.setAttribute("role","status");p.textContent="للحين ما لقينا الغرفة. تأكد من الكود.";if(!p.isConnected)b.before(p);
+    f.addEventListener("input",stop,{once:true})},250)};
 /* نقرة خفيفة على كل زر */
 document.addEventListener("pointerdown",e=>{
   ac();const b=e.target.closest("button,a.link,.fx-bar a");if(!b||b.disabled||b.hasAttribute("data-fx-snd"))return;
