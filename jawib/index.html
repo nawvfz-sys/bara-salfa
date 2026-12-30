@@ -20,12 +20,13 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>setTimeout(function(){var l=document.querySelector('link[href*="googleapis.com/css"]');if(l&&!l.sheet){l.onload=function(){l.media="all"};l.media="print"}},3000)</script>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/room.css?v=6e1b15bf">
+<link rel="stylesheet" href="../shared/room.css?v=49375adb">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
-<link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=86916c26">
+<link rel="stylesheet" href="../shared/rounds.css?v=0bc4db39">
+<link rel="stylesheet" href="../shared/stage.css?v=16d409ea">
 <style>
 :root{--vio:#c2216e;--viod:#861048;--ol:#3d0620;--sb:#4a0a2c;--vt:#ffd9ea;--rgb:194,33,110}
 /* خيمة العرّاف: الكرة السحرية تعرف وش بيختار */
@@ -36,30 +37,30 @@
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
-<script src="../shared/fx.js?v=cc69b6fa"></script>
+<script src="../shared/fx.js?v=96c7cbda"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">جاوب عنه</h1><p class="mute c">جاري التحميل…</p></main>
-<script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=c34f0358"></script>
+<script src="../rooms/client.js?v=bf6432c4"></script>
+<script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
+<script src="../shared/party.js?v=66f215d6"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
-<script src="../shared/room.js?v=9f5c8f79"></script>
-<script src="../shared/rounds.js?v=cfbe04dc"></script>
-<script src="../shared/stage.js?v=d2e471c3"></script>
-<script src="data.js?v=436e3037"></script>
+<script src="../shared/room.js?v=f5993fe0"></script>
+<script src="../shared/rounds.js?v=cb10c9ef"></script>
+<script src="../shared/stage.js?v=a94c567b"></script>
+<link id="bank" rel="bank" href="data.js?v=436e3037">
 <script>
 {
-const D=window.JW_DATA,e=(R,p)=>R.esc(R.nameOf(p));
+let D=[];const e=(R,p)=>R.esc(R.nameOf(p));
 const opts=(s,R,o)=>`<div class="ops">${s.qq.c.map((c,i)=>`<button class="o o${i} ${o.sel===i?"sel":o.did?"dim":""} ${o.good===i?"good":o.good!==undefined?"dim":""}" data-c="${o.c||"a"}" data-i="${i}" ${o.can?"":"disabled"}><span>${R.esc(c)}</span>${o.more?o.more(i):""}</button>`).join("")}</div>`;
 const Z=Stage({name:"جاوب عنه",tagl:"واحد يختار بالسر، والباقين يقرون أفكاره. كم تعرف ربعك؟",players:"قرّاء الأفكار",ready:n=>`كرتك السحرية جاهزة يا ${n}`,cd:"m_pink",bar:"m_yellow",q:"سؤال",nSub:s=>{const n=fair(s);return n===s.set.n?"":`بتلعبون ${n}، عشان الدور يجي الكل بالتساوي`},cup:"/cup",win:"أحسن قارئ أفكار",wins:"أحسن قرّاء أفكار"});
 // كل لاعب يجيه الدور بنفس العدد، فنقرّب عدد الأسئلة لأقرب عدد يقسم عليهم. وفي الفرق عدد زوجي
 const fair=s=>{const k=Rounds.teams(s)?2:Math.max(1,s.players.length);return Math.max(1,Math.round(s.set.n/k))*k};
-Z.bind(Rounds.start({ui:Z.ui,
+Z.bind(Rounds.start({ui:Z.ui,bank:"JW_DATA",fill(d){D=d},
   id:"jawib",key:"jw",name:"جاوب عنه",min:3,max:20,tag:"كم تعرف ربعك؟ توقّع وش بيختار صاحب الدور",minTeam:2,tie:0,mid:"pick",
   n:[10,[5,8,10,15,20]],dur:[30,[15,20,30,45]],
   rules:Z.how([["tarot","يختار بالسر","كل سؤال له صاحب دور، يختار جوابه بصدق وبدون ما يعلّم أحد."],

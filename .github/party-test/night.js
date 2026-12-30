@@ -41,7 +41,7 @@ const ok=(c,m)=>{console.log((c?"✓ ":"✗ ")+m);if(!c)fails++};
   await back2(host);
   await all([host,P[0],P[2],P[3]],/\/party\//,"الكل رجع للجَمعة");
   await host.waitForTimeout(2000);await P[1]._c.setOffline(false);
-  await P[1].evaluate(()=>document.dispatchEvent(new Event("visibilitychange")));
+  await P[1].evaluate(()=>document.dispatchEvent(new Event("visibilitychange"))).catch(()=>{}); // ممكن ينتقل وإحنا نناديها
   await all([P[1]],/\/party\//,"فهد رجع للجَمعة بعد ما رجع النت");
   // ثبات: ما فيه أحد يتنطط
   const navs=[host,...P].map(p=>p._nav);await host.waitForTimeout(6000);

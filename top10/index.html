@@ -20,6 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>setTimeout(function(){var l=document.querySelector('link[href*="googleapis.com/css"]');if(l&&!l.sheet){l.onload=function(){l.media="all"};l.media="print"}},3000)</script>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--hc:#6a2be0;color-scheme:dark;--bg:#140c33;--bg2:#2a1466;--card:#1f1747;--card2:#271c58;--ink:#f6f1ff;--mute:#a99dd6;--line:rgba(255,255,255,.14);--acc:#ff3d7f;--gold:#ffc53d;--gold2:#ff9f1c;--soft:rgba(255,255,255,.06);--ok:#22c55e}
@@ -81,7 +82,9 @@ body.tv main{max-width:900px}body.tv .q{font-size:clamp(34px,6.5vw,62px)}body.tv
 .board li.got:has(.rmb){flex-wrap:wrap;row-gap:4px}.board li.got:has(.rmb) .it{flex:1 0 calc(100% - 60px);white-space:normal;line-height:1.35}.board li.got:has(.rmb) .by{margin-inline-start:54px}
 .board li .pt{flex:none;font-family:Lalezar,sans-serif;font-size:18px;color:var(--gold);opacity:.85}
 .board li .by{flex:none;font-size:13px;font-weight:800;border-radius:999px;padding:2px 10px;color:#fff;white-space:nowrap;max-width:40%;overflow:hidden;text-overflow:ellipsis;box-shadow:0 2px 0 rgba(0,0,0,.25)}
-.board li.hid .it{height:12px;border-radius:9px;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.14),rgba(255,255,255,.07));background-size:200% 100%;flex:1;color:transparent}
+.board li.hid .it{height:12px;border-radius:9px;flex:1;color:transparent;position:relative;isolation:isolate}
+/* اللمعة: خلفية بثلاث أضعاف العرض تتحرك هي، بدل ما ينرسم الصف كل لحظة */
+.board li.hid .it::before{content:"";position:absolute;inset:0 auto 0 -200%;width:300%;background:linear-gradient(90deg,rgba(255,255,255,.07),rgba(255,255,255,.14),rgba(255,255,255,.07)) 0 0/66.6667% 100%}
 .board li.got{background:linear-gradient(180deg,#ffe07a,var(--gold) 55%,#f7a21b);border-color:#ffe9a8;color:#2b1600;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 4px 0 #a85a00,0 0 22px rgba(255,197,61,.25)}
 .board li.got .rk{background:#2b1600;color:var(--gold);box-shadow:none}
 .board li.rm{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12);color:var(--mute);box-shadow:none}
@@ -100,8 +103,8 @@ body.tv main{max-width:900px}body.tv .q{font-size:clamp(34px,6.5vw,62px)}body.tv
 .board li.jd.pick{outline:3px solid var(--gold)}
 .board li.new{animation:flip .7s cubic-bezier(.2,.9,.3,1.2) both}
 @keyframes flip{0%{transform:rotateX(90deg);filter:brightness(2)}60%{transform:rotateX(-12deg)}100%{transform:none;filter:none}}
-@media(prefers-reduced-motion:no-preference){.board li.hid .it{animation:shim 2.4s linear infinite}}
-@keyframes shim{to{background-position:-200% 0}}
+@media(prefers-reduced-motion:no-preference){.board li.hid .it::before{animation:shim 2.4s linear infinite}}
+@keyframes shim{to{transform:translateX(66.6667%)}}
 /* التخمين */
 .gform{display:flex;gap:8px;align-items:center;margin-top:14px}
 .gform input{flex:1;margin:0}
@@ -113,8 +116,8 @@ body.tv main{max-width:900px}body.tv .q{font-size:clamp(34px,6.5vw,62px)}body.tv
 .timer.low{color:var(--acc)}
 @media(prefers-reduced-motion:no-preference){.timer.low{animation:beat 1s ease-in-out infinite}}
 @keyframes beat{50%{transform:scale(1.15)}}
-.tbar{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;margin-top:8px}
-.tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:9px;transition:width .25s linear}
+.tbar{height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;isolation:isolate;margin-top:8px}
+.tbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold));border-radius:9px;transform-origin:100% 0;transition:transform .25s linear}
 .tbar i.low{background:var(--acc)}
 .msg{text-align:center;font-weight:800;font-size:18px;border-radius:14px;padding:9px 12px;margin:12px 0 0;min-height:44px}
 .msg.ok{background:linear-gradient(180deg,#34d16e,#16a34a);color:#fff;box-shadow:0 4px 0 #0d6b30}
@@ -148,9 +151,9 @@ ol li{margin:4px 0}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.96);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=20baee37">
+<link rel="stylesheet" href="../shared/look.css?v=7fe2990a">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=cc69b6fa"></script>
+<script src="../shared/fx.js?v=96c7cbda"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=e5f62db5"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
@@ -158,10 +161,10 @@ ol li{margin:4px 0}
 </head>
 <body>
 <main id="app"><div class="hero"><h1>توب 10</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=c34f0358"></script>
+<script src="../rooms/client.js?v=bf6432c4"></script>
+<script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
+<script src="../shared/party.js?v=66f215d6"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
@@ -1012,7 +1015,7 @@ function hostPlayTools(){const s=st;let h="";
     h+=`<div class="card"><h2 style="font-size:22px">«${esc(e.g)}» من ${esc(nameOf(e.p))}، وش يقصد؟</h2><p class="mute">هذي الإجابات اللي ما انكشفت. اختار وحدة وتنحسب له.</p><div class="fix">${left.map(i=>`<button data-acc="${i}">${i+1}. ${esc(rowN(s,i))}</button>`).join("")}</div><button class="wide link" id="bFixX">إلغاء</button></div>`}
   if(s.phase==="play")h+=`${s.mm||s.fun&&s.set.rounds&&s.round>=s.set.rounds?"":`<button class="wide" id="bSkipL">🔄 غيّر القائمة لأنها مكررة</button>`}<div class="seg">${s.set.mode==="turns"&&!s.fun?`<button id="bSkip">تخطّى الدور</button>`:""}<button id="bStop">أنهِ الجولة واكشف</button></div>`;
   return h}
-function tick(){if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);tm.textContent=sec;const low=sec<=10;tm.classList.toggle("low",low);if(tb){const tot=+$("pTurn").dataset.total||1;tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}}
+function tick(){if(!st||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;const ms=timeLeft(),sec=Math.ceil(ms/1000);if(tm.textContent!==String(sec))tm.textContent=sec;const low=sec<=10;tm.classList.toggle("low",low);if(tb){const tot=+$("pTurn").dataset.total||1;tb.style.transform=`scaleX(${Math.max(0,Math.min(1,ms/tot))})`;tb.classList.toggle("low",low)}}
 setInterval(tick,250);
 
 function winnerHtml(){const s=st,rows=Object.entries(s.scores).filter(r=>r[1]>0).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0,w=rows.filter(r=>r[1]===top).map(r=>keyName(r[0]));
@@ -1056,7 +1059,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function enterAsHost(){if(H&&H.lq){const i=LISTS.findIndex(l=>l.q===H.lq);if(i>=0)H.li=i}view="room";if(!H.one)connect();commit();wake()}
 function enterAsPlayer(c){window.FX&&FX.track&&FX.track("توب ١٠ · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
-  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
+  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…";window.FX&&FX.look&&FX.look(b,netUp,()=>{clearTimeout(L.joinT);disconnect()})}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("t10_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);
   wake();
 }

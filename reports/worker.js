@@ -13,10 +13,11 @@ const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 /* وقت الانتظار المتوقع في 1v1 = الوقت اللي يلقى فيه نص اللاعبين خصم، من آخر 60 غرفة عرفنا نهايتها خلال 24 ساعة.
    اللي ألغى غرفته قبل يدخل أحد ما نعرف كم كان بينتظر، فينحسب «انتظر على الأقل كذا» (Kaplan-Meier).
    لو حسبنا اللي لقوا خصم بس، يطلع الوقت أقصر من الحقيقة، لأن أكثر من نص الغرف تنلغى.
-   null = أقل من نصهم لقى خصم. أقل من 20 غرفة: ما نعطي رقم (n بس). */
+   null = أقل من نصهم لقى خصم. أقل من 20 غرفة: ما نعطي رقم (n بس).
+   +ev مو غلطة: بدونها القاعدة تمشي على فهرس (ev, at) من أول السجل لكل غرفة، وبها تروح للمفتاح (id) على طول. */
 const WAIT_SQL = `SELECT r.at a,
-  (SELECT MIN(at) FROM duel_log WHERE id = r.id || '-1' AND ev = 'pair') p,
-  (SELECT MIN(at) FROM duel_log WHERE id = r.id AND ev = 'close') c
+  (SELECT MIN(at) FROM duel_log WHERE id = r.id || '-1' AND +ev = 'pair') p,
+  (SELECT MIN(at) FROM duel_log WHERE id = r.id AND +ev = 'close') c
   FROM (SELECT id, at FROM duel_log WHERE ev = 'room' AND at > ? ORDER BY at DESC LIMIT 90) r ORDER BY r.at DESC`;
 export function expectedWait(rows) {
   const x = rows.filter((r) => r.p || r.c).slice(0, 60)

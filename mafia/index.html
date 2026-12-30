@@ -19,6 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>setTimeout(function(){var l=document.querySelector('link[href*="googleapis.com/css"]');if(l&&!l.sheet){l.onload=function(){l.media="all"};l.media="print"}},3000)</script>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=El+Messiri:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#14111a;--card:#211c29;--ink:#f6efe4;--mute:#b3a8bd;--red:#e0313f;--red2:#ff5a66;--line:#3a3245;--soft:#2c2535;--gold:#f2c14e;--ok:#4cc38a}
@@ -102,18 +103,18 @@ td{padding:6px 4px;border-bottom:1px solid var(--line)}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .3s ease-out}@keyframes pop{from{transform:scale(.95);opacity:.3}to{transform:none;opacity:1}}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=20baee37">
-<link rel="stylesheet" href="theme.css?v=6a483743">
-<script src="../shared/fx.js?v=cc69b6fa"></script>
+<link rel="stylesheet" href="../shared/look.css?v=7fe2990a">
+<link rel="stylesheet" href="theme.css?v=15364fc9">
+<script src="../shared/fx.js?v=96c7cbda"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="mafia"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>المافيا</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=c34f0358"></script>
+<script src="../rooms/client.js?v=bf6432c4"></script>
+<script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
+<script src="../shared/party.js?v=66f215d6"></script>
 <script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script>
@@ -243,7 +244,7 @@ function cfgCheck(s){
   const n=(s.cfg.hostPlays?s.players.length:s.players.length-1);const c=s.cfg.counts;
   const sp=ORDER.reduce((a,r)=>a+(c[r]||0),0),mt=(c.mafia||0)+(c.godfather||0)+(c.silencer||0);
   let err="";
-  if(n<4)err=H.one?"تحتاجون 4 لاعبين على الأقل":Live.need(n,4);
+  if(n<4)err=s.one?"تحتاجون 4 لاعبين على الأقل":Live.need(n,4);
   else if(mt<1)err="لازم يكون فيه مافيا واحد على الأقل";
   else if(sp>n)err=`الأدوار (${sp}) أكثر من اللاعبين (${n})`;
   else if(mt>=n-mt)err="المافيا كثير، لازم يكونون أقل من الباقين";
@@ -635,6 +636,7 @@ let lastKey="";
 function render(){
   if(view!=="room")me.pid=REAL;
   const k=view+"|"+(st?st.game+st.phase+st.night+(st.vk||"")+(st.one?"/"+(O.cur||""):""):"");
+  if(window.FX&&FX.hold&&FX.hold(render,k))return;
   const open=[...app.querySelectorAll("details[open]")].length;
   document.body.dataset.ph=view==="room"&&st?st.phase:view;
   app.innerHTML=VIEWS[view]();
@@ -652,7 +654,7 @@ let warmed=0;function warm(){if(warmed)return;warmed=1;setTimeout(()=>[...Object
 function enterAsHost(){warm();view="room";if(!H.one)connect();commit();wake()}
 function enterAsPlayer(c){warm();window.FX&&FX.track&&FX.track("المافيا · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;priv=null;view="join";L.err="";connect();render();
-  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
+  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…";window.FX&&FX.look&&FX.look(b,netUp,()=>{clearTimeout(L.joinT);disconnect()})}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("mf_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن الهوست فاتح الموقع.";render()}},9000);
   wake();
 }
