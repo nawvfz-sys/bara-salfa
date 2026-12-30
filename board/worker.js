@@ -59,22 +59,29 @@ async function googleSub(env, cred) {
 }
 
 /* ---------- الحسابات والترتيب ---------- */
-async function account(env, token, cols = "a.*") {
+async function account(env, token) {
   if (!/^[a-f0-9]{64}$/.test(token || "")) return null;
-  return env.DB.prepare(`SELECT ${cols} FROM sessions s JOIN accounts a ON a.id=s.acc WHERE s.token=? AND s.at>?`).bind(await sha(token), Date.now() - SESSION).first();
+  return env.DB.prepare("SELECT a.* FROM sessions s JOIN accounts a ON a.id=s.acc WHERE s.token=? AND s.at>?").bind(await sha(token), Date.now() - SESSION).first();
 }
-// الترتيب: النقاط، ثم الفوز، ثم اللي وصل قبل. ويدخله مع أول نقطة، عشان ما يتصدر أحد وهو خسران
-// كل شرط يمشي على فهرس accounts_rank، والثلاثة مع بعض هم اللي قدام الحساب a
-const FRONT = ["x.pts=a.pts AND x.w=a.w AND x.last<a.last", "x.pts=a.pts AND x.w>a.w", "x.pts>a.pts"];
-const RANK = `CASE WHEN a.pts>0 THEN 1+${FRONT.map((f) => `(SELECT COUNT(*) FROM accounts x WHERE ${f})`).join("+")} END`;
-// اللي قدامه على طول: [اسمه, نقاطه]
-const NEXT = `CASE WHEN a.pts>0 THEN COALESCE(${FRONT.map((f) => `(SELECT json_array(x.name,x.pts) FROM accounts x WHERE ${f} ORDER BY x.pts, x.w, x.last DESC LIMIT 1)`).join(",")}) END`;
-const ME = `a.*, ${RANK} rank, ${NEXT} nx`; // أعمدة meOf
-function meOf(a) {
+const played = (a) => a.pts > 0; // يدخل الترتيب مع أول نقطة، عشان ما يتصدر أحد وهو خسران
+// الترتيب: النقاط، ثم الفوز، ثم اللي وصل قبل
+const AHEAD = "pts>0 AND id<>?1 AND (pts>?2 OR pts=?2 AND w>?3 OR pts=?2 AND w=?3 AND last<?4)";
+const rankOf = async (env, a) => 1 + (await env.DB.prepare(`SELECT COUNT(*) n FROM accounts WHERE ${AHEAD}`).bind(a.id, a.pts, a.w, a.last).first()).n;
+// نفس الترتيب بعمودين مع سطر الحساب a: مركزه، واللي قدامه. يوفر رحلتين
+const FRONT = AHEAD.replace(/\?(\d)/g, (_, i) => ["a.id", "a.pts", "a.w", "a.last"][i - 1]);
+const RANK = `CASE WHEN a.pts>0 THEN 1+(SELECT COUNT(*) FROM accounts WHERE ${FRONT}) END`;
+const NEXT = `CASE WHEN a.pts>0 THEN (SELECT json_object('name',name,'pts',pts) FROM accounts WHERE ${FRONT} ORDER BY pts, w, last DESC LIMIT 1) END`;
+async function meOf(env, a) {
   if (!a) return null;
-  const x = a.nx && JSON.parse(a.nx);
-  return { n: a.name, u: a.u ? 1 : 0, p: a.pts, w: a.w, d: a.d, l: a.l, s: a.streak, b: a.best, rank: a.rank,
-    next: x ? { n: x[0], wins: Math.floor((x[1] - a.pts) / PTS.w) + 1 } : null }; // وكم فوز يعدّيه
+  const me = { n: a.name, u: a.u ? 1 : 0, p: a.pts, w: a.w, d: a.d, l: a.l, s: a.streak, b: a.best, rank: null, next: null };
+  if (!played(a)) return me;
+  me.rank = a.rank || await rankOf(env, a);
+  // اللي قدامه على طول، وكم فوز يعدّيه
+  if (me.rank > 1) {
+    const x = a.nx ? JSON.parse(a.nx) : await env.DB.prepare(`SELECT name, pts FROM accounts WHERE ${AHEAD} ORDER BY pts, w, last DESC LIMIT 1`).bind(a.id, a.pts, a.w, a.last).first();
+    if (x) me.next = { n: x.name, wins: Math.floor((x.pts - a.pts) / PTS.w) + 1 };
+  }
+  return me;
 }
 
 /* ---------- حساب المباراة ---------- */
@@ -105,8 +112,8 @@ export function judge(m, now) {
   return { st: "ok", r };
 }
 
-// كل أوامر الحساب في batch وحدة: يا تنحفظ كلها يا ولا شي. وكل أمر شرطه إن المباراة ما انحسبت (st فاضي)، وآخر أمر يقفلها،
-// فلو وصل بلاغين سوا، أو انعاد البلاغ، أو طاح السيرفر بالنص، تنحسب مرة وحدة
+// أوامر حساب المباراة، كلها في batch وحدة: يا تنحفظ كلها يا ولا شي. فاضية = ما جا وقتها أو انحسبت.
+// كل أمر شرطه إن المباراة ما انحسبت (st فاضي)، وآخر أمر يقفلها. فلو وصل بلاغين سوا، أو انعاد البلاغ، تنحسب مرة وحدة
 const OPEN = "EXISTS (SELECT 1 FROM matches WHERE id=?2 AND st IS NULL)";
 function settle(env, m, now) {
   const j = m.st ? null : judge(m, now);
@@ -137,28 +144,35 @@ function score(env, id, m, r, side, opp, at) {
   return q;
 }
 
-// يحسبها لو جا وقتها، ويقرأ نتيجة هالجهة في نفس الرحلة. busy: نسخة قديمة من السيرفر كانت تحسبها على مراحل ووقفت بالنص
+// يحسبها لو جا وقتها، ويقرأ نتيجة هالجهة في نفس الرحلة
 async function resultOf(env, m, side, now) {
-  const DB = env.DB, q = settle(env, m, now), n = q.length, who = m[side + "_who"], id = who.startsWith("a:") ? who.slice(2) : "";
+  const DB = env.DB, q = settle(env, m, now), n = q.length, who = m[side + "_who"], acc = who.startsWith("a:"), id = who.slice(2);
   if (!n && (!m.st || m.st === "busy")) return { st: "wait" };
-  if (!n && !id) return { st: "guest" };
-  q.push(DB.prepare("SELECT st, why FROM matches WHERE id=?").bind(m.id));
-  if (id) q.push(DB.prepare("SELECT * FROM results WHERE acc=? AND mid=?").bind(id, m.id), DB.prepare("SELECT k FROM achievements WHERE acc=? AND mid=?").bind(id, m.id), DB.prepare(`SELECT ${ME} FROM accounts a WHERE a.id=?`).bind(id));
-  const [[x], res, ach, me] = (await DB.batch(q)).slice(n).map((y) => y.results);
+  if (!n && !acc) return { st: "guest" };
+  const got = await DB.batch([...q,
+    DB.prepare("SELECT st, why FROM matches WHERE id=?").bind(m.id),
+    DB.prepare("SELECT * FROM results WHERE acc=? AND mid=?").bind(id, m.id),
+    DB.prepare("SELECT k FROM achievements WHERE acc=? AND mid=?").bind(id, m.id),
+    DB.prepare(`SELECT a.*, ${RANK} rank, ${NEXT} nx FROM accounts a WHERE a.id=?`).bind(id),
+  ]);
   if (n) memo = null;
-  if (x.st === "busy") return { st: "wait" };
-  if (!id) return { st: "guest" };
+  const [[x = m], [r], ach, [a]] = got.slice(n).map((y) => y.results);
+  if (!x.st || x.st === "busy") return { st: "wait" }; // busy: النسخة القديمة من السيرفر تحسبها الحين
+  if (!acc) return { st: "guest" };
   if (x.st === "no") return { st: "no", why: x.why };
-  const r = res[0];
   if (!r) return { st: "no", why: "gone" };
-  return { st: "ok", res: r.res, p: r.pts, s: r.streak, broke: r.broke, r0: r.r0, r1: r.r1, ach: ach.map((y) => y.k), me: meOf(me[0]) };
+  return { st: "ok", res: r.res, p: r.pts, s: r.streak, broke: r.broke, r0: r.r0, r1: r.r1, ach: ach.map((y) => y.k), me: await meOf(env, a) };
 }
 
 /* ---------- الطلبات ---------- */
 // المباريات اللي بلّغ عنها جوال واحد وخلص وقت انتظارها. مع كل قراءة للترتيب ومع الكرون، عشان الفايز ما ينتظر الكرون
 async function sweep(env, now) {
   const { results } = await env.DB.prepare("SELECT * FROM matches WHERE st IS NULL AND (h_end<?1 OR g_end<?1) LIMIT 50").bind(now - WAIT).all();
-  for (const m of results) { const q = settle(env, m, now); if (q.length) { await env.DB.batch(q); memo = null; } }
+  for (const m of results) {
+    const q = settle(env, m, now);
+    // لو خربت وحدة، الباقي يكمل
+    if (q.length) await env.DB.batch(q).then(() => { memo = null; }, (e) => console.error(e));
+  }
 }
 let memo = null, memoAt = 0; // القائمة نفسها للكل كل 10 ثواني
 async function board(env) {
@@ -179,21 +193,21 @@ async function post(env, r) {
     const g = await googleSub(env, str(r.cred, 4000));
     if (!g) return [401, { err: "google" }];
     await DB.prepare("INSERT INTO accounts (id,sub,name,at) VALUES (?1,?2,?3,?4) ON CONFLICT (sub) DO NOTHING").bind(rand(8), g, cleanName(r.name), now).run();
-    const a = await DB.prepare(`SELECT ${ME} FROM accounts a WHERE a.sub=?`).bind(g).first(), token = rand(32);
+    const a = await DB.prepare("SELECT * FROM accounts WHERE sub=?").bind(g).first(), token = rand(32);
     await DB.prepare("INSERT INTO sessions (token,acc,at) VALUES (?,?,?)").bind(await sha(token), a.id, now).run();
     memo = null;
-    return [200, { token, me: meOf(a) }];
+    return [200, { token, me: await meOf(env, a) }];
   }
-  if (r.k === "me") return [200, { me: meOf(await account(env, r.token, ME)) }];
+  if (r.k === "me") return [200, { me: await meOf(env, await account(env, r.token)) }];
   if (r.k === "name") {
-    const a = await account(env, r.token, ME), n = cleanName(r.name), u = userKey(n);
+    const a = await account(env, r.token), n = cleanName(r.name), u = userKey(n);
     if (!a) return [401, { err: "token" }];
-    if (a.u) return [200, { err: "set", me: meOf(a) }];
+    if (a.u) return [200, { err: "set", me: await meOf(env, a) }];
     if (!u || u === "لاعب") return [200, { err: "bad" }];
     try { await DB.prepare("UPDATE accounts SET name=?, u=? WHERE id=? AND u IS NULL").bind(n, u, a.id).run(); }
     catch (e) { if (/UNIQUE/.test(e.message)) return [200, { err: "taken" }]; throw e; }
     memo = null;
-    return [200, { me: meOf(await account(env, r.token, ME)) }];
+    return [200, { me: await meOf(env, await account(env, r.token)) }];
   }
   if (r.k === "logout" || r.k === "delete") {
     const a = await account(env, r.token);
@@ -233,9 +247,12 @@ async function post(env, r) {
       .bind(r.id, a ? "a:" + a.id : "g:" + r.pid, r.pid, r.opp, key, now).run();
     return [200, { st: "ok" }];
   }
-  // البلاغ وقراءة المباراة سوا
-  const good = r.k === "end" && /^(left:[hg]|\d{1,3}:\d{1,3})$/.test(r.r || ""), read = DB.prepare("SELECT * FROM matches WHERE id=?").bind(r.id);
-  const m = (await DB.batch(good ? [DB.prepare(`UPDATE matches SET ${s}_r=?, ${s}_end=? WHERE id=? AND ${s}_key=? AND ${s}_end IS NULL AND st IS NULL`).bind(r.r, now, r.id, key), read] : [read])).at(-1).results[0];
+  // البلاغ وقراءة المباراة في رحلة وحدة
+  const good = r.k === "end" && /^(left:[hg]|\d{1,3}:\d{1,3})$/.test(r.r || "");
+  const got = await DB.batch([
+    ...(good ? [DB.prepare(`UPDATE matches SET ${s}_r=?, ${s}_end=? WHERE id=? AND ${s}_key=? AND ${s}_end IS NULL AND st IS NULL`).bind(r.r, now, r.id, key)] : []),
+    DB.prepare("SELECT * FROM matches WHERE id=?").bind(r.id),
+  ]), m = got.at(-1).results[0];
   if (!m || !m[s + "_at"] || m[s + "_key"] !== key) return [200, { st: "no", why: "solo" }];
   if (r.k === "end" && !good && !m[s + "_end"] && !m.st) return [400, { err: "bad" }];
   return [200, await resultOf(env, m, s, now)];
