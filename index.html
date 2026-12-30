@@ -139,8 +139,9 @@ h1{margin:0;line-height:0}
 .jam .mk:focus-visible,.jam form button:focus-visible{outline:3px solid #38e1ff;outline-offset:3px}
 .jam+.grid{margin-top:22px}
 @media(max-width:350px){.jam form button{padding:0 9px}.jam input::placeholder{font-size:14px}}
-/* التوهج طبقة لحالها تظهر وتختفي. و2.3px مو 2.5 لأن الشاشة تقرّب سماكة الإطار، وغيرها يطلع خط بينهم */
+/* التوهج طبقة لحالها تظهر وتختفي. و2.3px مو 2.5 لأن الشاشة تقرّب سماكة الإطار، وغيرها يطلع خط بينهم، وشاشة الكمبيوتر العادية إطارها 2px */
 @media(prefers-reduced-motion:no-preference){.jam .st{overflow:visible;animation:jamHop 6s ease-in-out infinite}.jam .st:nth-of-type(3){animation-delay:.6s}.jam .st:nth-of-type(4){animation-delay:1.2s}.jam .st:nth-of-type(5){animation-delay:1.8s}.jam .st::after{content:"";position:absolute;inset:-2.3px;border-radius:14px;opacity:0;box-shadow:0 0 0 4px rgba(255,79,163,.55),0 10px 24px rgba(255,79,163,.5);animation:jamGlow 6s ease-in-out infinite;animation-delay:inherit}@keyframes jamHop{0%,14%,100%{transform:none}7%{transform:translateY(-8px) scale(1.07)}}@keyframes jamGlow{0%,14%,100%{opacity:0}7%{opacity:1}}}
+@media(max-resolution:1.4dppx){.jam .st::after{inset:-2px}}
 .stream{--c:#0f5a61;--t:#fff}.stream .meta b{background:transparent}
 /* بانر المعلن 1280×209. الكلام كله في النص، فعلى الجوال نقص الأطراف الفاضية عشان يكبر وينقرا */
 .kx-slot{position:relative;display:block;margin:22px 0 0;border:3px solid var(--line);border-radius:22px;background:#f4f4f6}
