@@ -92,7 +92,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=e8446793"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
-<script src="../shared/cats.js?v=01f41fc8"></script>
+<script src="../shared/cats.js?v=04bf4641"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="bara"></script>
 </head>
@@ -103,7 +103,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/party.js?v=5f94b2ea"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../shared/live.js?v=d352d016"></script>
 <script src="../shared/side.js?v=a8ea06a6"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
@@ -185,7 +185,7 @@ function onNet(){
   clearTimeout(netT);
   const up=netUp();
   if(up){if(isHost&&H)pub("state",H,true);else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room")send({k:"hello",name:me.name,j:L.back?1:0})}
@@ -303,6 +303,9 @@ function finish(i,s=H){
   s.betOn=0;for(const p in s.bets||{})if(d[p]!=null&&s.bets[p]===(i===s.word?1:0))d[p]+=1;
   s.delta=d;for(const p in d)s.scores[p]=(s.scores[p]||0)+d[p];
 }
+// الدخيل قال «راجع لكم» وقت التخمين: ما ننتظره
+function outAway(){if(H.phase!=="reveal"||H.guess!=null||H.betOn||!window.Live||!Live.away(H,H.out))return false;finish(-1);return true}
+setInterval(()=>{if(isHost&&H&&!H.mm&&!H.local&&outAway())commit()},700);
 function forceNext(){
   if(H.phase==="roles"){H.phase="vote"}
   else if(H.phase==="vote"){reveal()}
@@ -670,7 +673,7 @@ function tvView(s){
   return Object.assign(v,{k:"rev"+s.round+(done?"d":""),kick:s.caught?"انكشف!":escWhy(s),who:{...TV.one(s,s.out),k:"الدخيل كان",b:1},bars:R.filter(p=>cnt[p]).sort((a,b)=>cnt[b]-cnt[a]).map(p=>({n:TV.names(s,[p]),v:cnt[p],hi:p===s.out?1:0})),
     ...(done?{ansK:"الكلمة",ans:W[s.word],sub:s.vo?"":s.guess===s.word?"والدخيل خمّنها صح!":s.guess<0?"الدخيل ما خمّن":"الدخيل اختار «"+W[s.guess]+"» وغلط",rows:TV.rank(s,s.scores,s.delta)}:{sub:s.betOn?"راهنوا من جوالاتكم: بيعرف الكلمة أو لا؟":"باقي له فرصة: يخمّن الكلمة من جواله",ppl:TV.ppl(s,R)})})}
 window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"bara",H:()=>H,st:()=>st,isHost:()=>isHost,commit,active:()=>view==="room"&&!!H&&H.phase!=="ended"&&!H.mm&&!H.local,view:tvView});
-window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.local,away:()=>{if(H.phase==="roles"&&H.inRound.every(x=>H.ready[x]||Live.away(H,x)))H.phase="vote";else if(H.phase==="vote"&&H.inRound.every(x=>H.votes[x]||Live.away(H,x)))reveal()},hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
+window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.local,away:()=>{if(H.phase==="roles"&&H.inRound.every(x=>H.ready[x]||Live.away(H,x)))H.phase="vote";else if(H.phase==="vote"&&H.inRound.every(x=>H.votes[x]||Live.away(H,x)))reveal();outAway()},hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
 </body>

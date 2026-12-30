@@ -141,7 +141,7 @@ label{font-weight:700;display:block;margin-top:12px;color:var(--mute);font-size:
 .games .lastp{position:absolute;top:12px;inset-inline-end:14px;background:#1d1a16;color:#fff;border:2px solid var(--line);border-radius:999px;font-size:12.5px;font-weight:800;padding:1px 10px}
 .games .g.busy .play{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(-360deg)}}
 @media(min-width:560px){.games .g{grid-template-columns:1fr 140px}.games .g .art{width:140px}}
-.games.off{opacity:.45;pointer-events:none}
+.games.off{opacity:.45}
 .nowg{display:grid;grid-template-columns:64px 1fr;gap:10px 14px;align-items:center;border:2px solid transparent;background:linear-gradient(180deg,#3a1f78,#1d1140) padding-box,linear-gradient(135deg,var(--gc),#fff 50%,var(--gc)) border-box}
 .nowg .nic{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font-size:36px;background:var(--gc);box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .nowg h2{margin:0;font-size:30px}
@@ -367,7 +367,7 @@ function finalView(s,host){
     // كل الألعاب انلعبت فردي: الفريقين 0، فالفوز للي جمع نقاط أكثر
     solo=!L.t[0]&&!L.t[1]&&stars.length>0;
   const pod=(i,cls)=>{const r=rk[i];if(!r)return`<div class="pod ${cls}"></div>`;const nm=nameOf(s,r[0]);
-    return`<div class="pod ${cls}"><div class="av" style="--c:${tcol(s,r[0])}">${esc(nm.slice(0,1))}</div><div class="nmx">${esc(nm)}</div><div class="blk">${AR(r[1])}<small>نقطة</small></div></div>`};
+    return`<div class="pod ${cls}"><div class="av" style="--c:${tcol(s,r[0])}">${esc(nm.slice(0,1))}</div><div class="nmx">${esc(nm)}</div><div class="blk">${r[1]===2?"":AR(r[1])}<small>${r[1]===2?"نقطتين":r[1]>2&&r[1]<11?"نقاط":"نقطة"}</small></div></div>`};
   return`<div class="fin pop">${TROPHY}<p class="mute" style="margin:4px 0 0">النتيجة النهائية</p><h1>${solo?stars.length>1?"تعادلوا "+stars.join(" و"):"فاز "+stars[0]:w<0?"تعادل الفريقين!":"فاز "+esc(L.tn[w])}</h1></div>
 ${solo?"":`<div class="card">${vs(s)}</div>`}
 ${rk.length?`<div class="card"><h2 style="text-align:center">${stars.length>1?"نجوم السهرة":"نجم السهرة"} 🌟</h2><p style="text-align:center;font-weight:800;font-size:19px;margin:0">${stars.join(" و")}</p>
@@ -449,7 +449,8 @@ app.addEventListener("click",e=>{
     // فيه نقاط وما شافوا النتيجة: نعرضها للكل أول، وبعدها ينهيها
     const ps=Party.state;if(Party.isHost&&ps&&ps.phase!=="final"&&ps.league&&ps.league.locked&&ps.league.log.length){toast("هذي نتيجة السهرة 🏆");return Party.final(true)}
     if(Party.isHost&&!b.dataset.sure){b.dataset.sure=1;b.textContent="بتنتهي عند الكل، متأكد؟";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="أنهِ الجَمعة"}},3500);return}
-    Party.leave();history.replaceState(null,"",location.pathname+location.search);return go("home")}
+    if(Party.isHost)toast("انتهت الجَمعة عند الكل. شكراً على السهرة 🎉");Party.leave();history.replaceState(null,"",location.pathname+location.search);return go("home")}
+  if(b.dataset.g&&b.closest(".games.off")){toast("🔒 ثبّت الفرق أول عشان تبدأون");const l=document.getElementById("bLgLock");l&&l.scrollIntoView({block:"center",behavior:"smooth"});return}
   if(b.dataset.g){app.querySelectorAll(".games button").forEach(x=>x.disabled=true);b.classList.add("busy");const pp=b.querySelector("p");if(pp)pp.textContent="تنفتح عند الكل…";return Party.pick(b.dataset.g)}
   if(b.dataset.kick){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="طلّعه"}},4000);return}return Party.kick(b.dataset.kick)}
   if(b.dataset.give){if(!b.dataset.sure){b.dataset.sure=1;b.textContent="متأكد؟";return}const p=b.dataset.give,n=(Party.state.players.find(x=>x.pid===p)||{}).name;if(Party.give(p))toast("سلّمت الجَمعة لـ"+n);return}
