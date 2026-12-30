@@ -6,6 +6,18 @@ function wipe(){try{const ks=[];for(let i=0;i<localStorage.length;i++)ks.push(lo
   ks.forEach(k=>{if(PRE.some(p=>k.startsWith(p))&&!k.endsWith("_me"))localStorage.removeItem(k)})}catch(e){}}
 const EPOCH="2026-12-17-r1";
 try{if(localStorage.getItem("games_epoch")!==EPOCH){wipe();localStorage.setItem("games_epoch",EPOCH)}}catch(e){}
+/* الغرفة المحفوظة في الجوال (k_last وk_host) تنتهي بعد ساعتين من آخر مرة كانت مفتوحة، فما يبقى «غرفتك 12345» على غرفة مهجورة.
+   ينظف هنا قبل ما تقرأها اللعبة أو الرئيسية. shared/live.js وshared/party.js يجددون الوقت والغرفة مفتوحة قدام اللاعب */
+const Rooms=window.Rooms={TTL:2*3600e3,
+  each(f){try{Object.keys(localStorage).filter(k=>k.endsWith("_last")).forEach(k=>{let v=null;try{v=JSON.parse(localStorage.getItem(k))}catch(e){}if(v&&/^\d{5}$/.test(v.code))f(k.slice(0,-5),v)})}catch(e){}},
+  drop(k){["_last","_host","_ans"].forEach(x=>{try{localStorage.removeItem(k+x)}catch(e){}})},
+  save(k,v){v.t=Date.now();try{localStorage.setItem(k+"_last",JSON.stringify(v))}catch(e){}},
+  // محفوظة بدون وقت (من نسخة قديمة): يبدأ عدها من الحين، يمكن اللعبة شغالة
+  sweep(){Rooms.each((k,v)=>{if(!v.t)Rooms.save(k,v);else if(Date.now()-v.t>Rooms.TTL)Rooms.drop(k)})},
+  touch(c){if(document.visibilityState==="visible")Rooms.each((k,v)=>{if(String(v.code)===String(c)&&Date.now()-(v.t||0)>6e4)Rooms.save(k,v)})},
+  // الجوال كان نايم والغرفة مفتوحة فيه أكثر من المدة: نقفلها بدل ما ترجع تشتغل. pagehide عشان ما تنحفظ من جديد وهي تنقفل
+  close(...cs){const d=()=>Rooms.each((k,v)=>{if(cs.map(String).includes(String(v.code)))Rooms.drop(k)});d();addEventListener("pagehide",d);location.replace(location.pathname)}};
+Rooms.sweep();
 const KEY="games_sound";
 const FX=window.FX={on:localStorage.getItem(KEY)!=="0",view:null,reset:wipe};
 

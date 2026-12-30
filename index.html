@@ -200,7 +200,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 <script src="shared/match.js?v=aa8a7d00"></script>
 <script src="shared/podium.js?v=19984b2d"></script>
 <script src="shared/account.js?v=13b54906"></script>
-<script src="shared/fx.js?v=e8446793"></script>
+<script src="shared/fx.js?v=e86d6af7"></script>
 </head>
 <body>
 <header class="acb" id="acBar"><a href="#grid">الألعاب</a><button type="button" id="acGo" hidden></button></header>
@@ -392,17 +392,23 @@ if(/^#\d{5}$/.test(location.hash))location.replace("bara/"+location.hash);
 go.addEventListener("click",()=>FX.track("الرئيسية · سوّ جَمعة"));
 c.oninput=()=>{c.value=c.value.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"");c.setCustomValidity("")};
 $("jamF").onsubmit=e=>{e.preventDefault();if(!/^\d{5}$/.test(c.value)){c.setCustomValidity("الكود 5 أرقام");c.reportValidity();return}FX.track("الرئيسية · دخول جَمعة");location.href="party/#"+c.value};
-let l=null;try{l=JSON.parse(localStorage.getItem("pt_last"))}catch(e){}
-if(l&&/^\d{5}$/.test(l.code)){go.textContent="جَمعتك "+l.code;go.href="party/#"+l.code}})();
+const t0=go.textContent,h0=go.getAttribute("href"),draw=()=>{let l=null;try{l=JSON.parse(localStorage.getItem("pt_last"))}catch(e){}
+const on=l&&/^\d{5}$/.test(l.code);go.textContent=on?"جَمعتك "+l.code:t0;go.setAttribute("href",on?"party/#"+l.code:h0)};
+draw();addEventListener("rooms",draw)})();
 // لو عندك غرفة شغالة في لعبة، نوضح لك
 (()=>{const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const play=`<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></span>`;
 document.querySelectorAll(".g").forEach(a=>{
   a.insertAdjacentHTML("beforeend",play);
-  const k=a.dataset.k,last=get(k+"_last"),hs=get(k+"_host");
-  const live=k&&last&&last.code&&(last.host?hs&&hs.phase!=="ended":true)&&(!last.t||Date.now()-last.t<12*3600e3);
-  if(live)a.insertAdjacentHTML("afterbegin",`<span class="live">غرفتك ${last.code}</span>`);
-});})();
+  const draw=()=>{const k=a.dataset.k,last=get(k+"_last"),hs=get(k+"_host");
+  const live=k&&last&&last.code&&(last.host?hs&&hs.phase!=="ended":true)&&/^\d{5}$/.test(last.code),old=a.querySelector(".live");
+  if(old)old.remove();
+  if(live)a.insertAdjacentHTML("afterbegin",`<span class="live">غرفتك ${last.code}</span>`)};
+  draw();addEventListener("rooms",draw);
+});
+// الصفحة تبقى مفتوحة ساعات في الجوال: نحدّث الغرف كل ما رجع لها
+const again=()=>{if(document.visibilityState==="visible"){Rooms.sweep();dispatchEvent(new Event("rooms"))}};
+document.addEventListener("visibilitychange",again);addEventListener("pageshow",e=>{if(e.persisted)again()})})();
 // عندي اقتراح: يوصل إيميل عن طريق Web3Forms (المفتاح عام وآمن)، ونسخة احتياط في GoatCounter
 const W3F="bed40d94-8f08-4b92-a219-8e41579409d8";
 (()=>{const d=document.getElementById("dSug"),t=document.getElementById("tSug"),m=document.getElementById("mSug"),f=document.getElementById("fSug"),sb=f.querySelector(".send");

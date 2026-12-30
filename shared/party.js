@@ -128,17 +128,18 @@
     H=JSON.parse(JSON.stringify(st));H.host=me.pid;H.hostName=me.name;H.hand="";H.seq+=1000;isHost=true;hbAt=Date.now();byeAt=0;
     if(H.phase==="starting")H.phase=H.gcode&&PAGE===H.game?"game":"lobby";
     commit();if(PAGE!=="lobby")bar();window.FX&&FX.track&&FX.track("الجَمعة · انتقل المضيف")}
-  function demote(){isHost=false;H=null;st=null;ls.del("pt_host");ls.del("pt_seen");ls.set("pt_last",{code,host:false});hbAt=Date.now();byeAt=0;if(PAGE!=="lobby")bar()}
+  function demote(){isHost=false;H=null;st=null;ls.del("pt_host");ls.del("pt_seen");ls.set("pt_last",{code,host:false,t:Date.now()});hbAt=Date.now();byeAt=0;if(PAGE!=="lobby")bar()}
   function give(pid,leave){
     const x=isHost&&H&&H.players.find(p=>p.pid===pid);if(!x||pid===me.pid)return false;
     if(leave)H.players=H.players.filter(p=>p.pid!==me.pid);H.host=pid;H.hostName=x.name;H.hand=pid;commit();
     isHost=false;st=JSON.parse(JSON.stringify(H));H=null;ls.del("pt_host");hbAt=Date.now();byeAt=0;
     if(leave){ls.del("pt_last");leaving=out=true;const u=base+"party/";setTimeout(()=>{disconnect();location.replace(u)},900)}
-    else{ls.set("pt_last",{code,host:false});if(PAGE!=="lobby")bar();emit()}
+    else{ls.set("pt_last",{code,host:false,t:Date.now()});if(PAGE!=="lobby")bar();emit()}
     return true}
   const heir=()=>{const p=H&&H.players.find(x=>x.pid!==me.pid);return p?p.pid:null};
   setInterval(()=>{
-    const now=Date.now(),slept=now-lastT>6000;lastT=now;if(!code||leaving)return;
+    const now=Date.now(),gap=now-lastT,slept=gap>6000;lastT=now;if(!code||leaving)return;
+    if(window.Rooms){if(gap>Rooms.TTL){leaving=true;return Rooms.close(code,curG)}Rooms.touch(code)}
     if(isHost){if(H&&now-hbAt>=HT.beat){hbAt=now;pub("hb",{h:me.pid})}return}
     if(!st||st.phase==="ended"||!st.players.some(p=>p.pid===me.pid))return;
     if(slept||!hbAt||!netUp()){hbAt=now;if(byeAt)byeAt=now;return}
@@ -190,7 +191,7 @@
         if(PAGE==="lobby")return emit();
         try{sessionStorage.setItem("pt_out","1")}catch(e){}
         const q=keep(new URLSearchParams()).toString();return nav(base+"party/"+(q?"?"+q:""))}
-      st=m;ls.set("pt_seen",{code,sid:m.sid,seq:m.seq,name:((m.players||[]).find(x=>x.pid===me.pid)||{}).name});ls.set("pt_last",{code,host:false});emit();
+      st=m;ls.set("pt_seen",{code,sid:m.sid,seq:m.seq,name:((m.players||[]).find(x=>x.pid===me.pid)||{}).name});ls.set("pt_last",{code,host:false,t:Date.now()});emit();
       // ننتظر شوي قبل ننتقل، عشان لو فيه حالة أحدث جاية من سيرفر ثاني ناخذها هي
       clearTimeout(folT);folT=setTimeout(()=>follow(st),600);
     }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
@@ -202,7 +203,7 @@
     if(!L||!L.locked||!L.tn)return"";const n=String(L.tn[t]||"").replace(/[<>&"'`]/g,"").replace(/^\s*فريق\s+/,"").trim();return n===DEF[t]?"":n}
   // أول رسمة في صفحة اللعبة تجي قبل حالة الجَمعة، فنحفظ الأسماء
   subs.push(s=>{const L=s&&s.league;if(L&&L.locked)ls.set("pt_tn",{code,locked:1,tn:L.tn})});
-  function commit(){H.seq++;st=H;pub("state",H,true);ls.set("pt_host",H);ls.set("pt_last",{code,host:true});emit()}
+  function commit(){H.seq++;st=H;pub("state",H,true);ls.set("pt_host",H);ls.set("pt_last",{code,host:true,t:Date.now()});emit()}
   function hostAct(a){
     if(!H)return;const p=a.pid;
     if(a.k==="hello"){

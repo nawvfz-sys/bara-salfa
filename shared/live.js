@@ -100,7 +100,10 @@
     if(m.x)gone[m.p]=Date.now();else{beats[m.p]=Date.now();delete gone[m.p]}
     tick();
   }
+  let tickT=Date.now();
   function tick(){
+    const gap=Date.now()-tickT;tickT=Date.now();
+    if(window.Rooms&&act()){const c=O.st().code;if(gap>Rooms.TTL)return Rooms.close(c,window.Party&&Party.code);Rooms.touch(c)}
     if(!act()){if(el&&!el.hidden){el.hidden=true;html=""}room="";awBox();return}
     const s=O.st(),now=Date.now(),r=s.code+"|"+O.isHost();
     if(r!==room){if(room.split("|")[0]!==s.code)seen={};room=r;beats={};gone={};hostSeen=O.hand?now:0;hbOn=0;byeAt=0;last=0}
