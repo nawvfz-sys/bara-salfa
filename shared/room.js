@@ -83,7 +83,7 @@ function start(G){
     best(name,all){const on=(H&&H.seen&&H.seen[name])||[],pool=all.filter(i=>!on.includes(i));return SAW.sort(name,pool.length?pool:all)[0]},
     mark(name,q){const on=(H&&H.seen&&H.seen[name])||[];
       if(H&&SAW.old(name,q))toast(Saw.OLD);ls.set(K("u_"+name),Saw.add(ls.get(K("u_"+name),[]),q));if(H){H.seen=H.seen||{};H.seen[name]=[...on,q].slice(-200)}},
-    timer(){if(!st.end)return"";const ms=R.left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" data-tm>${Math.ceil(ms/1000)}</span></div><div class="tmr"><i data-tb style="width:${ms/(st.dur*1000)*100}%"></i></div>`},
+    timer(){if(!st.end)return"";const ms=R.left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" data-tm>${Math.ceil(ms/1000)}</span></div><div class="tmr"><i data-tb style="transform:translateX(${Math.max(0,100-ms/(st.dur*10))}%)"></i></div>`},
     // مين أرسل ومين باقي
     prog(){return`<div class="prog">${st.inr.map(p=>`<span class="${st.done[p]?"ok":""}">${st.done[p]?"✓ ":window.Live?Live.mark(st,p):""}${esc(nameOf(p))}</span>`).join("")}</div>`},
     scores(title){const s=st,ids=[...new Set([...s.players.map(x=>x.pid),...Object.keys(s.scores||{})])].filter(p=>p!==s.pr||s.scores&&s.scores[p]),rows=ids.map(p=>[p,(s.scores||{})[p]||0]).sort((a,b)=>b[1]-a[1]);
@@ -219,7 +219,7 @@ function start(G){
     tick()},250);
   function tick(){const el=app.querySelector("[data-tm]");if(!el)return;const ms=R.left();if(ms<0)return;
     const s=String(Math.ceil(ms/1000));if(el.textContent!==s){el.textContent=s;if(+s<=5&&+s>0&&R.inRound&&R.sent===undefined)window.FX&&FX.sound("tap")}
-    const b=app.querySelector("[data-tb]");if(b)b.style.width=ms/(st.dur*1000)*100+"%";
+    const b=app.querySelector("[data-tb]");if(b)b.style.transform=`translateX(${Math.max(0,100-ms/(st.dur*10))}%)`;
     // كتب وما أرسل: نرسله عنه قبل يخلص الوقت بلحظة
     if(ms<900&&ms>0&&L.auto!==st.end){L.auto=st.end;const f=app.querySelector("form[data-auto]"),i=f&&f.querySelector("input");if(i&&i.value.trim())f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))}}
 

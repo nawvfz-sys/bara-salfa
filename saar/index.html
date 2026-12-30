@@ -89,8 +89,8 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 .qdesc{font-size:15px;margin:10px auto 0;max-width:440px;line-height:1.6;color:#d3f3e2}
 .turn{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
 .timer{font-family:Lalezar,sans-serif;font-size:32px;direction:ltr;line-height:1.1}
-.tbar{height:12px;border:2px solid var(--sh);border-radius:999px;overflow:hidden;background:var(--card);margin-top:6px}
-.tbar i{display:block;height:100%;background:var(--red);transition:width .25s linear}
+.tbar{height:12px;border:2px solid var(--sh);border-radius:999px;overflow:hidden;isolation:isolate;background:var(--card);margin-top:6px}
+.tbar i{display:block;height:100%;background:var(--red);transition:transform .25s linear}
 .guess{display:flex;align-items:center;background:var(--card);border:3px solid var(--sh);border-radius:16px;padding:0 16px;margin:8px 0 2px;box-shadow:inset 0 3px 0 color-mix(in srgb,var(--sh) 12%,transparent)}
 .guess:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .guess input{flex:1;border:0;background:transparent;margin:0;padding:8px 0;min-height:76px;font:400 44px/1 Lalezar,Tajawal,sans-serif;text-align:center;direction:ltr;outline:none}
@@ -2045,7 +2045,7 @@ function left(){const s=st;if(!s||s.phase!=="answer"||!s.end)return -1;const now
 function tick(){
   const el=$("tmrt");if(!el)return;const ms=left();if(ms<0)return;
   const sec=Math.ceil(ms/1000);if(el.textContent!==ar(sec)){el.textContent=ar(sec);if(sec<=5&&sec>0&&!(L.ansSent[st.round]&&!L.edit[st.round]))window.FX&&FX.sound("tap")}
-  const b=$("tmrb");if(b)b.style.width=(ms/(st.dur*1000)*100)+"%";
+  const b=$("tmrb");if(b)b.style.transform=`translateX(${Math.max(0,100-ms/(st.dur*10))}%)`;
 }
 
 // ===== الواجهة =====
@@ -2124,7 +2124,7 @@ function noteHtml(){const n=st.note,now=isHost?Date.now():Date.now()+L.off;retur
 const picOf=q=>{const p=(window.SAAR_PICS||{})[q[0]];return p?{f:p.slice(0,8),a:p.length>8}:null};
 const picHtml=(q,c="")=>{const p=picOf(q);return p?`<div class="pic ${c}"><img class="bl" src="i/${p.f}.webp" alt="" decoding="sync"><img src="i/${p.f}.webp" alt="" decoding="sync" onerror="this.parentNode.remove()">${p.a?"<small>صورة تقريبية</small>":""}</div>`:""};
 function qCard(){const s=st,q=QS[s.q];return`<div class="qcard pop"><span class="badge">${esc(CATS[q[3]])}</span>${picHtml(q)}<div class="qname">${esc(q[0])}</div>${q[1]?`<p class="qdesc">${esc(q[1])}</p>`:""}</div>`}
-function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="card tcard" style="padding:12px 16px"><div class="turn"><span>الوقت</span><span class="timer" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tbar"><i id="tmrb" style="width:${ms/(s.dur*1000)*100}%"></i></div></div>`}
+function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="card tcard" style="padding:12px 16px"><div class="turn"><span>الوقت</span><span class="timer" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tbar"><i id="tmrb" style="transform:translateX(${Math.max(0,100-ms/(s.dur*10))}%)"></i></div></div>`}
 
 // الهوست يلعب معهم، فما يقدر يقفل السؤال على غيره: الكشف يدوي بس لو ما فيه وقت وأغلبهم خمّنوا
 // ولو تأخر أحد 45 ثانية يقدر يكمّل بدونه

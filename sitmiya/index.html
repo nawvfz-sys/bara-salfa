@@ -110,8 +110,8 @@ body.tv .q{font-size:clamp(32px,6.5vw,60px)}body.tv .ans{font-size:clamp(30px,6v
 .turn{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
 .timer{font-family:Lalezar,sans-serif;font-size:30px;min-width:2.2em;text-align:center;direction:ltr}
 .timer.low{color:var(--acc)}
-.tbar{height:8px;border-radius:9px;background:color-mix(in srgb,var(--line) 15%,transparent);overflow:hidden;margin-top:6px}
-.tbar i{display:block;height:100%;background:var(--ink);border-radius:9px;transition:width .25s linear}
+.tbar{height:8px;border-radius:9px;background:color-mix(in srgb,var(--line) 15%,transparent);overflow:hidden;isolation:isolate;margin-top:6px}
+.tbar i{display:block;height:100%;background:var(--ink);border-radius:9px;transition:transform .25s linear}
 .tbar i.low{background:var(--acc)}
 .msg{text-align:center;font-weight:800;font-size:19px;border-radius:14px;padding:10px;margin:10px 0;min-height:44px}
 .msg.ok{background:#1f9d55;color:#fff}
@@ -6052,9 +6052,9 @@ function vRoom(){
 }
 let beep=0;
 function tick(){if(!st||view!=="room"||st.phase!=="play")return;const tm=$("tm"),tb=$("tb");if(!tm)return;
-  const ms=st.paused||timeLeft(),sec=Math.ceil(ms/1000),low=sec<=5;tm.textContent=st.paused?"⏸":AR(sec);tm.classList.toggle("low",low);
+  const ms=st.paused||timeLeft(),sec=Math.ceil(ms/1000),low=sec<=5;const tx=st.paused?"⏸":AR(sec);if(tm.textContent!==tx)tm.textContent=tx;tm.classList.toggle("low",low);
   if(low&&sec>0&&!st.paused&&beep!==sec){beep=sec;window.FX&&FX.sound("tap")}if(!low)beep=0;
-  const tot=(st.cur.stage?st.set.ts:st.set.tq)*1000;tb.style.width=Math.max(0,Math.min(100,ms/tot*100))+"%";tb.classList.toggle("low",low)}
+  const tot=(st.cur.stage?st.set.ts:st.set.tq)*1000;tb.style.transform=`translateX(${100-Math.max(0,Math.min(100,ms/tot*100))}%)`;tb.classList.toggle("low",low)}
 setInterval(tick,250);
 
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:()=>vRoom()+(window.TV?TV.foot(st):"")};

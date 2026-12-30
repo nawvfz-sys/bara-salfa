@@ -34,7 +34,7 @@ const hd=(t,n)=>`<p class="t1">${t}</p><div class="big gt gd">${n}</div>`;
 const how=l=>`<div class="how">${l.map(([g,t,d])=>`<div>${img(g)}<p><b>${t}</b><span>${d}</span></p></div>`).join("")}</div>`;
 const left=(s,R)=>s.goAt-(Date.now()+(R.isHost?0:R.L.off));
 const lit=(n,k)=>`<div class="chg">${[3,2,1].map(i=>`<i data-l="${i}" class="${n<=i?"on":""}">${img(k)}</i>`).join("")}</div>`;
-const tb=(s,R,ic)=>{if(!s.end)return"";const ms=R.left(),T=s.dur*1000;return`<div class="tw2 ${ms<5500?"hot":""}"><b class="num" data-tm>${Math.ceil(ms/1000)}</b><div class="pw ${ms<5500?"hot":""}" data-pw style="--p:${Math.max(0,Math.min(1,ms/T)).toFixed(3)}"><i></i>${img(ic||o.bar)}</div></div>`};
+const tb=(s,R,ic)=>{if(!s.end)return"";const ms=R.left(),T=s.dur*1000;return`<div class="tw2 ${ms<5500?"hot":""}"><b class="num" data-tm>${Math.ceil(ms/1000)}</b><div class="pw ${ms<5500?"hot":""}" data-pw style="--p:${Math.max(0,Math.min(1,ms/T)).toFixed(3)}"><i><s></s></i><u>${img(ic||o.bar)}</u></div></div>`};
 const ui={
   hero:()=>stg("","hero",o.heroH||"min(66vw,390px)")+`<div class="hz"><h1 class="gt">${o.name}</h1></div><p class="tagl">${o.tagl}</p>`,
   top:t=>stg(`<h1 class="gt">${t}</h1>`,"low"),

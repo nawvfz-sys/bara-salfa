@@ -213,7 +213,7 @@ setInterval(()=>{
     if(S.ph==="bid"){if(S.duel.by)return prove();toast("محد زايد، نرجع للتحدي");return callPh()}
     if(S.ph==="prove")return timeUp()}
   if(S.nx&&now>=S.nx){S.nx=0;return nextQ()}
-  const t=$("tm");if(t&&S.end){const ms=Math.max(0,S.end-now),s=String(Math.ceil(ms/1000));if(t.firstChild.textContent!==s){t.firstChild.textContent=s;t.classList.toggle("low",ms<=10000)}t.querySelector("i").style.width=ms/S.tot*100+"%"}
+  const t=$("tm");if(t&&S.end){const ms=Math.max(0,S.end-now),s=String(Math.ceil(ms/1000));if(t.firstChild.textContent!==s){t.firstChild.textContent=s;t.classList.toggle("low",ms<=10000)}t.querySelector("i").style.transform=`translateX(${Math.max(0,100-ms/S.tot*100)}%)`}
   const c=$("nx");if(c&&S.nx)c.textContent=Math.ceil((S.nx-now)/1000);
   if(dirty&&performance.now()-savedAt>=gap)keep();
 },200);
@@ -226,7 +226,7 @@ const NET={wait:"يتصل…",on:"متصل",no_channel:"ما لقينا القن
 const chips=()=>[["twitch","Twitch",set.tw],["kick","Kick",set.kk]].filter(x=>net[x[0]]).map(([k,n,c])=>`<span class="st ${net[k]==="on"?"on":net[k]==="wait"?"":"bad"}"><i></i><bdi>${n}: ${esc(StreamChat.slug(c))}</bdi> · ${NET[net[k]]}</span>`).join(" ")+(demo?`<span class="st on"><i></i>تجربة بدون بث</span>`:"");
 const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,t])=>`<button data-set="${k}" data-v="${v}" class="${String(cur)===String(v)?"on":""}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join("")}</div>`;
 const secs=n=>n===60?"دقيقة":n===120?"دقيقتين":n===180?"3 دقايق":n+" ث";
-const timer=tot=>{S.tot=tot;const ms=Math.max(0,S.end-Date.now());return`<div class="tm ${ms<=10000?"low":""}" id="tm"><b>${Math.ceil(ms/1000)}</b><div><i style="width:${ms/tot*100}%"></i></div></div>`};
+const timer=tot=>{S.tot=tot;const ms=Math.max(0,S.end-Date.now());return`<div class="tm ${ms<=10000?"low":""}" id="tm"><b>${Math.ceil(ms/1000)}</b><div><i style="transform:translateX(${Math.max(0,100-ms/tot*100)}%)"></i></div></div>`};
 const tryBox=()=>demo?`<form class="card try" id="fTry"><p class="mute">🧪 جرّب كأنك الشات: غيّر الاسم عشان تصير مشاهد ثاني</p><input id="tN" maxlength="20" aria-label="اسم المشاهد" value="${esc(tn)}" autocomplete="off"><input id="tX" maxlength="200" aria-label="الرسالة" placeholder="اكتب رسالة الشات" autocomplete="off"><button type="submit">أرسل</button></form>`:"";
 let tn="تركي";
 
