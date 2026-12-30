@@ -60,27 +60,32 @@
 
   /* ---------- Cloudflare: سيرفر الغرف حقنا ---------- */
   function CF(base,opt){
-    const q=[];let ws=null,room=null,subs=[],closed=false,tmr=null,ping=null,fails=0,heard=0,dead=null;
+    const q=[];let ws=null,room=null,subs=[],closed=false,tmr=null,ping=null,fails=0,heard=0,dead=null,due=0,cut=0,took=0;
     // تأخير متزايد بين محاولات إعادة الاتصال: ٢٫٥ث ثم ٥ ثم ١٠… لين دقيقة، مع شوية عشوائية عشان ما يرجع الكل بنفس اللحظة
     const rp=opt.reconnectPeriod||2500,MAXD=60000;
     const delay=()=>{const d=Math.min(MAXD,rp*Math.pow(2,Math.min(fails,10)));return d/2+Math.random()*d/2};
     const c={connected:false};const emit=emitter(c);
-    // اتصال ميت وشكله مفتوح (تبديل واي فاي، قفل الجوال): لو السيرفر ما رد على ping خلال ٨ ثواني نسكّره ونتصل من جديد
-    function check(ms){const w=ws,t=Date.now();if(!w||w.readyState!==1)return;w.send('{"t":"ping"}');
-      clearTimeout(dead);dead=setTimeout(()=>{if(w===ws&&heard<t&&w.drop)w.drop()},ms||8000)}
+    // اتصال ميت وشكله مفتوح (تبديل واي فاي، قفل الجوال): لو السيرفر ما رد على ping خلال ms نسكّره ونتصل من جديد، واللعبة ترسل الجواب اللي ما وصل
+    function check(ms){const w=ws,t=Date.now();if(!w||w.readyState!==1||due&&due<=t+ms)return;w.send('{"t":"ping"}');
+      const end=()=>{const now=Date.now();if(now>due+500){due=now+500;dead=setTimeout(end,500);return} // الجوال نفسه علّق: نعطي الرد فرصة يوصل
+        due=0;if(w===ws&&heard<t&&w.drop){cut=now;w.drop()}};
+      clearTimeout(dead);due=t+ms;dead=setTimeout(end,ms)}
+    // نتأكد مع كل إرسال بدل ما ننتظر ping اللي كل 30 ثانية. نصبر ثانية ونص، وأكثر لو النت بطيء (ضعف وقت فتح الاتصال).
+    // ومرة وحدة بالدقيقة بس، وبعدها 8 ثواني مثل أول، عشان النت الضعيف ما ينقطع كل شوي. FAST=0 يوقفها
+    const FAST=1,wait=()=>FAST&&Date.now()-cut>60000?Math.min(8000,Math.max(1500,took*2)):8000;
     // رجع للصفحة أو رجع النت: نتأكد من الاتصال على طول، وما ننتظر دور المحاولة الجاية
     function back(){if(closed||!room||document.visibilityState==="hidden")return;
-      if(c.connected)check(4000);else if(tmr){clearTimeout(tmr);fails=0;open()}}
+      if(c.connected)check(Math.min(4000,wait()));else if(tmr){clearTimeout(tmr);fails=0;open()}}
     document.addEventListener("visibilitychange",back);addEventListener("online",back);
     function open(){
       if(closed||!room)return;tmr=null;
       const w=ws=new WebSocket(base.replace(/\/$/,"")+"/room/"+encodeURIComponent(room));
-      const to=setTimeout(()=>{try{w.close()}catch(e){}},opt.connectTimeout||8000);
-      ws.onopen=()=>{clearTimeout(to);fails=0;c.connected=true;
+      const t0=Date.now(),to=setTimeout(()=>{try{w.close()}catch(e){}},opt.connectTimeout||8000);
+      ws.onopen=()=>{clearTimeout(to);fails=0;took=Date.now()-t0;c.connected=true;
         // ping كل ٣٠ ثانية يخلي الاتصال حي، والسيرفر يرد عليه بدون ما تصحى الغرفة
-        clearInterval(ping);ping=setInterval(()=>check(),30000);emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
-      ws.onmessage=e=>{heard=Date.now();if(e.data==='{"t":"pong"}')return;let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic)emit("message",m.topic,{toString:()=>m.p})};
-      const down=()=>{if(w!==ws)return;ws=null;clearTimeout(to);clearTimeout(dead);clearInterval(ping);const was=c.connected;if(!was)fails++;c.connected=false;if(was){emit("offline");emit("close")}else emit("close");if(!closed)tmr=setTimeout(open,was?rp:delay())};
+        clearInterval(ping);ping=setInterval(()=>check(8000),30000);emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
+      ws.onmessage=e=>{heard=Date.now();clearTimeout(dead);due=0;if(e.data==='{"t":"pong"}')return;let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic)emit("message",m.topic,{toString:()=>m.p})};
+      const down=()=>{if(w!==ws)return;ws=null;clearTimeout(to);clearTimeout(dead);due=0;clearInterval(ping);const was=c.connected;if(!was)fails++;c.connected=false;if(was){emit("offline");emit("close")}else emit("close");if(!closed)tmr=setTimeout(open,was?rp:delay())};
       w.onclose=down;w.onerror=()=>{};
       w.drop=()=>{w.onclose=w.onmessage=null;try{w.close()}catch(e){}down();if(!closed){clearTimeout(tmr);open()}};
     }
@@ -88,7 +93,7 @@
       if(!room){room=add[0].replace(/\/[^/]*$/,"");open();return c}
       if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:"sub",f:add}));return c};
     c.publish=(topic,p,o)=>{const s=JSON.stringify({t:"pub",topic,p:String(p),r:!!(o&&o.retain)});
-      if(ws&&ws.readyState===1)ws.send(s);else{q.push(s);if(q.length>50)q.shift()}return c};
+      if(ws&&ws.readyState===1){ws.send(s);if(FAST)check(wait())}else{q.push(s);if(q.length>50)q.shift()}return c};
     c.end=()=>{closed=true;clearTimeout(tmr);clearTimeout(dead);clearInterval(ping);c.connected=false;document.removeEventListener("visibilitychange",back);removeEventListener("online",back);try{ws&&ws.close()}catch(e){}};
     c.kick=back;
     // الألعاب تشترك داخل حدث connect، فأول connect نطلقه قبل فتح الاتصال عشان نعرف الغرفة
