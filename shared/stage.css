@@ -42,9 +42,13 @@
 .stg .cdn{font-size:clamp(130px,42vw,186px);min-height:0;line-height:1;font-family:Num,Lalezar,sans-serif;font-weight:800;padding:0}
 /* الوقت: شحنة تفضى، والنقاط تنقص معها */
 .pw{position:relative;height:34px;border-radius:99px;margin:12px 0 18px;background:#1d1a16;border:3px solid var(--line);direction:ltr}
-.pw i{position:absolute;inset:3px auto 3px 3px;width:calc((100% - 6px)*var(--p));min-width:28px;border-radius:99px;background:linear-gradient(180deg,#fff3b8,var(--gold) 45%,var(--gold2));box-shadow:0 0 20px rgba(255,207,74,.55);transition:width .13s linear}
-.pw .z{position:absolute;top:50%;width:33px;left:calc(3px + (100% - 6px)*var(--p));transform:translate(-60%,-50%);transition:left .13s linear;filter:drop-shadow(0 0 10px rgba(255,207,74,.8))}
-.pw.hot i{background:linear-gradient(180deg,#ffb3a8,#ff5a4e 45%,#c22d22);box-shadow:0 0 20px rgba(255,90,78,.6)}
+/* i صندوق يقص الشحنة s وهي تنسحب، ومفتوح 20px فوق وتحت ويمين عشان توهجها. والطرف اليسار (before) ثابت بتوهجه. وu يمشي بالصورة، ويطلع من جهة اليمين لأن الزايد على اليسار يوسّع الصفحة */
+.pw::before,.pw s{content:"";position:absolute;border-radius:99px;background:linear-gradient(180deg,#fff3b8,var(--gold) 45%,var(--gold2));box-shadow:0 0 20px rgba(255,207,74,.55)}
+.pw::before{inset:3px;clip-path:inset(-20px calc(100% - 14px) -20px -20px)}
+.pw i{position:absolute;inset:-20px -20px -20px 17px;overflow:hidden}.pw s,.pw u{transition:transform .13s linear}
+.pw s{inset:23px 23px 23px -14px;transform:translateX(calc(max(28px,100%*var(--p)) - 100%))}.pw u{position:absolute;inset:50% 3px auto;transform:translateX(calc(var(--p)*100%))}
+.pw .z{position:absolute;top:50%;width:33px;left:0;transform:translate(-60%,-50%);filter:drop-shadow(0 0 10px rgba(255,207,74,.8))}
+.pw.hot::before,.pw.hot s{background:linear-gradient(180deg,#ffb3a8,#ff5a4e 45%,#c22d22);box-shadow:0 0 20px rgba(255,90,78,.6)}
 /* الكشف: صاعقة كل واحد بطول سرعته */
 .fst{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;margin:14px 0 10px;flex-wrap:wrap}.fst img{width:30px}.fst b{color:var(--gold)}
 .race{border-radius:22px;overflow:hidden;margin:10px 0 16px;background:var(--card);border:3px solid var(--line);box-shadow:0 6px 0 var(--line)}

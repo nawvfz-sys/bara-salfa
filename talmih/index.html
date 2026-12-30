@@ -19,12 +19,13 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>setTimeout(function(){var l=document.querySelector('link[href*="googleapis.com/css"]');if(l&&!l.sheet){l.onload=function(){l.media="all"};l.media="print"}},3000)</script>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/room.css?v=6e1b15bf">
+<link rel="stylesheet" href="../shared/room.css?v=49375adb">
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
-<link rel="stylesheet" href="../shared/rounds.css?v=2686d634">
-<link rel="stylesheet" href="../shared/stage.css?v=86916c26">
+<link rel="stylesheet" href="../shared/rounds.css?v=0bc4db39">
+<link rel="stylesheet" href="../shared/stage.css?v=16d409ea">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <style>
 :root{--vio:#1f5fd6;--viod:#123a8c;--ol:#0a1f4d;--sb:#0d2250;--vt:#d6e4ff;--rgb:31,95,214}
@@ -40,25 +41,25 @@
 <script src="../shared/cats.js?v=e5f62db5"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
-<script src="../shared/fx.js?v=cc69b6fa"></script>
+<script src="../shared/fx.js?v=96c7cbda"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">التلميحات</h1><p class="mute c">جاري التحميل…</p></main>
-<script src="../party/mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=e319faef"></script>
+<script src="../rooms/client.js?v=bf6432c4"></script>
+<script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
+<script src="../shared/party.js?v=66f215d6"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
-<script src="../shared/room.js?v=9f5c8f79"></script>
-<script src="../shared/rounds.js?v=de11cc0c"></script>
-<script src="../shared/stage.js?v=d2e471c3"></script>
-<script src="data.js?v=2f4ba474"></script>
+<script src="../shared/room.js?v=f5993fe0"></script>
+<script src="../shared/rounds.js?v=d3087386"></script>
+<script src="../shared/stage.js?v=a94c567b"></script>
+<link id="bank" rel="bank" href="data.js?v=2f4ba474">
 <script>
 {
-const D=window.TL_DATA,CAT=Object.fromEntries(D.cats.map(c=>[c[0],c]));
+const D={cats:[],q:[]},CAT={};
 const shown=(H,ms)=>Math.max(1,Math.min(5,1+Math.floor(ms/(H.set.dur*1000))));
 const el=(s,R)=>s.dur*1000-R.left();
 // الألقاب والكلمات الزايدة قبل الاسم وبعده ما تغلّط الجواب: «سيدنا يعقوب عليه السلام» = «يعقوب»
@@ -67,7 +68,7 @@ const bare=t=>{t=String(t||"").replace(/\s+/g," ").trim();for(let o="";o!==t;){o
 const ok1=(t,acc)=>acc.some(a=>Room.same(t,a)||Room.norm(t)===Room.norm(a)),ok=(t,acc)=>ok1(t,acc)||ok1(bare(t),acc)||ok1(bare(t),acc.map(bare));
 const Z=Stage({name:"التلميحات",tagl:"5 ظروف مختومة، وكل ظرف فيه تلميح. افهمها قبل الكل",players:"المحققين",ready:n=>`القضية تنتظرك يا ${n}`,cd:"env",bar:"glass",q:"قضية",fem:1,cup:"/cup",win:"أذكى محقق",wins:"أذكى المحققين",nName:"عدد القضايا",durName:"وقت كل تلميح",cats:1,
   cdNote:(s,R)=>Rounds.teams(s)&&s.cap?`<p>القائد يرسل عن فريقه: ${s.cap.filter(Boolean).map(p=>R.esc(R.nameOf(p))).join(" و")}</p>`:""});
-Z.bind(Rounds.start({ui:Z.ui,
+Z.bind(Rounds.start({ui:Z.ui,bank:"TL_DATA",fill(d){D.cats.push(...d.cats);D.q=d.q;D.cats.forEach(c=>{CAT[c[0]]=c})},
   id:"talmih",key:"tl",name:"التلميحات",tag:"تلميح ورا تلميح. جاوب بدري وخذ نقاط أكثر، بس لك محاولة وحدة!",data:D,noDiff:1,cap:1,late:.3,
   n:[10,[5,8,10,15,20]],dur:[10,[7,10,15,20]],durName:"وقت كل تلميح",time:H=>H.set.dur*6,
   rules:Z.how([["open","كل ظرف فيه تلميح","الجواب مخفي، والظروف الخمسة تنفتح ورا بعض، من الصعب للسهل."],

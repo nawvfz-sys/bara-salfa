@@ -25,13 +25,15 @@ function initGL(){
 function tex(n,im,mirror){const t=gl.createTexture(),p=(k,v)=>gl.texParameteri(gl.TEXTURE_2D,k,v);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,true);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,im);gl.generateMipmap(gl.TEXTURE_2D);
   p(gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);p(gl.TEXTURE_WRAP_S,mirror?gl.MIRRORED_REPEAT:gl.CLAMP_TO_EDGE);p(gl.TEXTURE_WRAP_T,mirror?gl.MIRRORED_REPEAT:gl.CLAMP_TO_EDGE);T[n]=t}
 let depth=1;
-const view={x:W/2,yaw:0,zoom:1.1,tx:0,free:0,drag:0,to:W/2,k:5,hw:.4};
+const view={x:W/2,yaw:0,zoom:1.1,tx:0,free:0,drag:0,to:W/2,k:5,hw:.4,lo:0,hi:W};
 // o: al شفافية، sh ظل، bias تنعيم
-function draw(n,v,ix,o={}){if(!T[n]||o.al<=0)return;gl.bindTexture(gl.TEXTURE_2D,T[n]);gl.uniform4f(U.o,depth,view.tx,0,0);gl.uniform2f(U.m,o.sh?1:0,o.al===undefined?1:o.al);gl.uniform1f(U.b,o.bias||0);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(v),gl.STREAM_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STREAM_DRAW);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}
+function draw(n,v,ix,o={}){if(!T[n]||o.al<=0)return;gl.bindTexture(gl.TEXTURE_2D,T[n]);gl.uniform4f(U.o,depth,view.tx,0,0);gl.uniform2f(U.m,o.sh?1:0,o.al===undefined?1:o.al);gl.uniform1f(U.b,o.bias||0);gl.bufferData(gl.ARRAY_BUFFER,v instanceof Float32Array?v:new Float32Array(v),gl.STREAM_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ix,gl.STREAM_DRAW);gl.drawElements(gl.TRIANGLES,ix.length,gl.UNSIGNED_SHORT,0)}
+// نفس المصفوفة لكل مقاس بدل وحدة جديدة مع كل رسمة
+const bufs={},buf=n=>bufs[n]||(bufs[n]=new Float32Array(n));
 const grids={};function grid(nx,ny){const k=nx+","+ny;if(grids[k])return grids[k];const r=[];for(let j=0;j<ny;j++)for(let i=0;i<nx;i++){const a=j*(nx+1)+i;r.push(a,a+1,a+nx+1,a+1,a+nx+2,a+nx+1)}return grids[k]=new Uint16Array(r)}
 // q: جزء من صورة [u0,v0,u1,v1, x0,y0,x1,y1]، وكل نقطة تمر على f
-function part(n,q,nx,ny,f,o){const v=[];for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const a=i/nx,b=j/ny,p=f(lerp(q[4],q[6],a),lerp(q[5],q[7],b));v.push(p[0],p[1],lerp(q[0],q[2],a),lerp(q[1],q[3],b),1)}draw(n,v,grid(nx,ny),o)}
-const quad=(n,q,o)=>{const v=[];for(let j=0;j<=4;j++)for(let i=0;i<=4;i++){const p=mix(mix(q[0],q[1],i/4),mix(q[3],q[2],i/4),j/4);v.push(p[0],p[1],i/4,j/4,1)}draw(n,v,grid(4,4),o)};
+function part(n,q,nx,ny,f,o){if(!T[n]||o&&o.al<=0)return;const v=buf((nx+1)*(ny+1)*5);let k=0;for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){const a=i/nx,b=j/ny,p=f(lerp(q[4],q[6],a),lerp(q[5],q[7],b));v[k++]=p[0];v[k++]=p[1];v[k++]=lerp(q[0],q[2],a);v[k++]=lerp(q[1],q[3],b);v[k++]=1}draw(n,v,grid(nx,ny),o)}
+const quad=(n,q,o)=>{if(!T[n]||o&&o.al<=0)return;const v=buf(125),[A,B,C,E]=q;let k=0;for(let j=0;j<=4;j++)for(let i=0;i<=4;i++){const a=i/4,b=j/4;v[k++]=lerp(lerp(A[0],B[0],a),lerp(E[0],C[0],a),b);v[k++]=lerp(lerp(A[1],B[1],a),lerp(E[1],C[1],a),b);v[k++]=a;v[k++]=b;v[k++]=1}draw(n,v,grid(4,4),o)};
 const box=(x,y,w,h,r=0)=>{const c=Math.cos(r),s=Math.sin(r);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[x+a*w/2*c-b*h/2*s,y+a*w/2*s+b*h/2*c])};
 
 /* ---------- التوقيت ---------- */
@@ -71,7 +73,9 @@ function joints(A,B,t){const r=[mix(A[0],B[0],t)];for(let i=0;i<3;i++){const[a,l
 function skin(src,dst){const B=[0,1,2].map(i=>{const[a,l]=pol(src[i],src[i+1]),[b,m]=pol(dst[i],dst[i+1]);return{s:src[i],e:src[i+1],d:dst[i],c:Math.cos(a),n:Math.sin(a),C:Math.cos(b),N:Math.sin(b),k:m/l,l}});
   const tr=(b,x,y)=>{const u=((x-b.s[0])*b.c+(y-b.s[1])*b.n)*b.k,v=-(x-b.s[0])*b.n+(y-b.s[1])*b.c;return[b.d[0]+u*b.C-v*b.N,b.d[1]+u*b.N+v*b.C]};
   const f=(x,y)=>{let X=0,Y=0,S=0;for(const b of B){const u=cl(((x-b.s[0])*b.c+(y-b.s[1])*b.n)/b.l),d=(x-lerp(b.s[0],b.e[0],u))**2+(y-lerp(b.s[1],b.e[1],u))**2,w=1/Math.pow(d+90,2.4),p=tr(b,x,y);X+=p[0]*w;Y+=p[1]*w;S+=w}return[X/S,Y/S]};f.hand=(x,y)=>tr(B[2],x,y);return f}
-function pose(c){const R=c.R,J=c.drk?joints(R.JA,R.JD,c.drk):joints(R.JA,R.JT||R.JB,c.arm),g=idle(c),G=place(c,g),A=skin(R.JA,J),B=skin(R.JB,J);return{G,A,B,gA:(x,y)=>{const p=A(x,y);return G(p[0],p[1])},gB:(x,y)=>{const p=B(x,y);return G(p[0],p[1])}}}
+// يده ما تتحرك (أغلب الوقت): الذراع مكانها، فما نحسب عظامها لكل نقطة
+const still=(x,y)=>[x,y];still.hand=still;
+function pose(c){const R=c.R,J=c.drk?joints(R.JA,R.JD,c.drk):joints(R.JA,R.JT||R.JB,c.arm),g=idle(c),G=place(c,g),A=c.drk||c.arm?skin(R.JA,J):still,B=skin(R.JB,J);return{G,A,B,gA:(x,y)=>{const p=A(x,y);return G(p[0],p[1])},gB:(x,y)=>{const p=B(x,y);return G(p[0],p[1])}}}
 function held(c,i,P,n=c.tk){const R=c.R,A=fanCard(R.fan,c.n-n+i,c.n).map(p=>R.alt?p:P.A.hand(p[0],p[1])),B=shift(R.HB,i*9*(R.face||-1)*-1*-1,i*3).map(p=>P.B.hand(p[0],p[1])),m=ez(c.arm*1.25);return A.map((p,j)=>mix(p,B[j],m))}
 // الذراع لحالها: نرسمها مع الجسم، ومرة ثانية فوق الطاولة لما يمدها اللي قاعد وراها
 function limb(c,P,b,al){const q=c.R.p;if(b<1)part(c.r,q.a,15,20,P.gA,{al});if(b>0)part(c.r,q.r,20,18,P.gB,{al:b*al})}
@@ -179,16 +183,18 @@ const left=s=>Array.from({length:s.set.cups},(_,i)=>i).filter(i=>!s.cl[s.cur].in
 
 /* ---------- الكاميرا ---------- */
 let cam={};
-function frame(t){raf=requestAnimationFrame(frame);const gap=t-last,dt=Math.min(.1,gap/1000||.016);last=t;if(document.hidden||!S||!S.seat||!document.body.classList.contains("m3"))return;
+// ما يتحرك إلا نفَس الجالسين (أغلب وقت الدور): 30 رسمة بالثانية تكفي. أي حركة أو سحب يرجّعها كاملة على طول
+const quiet=()=>!tws.length&&!fx.length&&!Q.on&&!view.drag&&flash<=0&&shk<.05&&(view.free>performance.now()||Math.abs(view.x-Math.min(Math.max(view.to,view.lo),view.hi))<.5)&&!timers.some(x=>x[0]<now+60);
+function frame(t){raf=requestAnimationFrame(frame);const gap=t-last,q=quiet();if(q&&gap<30)return;const dt=Math.min(.1,gap/1000||.016);last=t;if(document.hidden||!S||!S.seat||!document.body.classList.contains("m3"))return;
   // رجع للصفحة بعد غياب: نبدأ من حالة اللعبة الحالية بدل ما نشغّل اللي فات كله
   if(gap>1500){prev={};set(S,O)}now+=dt*1000;
   // جوال ضعيف: نقلل الدقة
-  slow=lerp(slow,dt>.034?1:0,.02);if(slow>.75&&dpr>1){slow=0;dpr=Math.max(1,dpr-.5);size()}
+  slow=lerp(slow,dt>(q?.055:.034)?1:0,.02);if(slow>.75&&dpr>1){slow=0;dpr=Math.max(1,dpr-.5);size()}
   step();render(dt)}
 function render(dt){const w=cv.width,h=cv.height,asp=w/h,ph=cam.ph||1;
   // الأوراق والأزرار تغطي تحت، فنصغّر المشهد شوي ونخليه فوقها
   const base=Math.max(1.09*ph,asp*H/W*1.05),half=asp*H/2/base,lo=Math.max(half-70,0),hi=W-lo,mid=lo>=hi;
-  if(!view.drag&&view.free<performance.now())view.x=lerp(view.x,view.to,1-Math.exp(-view.k*dt));view.x=mid?W/2:cl(view.x,Math.max(lo,250),Math.min(hi,902));
+  if(!view.drag&&view.free<performance.now())view.x=lerp(view.x,view.to,1-Math.exp(-view.k*dt));view.lo=mid?W/2:Math.max(lo,250);view.hi=mid?W/2:Math.min(hi,902);view.x=mid?W/2:cl(view.x,view.lo,view.hi);
   const a=Math.atan2(view.x-W/2,F)+Math.sin(now*.0005)*.0025,z=base*(1+Math.abs(a)*.22),s=2*F/H;shk*=Math.exp(-6*dt);
   gl.viewport(0,0,w,h);gl.clearColor(.17,.05,.01,1);gl.clear(gl.COLOR_BUFFER_BIT);
   let up=Math.max(0,1-ph)+Math.min(0,1.09-base)*.12;cam.a=a;cam.z=z;

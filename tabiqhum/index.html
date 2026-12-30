@@ -19,6 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>setTimeout(function(){var l=document.querySelector('link[href*="googleapis.com/css"]');if(l&&!l.sheet){l.onload=function(){l.media="all"};l.media="print"}},3000)</script>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#5fd068,#0f1a12);--card:light-dark(#fff,#1c2a20);--ink:light-dark(#10231a,#e6f8e9);--mute:light-dark(#2f5a3d,#9cc3a6);--red:#ff4d6d;--line:light-dark(#10231a,#e6f8e9);--soft:light-dark(#e3fbe6,#26392b)}
@@ -70,8 +71,8 @@ label{font-weight:700;display:block;margin-top:8px}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
 .seg button{flex:1;min-height:46px;padding:4px 10px;font-size:17px;box-shadow:none;border-width:2px}
 .seg button.on{background:var(--ink);color:var(--bg)}
-.tmr{height:12px;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin:6px 0}
-.tmr i{display:block;height:100%;background:var(--red);transition:width .25s linear}
+.tmr{height:12px;border:2px solid var(--line);border-radius:999px;overflow:hidden;isolation:isolate;background:var(--card);margin:6px 0}
+.tmr i{display:block;height:100%;background:var(--red);transition:transform .25s linear}
 .tmrt{font-family:Lalezar,sans-serif;font-size:28px;direction:ltr}
 .mine{text-align:center}
 .mine .big{font-size:40px;margin:6px 0;word-break:break-word}
@@ -102,19 +103,19 @@ label{font-weight:700;display:block;margin-top:8px}
 .winner .big{font-size:clamp(44px,13vw,64px)}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=20baee37">
+<link rel="stylesheet" href="../shared/look.css?v=7fe2990a">
 <link rel="stylesheet" href="theme.css?v=61dac2db">
-<script src="../shared/fx.js?v=cc69b6fa"></script>
+<script src="../shared/fx.js?v=96c7cbda"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="tabiqhum"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>طابق أو اختلف</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=e319faef"></script>
+<script src="../rooms/client.js?v=bf6432c4"></script>
+<script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
+<script src="../shared/party.js?v=66f215d6"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
@@ -728,7 +729,7 @@ function tick(){
   const sec=Math.ceil(ms/1000);if(el.textContent!==ar(sec)){el.textContent=ar(sec);if(sec<=5&&sec>0&&!(L.ansSent[st.round]&&!L.edit[st.round]))window.FX&&FX.sound("tap")}
   // كتب جواب وما أرسله: نرسله عنه قبل يخلص الوقت بلحظة
   if(ms<900&&ms>0&&st.phase==="answer"&&L.autoR!==st.round+"."+st.q){const f=$("fAns"),i=$("inAns");if(f&&i&&i.value.trim()){L.autoR=st.round+"."+st.q;f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));return}}
-  const b=$("tmrb");if(b)b.style.width=(ms/(st.dur*1000)*100)+"%";
+  const b=$("tmrb");if(b)b.style.transform=`translateX(${Math.max(0,100-ms/(st.dur*10))}%)`;
 }
 
 // ===== الواجهة =====
@@ -809,7 +810,7 @@ function rtHint(){const s=st,d=s.rt==="diff";return isTeams()
   ?(d?"لا تطابق أحد، وأهم شي لا تطابق زميلك في الفريق":"حاول تكتب نفس جواب زملائك في الفريق")
   :(d?"اكتب جواب محد بيفكر فيه":"اكتب الجواب اللي بيكتبونه الأغلبية")}
 function qCard(body=""){const s=st,d=s.rt==="diff";return machine(d?"اختلف":"طابق",`<div class="ask"><div class="big">${esc(QS[s.q])}</div><p>${rtHint()}</p></div>${body}`,(d?"diff ":"")+"pop")}
-function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tmr"><i id="tmrb" style="width:${ms/(s.dur*1000)*100}%"></i></div>`}
+function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tmr"><i id="tmrb" style="transform:translateX(${Math.max(0,100-ms/(s.dur*10))}%)"></i></div>`}
 function myTeam(){if(!isTeams())return"";const t=tOf(me.pid);return`<p class="mute" style="text-align:center;margin:0">${dot(me.pid)}${tName(t)}: ${st.players.filter(x=>tOf(x.pid)===t).map(x=>esc(x.name)).join("، ")}</p>`}
 
 const kicks=()=>isHost&&!st.mm?`<details class="kicks"${L.kOpen?" open":""} data-kopen="1"><summary>مين جاوب</summary>${playersCard(p=>st.done[p])}</details>`:"";
@@ -874,7 +875,7 @@ let lastKey="";
 document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.kopen)L.kOpen=e.target.open},true);
 // بعد تحديث الصفحة يرجع يبان جوابي اللي أرسلته
 function unsent(){if(!st||st.phase!=="answer"||L.ansSent[st.round]!=null||L.edit[st.round])return;const z=ls.get("mw_sent",null);if(z&&z.s===st.sid&&z.r===st.round&&z.q===st.q&&(st.done||{})[me.pid])L.ansSent[st.round]=z.t}
-function render(){unsent();
+function render(){if(window.FX&&FX.hold&&FX.hold(render,view+(st?st.phase+st.round+"/"+st.q:"")))return;unsent();
   // نحافظ على اللي ينكتب في خانة الجواب لو وصلت حالة جديدة وانت تكتب
   const ae=document.activeElement,keep=ae&&ae.tagName==="INPUT"&&ae.id?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
   const k=view+"|"+(st?st.phase+st.round:"");document.body.dataset.ph=view==="room"&&st?st.phase:view;app.innerHTML=VIEWS[view]();
@@ -889,7 +890,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function enterAsHost(){fixH();view="room";connect();commit();wake()}
 function enterAsPlayer(c){window.FX&&FX.track&&FX.track("طابق أو اختلف · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
-  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
+  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…";window.FX&&FX.look&&FX.look(b,netUp,()=>{clearTimeout(L.joinT);disconnect()})}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("mw_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);
   wake();
 }
