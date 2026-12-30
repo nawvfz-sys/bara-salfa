@@ -204,9 +204,8 @@ byt|بيوتنا وعوايدنا|🏠|24|23|1"</script>
 <script>
 {
 // ===== بنك الأسئلة =====
-// الأسئلة كلها في bank.js، وينزل بالخلفية (loadBank تحت). قبله عندنا من JR_CATS أسماء الفئات وعدد أسئلتها ورقم كل سؤال
-const QB={},IX=new Map();
-const CATS=JR_CATS.split("\n").map(l=>{const[id,n,e,all,a,b]=l.split("|");for(let i=0;i<all;i++)IX.set(id+"-"+i,IX.size);return{id,n,e,q:{0:[],1:Array(+a),2:Array(+b),3:[]}}});
+// صفحة البث (stream/game.js) تقص كودنا من السطر الجاي لين TEAMS وتشغّله عندها. هنا هو تعليق، وعندها يجيب ملف الأسئلة. لا تغيّره
+// const BANK=``,W={},X=new XMLHttpRequest();X.open("GET","../jaras/bank.js",false);X.send();new Function("window",X.responseText)(W);const{CATS,QB}=readBank(W.JR_BANK);
 function readBank(t){const CATS=[],QB={};
 t.trim().split("\n").forEach(l=>{l=l.trim();if(!l)return;
   if(l[0]==="#"){const [id,n,e]=l.slice(1).trim().split("|");CATS.push({id,n,e,q:{0:[],1:[],2:[],3:[]}});return}
@@ -214,9 +213,12 @@ t.trim().split("\n").forEach(l=>{l=l.trim();if(!l)return;
   c.q[+lv].push(qid);QB[qid]={q,a,c:c.id,lv:+lv};
 });
 return{CATS,QB}}
+const TEAMS=[{n:"الأحمر",c:"#e2462f"},{n:"الأزرق",c:"#2f6fe2"},{n:"الأخضر",c:"#1f9d55"},{n:"البنفسجي",c:"#8e44ad"}];
+// الأسئلة كلها في bank.js، وينزل بالخلفية (loadBank تحت). قبله عندنا من JR_CATS أسماء الفئات وعدد أسئلتها ورقم كل سؤال
+const QB={},IX=new Map();
+const CATS=JR_CATS.split("\n").map(l=>{const[id,n,e,all,a,b]=l.split("|");for(let i=0;i<all;i++)IX.set(id+"-"+i,IX.size);return{id,n,e,q:{0:[],1:Array(+a),2:Array(+b),3:[]}}});
 const CAT=Object.fromEntries(CATS.map(c=>[c.id,c])),NQ=IX.size;
 
-const TEAMS=[{n:"الأحمر",c:"#e2462f"},{n:"الأزرق",c:"#2f6fe2"},{n:"الأخضر",c:"#1f9d55"},{n:"البنفسجي",c:"#8e44ad"}];
 window.Party&&Party.names&&Party.names(TEAMS); // أسماء فرق الجَمعة
 const NS="jaras/v1/";
 const Q=new URLSearchParams(location.search);
@@ -320,12 +322,13 @@ function loadBank(){
   s.onload=s.onerror=()=>{s.remove();if(!fillBank())bankFail(Math.min(15,2*BF+2))};
   document.head.append(s);bkT=setTimeout(()=>bankFail(0),40000*(BF+1));
 }
-function bankFail(sec){if(BK)return;BF++;clearTimeout(bkT);bkT=setTimeout(loadBank,sec*1000);if(view==="room"&&(goQ||$("bkw")))render()}
+function bankFail(sec){if(BK)return;BF++;clearTimeout(bkT);bkT=setTimeout(loadBank,sec*1000);if(BF===1&&view==="room"&&(goQ||$("bkw")))render()}
 loadBank(); // التنزيل بالخلفية، والصفحة تكمل على طول
 addEventListener("online",()=>{if(!BK&&BF)loadBank()});
 function fillBank(){
   if(BK)return true;if(!window.JR_BANK)return false;
-  const b=readBank(JR_BANK);JR_BANK=null;BK=true;clearTimeout(bkT);
+  const b=readBank(JR_BANK);if(!BF&&Object.keys(b.QB).length<NQ)return false; // ملف أقدم من الصفحة (توّنا نشرنا): نطلبه مرة ثانية، ولو جانا نفسه نمشي عليه
+  JR_BANK=null;BK=true;clearTimeout(bkT);
   CATS.splice(0,CATS.length,...b.CATS);Object.assign(QB,b.QB);CATS.forEach(c=>CAT[c.id]=c);IX.clear();for(const q in QB)IX.set(q,IX.size);
   const g=goQ,a=L.pa;goQ=L.pa=null;if(isHost&&g&&g.k===spot())g.f();else if(isHost&&a)hostAct(a);
   if($("bkw"))render();if(isHost&&window.TV)TV.push();return true;
@@ -463,12 +466,12 @@ function mmAdv(){Match.advertise({ns:NS,brokers:BROKERS,get:()=>isHost&&H&&H.mm?
 setInterval(()=>{if(!isHost&&st&&st.mm&&st.phase==="lobby"&&view==="room")pub("act",{k:"rdy",v:L.rdy==null?-1:L.rdy,pid:me.pid})},4000);
 // ===== نقل القيادة بالغرف العشوائية =====
 // حالة اللعبة كاملة توصل لكل الجوالات، فلو القائد اختفى ٨ ثواني (أو ضغط اطلع)
-// أول لاعب بالقائمة ياخذها ويكمل من نفس النقطة. ولو هو بعد مو موجود، اللي بعده بعد ٥ ثواني.
+// أول لاعب بالقائمة (ونزلت عنده الأسئلة) ياخذها ويكمل من نفس النقطة. ولو هو بعد مو موجود، اللي بعده بعد ٥ ثواني.
 let mmHb=0,mmBye=0;
 setInterval(()=>{if(isHost&&H&&H.mm&&H.phase!=="ended"&&view==="room")pub("hb",{sid:H.sid,h:me.pid})},3000);
 function mmOnHb(m){if(!m||!st||m.sid!==st.sid||m.h!==st.host)return;if(m.bye)mmBye=Date.now();else mmHb=Date.now()}
 setInterval(()=>{
-  if(isHost||!st||!st.mm||st.mm.duel||view!=="room"||st.phase==="ended")return;
+  if(isHost||!BK||!st||!st.mm||st.mm.duel||view!=="room"||st.phase==="ended")return;
   const now=Date.now();if(!mmHb)mmHb=now;
   const gone=mmBye>=mmHb?now-mmBye+8000:now-mmHb;if(gone<8000)return;
   const cands=st.players.map(x=>x.pid).filter(p=>p!==st.host&&!String(p).startsWith("l"));
