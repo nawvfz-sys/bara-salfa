@@ -19,6 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>setTimeout(function(){var l=document.querySelector('link[href*="googleapis.com/css"]');if(l&&!l.sheet){l.onload=function(){l.media="all"};l.media="print"}},3000)</script>
 <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#7b5cff,#17122e);--card:light-dark(#fff,#241d42);--ink:light-dark(#1a1433,#f1edff);--mute:light-dark(#4d4470,#b3a9d9);--acc:#ff4d6d;--ok:#1f9d55;--line:light-dark(#1a1433,#f1edff);--soft:light-dark(#efeaff,#2f2756);--gold:#ffc93c;--t0:#e2462f;--t1:#2f6fe2}
@@ -111,10 +112,10 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 .mmg{display:flex;flex-wrap:wrap;gap:6px}.mmg span{background:var(--line);border-radius:10px;padding:4px 10px;font-weight:700}.mmg i{font-style:normal;font-size:13px;opacity:.7}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=20baee37">
+<link rel="stylesheet" href="../shared/look.css?v=7fe2990a">
 <link rel="stylesheet" href="theme.css?v=598418a6">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=cc69b6fa"></script>
+<script src="../shared/fx.js?v=96c7cbda"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=e5f62db5"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
@@ -122,10 +123,10 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 </head>
 <body>
 <main id="app"><div class="hero"><h1>قول بس لا تقول</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=2cbe8cd7"></script>
+<script src="../rooms/client.js?v=bf6432c4"></script>
+<script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
+<script src="../shared/party.js?v=b59f17b4"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=2bd6b67f"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
@@ -2666,7 +2667,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function enterAsHost(){view="room";if(!H.one)connect();commit();wake()}
 function enterAsPlayer(c){window.FX&&FX.track&&FX.track("قول بس لا تقول · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
-  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
+  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…";window.FX&&FX.look&&FX.look(b,netUp,()=>{clearTimeout(L.joinT);disconnect()})}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("qb_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);
   wake();
 }

@@ -19,6 +19,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>setTimeout(function(){var l=document.querySelector('link[href*="googleapis.com/css"]');if(l&&!l.sheet){l.onload=function(){l.media="all"};l.media="print"}},3000)</script>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--hc:#f6a90c;--key:#a85c00;--code:#fff;color-scheme:light dark;--bg:light-dark(#fff1cf,#17130f);--card:light-dark(#fff,#272019);--ink:light-dark(#1d1a16,#fbefd9);--mute:light-dark(#5b4e3a,#b9a98c);--red:#e2462f;--line:light-dark(#1d1a16,#fbefd9);--soft:light-dark(#fff3cf,#352b21);--ok:light-dark(#1d1a16,#fbefd9)}
@@ -88,9 +89,9 @@ label{font-weight:700;display:block;margin-top:8px}
 .role{min-height:330px}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=20baee37">
+<link rel="stylesheet" href="../shared/look.css?v=7fe2990a">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=cc69b6fa"></script>
+<script src="../shared/fx.js?v=96c7cbda"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=e5f62db5"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
@@ -98,10 +99,10 @@ label{font-weight:700;display:block;margin-top:8px}
 </head>
 <body>
 <main id="app"><div class="hero"><h1>الدخيل</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=2cbe8cd7"></script>
+<script src="../rooms/client.js?v=bf6432c4"></script>
+<script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
+<script src="../shared/party.js?v=b59f17b4"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=2bd6b67f"></script>
 <script src="../shared/side.js?v=a8ea06a6"></script>
@@ -593,7 +594,7 @@ function vRoom(){
 }
 const VIEWS={home:vHome,create:vCreate,join:vJoin,room:()=>vRoom()+(window.TV?TV.foot(st):""),local:vLocal};
 let lastKey="";
-function render(){const k=view+"|"+(st?st.phase+st.round+(st.local?"/"+st.i+(st.shown?"s":"")+(st.peek||""):""):"");app.innerHTML=VIEWS[view]();if(k!==lastKey){window.FX&&FX.change(view,st,lastKey,typeof isHost!=="undefined"&&isHost);lastKey=k;scrollTo(0,0)}}
+function render(){const k=view+"|"+(st?st.phase+st.round+(st.local?"/"+st.i+(st.shown?"s":"")+(st.peek||""):""):"");if(window.FX&&FX.hold&&FX.hold(render,k+(st?"/"+st.word+"/"+st.guess:"")))return;app.innerHTML=VIEWS[view]();if(k!==lastKey){window.FX&&FX.change(view,st,lastKey,typeof isHost!=="undefined"&&isHost);lastKey=k;scrollTo(0,0)}}
 function go(v){view=v;L.err="";render();if(v==="join"||v==="create")setTimeout(()=>{const el=(v==="join"&&!code)?$("inCode"):$("inName");el&&!el.value&&el.focus()},50)}
 
 let wl=null;async function wake(){try{wl=await navigator.wakeLock?.request("screen")}catch(e){}}
@@ -602,7 +603,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function enterAsHost(){view="room";connect();commit();wake()}
 function enterAsPlayer(c){window.FX&&FX.track&&FX.track("الدخيل · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
-  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
+  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…";window.FX&&FX.look&&FX.look(b,netUp,()=>{clearTimeout(L.joinT);disconnect()})}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("bs_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);
   wake();
 }

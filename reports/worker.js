@@ -12,10 +12,11 @@ const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 /* وقت الانتظار المتوقع في 1v1 = الوقت اللي يلقى فيه نص اللاعبين خصم، من آخر 60 غرفة عرفنا نهايتها خلال 24 ساعة.
    اللي ألغى غرفته قبل يدخل أحد ما نعرف كم كان بينتظر، فينحسب «انتظر على الأقل كذا» (Kaplan-Meier).
    لو حسبنا اللي لقوا خصم بس، يطلع الوقت أقصر من الحقيقة، لأن أكثر من نص الغرف تنلغى.
-   null = أقل من نصهم لقى خصم. أقل من 20 غرفة: ما نعطي رقم (n بس). */
+   null = أقل من نصهم لقى خصم. أقل من 20 غرفة: ما نعطي رقم (n بس).
+   +ev مو غلطة: بدونها القاعدة تمشي على فهرس (ev, at) من أول السجل لكل غرفة، وبها تروح للمفتاح (id) على طول. */
 const WAIT_SQL = `SELECT r.at a,
-  (SELECT MIN(at) FROM duel_log WHERE id = r.id || '-1' AND ev = 'pair') p,
-  (SELECT MIN(at) FROM duel_log WHERE id = r.id AND ev = 'close') c
+  (SELECT MIN(at) FROM duel_log WHERE id = r.id || '-1' AND +ev = 'pair') p,
+  (SELECT MIN(at) FROM duel_log WHERE id = r.id AND +ev = 'close') c
   FROM (SELECT id, at FROM duel_log WHERE ev = 'room' AND at > ? ORDER BY at DESC LIMIT 90) r ORDER BY r.at DESC`;
 export function expectedWait(rows) {
   const x = rows.filter((r) => r.p || r.c).slice(0, 60)
@@ -73,7 +74,7 @@ export default {
       return res(200, "ok");
     }
     const g = str(r?.g, 20), id = str(r?.id, 40), q = str(r?.q, 400), u = str(r?.u, 20), p = Number(r?.p);
-    if (!/^[a-z0-9]+$/.test(g) || !q || !/^[a-z0-9]{6,20}$/.test(u) || !["easy", "hard"].includes(r.d) || ![200, 400, 600].includes(p)) return res(400, "bad_report");
+    if (!/^[a-z0-9]+$/.test(g) || !q || !/^[a-z0-9]{6,20}$/.test(u) || !["easy", "hard", "wrong", "bad"].includes(r.d) || ![0, 1, 2, 3, 200, 400, 600].includes(p) || (!p && ["easy", "hard"].includes(r.d))) return res(400, "bad_report");
     await env.DB.prepare(
       "INSERT INTO reports (game,qid,question,answer,cat,points,dir,device,mode,at) VALUES (?,?,?,?,?,?,?,?,?,?) " +
       "ON CONFLICT (game,question,device) DO UPDATE SET dir=excluded.dir, points=excluded.points, at=excluded.at"

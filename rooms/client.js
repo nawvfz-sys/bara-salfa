@@ -1,5 +1,5 @@
 /* توزيع الغرف على أكثر من سيرفر.
-   ينضاف بعد mqtt.min.js. الألعاب تكتب في BROKERS الرابط "route:hosted"، وهذا الملف يختار
+   مكتبة mqtt.min.js ينزّلها هذا الملف بنفسه (تحت). الألعاب تكتب في BROKERS الرابط "route:hosted"، وهذا الملف يختار
    لكل غرفة سيرفر واحد من HOSTED حسب كود الغرفة. كل اللي بنفس الكود يروحون لنفس السيرفر،
    والسيرفرات العامة المجانية (emqx وhivemq) تبقى شغالة جنبه كاحتياط مثل قبل.
    Cloudflare ياخذ كل الغرف، والباقين احتياط (overflow) بس لو وقف أو وصل حد الصرف.
@@ -21,7 +21,7 @@
    w = الوزن: كم نصيبه من الغرف مقارنة بالباقين.
    للتجربة: ?via=2 يجبر الغرفة تروح للسيرفر رقم ٢ في القائمة (من صفر). */
 (function(){
-  if(!window.mqtt)return;
+  const SELF=(document.currentScript&&document.currentScript.src)||location.href;
   const HOSTED=[
     {type:"mqtt",overflow:true,url:"wss://f6f08efc.aka.eu-central-1.emqxsl.com:8084/mqtt",username:"games-public",password:"Wd75F7LNxvG7kzXEKiUx"},
     {type:"ably",off:true,overflow:true,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
@@ -29,8 +29,26 @@
     {type:"cf",w:1},
   ];
   const SWITCH_MS=25000,HOME_MS=120000;
-  const M=window.mqtt,orig=M.connect.bind(M);
-  const SELF=(document.currentScript&&document.currentScript.src)||location.href;
+
+  /* ---------- مكتبة MQTT بعد أول شاشة ----------
+     غرف Cloudflare ما تحتاجها، بس الاحتياطي والسيرفرات العامة. فتنزل بعد ما تفتح الصفحة (أو أول ما ينطلب اتصال)،
+     ولين توصل نعطي اللعبة بديل يحفظ طلباتها ويسلّمها للمكتبة. ما نزلت؟ نعيد المحاولة والغرف تشتغل على Cloudflare.
+     صفحة فيها المكتبة من أول (1v1، أو صفحة قديمة محفوظة)؟ نكمل عليها مثل قبل.
+     ولو هذا الملف نفسه ما نزل، سطر document.write اللي بعده في كل صفحة ينزّل المكتبة، والغرف تمشي على السيرفرات العامة. */
+  function lazy(){
+    let on=false,n=0,got;const lib=new Promise(ok=>got=ok);
+    const get=()=>{const s=document.createElement("script"),was=window.mqtt;s.src=new URL("../1v1/mqtt.min.js?v=eb38fa97",SELF).href;
+      const fail=()=>{s.remove();setTimeout(get,Math.min(20000,2000*Math.pow(2,n++)))};
+      // المكتبة تكتب نفسها فوق window.mqtt، فنرجّع نسختنا
+      s.onload=()=>{const l=window.mqtt;window.mqtt=was;l&&l!==was?got(l):fail()};s.onerror=fail;document.head.append(s)};
+    const need=()=>{if(!on){on=true;get()}};
+    if(document.readyState==="complete")setTimeout(need,300);else addEventListener("load",()=>setTimeout(need,300));
+    return{connect(url,opt){
+      let r=null,end=false;const q=[],f=k=>(...a)=>{if(r)r[k](...a);else q.push([k,a]);return c};
+      const c={get connected(){return!!(r&&r.connected)},on:f("on"),subscribe:f("subscribe"),publish:f("publish"),end(...a){end=true;if(r)r.end(...a);return c}};
+      lib.then(l=>{if(end)return;r=l.connect(url,opt);q.forEach(([k,a])=>r[k](...a))}).catch(()=>{});
+      need();return c}}}
+  const M=window.mqtt||lazy(),orig=M.connect.bind(M);
 
   function match(filter,topic){const f=filter.split("/"),t=topic.split("/");
     for(let i=0;i<f.length;i++){if(f[i]==="#")return true;if(i>=t.length)return false;if(f[i]!=="+"&&f[i]!==t[i])return false}
@@ -60,27 +78,32 @@
 
   /* ---------- Cloudflare: سيرفر الغرف حقنا ---------- */
   function CF(base,opt){
-    const q=[];let ws=null,room=null,subs=[],closed=false,tmr=null,ping=null,fails=0,heard=0,dead=null;
+    const q=[];let ws=null,room=null,subs=[],closed=false,tmr=null,ping=null,fails=0,heard=0,dead=null,due=0,cut=0,took=0;
     // تأخير متزايد بين محاولات إعادة الاتصال: ٢٫٥ث ثم ٥ ثم ١٠… لين دقيقة، مع شوية عشوائية عشان ما يرجع الكل بنفس اللحظة
     const rp=opt.reconnectPeriod||2500,MAXD=60000;
     const delay=()=>{const d=Math.min(MAXD,rp*Math.pow(2,Math.min(fails,10)));return d/2+Math.random()*d/2};
     const c={connected:false};const emit=emitter(c);
-    // اتصال ميت وشكله مفتوح (تبديل واي فاي، قفل الجوال): لو السيرفر ما رد على ping خلال ٨ ثواني نسكّره ونتصل من جديد
-    function check(ms){const w=ws,t=Date.now();if(!w||w.readyState!==1)return;w.send('{"t":"ping"}');
-      clearTimeout(dead);dead=setTimeout(()=>{if(w===ws&&heard<t&&w.drop)w.drop()},ms||8000)}
+    // اتصال ميت وشكله مفتوح (تبديل واي فاي، قفل الجوال): لو السيرفر ما رد على ping خلال ms نسكّره ونتصل من جديد، واللعبة ترسل الجواب اللي ما وصل
+    function check(ms){const w=ws,t=Date.now();if(!w||w.readyState!==1||due&&due<=t+ms)return;w.send('{"t":"ping"}');
+      const end=()=>{const now=Date.now();if(now>due+500){due=now+500;dead=setTimeout(end,500);return} // الجوال نفسه علّق: نعطي الرد فرصة يوصل
+        due=0;if(w===ws&&heard<t&&w.drop){cut=now;w.drop()}};
+      clearTimeout(dead);due=t+ms;dead=setTimeout(end,ms)}
+    // نتأكد مع كل إرسال بدل ما ننتظر ping اللي كل 30 ثانية. نصبر ثانية ونص، وأكثر لو النت بطيء (ضعف وقت فتح الاتصال).
+    // ومرة وحدة بالدقيقة بس، وبعدها 8 ثواني مثل أول، عشان النت الضعيف ما ينقطع كل شوي. FAST=0 يوقفها
+    const FAST=1,wait=()=>FAST&&Date.now()-cut>60000?Math.min(8000,Math.max(1500,took*2)):8000;
     // رجع للصفحة أو رجع النت: نتأكد من الاتصال على طول، وما ننتظر دور المحاولة الجاية
     function back(){if(closed||!room||document.visibilityState==="hidden")return;
-      if(c.connected)check(4000);else if(tmr){clearTimeout(tmr);fails=0;open()}}
+      if(c.connected)check(Math.min(4000,wait()));else if(tmr){clearTimeout(tmr);fails=0;open()}}
     document.addEventListener("visibilitychange",back);addEventListener("online",back);
     function open(){
       if(closed||!room)return;tmr=null;
       const w=ws=new WebSocket(base.replace(/\/$/,"")+"/room/"+encodeURIComponent(room));
-      const to=setTimeout(()=>{try{w.close()}catch(e){}},opt.connectTimeout||8000);
-      ws.onopen=()=>{clearTimeout(to);fails=0;c.connected=true;
+      const t0=Date.now(),to=setTimeout(()=>{try{w.close()}catch(e){}},opt.connectTimeout||8000);
+      ws.onopen=()=>{clearTimeout(to);fails=0;took=Date.now()-t0;c.connected=true;
         // ping كل ٣٠ ثانية يخلي الاتصال حي، والسيرفر يرد عليه بدون ما تصحى الغرفة
-        clearInterval(ping);ping=setInterval(()=>check(),30000);emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
-      ws.onmessage=e=>{heard=Date.now();if(e.data==='{"t":"pong"}')return;let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic)emit("message",m.topic,{toString:()=>m.p})};
-      const down=()=>{if(w!==ws)return;ws=null;clearTimeout(to);clearTimeout(dead);clearInterval(ping);const was=c.connected;if(!was)fails++;c.connected=false;if(was){emit("offline");emit("close")}else emit("close");if(!closed)tmr=setTimeout(open,was?rp:delay())};
+        clearInterval(ping);ping=setInterval(()=>check(8000),30000);emit("connect");while(q.length&&ws.readyState===1)ws.send(q.shift())};
+      ws.onmessage=e=>{heard=Date.now();clearTimeout(dead);due=0;if(e.data==='{"t":"pong"}')return;let m;try{m=JSON.parse(e.data)}catch(x){return}if(m.topic)emit("message",m.topic,{toString:()=>m.p})};
+      const down=()=>{if(w!==ws)return;ws=null;clearTimeout(to);clearTimeout(dead);due=0;clearInterval(ping);const was=c.connected;if(!was)fails++;c.connected=false;if(was){emit("offline");emit("close")}else emit("close");if(!closed)tmr=setTimeout(open,was?rp:delay())};
       w.onclose=down;w.onerror=()=>{};
       w.drop=()=>{w.onclose=w.onmessage=null;try{w.close()}catch(e){}down();if(!closed){clearTimeout(tmr);open()}};
     }
@@ -88,7 +111,7 @@
       if(!room){room=add[0].replace(/\/[^/]*$/,"");open();return c}
       if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:"sub",f:add}));return c};
     c.publish=(topic,p,o)=>{const s=JSON.stringify({t:"pub",topic,p:String(p),r:!!(o&&o.retain)});
-      if(ws&&ws.readyState===1)ws.send(s);else{q.push(s);if(q.length>50)q.shift()}return c};
+      if(ws&&ws.readyState===1){ws.send(s);if(FAST)check(wait())}else{q.push(s);if(q.length>50)q.shift()}return c};
     c.end=()=>{closed=true;clearTimeout(tmr);clearTimeout(dead);clearInterval(ping);c.connected=false;document.removeEventListener("visibilitychange",back);removeEventListener("online",back);try{ws&&ws.close()}catch(e){}};
     c.kick=back;
     // الألعاب تشترك داخل حدث connect، فأول connect نطلقه قبل فتح الاتصال عشان نعرف الغرفة
@@ -240,12 +263,29 @@
     return c;
   }
 
+  /* ---------- كل ضغطة توصل المضيف مرة وحدة ----------
+     الضغطة (act) تروح على كل السيرفرات احتياط، فكانت توصل المضيف 3 مرات وينشر حالة الغرفة كاملة مع كل نسخة. الحين معها رقم (_)
+     نفسه في كل السيرفرات: أول نسخة توصل من أي سيرفر تنحسب، والباقي ينترك. وضغطتين نفس الشي لهم رقمين، فينحسبون ثنتين.
+     واللي ما نشر حالة الغرفة (مو مضيف) ما نحفظ عنده أرقام، عشان لو استلم الغرفة بين نسخة ونسخة ما تضيع الضغطة */
+  const HOST=new Set(),GOT=new Set(),isAct=t=>/\/act$/.test(t);let tap=null;
+  function stamp(c,t,p){if(!/[^{]}$/.test(p))return p;
+    // نفس الرسالة لسيرفر ثاني في نفس اللحظة = نفس الضغطة
+    if(!tap||tap.k!==t+p||tap.c.has(c)){const x=tap={k:t+p,c:new Set(),id:Math.random().toString(36).slice(2,10)};Promise.resolve().then(()=>{if(tap===x)tap=null})}
+    tap.c.add(c);return p.slice(0,-1)+',"_":"'+tap.id+'"}'}
+  function repeat(t,m){if(!isAct(t)||!HOST.has(roomOf(t)))return false;
+    const id=/"_":"(\w+)"(?:,"_":"\w+")?}$/.exec(m.toString());if(!id)return false;if(GOT.has(id[1]))return true;
+    GOT.add(id[1]);if(GOT.size>500)GOT.delete(GOT.values().next().value);return false}
+  function once(c){const on=c.on,pub=c.publish;
+    c.on=(n,f)=>{on.call(c,n,n==="message"?(t,m)=>{if(!repeat(t,m))f(t,m)}:f);return c};
+    c.publish=(t,p,...a)=>{if(isAct(t))p=stamp(c,t,String(p));else if(p&&/\/state$/.test(t))HOST.add(roomOf(t));return pub.call(c,t,p,...a)};
+    return c}
+
   // mqtt.connect في المكتبة ما ينكتب فوقه، فنحط نسخة منها فيها connect حقنا
   const W=Object.create(M);
   Object.defineProperty(W,"connect",{value:(url,opt)=>{opt=opt||{};const u=String(url),R=window.ROOMS_URL;
-    if(u==="route:hosted")return Route(opt);
-    if(R&&u.startsWith(R))return CF(u,opt);
-    return orig(url,opt)}});
+    if(u==="route:hosted")return once(Route(opt));
+    if(R&&u.startsWith(R))return once(CF(u,opt));
+    return once(orig(url,opt))}});
   window.mqtt=W;
   window.NetRoute={HOSTED,order,roomOf};
 })();

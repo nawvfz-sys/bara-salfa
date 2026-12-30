@@ -141,7 +141,19 @@ if(!/^(localhost|127\.|192\.168\.|[^/]*\.workers\.dev$|$)/.test(location.hostnam
   (document.head||document.documentElement).append(ga);
   phLoad();
   beat();setInterval(beat,3e4);document.addEventListener("visibilitychange",beat);
+  /* sw.js يحفظ ملفات الموقع في الجوال، ويشتغل بعد ما تخلص الصفحة. رابطه بدون بصمة، عشان إطفاؤه يكون بتعديله لحاله.
+     SWP: كم جوال من كل 100 يشتغل عنده، والباقي ينمسح منه لو كان فيه. للتجربة في جوال واحد: ‎?sw=1 يشغله فيه و‎?sw=0 يطفيه */
+  try{const SWP=0,sw=navigator.serviceWorker,L=localStorage,q=/[?&]sw=([01])\b/.exec(location.search);
+    let n=q?q[1]==="1"?-1:100:parseInt(L.getItem("sw_n"));if(isNaN(n))n=Math.random()*100|0;L.setItem("sw_n",n);
+    if(sw)addEventListener("load",()=>setTimeout(()=>(n<SWP?sw.register(new URL(`../sw.js`,HERE),{updateViaCache:"none"})
+      :sw.getRegistration().then(r=>r&&r.unregister().then(()=>caches.delete("es-v1")))).catch(()=>{}),n<SWP?2e3:0))}catch(e){}
 }
+/* سفاري يخلي الشاشة بيضا والصفحة جاهزة وراها لين يخلص كل شي (الخطوط والإحصائيات)، لو الصفحة ما فيها صورة كبيرة مثل الجَمعة ورابط الغرفة.
+   رسمة شفافة 40×40 تنضاف وتنشال على طول، وتكفي يعرض الصفحة أول ما تجهز. الشرط في WebKit: checkAndDispatchDidReachVisuallyNonEmptyState.
+   بس لمتصفحات أبل (كل متصفحات الآيفون)، والأندرويد ما يتغير عليه شي */
+if(/^Apple/.test(navigator.vendor))document.addEventListener("DOMContentLoaded",()=>{try{const s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  s.setAttribute("aria-hidden","true");s.style.cssText="position:fixed;top:0;left:0;width:40px;height:40px;pointer-events:none";
+  document.body.append(s);s.getBoundingClientRect();s.remove()}catch(e){}});
 let ctx=null;
 function ac(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){ctx=null}return ctx}
 function tone(f,d,type,vol,when,to){
@@ -183,6 +195,17 @@ FX.confetti=(n=140)=>{
       if(p.s)g.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);else{g.beginPath();g.arc(0,0,p.r/2.4,0,7);g.fill()}g.restore()}
     if(e<2700)requestAnimationFrame(f);else cv.remove()})(t0);
 };
+
+/* الضغطة ما تضيع: لو وصل جواب لاعب ثاني وإصبعك على زر، الشاشة كانت تنرسم من جديد ويروح الزر من تحت إصبعك.
+   render تسأل أول: FX.hold(render, مفتاح الشاشة). ترجع 1 = فيه إصبع على الشاشة ونفس المفتاح، فلا ترسم الحين وأنا أناديك لما يرفع.
+   أكثر تأخير 700 جزء من الثانية. لو تغيّر المفتاح (مرحلة، سؤال) ترسم على طول مثل قبل */
+let hTill=0,hT=0,hF,hK;
+const hAt=()=>{hT=setTimeout(hF,Math.max(0,hTill-performance.now())+1)};
+const hCut=ms=>{hTill=Math.min(hTill,performance.now()+ms);if(hT){clearTimeout(hT);hAt()}};
+FX.hold=(f,k)=>{clearTimeout(hT);hT=0;if(k===hK&&performance.now()<hTill){hF=f;hAt();return 1}hK=k;return 0};
+addEventListener("pointerdown",()=>{if(!hT)hTill=performance.now()+700},{capture:true,passive:true}); // فيه رسمة تنتظر؟ إصبع ثاني ما يمددها
+for(const n of["pointerup","pointercancel"])addEventListener(n,()=>hCut(120),{capture:true,passive:true}); // الضغطة نفسها توصل بعد رفع الإصبع بشوي
+addEventListener("click",()=>hCut(0),true);
 
 const PH={roles:"whoosh",pick:"whoosh",ready:"whoosh",play:"go",night:"night",morning:"morning",vote:"alert",verdict:"drum",reveal:"drum",done:"win",over:"win"};
 const WIN={done:1,over:1};
@@ -231,10 +254,19 @@ document.addEventListener("DOMContentLoaded",()=>{
 /* المسجّل: الأسئلة اللي مرت عليه تنحفظ في حسابه (shared/seen.js). الضيف ما يتحمّل له شي */
 // لعبة تقرأ قائمتها مرة وحدة أول ما تفتح: FX.keep(المفتاح, دالة تعيد قراءتها). تنادى لما توصل أسئلة من حسابه وهو داخل اللعبة
 FX.kept={};FX.keep=(k,f)=>{FX.kept[k]=f};
-FX.seen=()=>{if(window.Seen)return void Seen.sync().catch(()=>{});const s=document.createElement("script");s.src=new URL("seen.js?v=a92ccd4f",HERE).href;document.head.append(s)};
+FX.seen=()=>{if(window.Seen)return void Seen.sync().catch(()=>{});const s=document.createElement("script");s.src=new URL("seen.js?v=1f94df0b",HERE).href;document.head.append(s)};
 try{if(HERE&&localStorage.getItem("du_tok")&&(window.BOARD_URL||location.hostname==="playestraha.com")){
   // نسخة من القوائم قبل ما تكتب عليها اللعبة
   const c=window.__seen0={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/_(used2?|seen|u_\w+)$/.test(k)&&!/^(du|pt)_/.test(k))c[k]=localStorage.getItem(k)}FX.seen()}}catch(e){}
+/* كتب كود غلط: بعد ثانيتين ونص نقول له يتأكد ونرجّع له الزر، والبحث يكمل للمهلة العادية. ولو لقى الغرفة يدخل على طول.
+   b زر الدخول، up هل السيرفر متصل، stop توقف البحث أول ما يعدّل الكود. بس للي كتب الكود بنفسه، مو للي نقلته الجَمعة أو المباراة */
+let sub=0;document.addEventListener("submit",()=>{sub=performance.now()},true);
+FX.look=(b,up,stop)=>{const t0=performance.now();if(t0-sub>300||!b.form)return;let on=0;const f=b.form;
+  const iv=setInterval(()=>{const now=performance.now();if(!b.isConnected||!b.disabled)return clearInterval(iv);
+    if(!up())return void(on=0);on=on||now;if(now-t0<2500||now-on<1500)return;
+    clearInterval(iv);b.disabled=false;b.textContent="ادخل";
+    const p=f.querySelector(".err")||document.createElement("p");p.className="err";p.setAttribute("role","status");p.textContent="للحين ما لقينا الغرفة. تأكد من الكود.";if(!p.isConnected)b.before(p);
+    f.addEventListener("input",stop,{once:true})},250)};
 /* نقرة خفيفة على كل زر */
 document.addEventListener("pointerdown",e=>{
   ac();const b=e.target.closest("button,a.link,.fx-bar a");if(!b||b.disabled||b.hasAttribute("data-fx-snd"))return;
