@@ -80,6 +80,7 @@
     if(gone>=lim+c.indexOf(me)*T.step&&c.includes(me))take(false)}
   function recv(sub,m){
     if(!O||!m)return;
+    {const p=sub==="hb"?m.h:sub==="lv"?m.p:sub==="act"?m.pid:null;if(window.Rooms&&p&&p!==O.me()&&!m.x&&!m.bye&&!m.mv&&m.k!=="leave")Rooms.heard()}
     if(sub==="state"){
       const o=act()&&O.st(),me=O.me();if(o&&o.sid===m.sid&&!O.isHost()&&o.players.some(x=>x.pid===me)&&!(m.players||[]).some(x=>x.pid===me)&&[...(m.ko||[]),...(m.out||[])].includes(me))kicked();
       // لاعب دخل بكود اللعبة وهي جزء من جَمعة: نوديه للجَمعة، عشان ما يبقى لحاله إذا رجعوا لها
@@ -101,6 +102,7 @@
     tick();
   }
   function tick(){
+    {const s=O.st();if(window.Rooms&&s&&s.code&&s.phase!=="ended")Rooms.touch(s.code)}
     if(!act()){if(el&&!el.hidden){el.hidden=true;html=""}room="";awBox();return}
     const s=O.st(),now=Date.now(),r=s.code+"|"+O.isHost();
     if(r!==room){if(room.split("|")[0]!==s.code)seen={};room=r;beats={};gone={};hostSeen=O.hand?now:0;hbOn=0;byeAt=0;last=0}
@@ -261,7 +263,7 @@
     mark:(s,p)=>(s.aw||[]).includes(p)?"☕ ":(s.off||[]).includes(p)?"📵 ":"", // جنب اسم اللي ما ننتظره
     away:(H,p)=>(H.aw||[]).includes(p), // قال «راجع لكم»، فما ننتظره
     // للي ينتظرون في غرفة الانتظار: «ناقصكم 2»
-    need:(n,min)=>n>=min?"":`ناقصكم ${min-n===1?"لاعب واحد":min-n===2?"لاعبين":min-n+" لاعبين"}`,attach(o){O=o;setInterval(tick,1000);const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn();a&&new MutationObserver(kickBtn).observe(a,{childList:true,subtree:true});kickBtn()}},recv,give,kick,kickHtml:KB,awayHtml:AB,
+    need:(n,min)=>n>=min?"":`ناقصكم ${min-n===1?"لاعب واحد":min-n===2?"لاعبين":min-n+" لاعبين"}`,attach(o){O=o;setInterval(tick,1000);window.Rooms&&Rooms.watch(()=>act()?[O.st().code,window.Party&&Party.code]:null,()=>!off&&(!O.hand||O.hand.net()));const p=document.getElementById("app");p&&new MutationObserver(keepArm).observe(p,{childList:true,subtree:true});if(o.hand){const a=document.getElementById("app");a&&new MutationObserver(outBtn).observe(a,{childList:true,subtree:true});outBtn();a&&new MutationObserver(kickBtn).observe(a,{childList:true,subtree:true});kickBtn()}},recv,give,kick,kickHtml:KB,awayHtml:AB,
     // آخر نبضة وصلت من هاللاعب قديمة؟ يعني نته مقطوع حتى لو ما أكدنا بعد
     quiet:p=>!!beats[p]&&Date.now()-beats[p]>BEAT*1.4};
 })();
