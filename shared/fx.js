@@ -111,6 +111,9 @@ if(!/^(localhost|127\.|192\.168\.|[^/]*\.workers\.dev$|$)/.test(location.hostnam
   (document.head||document.documentElement).append(ga);
   phLoad();
   beat();setInterval(beat,3e4);document.addEventListener("visibilitychange",beat);
+  /* sw.js يحفظ ملفات الموقع في الجوال. يشتغل بعد ما تخلص الصفحة، والمتصفح اللي ما يدعمه يكمل عادي. رابطه بدون بصمة، عشان إطفاؤه يكون بتعديله لحاله */
+  try{const sw=navigator.serviceWorker;if(sw)addEventListener("load",()=>setTimeout(()=>sw.register(new URL(`../sw.js`,HERE),{updateViaCache:"none"})
+    .then(()=>sw.ready.then(r=>r.active.postMessage(performance.getEntriesByType("resource").map(x=>x.name)))).catch(()=>{}),2e3))}catch(e){}
 }
 let ctx=null;
 function ac(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==="suspended")ctx.resume()}catch(e){ctx=null}return ctx}
