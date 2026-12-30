@@ -128,7 +128,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/fx.js?v=d4d20a8e"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=04bf4641"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
@@ -139,11 +139,11 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3f2981e"></script>
-<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/party.js?v=f7e20127"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/duel.js?v=a49a1365"></script>
+<script src="../shared/duel.js?v=601a0ded"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
@@ -8339,7 +8339,7 @@ let netT;
 function onNet(){
   clearTimeout(netT);const up=netUp();
   if(up){if(isHost&&H)pubState();else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name,j:L.back?1:0})}
@@ -8444,6 +8444,8 @@ function hostAct(a){
 }
 function fresh(id){const c=CAT[id],seenN=SAW.count("q");return LVS.reduce((n,lv)=>n+c.q[lv].filter(q=>!seenN(IX.get(q))).length,0)}
 // نجمع أسئلة الجولة: من الفئات المختارة بس، بالتساوي بينها. ولو ما اختاروا شي نختار لهم عشوائي
+const qN=s=>s.cats.length?Math.min(s.q,s.cats.reduce((n,id)=>n+(CAT[id]?sizeOf(id):0),0)):s.q;
+const sizeOf=id=>LVS.reduce((m,l)=>m+CAT[id].q[l].length,0);
 function buildList(){
   const s=H.set;let ids=shuffle(s.cats.filter(id=>CAT[id]));
   if(!ids.length){const low=id=>fresh(id)<PER*2?1:0;ids=shuffle(CATS.map(c=>c.id)).sort((a,b)=>low(a)-low(b)).slice(0,nCats(H))} // العشوائي يبعد عن الفئة اللي قربت أسئلتها الجديدة تخلص
@@ -8451,7 +8453,10 @@ function buildList(){
   // اللي ما مر على أحد أول، ثم الأقل شوفة والأقدم من نفس الفئة والمستوى
   const take=(all,n)=>SAW.sort("q",all,q=>IX.get(q)).slice(0,n);
   const seenN=SAW.count("q"),nf=a=>a.filter(q=>!seenN(IX.get(q))).length;
-  const groups=ids.map((id,i)=>{const q=CAT[id].q,n=part(s.q,i),e=take(q[1],Math.min(part(easy,i),nf(q[1]))),m=take(q[2],Math.min(n-e.length,nf(q[2])));return[...e,...m,...take([...q[1],...q[2]].filter(x=>!e.includes(x)&&!m.includes(x)),n-e.length-m.length)]});
+  // فئة أسئلتها أقل من نصيبها: الباقي ياخذه غيرها من المختارة
+  const has=ids.map(sizeOf),need=ids.map((_,i)=>Math.min(part(s.q,i),has[i]));let more=s.q-need.reduce((a,b)=>a+b,0);
+  while(more>0){const i=need.reduce((b,n,j)=>n<has[j]&&(b<0||n<need[b])?j:b,-1);if(i<0)break;need[i]++;more--}
+  const groups=ids.map((id,i)=>{const q=CAT[id].q,n=need[i],e=take(q[1],Math.min(part(easy,i),nf(q[1]))),m=take(q[2],Math.min(n-e.length,nf(q[2])));return[...e,...m,...take([...q[1],...q[2]].filter(x=>!e.includes(x)&&!m.includes(x)),n-e.length-m.length)]});
   const list=s.mix?LVS.flatMap(l=>shuffle(groups.flat().filter(q=>QB[q].lv===l))):groups.flat();
   return{cats:ids,list};
 }
@@ -8473,10 +8478,10 @@ function nextQ(){
 function swapQ(){
   const c=H.cur;if(!c)return;const old=QB[c.q],inList=new Set(H.list);
   const pick=f=>{const p=Object.keys(QB).filter(id=>LVS.includes(QB[id].lv)&&!inList.has(id)&&f(QB[id],id));return p.length?SAW.sort("q",p,q=>IX.get(q))[0]:null};
-  // دايم من نفس الفئة، والسهل يتبدل بسهل والمتوسط بمتوسط قد ما نقدر
+  // من نفس الفئة، ولو خلص جديدها من فئة ثانية. والسهل يتبدل بسهل والمتوسط بمتوسط قد ما نقدر
   const cat=x=>x.c===old.c,lv=x=>cat(x)&&x.lv===old.lv,seenN=SAW.count("q"),nw=id=>!seenN(IX.get(id));
-  const nq=pick((x,id)=>lv(x)&&nw(id))||pick((x,id)=>cat(x)&&nw(id))||pick(lv)||pick(cat);
-  if(!nq)return toast("ما بقى سؤال ثاني في هالفئة");
+  const nq=pick((x,id)=>lv(x)&&nw(id))||pick((x,id)=>cat(x)&&nw(id))||pick((x,id)=>H.cats.includes(x.c)&&nw(id))||pick((x,id)=>x.lv===old.lv&&nw(id))||pick(lv)||pick(cat)||pick(x=>x.lv===old.lv);
+  if(!nq)return toast("ما بقى سؤال ثاني");
   for(const t in c.minus||{})H.scores[t]=(H.scores[t]||0)+1;
   (c.mp||[]).forEach(p=>H.ps[p]=(H.ps[p]||0)+1);
   H.list[H.qi]=nq;used=Saw.add(used,nq);ls.set("jr_used2",used);
@@ -8536,7 +8541,7 @@ function mmTake(keep,sec){
   toast(H.mm?"القائد طلع، وصرت أنت القائد 👑":"👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 // لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
-function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("jr_host");ls.set("jr_last",{code,host:false});mmHb=Date.now()}
+function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("jr_host");ls.set("jr_last",{code,host:false,t:Date.now()});mmHb=Date.now()}
 // التصويت اختار لعبة ثانية: القائد يروح يفتح غرفتها بنفس الكود، والباقين يلحقونه
 function mmMove(g,c){Match.unadvertise();ls.del("jr_host");ls.del("jr_last");Match.nextGo(g,c,me.name,true)}
 function mmLeaveHost(){pub("hb",{sid:H.sid,h:me.pid,bye:1});Match.unadvertise();ls.del("jr_host");ls.del("jr_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;go("home")}
@@ -8597,7 +8602,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>أول ما تبدأ اللعبة تجي الأسئلة ورا بعض، والسؤال يطلع عند الكل.</li>
 <li>أسرع واحد يضغط <b>🔔 الجرس</b> من جواله يجاوب بصوت عالي، وعنده ثواني محدودة (7 ثواني بشكل أساسي).</li>
 <li>المضيف يحكم: الصح ياخذ نقطة لفريقه. الغلط ينقص نقطة من فريقه ويقفل عليهم الجرس، والفرق الثانية تقدر تسرق السؤال. ولو ما تبون الخصم، المضيف يطفّيه من الإعدادات.</li>
-<li>لو السؤال تكرر أو مر عليكم قبل، المضيف يضغط <b>🔄 غيّر السؤال لأنه مكرر</b> ويجي سؤال ثاني من نفس الفئة، وما ينحسب سؤال ولا تتغير النقاط.</li>
+<li>لو السؤال تكرر أو مر عليكم قبل، المضيف يضغط <b>🔄 غيّر السؤال لأنه مكرر</b> ويجي سؤال ثاني من نفس الفئة (أو من غيرها لو خلصت)، وما ينحسب سؤال ولا تتغير النقاط.</li>
 <li>تخلص الأسئلة، والفريق الأعلى نقاط يفوز.</li></ol>`}
 
 function vHome(){const last=ls.get("jr_last",null),hs=ls.get("jr_host",null);const canResume=last&&(last.host?hs&&hs.v===2&&hs.phase!=="ended":true);return`
@@ -8631,7 +8636,7 @@ function scoreBar(){const s=st;if(!s.order.length||s.phase==="lobby")return"";co
 function settingsCard(){const s=st.set,n=nCats(st),b=(k,v,t)=>`<button data-set="${k}" data-v="${v}" class="${String(s[k])===String(v)?"on":""}">${t}</button>`,h=t=>`<p class="hint">${t}</p>`;return`
 <div class="card"><h2>الإعدادات</h2>
 <label>عدد الأسئلة بالجولة</label><div class="seg">${[10,15,20,25,30].map(v=>b("q",v,AR(v))).join("")}</div>
-${h(`${s.q>10?AR(s.q)+" سؤال":"10 أسئلة"}، 30% منها سهلة والباقي متوسطة. تقريبًا ${(m=>m>10?AR(m)+" دقيقة":AR(m)+" دقايق")(Math.round(s.q*.75))}.`)}
+${h(`${qN(s)>10?AR(qN(s))+" سؤال":qN(s)===10?"10 أسئلة":AR(qN(s))+" أسئلة"}${qN(s)<s.q?" بس، لأن هذا كل اللي في الفئات اللي اخترتوها. زيدوا فئة عشان توصلون "+AR(s.q):""}، 30% منها سهلة والباقي متوسطة. تقريبًا ${(m=>m>10?AR(m)+" دقيقة":AR(m)+" دقايق")(Math.round(qN(s)*.75))}.`)}
 <label>ترتيب الأسئلة</label><div class="seg">${b("mix",1,"مخلوطة")}${b("mix",0,"فئة فئة")}</div>
 ${h(s.mix?"الأسئلة من كل الفئات مخلوطة. تبدأ بالسهلة وبعدها المتوسطة.":"تخلص أسئلة الفئة الأولى، وبعدها الفئة اللي بعدها. كل فئة تبدأ بالسهل وبعده المتوسط.")}
 <label>وقت الجواب بعد الجرس</label><div class="seg">${b("ta",5,"5 ث")}${b("ta",7,"7 ث")}${b("ta",10,"10 ث")}${b("ta",15,"15 ث")}${b("ta",0,"بدون")}</div>
@@ -8647,7 +8652,7 @@ ${st.tv?"":`<label>المضيف</label><div class="seg">${b("judge",0,"يلعب 
 ${h(s.judge?"المضيف ما يلعب مع أي فريق، والجواب يطلع عنده واضح عشان يحكم.":"المضيف لاعب في فريق، والجواب مخفي عنده تحت زر، يفتحه بس وقت الحكم.")}`}
 <label>الفئات <span class="mute">(${s.cats.length?`لين ${AR(MAXC)}`:"عشوائي"})</span></label>
 ${h(s.cats.length?"كل الأسئلة بتجي من الفئات اللي اخترتها بس. اضغط على الفئة مرة ثانية تشيلها.":`اضغط على الفئات اللي تبونها، والأسئلة بتجي منها بس. لو ما اخترت شي، نختار لكم ${n===1?"فئة عشوائية":n===2?"فئتين عشوائيتين":AR(n)+(n>10?" فئة عشوائية":" فئات عشوائية")}.`)}
-${s.cats.length?Cats.sum(s.cats.length,s.cats.reduce((n,id)=>n+LVS.reduce((m,l)=>m+CAT[id].q[l].length,0),0),"q"):""}<div class="cg">${CATS.map(c=>`<button data-cat="${c.id}" class="${s.cats.includes(c.id)?"on":""}" aria-pressed="${s.cats.includes(c.id)}">${Cats.in(c.n)}</button>`).join("")}</div>
+${s.cats.length?Cats.sum(s.cats.length,s.cats.reduce((n,id)=>n+sizeOf(id),0),"q"):""}<div class="cg">${CATS.map(c=>`<button data-cat="${c.id}" class="${s.cats.includes(c.id)?"on":""}" aria-pressed="${s.cats.includes(c.id)}">${Cats.in(c.n)}</button>`).join("")}</div>
 <button class="wide" id="bShuf">وزّع الفرق عشوائي</button></div>`}
 
 function teamPicker(){const s=st,mine=s.players.find(x=>x.pid===me.pid);if(!mine||mine.team<0)return"";return`
@@ -8718,7 +8723,7 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
  return`${header()}${scoreBar()}${qCard(false)}${smsg}${pmsg}${triesHtml()}${mid}${locks}${kmsg}${pause}${hostAnswer()}${host}${swap}${hostEnd()}`}
 
 function vReveal(){const s=st,c=s.cur,r=c.res||{},last=s.qi>=s.list.length-1;
- const msg=r.t!=null?`<div class="msg ok pop">${r.p?esc(nameOf(r.p))+" جاب الجواب! ":""}+1 لـ${esc(tName(r.t))}</div>`:`<div class="msg no pop">${r.to?"خلص الوقت ⏰ ":""}محد جاوب صح</div>`;
+ const msg=r.t!=null?`<div class="msg ok pop">${r.p?esc(nameOf(r.p))+" جاب الجواب! ":""}+1 ل${duel()?"ـ":""}${esc(tName(r.t))}</div>`:`<div class="msg no pop">${r.to?"خلص الوقت ⏰ ":""}محد جاوب صح</div>`;
  const lost=s.order.filter(t=>c.minus&&c.minus[t]),lmsg=lost.length?`<div class="msg no" style="font-size:16px">${lost.map(t=>esc(tName(t))+minus(c,t)).join("، ")}</div>`:"";
  return`${header()}${scoreBar()}${qCard(true)}${triesHtml()}${msg}${lmsg}${mmNote()}
 ${s.mm?"":isHost?`<button class="go" id="bNext">${last?"شوف النتيجة 🏆":"السؤال اللي بعده"}</button>`:`<p class="mute dots" style="text-align:center;">ننتظر ${esc(nameOf(s.host))} ${last?"يعرض النتيجة":"يجيب السؤال اللي بعده"}</p>`}
@@ -8850,7 +8855,7 @@ function tvView(s){
   if(ph==="over")return{...TV.teamWin(s.order.map(t=>({...T[t],v:s.scores[t]||0}))),k:"over"+s.game,rows:TV.rank(s,Object.fromEntries(s.players.filter(x=>x.team>=0).map(x=>[x.pid,(s.ps||{})[x.pid]||0])))};
   if(!qq||ph==="lobby")return{k:"lobby",join:1,sub:needMsg(s)?"":"ننتظر المضيف يبدأ اللعب",teams};
   const v={k:[ph,s.game,s.qi,c.q,c.lock.length].join(),tag:`السؤال ${s.qi+1} من ${s.list.length}`,kp:Cats.path(CAT[qq.c].n),kick:CAT[qq.c].n,big:qq.q,teams};
-  if(ph==="reveal"){const r=c.res||{};return Object.assign(v,{ans:qq.a,sub:r.t!=null?`${r.p?nm(r.p)+" جاب الجواب! ":""}+1 لـ${tName(r.t)}`:(r.to?"خلص الوقت ⏰ ":"")+"محد جاوب صح"})}
+  if(ph==="reveal"){const r=c.res||{};return Object.assign(v,{ans:qq.a,sub:r.t!=null?`${r.p?nm(r.p)+" جاب الجواب! ":""}+1 ل${duel()?"ـ":""}${tName(r.t)}`:(r.to?"خلص الوقت ⏰ ":"")+"محد جاوب صح"})}
   if(s.paused)v.pau=1;else if(s.deadline){v.ms=Math.max(1,s.deadline-Date.now());v.dur=(ph==="buzz"?s.set.ta:c.lock.length?Math.max(5,Math.round(s.set.tq/2)):s.set.tq)*1000}
   if(ph==="buzz"){const b=c.buzz;return Object.assign(v,{who:{...(b.p?TV.one(s,b.p):{n:tName(b.t)}),k:"🔔 ضغط الجرس",c:tCol(b.t),t:T[b.t].n,b:1}})}
   return Object.assign(v,{art:"shared/look-art/jaras",sub:c.lock.length?"فرصة سرقة! "+el.map(t=>T[t].n).join(" و"):"أسرع واحد يضغط الجرس 🔔"})}
