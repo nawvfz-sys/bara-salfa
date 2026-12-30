@@ -185,7 +185,7 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 .nq{width:46px;height:46px;display:grid;place-items:center;font:30px/1 Lalezar,sans-serif;top:6px;animation:qout .2s linear both}
 .labels{position:relative;margin:8px 6px 0}
 .lbl{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;min-width:64px;max-width:96px;padding:3px 8px;border-radius:10px;background:var(--card);border:2px solid var(--sh);border-top:6px solid var(--c);font-size:12px;line-height:1.25;text-align:center}
-.lbl b{font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbl b{direction:rtl;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbl i{display:none}
 .after{animation:after .45s ease-out both}
 @keyframes gapin{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
@@ -204,12 +204,12 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 </head>
 <body>
 <main id="app"><div class="hero"><h1>خمّن السعر</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="pics.js?v=d9d6cdaf"></script>
+<script src="pics.js?v=90a62cce"></script>
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/party.js?v=e99489b0"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../shared/live.js?v=d352d016"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=a49a1365"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
@@ -1837,7 +1837,7 @@ function onNet(){
   clearTimeout(netT);
   const up=netUp();
   if(up){if(isHost&&H){H.now=Date.now();pub("state",H,true)}else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room")send({k:"hello",name:me.name,j:L.back?1:0})}

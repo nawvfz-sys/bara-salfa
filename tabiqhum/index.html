@@ -116,7 +116,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/party.js?v=e99489b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../shared/live.js?v=d352d016"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
@@ -502,7 +502,7 @@ function onNet(){
   clearTimeout(netT);
   const up=netUp();
   if(up){if(isHost&&H){H.now=Date.now();pub("state",H,true)}else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room")send({k:"hello",name:me.name,j:L.back?1:0})}
@@ -608,6 +608,8 @@ function toJudge(){
   H.orig=JSON.parse(JSON.stringify(H.groups));H.end=0;H.phase="judge";L.sel=-1;
   // باللعب العشوائي ما فيه مضيف يرتّب: ندمج الإجابات القريبة بالكتابة ونحسب على طول
   if(H.mm){mmFuzz();score()}
+  // محد جاوب أو كلهم جواب واحد من شخص واحد: ما فيه شي يترتب
+  else if(H.groups.length<2&&(!H.groups[0]||H.groups[0].p.length<2))score()
 }
 // «ماكدونالدز» و«ماكدونلدز»: غلطة حرف وحدة، أو وحدة داخل الثانية، تنحسب نفس الجواب
 function mmLev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
@@ -838,7 +840,7 @@ ${isHost?`<button class="go" id="bScore">احسب النقاط</button><button c
 function resCard(){const s=st,inr=s.inRound.includes(me.pid),diff=s.rt==="diff";
   if(isTeams()){const t=tOf(me.pid);if(!s.players.some(x=>x.pid===me.pid))return"";const v=s.tdelta?.[t]||0;
     const ms=s.inRound.filter(p=>tOf(p)===t);
-    const msg=diff?(s.bust?.[t]?"تطابق اثنين من فريقكم، الفريق ياخذ 0 💥":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم جوابهم ما طابق أحد`:s.groups.some(g=>g.x&&g.p.length===1&&ms.includes(g.p[0]))?"جواباتكم طابقت غيركم أو ما انحسبت":"كل جواباتكم طابقت أحد من الفرق الثانية")
+    const msg=diff?(s.bust?.[t]?"تطابق اثنين من فريقكم، الفريق ياخذ 0 💥":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم جوابهم ما طابق أحد`:!ms.some(p=>s.ans[p])?"ما جاوب أحد من فريقكم":s.groups.some(g=>g.x&&g.p.length===1&&ms.includes(g.p[0]))?"جواباتكم طابقت غيركم أو ما انحسبت":"كل جواباتكم طابقت أحد من الفرق الثانية")
       :(s.bonus?.[t]?"الفريق كله جاوب نفس الجواب! وعليها +1 زيادة":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم طابقوا بعض`:"محد طابق زميله في الفريق");
     return`<div class="card res pop ${v>0?"jack":""}" style="border-color:${TEAMS[t].c}">${v>0?COINS:""}<p class="mute" style="margin:0">${tName(t)}</p><div class="big">${plus(v)}</div><p style="margin:0">${msg}</p></div>`}
   if(!inr)return"";const d=s.delta[me.pid]||0,g=s.groups.find(g=>g.p.includes(me.pid)),o=g?g.p.length-1:0;
@@ -896,7 +898,7 @@ app.addEventListener("input",e=>{if(e.target.id==="inAns"&&st)L.draft[st.round]=
 app.addEventListener("submit",e=>{e.preventDefault();
   if(e.target.id==="fCreate"){const n=$("inName").value.trim().slice(0,18);if(!n)return;me.name=n;ls.set("mw_me",me);newHost(n);enterAsHost()}
   if(e.target.id==="fJoin"){const c=$("inCode").value.replace(/\D/g,""),n=$("inName").value.trim().slice(0,18);if(c.length!==5){L.err="الكود 5 أرقام";return render()}if(!n)return;me.name=n;ls.set("mw_me",me);enterAsPlayer(c)}
-  if(e.target.id==="fAns"){const r=st.round,t=$("inAns").value.replace(/\s+/g," ").trim().slice(0,40);if(!t){$("inAns").focus();return}
+  if(e.target.id==="fAns"){const r=st.round,t=$("inAns").value.replace(/\s+/g," ").trim().slice(0,40);if(!t){$("inAns").focus();return toast("اكتب جواب أول")}
     L.ansSent[r]=t;ls.set("mw_sent",{s:st.sid,r,q:st.q,t});L.edit[r]=false;delete L.draft[r];document.activeElement&&document.activeElement.blur();send({k:"ans",r,t});window.FX&&FX.sound("good");render()}
 });
 app.addEventListener("click",e=>{
