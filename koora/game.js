@@ -100,7 +100,8 @@ career:{n:"مسيرة لاعب",one:"اللاعب",d:"أنديته تطلع وح
 
 lineup:{n:"كمّل التشكيلة",one:"التشكيلة",f:1,d:"تشكيلة مباراة مشهورة ناقصها 4 لاعبين. كل لاعب تكتبه قبل خصمك بـ10 نقاط.",c:[1,2,3,5],def:2,ask:60,show:7,
   prep(H,R){const i=R.pick("lineup",all(LU)),n=LU[i].r.flat().length;return{i,h:R.shuffle([...Array(n).keys()]).slice(0,4),g:{}}},
-  type:{ph:"اكتب لاعب ناقص",many:1,check(t,s){const f=LU[s.q.i].r.flat(),l=s.q.h.filter(i=>!s.q.g[i]),m=find(t,l.map(i=>f[i]));return m.length?{k:"ln",i:l[m[0]],t}:undefined}},
+  type:{ph:"اكتب لاعب ناقص",many:1,check(t,s){const f=LU[s.q.i].r.flat(),l=s.q.h.filter(i=>!s.q.g[i]),m=find(t,l.map(i=>f[i]));if(m.length)return{k:"ln",i:l[m[0]],t};
+    const d=s.q.h.filter(i=>s.q.g[i]);return find(t,d.map(i=>f[i])).length?"هذا انكتب قبل، جرّب غيره":undefined}},
   act(H,a,R){if(a.k!=="ln"||H.phase!=="play")return false;const t=tOf(H,a.pid),q=H.q,f=LU[q.i].r.flat();if(t==null||!q.h.includes(a.i)||q.g[a.i]||!find(a.t,[f[a.i]]).length)return false;
     q.g[a.i]={t,p:a.pid};if(q.h.every(i=>q.g[i]))finish(H,R);return true},
   score(H){const t=[0,0],p={};Object.values(H.q.g).forEach(x=>{t[x.t]+=10;p[x.p]=(p[x.p]||0)+10});return{t,p,a:{}}},
