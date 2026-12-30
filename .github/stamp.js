@@ -4,11 +4,14 @@
 const fs=require('fs'),path=require('path'),crypto=require('crypto');
 const root=path.join(__dirname,'..'),check=process.argv.includes('--check'),stale=[];
 const hash=f=>crypto.createHash('md5').update(fs.readFileSync(f)).digest('hex').slice(0,8);
+// سطر خط Google يوقف رسم الصفحة لين يوصل. قبله حارس: لو تأخر الخط أكثر من 3 ثواني تنرسم الصفحة بخط الجوال، ويتبدل أول ما يوصل
+const guard='<script>setTimeout(function(){var l=document.querySelector(\'link[href*="googleapis.com/css"]\');if(l&&!l.sheet){l.onload=function(){l.media="all"};l.media="print"}},3000)</script>\n';
+const font=/(?:<script>setTimeout\(function\(\)\{var l=document\.querySelector\('link\[href\*="googleapis.*<\/script>\n)?(<link\b[^>]*fonts\.googleapis\.com\/css[^>]*>)/g;
 const stamp=(file,re)=>{
   const old=fs.readFileSync(file,'utf8');
   const now=old.replace(re,(all,a,ref,b)=>{const t=path.join(path.dirname(file),ref);
     if(!fs.existsSync(t))throw new Error(path.relative(root,file)+': الملف مو موجود '+ref);
-    return a+ref+'?v='+hash(t)+b});
+    return a+ref+'?v='+hash(t)+b}).replace(font,(all,link)=>guard+link);
   if(now===old)return;
   stale.push(path.relative(root,file));if(!check)fs.writeFileSync(file,now);
 };
