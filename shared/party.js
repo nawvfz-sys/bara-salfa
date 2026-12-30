@@ -268,15 +268,16 @@
      وملفين ملفين: اللي ما كمل وقت الانتقال ينزل من جديد، فما نبيه كثير على النت البطيء.
      لو المضيف غيّر اللعبة أو ألغاها نوقف، ولو فشل شي الصفحة تنزّله بنفسها مثل أول */
   const SELF=(document.currentScript||{}).src,APPLE=/^Apple/.test(navigator.vendor);
-  let warmG="",warmC=null,warmF=null,hot=null;
+  let warmG="",warmC=null,warmF=null,warmP=null,hot=null;
   const cached=()=>hot=hot||fetch(SELF).then(r=>r.text()).then(()=>new Promise(ok=>setTimeout(()=>{const e=performance.getEntriesByName(SELF).pop();ok(!!e&&e.transferSize===0)},50)));
   function warm(s){
     if(PAGE!=="lobby")return;
     const g=!isHost&&s&&byId(s.game)&&(s.phase==="starting"&&s.up===s.gcode||s.phase==="game"&&s.gcode===warmG)?s.gcode:"";if(g===warmG)return;
-    warmG=g;if(warmC)warmC.abort();if(warmF)warmF.remove();warmC=warmF=null;if(!g||!SELF||(navigator.connection||{}).saveData)return;
+    warmG=g;if(warmC)warmC.abort();if(warmF)warmF.remove();warmC=warmF=warmP=null;if(!g||!SELF||(navigator.connection||{}).saveData)return;
     const u=new URL(gameURL(s),location.href),o={signal:(warmC=new AbortController()).signal},get=x=>fetch(x,o).then(r=>r.ok?r.text():"");
     const frame=()=>new Promise(ok=>{const f=warmF=document.createElement("iframe");f.setAttribute("sandbox","");f.hidden=true;f.onload=()=>{f.remove();ok()};f.src=u;document.body.append(f)});
-    cached().then(y=>{if(!y||warmG!==g)throw 0;return APPLE&&frame()}).then(()=>get(u)).then(t=>{
+    const page=cached().then(y=>{if(!y||warmG!==g)throw 0;return APPLE&&frame()}).then(()=>get(u));warmP=page.catch(()=>{});
+    page.then(t=>{
       const q=[...t.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+\.(?:js|css)\?v=\w+)"/g)],one=()=>{const m=q.shift();return m&&get(new URL(m[1],u)).then(one)};
       return Promise.all([one(),one()])}).catch(()=>{})}
   subs.push(warm);
@@ -289,7 +290,9 @@
       if(PAGE===s.game&&curG===s.gcode){setGen(s.gen);return}
       // في صفحة الجَمعة: لو هو طالع من هاللعبة بنفسه نخليه، ونعرض له زر يرجع لها
       if(PAGE==="lobby"&&s.gen<=seenGen())return;
-      setGen(s.gen);nav(gameURL(s))}
+      // الصفحة بنص نزولها؟ ننتظرها تكمل (6 ثواني بالكثير)، لأن الانتقال يقطعها وتنزل من الصفر، وهذا أطول من الباقي منها
+      const go=()=>{if(leaving||isHost||!st||st.phase!=="game"||st.gcode!==s.gcode)return;setGen(s.gen);nav(gameURL(s))};
+      if(warmP&&warmG===s.gcode)Promise.race([warmP,new Promise(ok=>setTimeout(ok,6000))]).then(go);else{setGen(s.gen);nav(gameURL(s))}}
     else if(s.phase==="starting"){if(PAGE!=="lobby"&&!(PAGE===s.game&&curG===s.gcode))nav(lobbyURL())}
     else if(s.phase==="lobby"||s.phase==="final"){if(PAGE!=="lobby")nav(lobbyURL())}
     else if(s.phase==="ended"){if(PAGE!=="lobby"){ls.del("pt_last");nav(base+"party/")}}
