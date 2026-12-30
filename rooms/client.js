@@ -112,7 +112,7 @@
       if(!room){room=add[0].replace(/\/[^/]*$/,"");open();return c}
       if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:"sub",f:add}));return c};
     c.publish=(topic,p,o)=>{p=String(p);const r=!!(o&&o.retain),act=!r&&/\/(act|chat)$/.test(topic),echo=subs.some(f=>match(f,topic));
-      if(act&&/act$/.test(topic)&&/[^{]}$/.test(p))p=p.slice(0,-1)+',"_":"'+Math.random().toString(36).slice(2,10)+'"}';
+      if(act&&/act$/.test(topic)&&/[^{]}$/.test(p)&&!/"_":"\w+"}$/.test(p))p=p.slice(0,-1)+',"_":"'+Math.random().toString(36).slice(2,10)+'"}';
       if(r&&echo){const k=mine[topic]=mine[topic]||{p,old:[]};if(k.p!==p){k.old=[...k.old,k.p].slice(-9);k.p=p;k.ok=0}}
       const s=JSON.stringify({t:"pub",topic,p,r});
       if(act&&echo){sent.push({p,s,t:now()});if(sent.length>20)sent.shift()}
