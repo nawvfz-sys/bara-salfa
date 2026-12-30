@@ -182,7 +182,7 @@ ol li{margin:4px 0}
 <script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
 <script src="../shared/party.js?v=e99489b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../shared/live.js?v=d352d016"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
@@ -299,7 +299,7 @@ let netT;
 function onNet(){
   clearTimeout(netT);const up=netUp();
   if(up){if(isHost&&H)pubState();else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name,j:L.back?1:0})}
@@ -491,7 +491,7 @@ setInterval(()=>{
     for(const t of[0,1])if(teamSize(t)<2){
       // ننقل لهم واحد من الفريق الثاني لو عندهم زيادة، وإلا تخلص الجولة
       const o=H.players.filter(x=>x.team===1-t&&x.pid!==H.cap[1-t]);
-      if(teamSize(1-t)>2&&o.length){const x=o[rnd(o.length)];x.team=t;delete H.picks[x.pid];fixCaps();toastAll(`${x.name} انتقل لـ${tName(t)} عشان يكمل العدد`);return commit()}
+      if(teamSize(1-t)>2&&o.length){const x=o[rnd(o.length)];x.team=t;delete H.picks[x.pid];fixCaps();toastAll(`${x.name} انتقل إلى ${tName(t)} عشان يكمل العدد`);return commit()}
       finish(1-t,"left");return commit()}
     if(!capOk(0)||!capOk(1)){fixCaps();return commit()}
     // وقت لكل تلميح، ووقت لكل تخمين، عشان أحد ما يوقف اللعبة
@@ -631,7 +631,7 @@ ${boardHtml()}${amCap()?`<p class="secret">أنت القائد: الألوان �
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${hostEnd()}${dock()}`}
 
 // سطر واحد يوضح كيف انتهت اللعبة، لأن بطاقة الفوز تحت التصويت
-const whyHtml=w=>w.why==="trap"?`${tName(1-w.t)} كشف الكلمة القاتلة 💀`:w.why==="left"?`${w.who?`بعد خروج ${esc(w.who)}، `:""}${tName(1-w.t)} ما بقى فيه لاعبين كفاية`:"كشفوا كل كلماتهم";
+const whyHtml=w=>w.why==="trap"?(st.last&&st.last.c===3?`${esc(nameOf(st.last.p))} من ${tName(1-w.t)} كشف الكلمة القاتلة «${esc(st.words[st.last.i])}» 💀`:`${tName(1-w.t)} كشف الكلمة القاتلة 💀`):w.why==="left"?`${w.who?`بعد خروج ${esc(w.who)}، `:""}${tName(1-w.t)} ما بقى فيه لاعبين كفاية`:"كشفوا كل كلماتهم";
 const winLine=()=>{const w=st.win;if(!w)return"";const T=TEAMS[w.t];return`<div class="wline" style="border-color:${T.c}"><b style="color:${T.c}">${T.i} فاز ${tName(w.t)}</b>${whyHtml(w)}</div>`};
 function vDone(){const s=st,w=s.win,T=TEAMS[w.t],mine=myTeam()===w.t;return`${header()}
 ${Look.win({t:`${T.i} فاز ${tName(w.t)}`,s:myTeam()>=0?mine?"مبروك عليكم 🎉":"حظ أوفر المرة الجاية":""})}
