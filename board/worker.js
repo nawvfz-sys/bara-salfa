@@ -67,14 +67,18 @@ const played = (a) => a.pts > 0; // يدخل الترتيب مع أول نقطة
 // الترتيب: النقاط، ثم الفوز، ثم اللي وصل قبل
 const AHEAD = "pts>0 AND id<>?1 AND (pts>?2 OR pts=?2 AND w>?3 OR pts=?2 AND w=?3 AND last<?4)";
 const rankOf = async (env, a) => 1 + (await env.DB.prepare(`SELECT COUNT(*) n FROM accounts WHERE ${AHEAD}`).bind(a.id, a.pts, a.w, a.last).first()).n;
+// نفس الترتيب بعمودين مع سطر الحساب a: مركزه، واللي قدامه. يوفر رحلتين
+const FRONT = AHEAD.replace(/\?(\d)/g, (_, i) => ["a.id", "a.pts", "a.w", "a.last"][i - 1]);
+const RANK = `CASE WHEN a.pts>0 THEN 1+(SELECT COUNT(*) FROM accounts WHERE ${FRONT}) END`;
+const NEXT = `CASE WHEN a.pts>0 THEN (SELECT json_object('name',name,'pts',pts) FROM accounts WHERE ${FRONT} ORDER BY pts, w, last DESC LIMIT 1) END`;
 async function meOf(env, a) {
   if (!a) return null;
   const me = { n: a.name, u: a.u ? 1 : 0, p: a.pts, w: a.w, d: a.d, l: a.l, s: a.streak, b: a.best, rank: null, next: null };
   if (!played(a)) return me;
-  me.rank = await rankOf(env, a);
+  me.rank = a.rank || await rankOf(env, a);
   // اللي قدامه على طول، وكم فوز يعدّيه
   if (me.rank > 1) {
-    const x = await env.DB.prepare(`SELECT name, pts FROM accounts WHERE ${AHEAD} ORDER BY pts, w, last DESC LIMIT 1`).bind(a.id, a.pts, a.w, a.last).first();
+    const x = a.nx ? JSON.parse(a.nx) : await env.DB.prepare(`SELECT name, pts FROM accounts WHERE ${AHEAD} ORDER BY pts, w, last DESC LIMIT 1`).bind(a.id, a.pts, a.w, a.last).first();
     if (x) me.next = { n: x.name, wins: Math.floor((x.pts - a.pts) / PTS.w) + 1 };
   }
   return me;
@@ -108,62 +112,67 @@ export function judge(m, now) {
   return { st: "ok", r };
 }
 
-async function settle(env, m, now) {
-  if (m.st) return m;
-  const j = judge(m, now);
-  if (!j) return m;
+// أوامر حساب المباراة، كلها في batch وحدة: يا تنحفظ كلها يا ولا شي. فاضية = ما جا وقتها أو انحسبت.
+// كل أمر شرطه إن المباراة ما انحسبت (st فاضي)، وآخر أمر يقفلها. فلو وصل بلاغين سوا، أو انعاد البلاغ، تنحسب مرة وحدة
+const OPEN = "EXISTS (SELECT 1 FROM matches WHERE id=?2 AND st IS NULL)";
+function settle(env, m, now) {
+  const j = m.st ? null : judge(m, now);
+  if (!j) return [];
   const at = Math.min(m.h_end || Infinity, m.g_end || Infinity), day = Math.floor((at + RIYADH) / DAY) * DAY - RIYADH;
-  const accs = ["h", "g"].filter((s) => (m[s + "_who"] || "").startsWith("a:")), other = (s) => (s === "h" ? "g" : "h");
-  if (j.st === "ok") for (const s of accs) {
-    const { n } = await env.DB.prepare("SELECT COUNT(*) n FROM results WHERE acc=? AND opp=? AND at>=? AND at<?").bind(m[s + "_who"].slice(2), m[other(s) + "_who"], day, day + DAY).first();
-    if (n >= SAME) { j.st = "no"; j.why = "same"; break; }
-  }
-  // أول طلب يوصل هو اللي يحسبها، والثاني يلقاها محسوبة
-  const got = await env.DB.prepare("UPDATE matches SET st=?, why=?, at=? WHERE id=? AND st IS NULL").bind(j.st === "ok" ? "busy" : "no", j.why || null, at, m.id).run();
-  if (!got.meta.changes) return env.DB.prepare("SELECT * FROM matches WHERE id=?").bind(m.id).first();
-  if (j.st === "ok") {
-    for (const s of accs) await score(env, m[s + "_who"].slice(2), m, j.r, s, m[other(s) + "_who"], at);
-    await env.DB.prepare("UPDATE matches SET st='ok' WHERE id=?").bind(m.id).run();
-  }
-  return { ...m, st: j.st, why: j.why, at };
-}
-
-async function score(env, id, m, r, side, opp, at) {
-  const a = await env.DB.prepare("SELECT * FROM accounts WHERE id=?").bind(id).first();
-  if (!a) return;
-  const res = !r.win ? "d" : r.win === side ? "w" : "l";
-  const r0 = played(a) ? await rankOf(env, a) : null;
-  const streak = res === "w" ? a.streak + 1 : res === "l" ? 0 : a.streak; // التعادل ما يكسر الستريك
-  const p = Math.max(PTS[res], -a.pts); // اللي عنده صفر ما ينقص
-  const b = { ...a, pts: a.pts + p, [res]: a[res] + 1, streak, best: Math.max(a.best, streak), last: at };
-  const q = [
-    env.DB.prepare("INSERT OR IGNORE INTO results (acc,mid,opp,res,pts,mine,his,at,streak,broke,r0) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
-      .bind(id, m.id, opp, res, p, r.left ? null : r[side], r.left ? null : r[side === "h" ? "g" : "h"], at, streak, res === "l" ? a.streak : 0, r0),
-    env.DB.prepare(`UPDATE accounts SET pts=MAX(0,pts+?2), ${res}=${res}+1, streak=?3, best=MAX(best,?3), last=?4 WHERE id=?1`).bind(id, p, streak, at),
+  const close = (st, why, q = "", ...v) => env.DB.prepare(`UPDATE matches SET st=?, why=?, at=? WHERE id=? AND st IS NULL${q}`).bind(st, why, at, m.id, ...v);
+  if (j.st !== "ok") return [close("no", j.why)];
+  const accs = ["h", "g"].filter((s) => (m[s + "_who"] || "").startsWith("a:")).map((s) => [s, m[s + "_who"].slice(2), m[(s === "h" ? "g" : "h") + "_who"]]);
+  return [
+    ...accs.map(([, id, opp]) => close("no", "same", " AND (SELECT COUNT(*) FROM results WHERE acc=? AND opp=? AND at>=? AND at<?)>=?", id, opp, day, day + DAY, SAME)),
+    ...accs.flatMap(([s, id, opp]) => score(env, id, m, j.r, s, opp, at)),
+    close("ok", null),
   ];
-  if (res === "w" && STREAKS.includes(streak)) q.push(env.DB.prepare("INSERT OR IGNORE INTO achievements (acc,k,mid,at) VALUES (?,?,?,?)").bind(id, "s" + streak, m.id, at));
-  await env.DB.batch(q);
-  await env.DB.prepare("UPDATE results SET r1=? WHERE acc=? AND mid=?").bind(played(b) ? await rankOf(env, b) : null, id, m.id).run();
-  memo = null;
 }
 
-async function resultOf(env, m, side) {
-  if (!m.st || m.st === "busy") return { st: "wait" };
-  const who = m[side + "_who"];
-  if (!who.startsWith("a:")) return { st: "guest" };
-  if (m.st === "no") return { st: "no", why: m.why };
-  const id = who.slice(2);
-  const r = await env.DB.prepare("SELECT * FROM results WHERE acc=? AND mid=?").bind(id, m.id).first();
+function score(env, id, m, r, side, opp, at) {
+  const DB = env.DB, res = !r.win ? "d" : r.win === side ? "w" : "l";
+  const streak = { w: "a.streak+1", d: "a.streak", l: "0" }[res]; // التعادل ما يكسر الستريك
+  const q = [
+    // اللي عنده صفر ما ينقص
+    DB.prepare(`INSERT OR IGNORE INTO results (acc,mid,opp,res,pts,mine,his,at,streak,broke,r0)
+      SELECT a.id,?2,?3,'${res}',MAX(${PTS[res]},-a.pts),?4,?5,?6,${streak},${res === "l" ? "a.streak" : 0},${RANK} FROM accounts a WHERE a.id=?1 AND ${OPEN}`)
+      .bind(id, m.id, opp, r.left ? null : r[side], r.left ? null : r[side === "h" ? "g" : "h"], at),
+    DB.prepare(`UPDATE accounts AS a SET pts=MAX(0,pts+${PTS[res]}), ${res}=${res}+1, streak=${streak}, best=MAX(best,${streak}), last=?3 WHERE id=?1 AND ${OPEN}`).bind(id, m.id, at),
+    DB.prepare(`UPDATE results SET r1=(SELECT ${RANK} FROM accounts a WHERE a.id=?1) WHERE acc=?1 AND mid=?2 AND ${OPEN}`).bind(id, m.id),
+  ];
+  if (res === "w") q.push(DB.prepare(`INSERT OR IGNORE INTO achievements (acc,k,mid,at) SELECT id,'s'||streak,?2,?3 FROM accounts WHERE id=?1 AND streak IN (${STREAKS}) AND ${OPEN}`).bind(id, m.id, at));
+  return q;
+}
+
+// يحسبها لو جا وقتها، ويقرأ نتيجة هالجهة في نفس الرحلة
+async function resultOf(env, m, side, now) {
+  const DB = env.DB, q = settle(env, m, now), n = q.length, who = m[side + "_who"], acc = who.startsWith("a:"), id = who.slice(2);
+  if (!n && (!m.st || m.st === "busy")) return { st: "wait" };
+  if (!n && !acc) return { st: "guest" };
+  const got = await DB.batch([...q,
+    DB.prepare("SELECT st, why FROM matches WHERE id=?").bind(m.id),
+    DB.prepare("SELECT * FROM results WHERE acc=? AND mid=?").bind(id, m.id),
+    DB.prepare("SELECT k FROM achievements WHERE acc=? AND mid=?").bind(id, m.id),
+    DB.prepare(`SELECT a.*, ${RANK} rank, ${NEXT} nx FROM accounts a WHERE a.id=?`).bind(id),
+  ]);
+  if (n) memo = null;
+  const [[x = m], [r], ach, [a]] = got.slice(n).map((y) => y.results);
+  if (!x.st || x.st === "busy") return { st: "wait" }; // busy: النسخة القديمة من السيرفر تحسبها الحين
+  if (!acc) return { st: "guest" };
+  if (x.st === "no") return { st: "no", why: x.why };
   if (!r) return { st: "no", why: "gone" };
-  const ach = (await env.DB.prepare("SELECT k FROM achievements WHERE acc=? AND mid=?").bind(id, m.id).all()).results.map((x) => x.k);
-  return { st: "ok", res: r.res, p: r.pts, s: r.streak, broke: r.broke, r0: r.r0, r1: r.r1, ach, me: await meOf(env, await env.DB.prepare("SELECT * FROM accounts WHERE id=?").bind(id).first()) };
+  return { st: "ok", res: r.res, p: r.pts, s: r.streak, broke: r.broke, r0: r.r0, r1: r.r1, ach: ach.map((y) => y.k), me: await meOf(env, a) };
 }
 
 /* ---------- الطلبات ---------- */
 // المباريات اللي بلّغ عنها جوال واحد وخلص وقت انتظارها. مع كل قراءة للترتيب ومع الكرون، عشان الفايز ما ينتظر الكرون
 async function sweep(env, now) {
   const { results } = await env.DB.prepare("SELECT * FROM matches WHERE st IS NULL AND (h_end<?1 OR g_end<?1) LIMIT 50").bind(now - WAIT).all();
-  for (const m of results) await settle(env, m, now);
+  for (const m of results) {
+    const q = settle(env, m, now);
+    // لو خربت وحدة، الباقي يكمل
+    if (q.length) await env.DB.batch(q).then(() => { memo = null; }, (e) => console.error(e));
+  }
 }
 let memo = null, memoAt = 0; // القائمة نفسها للكل كل 10 ثواني
 async function board(env) {
@@ -238,15 +247,15 @@ async function post(env, r) {
       .bind(r.id, a ? "a:" + a.id : "g:" + r.pid, r.pid, r.opp, key, now).run();
     return [200, { st: "ok" }];
   }
-  let m = await DB.prepare("SELECT * FROM matches WHERE id=?").bind(r.id).first();
+  // البلاغ وقراءة المباراة في رحلة وحدة
+  const good = r.k === "end" && /^(left:[hg]|\d{1,3}:\d{1,3})$/.test(r.r || "");
+  const got = await DB.batch([
+    ...(good ? [DB.prepare(`UPDATE matches SET ${s}_r=?, ${s}_end=? WHERE id=? AND ${s}_key=? AND ${s}_end IS NULL AND st IS NULL`).bind(r.r, now, r.id, key)] : []),
+    DB.prepare("SELECT * FROM matches WHERE id=?").bind(r.id),
+  ]), m = got.at(-1).results[0];
   if (!m || !m[s + "_at"] || m[s + "_key"] !== key) return [200, { st: "no", why: "solo" }];
-  if (r.k === "end" && !m[s + "_end"] && !m.st) {
-    if (!/^(left:[hg]|\d{1,3}:\d{1,3})$/.test(r.r || "")) return [400, { err: "bad" }];
-    await DB.prepare(`UPDATE matches SET ${s}_r=?, ${s}_end=? WHERE id=? AND ${s}_end IS NULL AND st IS NULL`).bind(r.r, now, r.id).run();
-    m = await DB.prepare("SELECT * FROM matches WHERE id=?").bind(r.id).first();
-  }
-  m = await settle(env, m, now);
-  return [200, await resultOf(env, m, s)];
+  if (r.k === "end" && !good && !m[s + "_end"] && !m.st) return [400, { err: "bad" }];
+  return [200, await resultOf(env, m, s, now)];
 }
 
 export default {
