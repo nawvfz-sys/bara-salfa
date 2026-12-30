@@ -123,7 +123,7 @@
   /* ---------- نقل الجَمعة: لو طلع المضيف أو اختفى، غيره يمسكها ----------
      المضيف ينبض كل ١٠ ثواني (hb)، ولو اختفى ياخذها أول واحد بالقائمة. وgive يسلّمها بنفسه */
   const HT=Object.assign({beat:10000,gone:60000,bye:20000,step:5000},window.PARTY_T||{});
-  let hbAt=0,byeAt=0,lastT=Date.now(),rp,out=false;
+  let hbAt=0,byeAt=0,lastT=Date.now(),rp,out=false,hereAt=0;
   function take(){
     H=JSON.parse(JSON.stringify(st));H.host=me.pid;H.hostName=me.name;H.hand="";H.seq+=1000;isHost=true;hbAt=Date.now();byeAt=0;
     if(H.phase==="starting")H.phase=H.gcode&&PAGE===H.game?"game":"lobby";
@@ -138,8 +138,10 @@
     return true}
   const heir=()=>{const p=H&&H.players.find(x=>x.pid!==me.pid);return p?p.pid:null};
   setInterval(()=>{
-    const now=Date.now(),gap=now-lastT,slept=gap>6000;lastT=now;if(!code||leaving)return;
-    if(window.Rooms){if(gap>Rooms.TTL){leaving=true;return Rooms.close(code,curG)}Rooms.touch(code)}
+    const now=Date.now(),slept=now-lastT>6000;lastT=now;if(!code||leaving)return;
+    window.Rooms&&Rooms.touch(code);
+    // كل جوال يقول إنه هنا، عشان ما تنقفل الجَمعة وفيها ناس ساكتين (Rooms.watch)
+    if(!isHost&&st&&now-hereAt>=20000){hereAt=now;pub("act",{k:"here",pid:me.pid})}
     if(isHost){if(H&&now-hbAt>=HT.beat){hbAt=now;pub("hb",{h:me.pid})}return}
     if(!st||st.phase==="ended"||!st.players.some(p=>p.pid===me.pid))return;
     if(slept||!hbAt||!netUp()){hbAt=now;if(byeAt)byeAt=now;return}
@@ -147,6 +149,8 @@
     const gone=byeAt?now-byeAt:now-hbAt,lim=byeAt?HT.bye:HT.gone;if(gone<lim)return;
     const i=st.players.map(p=>p.pid).filter(p=>p!==st.host).indexOf(me.pid);if(i>=0&&gone>=lim+i*HT.step)take();
   },1000);
+  // في صفحة اللعبة shared/live.js هو اللي يقفل
+  if(PAGE==="lobby"&&window.Rooms)Rooms.watch(()=>code&&!leaving&&st&&st.phase!=="ended"?[code]:null,()=>netUp());
   addEventListener("pagehide",()=>{if(isHost&&H)pub("hb",{h:me.pid,bye:1})});
 
   /* ---------- الشبكة ---------- */
@@ -171,6 +175,7 @@
 
   function onMsg(sub,m){
     if(out)return;
+    {const p=m&&(sub==="hb"?m.h:sub==="act"?m.pid:null);if(window.Rooms&&p&&p!==me.pid&&!m.bye&&m.k!=="leave")Rooms.heard()}
     if(sub==="hb"){if(m&&st&&!isHost&&m.h===st.host){if(m.bye)byeAt=Date.now();else{hbAt=Date.now();byeAt=0}}return}
     if(sub==="state"){
       if(isHost){
