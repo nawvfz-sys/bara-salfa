@@ -32,8 +32,8 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 .mn .pic{display:block;height:calc(var(--u)*17);width:auto;max-width:100%;object-fit:cover;border:calc(var(--u)*.35) solid var(--ol);border-radius:calc(var(--u)*1.6);margin:calc(var(--u)*1.4) 0 calc(var(--u)*.4)}
 .cnt{font-weight:800;font-size:calc(var(--u)*2.4);margin-top:calc(var(--u)*1.6)}.cnt .num{font-size:calc(var(--u)*4);margin:0 calc(var(--u)*.5)}
 .tm{display:grid;grid-template-columns:auto 1fr;grid-gap:calc(var(--u)*1.4);align-items:center;width:100%;margin-top:calc(var(--u)*2)}
-.tm .num{font-size:calc(var(--u)*6);min-width:1.3em}.tm>div{height:calc(var(--u)*2.2);border:calc(var(--u)*.3) solid var(--ol);border-radius:99px;background:rgba(0,0,0,.14);overflow:hidden}
-.tm i{display:block;height:100%;background:var(--hc);transition:width .25s linear}.tm.low .num{color:#e2462f}.tm.low i{background:#e2462f}
+.tm .num{font-size:calc(var(--u)*6);min-width:1.3em}.tm>div{height:calc(var(--u)*2.2);border:calc(var(--u)*.3) solid var(--ol);border-radius:99px;background:rgba(0,0,0,.14);overflow:hidden;isolation:isolate}
+.tm i{display:block;height:calc(100% + 1px);background:var(--hc);transition:transform .25s linear}.tm.low .num{color:#e2462f}.tm.low i{background:#e2462f}
 
 /* ---------- عناصر الشاشة الكبيرة (B في tv.js) ---------- */
 .mn .cut{height:calc(var(--u)*13);width:auto;margin:calc(var(--u)*.8) 0;filter:drop-shadow(0 calc(var(--u)*.6) 0 rgba(0,0,0,.25))}
@@ -214,6 +214,8 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 
 @media(prefers-reduced-motion:no-preference){
 #tv::before{animation:spin 160s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* وقت اللعب الأشعة باهتة ورا الصورة، فـ15 حركة بالثانية تكفي بدل 60، والشاشة ما تنرسم كلها مع كل فريم. إلا WebKit، يمشّيها متقطعة بدون فايدة */
+@supports not (-webkit-hyphens:none){#tv.play::before{animation-timing-function:steps(2400)}}
 .op,.cd1{animation:up .45s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*110ms - var(--age,0ms))}@keyframes up{from{opacity:0;transform:translateY(40%)}}
 .in .mn{animation:in .5s cubic-bezier(.2,.9,.3,1.25)}@keyframes in{from{transform:scale(.92);opacity:0}}
 .p.new{animation:pp .5s cubic-bezier(.2,.9,.3,1.6)}@keyframes pp{0%{transform:scale(1)}40%{transform:scale(1.1)}}
@@ -226,7 +228,8 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 .who.bz .fc{animation:bz .5s linear 3}@keyframes bz{0%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 .an .w .fr{animation:bxf 1.05s calc(var(--at) - var(--ag)) both}@keyframes bxf{0%{visibility:visible;transform:none}9%{transform:translateX(-1%) rotate(-1deg)}18%{transform:translateX(1%) rotate(1deg)}27%{transform:translateX(-1%) rotate(-1deg)}36%{transform:translateX(1%) rotate(1deg)}45%{transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.4)}99%{visibility:visible;transform:translateY(118%) rotate(6deg)}100%{visibility:hidden;transform:translateY(118%)}}
 .an .r{animation:bxd .5s calc(var(--w) - var(--ag)) both}@keyframes bxd{0%{border-color:#1d1a16}45%{transform:scale(1.05)}}.an .r .fr{animation:bxr .3s calc(var(--w) - var(--ag)) both}@keyframes bxr{from{background:var(--b)}}
-.te.on{animation:on 1.6s ease-in-out infinite}@keyframes on{50%{outline-color:#fff}}
+/* إطار أبيض فوق الأصفر يطلع ويختفي، فما ينرسم شي من جديد. الحد الشفاف والهامش auto يحطونه على نفس بكسل الإطار الأصلي */
+.te.on{position:relative}.te.on::after{content:"";position:absolute;top:-99px;right:-99px;bottom:-99px;left:-99px;width:100%;height:100%;margin:auto;border:calc(var(--u)*.35) solid transparent;border-radius:calc(var(--u)*2);outline:calc(var(--u)*.55) solid #fff;opacity:0;pointer-events:none;animation:on 1.6s ease-in-out infinite}@keyframes on{50%{opacity:1}}
 .late{animation:lt .5s both}@keyframes lt{from{opacity:0;transform:translateY(20px)}}
 .pod .b{transform-origin:bottom;animation:gr .7s .25s cubic-bezier(.2,.9,.3,1.2) both}@keyframes gr{from{transform:scaleY(.05)}}}
 
