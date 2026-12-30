@@ -32,8 +32,8 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 .mn .pic{display:block;height:calc(var(--u)*17);width:auto;max-width:100%;object-fit:cover;border:calc(var(--u)*.35) solid var(--ol);border-radius:calc(var(--u)*1.6);margin:calc(var(--u)*1.4) 0 calc(var(--u)*.4)}
 .cnt{font-weight:800;font-size:calc(var(--u)*2.4);margin-top:calc(var(--u)*1.6)}.cnt .num{font-size:calc(var(--u)*4);margin:0 calc(var(--u)*.5)}
 .tm{display:grid;grid-template-columns:auto 1fr;grid-gap:calc(var(--u)*1.4);align-items:center;width:100%;margin-top:calc(var(--u)*2)}
-.tm .num{font-size:calc(var(--u)*6);min-width:1.3em}.tm>div{height:calc(var(--u)*2.2);border:calc(var(--u)*.3) solid var(--ol);border-radius:99px;background:rgba(0,0,0,.14);overflow:hidden;isolation:isolate}
-.tm i{display:block;height:100%;background:var(--hc);transition:transform .25s linear}.tm.low .num{color:#e2462f}.tm.low i{background:#e2462f}
+.tm .num{font-size:calc(var(--u)*6);min-width:1.3em}.tm>div{height:calc(var(--u)*2.2);border:calc(var(--u)*.3) solid var(--ol);border-radius:99px;background:rgba(0,0,0,.14);overflow:hidden}
+.tm i{display:block;height:100%;background:var(--hc);transition:width .25s linear}.tm.low .num{color:#e2462f}.tm.low i{background:#e2462f}
 
 /* ---------- عناصر الشاشة الكبيرة (B في tv.js) ---------- */
 .mn .cut{height:calc(var(--u)*13);width:auto;margin:calc(var(--u)*.8) 0;filter:drop-shadow(0 calc(var(--u)*.6) 0 rgba(0,0,0,.25))}

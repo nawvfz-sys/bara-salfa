@@ -204,7 +204,6 @@ let dirty=false;
 function chatSeen(){const e=$("seen");if(e)e.innerHTML=seenHtml()}
 const seenHtml=()=>seen.length?seen.map(m=>`<div>${m.p==="kick"?"🟩":m.p==="twitch"?"🟪":"🧪"} <b>${esc(Match.clean(String(m.n).slice(0,25),"name")||"مشاهد")}:</b> ${esc(okTxt(m.x).slice(0,80))}</div>`).join(""):`<span class="mute">اكتبوا أي شي في الشات، ويطلع هنا.</span>`;
 
-const bar=()=>{const b=document.querySelector("#tm i");if(b&&S&&S.end&&window.FX)FX.bar(b,Math.max(0,S.end-Date.now()),S.tot)};
 setInterval(()=>{
   if(view!=="game"||!S)return;const now=Date.now();
   if(S.end&&now>=S.end+400){S.end=0;
@@ -212,7 +211,7 @@ setInterval(()=>{
     if(S.ph==="bid"){if(S.duel.by)return prove();toast("محد زايد، نرجع للتحدي");return callPh()}
     if(S.ph==="prove")return timeUp()}
   if(S.nx&&now>=S.nx){S.nx=0;return nextQ()}
-  const t=$("tm");if(t&&S.end){const ms=Math.max(0,S.end-now),s=String(Math.ceil(ms/1000));if(t.firstChild.textContent!==s){t.firstChild.textContent=s;t.classList.toggle("low",ms<=10000)}bar()}
+  const t=$("tm");if(t&&S.end){const ms=Math.max(0,S.end-now),s=String(Math.ceil(ms/1000));if(t.firstChild.textContent!==s){t.firstChild.textContent=s;t.classList.toggle("low",ms<=10000)}t.querySelector("i").style.transform=`translateX(${Math.max(0,100-ms/S.tot*100)}%)`}
   const c=$("nx");if(c&&S.nx)c.textContent=Math.ceil((S.nx-now)/1000);
   if(dirty){dirty=false;save()}
 },200);
@@ -223,7 +222,7 @@ const NET={wait:"يتصل…",on:"متصل",no_channel:"ما لقينا القن
 const chips=()=>[["twitch","Twitch",set.tw],["kick","Kick",set.kk]].filter(x=>net[x[0]]).map(([k,n,c])=>`<span class="st ${net[k]==="on"?"on":net[k]==="wait"?"":"bad"}"><i></i><bdi>${n}: ${esc(StreamChat.slug(c))}</bdi> · ${NET[net[k]]}</span>`).join(" ")+(demo?`<span class="st on"><i></i>تجربة بدون بث</span>`:"");
 const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,t])=>`<button data-set="${k}" data-v="${v}" class="${String(cur)===String(v)?"on":""}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join("")}</div>`;
 const secs=n=>n===60?"دقيقة":n===120?"دقيقتين":n===180?"3 دقايق":n+" ث";
-const timer=tot=>{S.tot=tot;const ms=Math.max(0,S.end-Date.now());return`<div class="tm ${ms<=10000?"low":""}" id="tm"><b>${Math.ceil(ms/1000)}</b><div><i style="transform:translateX(${100-ms/tot*100}%)"></i></div></div>`};
+const timer=tot=>{S.tot=tot;const ms=Math.max(0,S.end-Date.now());return`<div class="tm ${ms<=10000?"low":""}" id="tm"><b>${Math.ceil(ms/1000)}</b><div><i style="transform:translateX(${Math.max(0,100-ms/tot*100)}%)"></i></div></div>`};
 const tryBox=()=>demo?`<form class="card try" id="fTry"><p class="mute">🧪 جرّب كأنك الشات: غيّر الاسم عشان تصير مشاهد ثاني</p><input id="tN" maxlength="20" aria-label="اسم المشاهد" value="${esc(tn)}" autocomplete="off"><input id="tX" maxlength="200" aria-label="الرسالة" placeholder="اكتب رسالة الشات" autocomplete="off"><button type="submit">أرسل</button></form>`:"";
 let tn="تركي";
 
@@ -292,7 +291,7 @@ function render(){
   const ae=document.activeElement,k=ae&&/^(tN|tX|iT|iK)$/.test(ae.id)?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null,x=$("tX")?.value||"";
   const cy=document.querySelector(".cats")?.scrollTop||0;
   if(window.FX)FX.view=view==="setup"?"home":"room";
-  app.innerHTML={setup:vSetup,pick:vPick,opts:vOpts,game:vGame}[view]();bar();
+  app.innerHTML={setup:vSetup,pick:vPick,opts:vOpts,game:vGame}[view]();
   if(x&&$("tX"))$("tX").value=x;const cs=document.querySelector(".cats");if(cs)cs.scrollTop=cy;
   if(k){const e=$(k.id);if(e){e.focus({preventScroll:true});try{e.setSelectionRange(k.s,k.e)}catch(_){}}}
   const nk=view+(S?S.ph:"");if(nk!==key){key=nk;Look.enter(app);if(!demo)scrollTo(0,0)}

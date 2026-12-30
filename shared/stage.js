@@ -68,10 +68,5 @@ const ui={
 let RR=null;
 setInterval(()=>{const R=RR,s=R&&R.st;if(!s)return;
   if(s.phase==="cd"){const n=Math.ceil(left(s,R)/1000);document.querySelectorAll(".chg i").forEach(e=>e.classList.toggle("on",n<=+e.dataset.l))}
-  pw()},120);
-// الشحنة ما تقصر عن 28px. وdata-t: جاوب بعد كذا ملي ثانية، فشريطه يوقف عندها (sabbaq)
-const back=p=>`translateX(${(p-1)*100}%)`,go=p=>`translateX(${p*100}%)`;
-function pw(){const R=RR,s=R&&R.st,b=document.querySelector("[data-pw]");if(!b||!s||!s.end)return;const ms=R.left(),h=ms<5500,T=s.dur*1000,v=b.dataset.t,l=v?Math.max(0,T-v):ms,c=b.querySelector("s");
-  b.classList.toggle("hot",h);b.parentNode.classList.toggle("hot",h);if(!window.FX)return;
-  FX.bar(c,l,T,!v,back,c._m=c._m||28/Math.max(56,c.clientWidth));FX.bar(b.querySelector("u"),l,T,!v,go)}
-return{bind(R){RR=R;const f=R.bar;R.bar=()=>{f();pw()};return R},ui,img,mk,off,stg,stp,row,col,sw,modes,how,hd,lit,tb,left,SOLO}};
+  const b=document.querySelector("[data-pw]");if(b&&s.end){const ms=R.left(),h=ms<5500;b.style.setProperty("--p",Math.max(0,Math.min(1,ms/(s.dur*1000))).toFixed(3));b.classList.toggle("hot",h);b.parentNode.classList.toggle("hot",h)}},120);
+return{bind:R=>RR=R,ui,img,mk,off,stg,stp,row,col,sw,modes,how,hd,lit,tb,left,SOLO}};

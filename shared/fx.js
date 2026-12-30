@@ -135,18 +135,6 @@ const S={
   bad(){tone(220,.28,"sawtooth",.04,0,110)}
 };
 FX.sound=n=>S[n]&&S[n]();
-/* شريط الوقت: FX.bar(العنصر, الباقي, الكل بالملي ثانية). حركة وحدة لين يخلص الوقت يمشيها الجوال لحالها، بدل عرض يتغيّر ويعيد ترتيب الشاشة 60 مرة بالثانية.
-   تنادى كل شوي وما تسوي شي إلا لو الوقت تغيّر عن حسبته: زاد، نقص، توقّف، أو صحّت ساعة المضيف. الشريط عرضه كامل، وصندوقه يقص الزايد
-     run  0 يعني الوقت واقف | f(الباقي من 1) => transform، والأصل يفضى جهة اليمين | min أقل شي يوصله */
-const slide=p=>`translateX(${(1-p)*100}%)`,bars=new Set();
-// شريط انشال من الشاشة وحركته لسا تمشي: توقّف، وإلا يبقى الجوال يشتغل عليها كل لحظة لين يخلص وقتها
-const sweep=()=>bars.forEach(b=>{if(!b.isConnected){b._bar.a.cancel();b._bar=0;bars.delete(b)}});let swT=0;
-FX.bar=(b,ms,tot,run=1,f=slide,min=0)=>{
-  if(!b.animate){b.style.transform=f(Math.max(min,Math.min(1,ms/tot)));return}
-  const t=tot-ms,w=performance.now()-t;let x=b._bar;run=run&&ms>0;
-  if(!x||x.tot!==tot){x&&x.a.cancel();sweep();bars.add(b);swT=swT||setInterval(sweep,500);x=b._bar={tot,a:b.animate([{transform:f(1)},{transform:f(min),offset:1-min},{transform:f(min)}],{duration:tot,fill:"both"})}}
-  if(!run){if(x.at!==t){x.a.pause();x.a.currentTime=x.at=t}}
-  else if(x.at!=null||!(Math.abs(w-x.w)<60)){x.a.startTime=x.w=w;x.at=null}};
 FX.buzz=p=>{if(FX.on)try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
 /* قصاصات احتفال */
