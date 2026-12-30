@@ -160,7 +160,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/party.js?v=667a20ca"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../shared/live.js?v=d352d016"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=a49a1365"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
@@ -5499,7 +5499,7 @@ let netT;
 function onNet(){
   clearTimeout(netT);const up=netUp();
   if(up){if(isHost&&H)pubState();else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(H&&H.tv)&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(H&&H.tv)&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 // كل حركة توصل للمضيف من أكثر من سيرفر، فلازم تكون ما تتأثر لو تكررت
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
@@ -5857,7 +5857,7 @@ ${window.TV?TV.card():""}${teamPicker()}${playersCard()}${isHost&&!s.tv?settings
 <details class="card"><summary>طريقة اللعب</summary>${rulesHtml()}</details>${startBtn(s)}${hostEnd()}`}
 
 function lastMsg(){const l=st.last;if(!l)return"";const q=QB[l.q];
- const main=l.t!=null?`<span dir="ltr">+${AR(l.v)}</span> لـ${esc(tName(l.t))}`:"محد جاوب صح";
+ const main=l.t!=null?`<span dir="ltr">+${AR(l.v)}</span> ل${duel()?"ـ":""}${esc(tName(l.t))}`:"محد جاوب صح";
  return`<div class="msg ${l.t!=null?"ok":"no"} pop">${main}${l.minus?`، و<span dir="ltr">−${AR(l.minus)}</span> على ${esc(tName(l.own))}`:""}<small>الجواب: <bdi>${esc(q.a)}</bdi></small></div>`}
 function boardHtml(can){const s=st;return`<div class="board${s.board.length%4?s.board.length%5?"":" c5":" c4"}">${s.board.map((r,b)=>{const c=CAT[r.c];return`<section class="bc${r.s.every(x=>x)?" end":""}"><h3>${Cats.img(c.n," ")}<span>${esc(c.n)}</span></h3><div class="tiles">${VAL.map((v,l)=>{const x=r.s[l];
   if(x)return`<span class="tile done ${x==="x"?"":"won"}" ${x==="x"?"":`style="background:${tCol(+x[1])}"`}>${x==="x"?"—":"✓"}</span>`;
@@ -5881,11 +5881,11 @@ ${s.phase==="play"&&(s.left||s.paused)?`<div class="turn" style="margin-top:6px"
 function vPlay(){const s=st,c=s.cur,t=answering(s),mine=myTeam()===t,can=(myTeam()===turnTeam(s))||(isHost&&!s.mm),a=s.aids[turnTeam(s)]||{},more=c.stage<lastStage(s);
  const nx=s.order[(s.turn+c.stage+1)%s.order.length];
  return`${header()}${scoreBar()}
-<div class="turnbar pop" style="background:${tCol(t)}">${c.stage?duel()?mine?"فرصتك! جاوب أنت":`الفرصة الحين لـ${esc(tName(t))}`:`الفرصة الثانية: ${esc(tName(t))}`:mine?duel()?"دورك، اكتب جوابك":"دور فريقك، تشاوروا وجاوبوا":esc(tName(t))+" يجاوب"}${c.stage?`<small>${duel()?"الجواب الصح ياخذ":"لو الجواب اللي قبل غلط وجوابكم صح:"} ${AR(VAL[c.l])}</small>`:""}</div>
+<div class="turnbar pop" style="background:${tCol(t)}">${c.stage?duel()?mine?"فرصتك! جاوب أنت":`الفرصة الحين ل${duel()?"ـ":""}${esc(tName(t))}`:`الفرصة الثانية: ${esc(tName(t))}`:mine?duel()?"دورك، اكتب جوابك":"دور فريقك، تشاوروا وجاوبوا":esc(tName(t))+" يجاوب"}${c.stage?`<small>${duel()?"الجواب الصح ياخذ":"لو الجواب اللي قبل غلط وجوابكم صح:"} ${AR(VAL[c.l])}</small>`:""}</div>
 ${qCard(false)}${c.dup&&!c.stage?`<div class="msg info pop">🔄 المضيف غيّر السؤال لأنه مكرر</div>`:""}${s.paused?`<div class="msg info">⏸ المؤقت واقف</div>`:""}
 ${s.set.aid&&!c.stage&&can&&a.h&&!c.hint?`<div class="aidrow"><button id="bHint">💡 تلميح</button></div>`:""}
 ${s.mm?mmAns(mine):isHost?`${s.set.judge&&!s.tv?`<div class="card" style="padding:12px"><div class="mute">الجواب (عندك بس)</div><div class="big" style="font-size:28px;color:#1f9d55"><bdi>${esc(QB[c.q].a)}</bdi></div></div>`:""}
-${more?`<button class="go" id="bStage">جاوبوا؟ الفرصة لـ${esc(tName(nx))}</button><button class="wide" id="bReveal">اكشف الجواب</button>`:`<button class="go" id="bReveal">اكشف الجواب</button>`}
+${more?`<button class="go" id="bStage">جاوبوا؟ الفرصة ل${duel()?"ـ":""}${esc(tName(nx))}</button><button class="wide" id="bReveal">اكشف الجواب</button>`:`<button class="go" id="bReveal">اكشف الجواب</button>`}
 <div class="aidrow">${s.deadline||s.paused?`<button id="bPause">${s.paused?"▶ كمّل المؤقت":"⏸ وقّف المؤقت"}</button>`:""}<button id="bCancel">رجوع للوحة بدون احتساب</button></div><button class="wide" id="bDupQ">🔄 غيّر السؤال لأنه مكرر</button>`
  :`<p class="mute" style="text-align:center">قولوا جوابكم بصوت عالي، و${esc(nameOf(s.host))} يكشف الجواب</p>`}${hostEnd()}`}
 
@@ -6027,7 +6027,7 @@ function tvView(s){
   if(ph==="lobby"||!s.board)return{k:"lobby",join:1,sub:needMsg(s)?"":"ننتظر المضيف يبدأ اللعب",teams};
   const n=s.board.length*VAL.length,v={k:[ph,s.game,ph==="board"?"":c.q].join(),tag:`باقي ${n-doneN(s)} من ${n}`,teams,wide:1};
   if(ph==="board"){const l=s.last,q=l&&QB[l.q];
-    return Object.assign(v,{big:`الدور على ${tName(turnTeam(s))}`,sub:s.arm?"✌️ السؤال الجاي دبل! الصح بالضعف والغلط يخصم":q?`${l.t!=null?`+${l.v} لـ${tName(l.t)}`:"محد جاوب صح"} · الجواب: ${q.a}`:"اختاروا الفئة والنقاط",bd:{v:VAL,c:s.board.map(r=>({e:CAT[r.c].e,p:Cats.path(CAT[r.c].n),n:CAT[r.c].n,s:VAL.map((_,i)=>{const x=r.s[i];return!x?0:x==="x"?"x":tCol(+x[1])})}))}})}
+    return Object.assign(v,{big:`الدور على ${tName(turnTeam(s))}`,sub:s.arm?"✌️ السؤال الجاي دبل! الصح بالضعف والغلط يخصم":q?`${l.t!=null?`+${l.v} ل${duel()?"ـ":""}${tName(l.t)}`:"محد جاوب صح"} · الجواب: ${q.a}`:"اختاروا الفئة والنقاط",bd:{v:VAL,c:s.board.map(r=>({e:CAT[r.c].e,p:Cats.path(CAT[r.c].n),n:CAT[r.c].n,s:VAL.map((_,i)=>{const x=r.s[i];return!x?0:x==="x"?"x":tCol(+x[1])})}))}})}
   const qq=QB[c.q];Object.assign(v,{kp:Cats.path(CAT[qq.c].n),kick:`${CAT[qq.c].n} · ${VAL[c.l]}${c.dbl?" ✌️ دبل":""}`,big:qq.q});
   if(ph==="judge")return Object.assign(v,{ans:qq.a,sub:"مين جاوب صح؟"});
   if(s.paused)v.pau=1;else if(s.deadline){v.ms=Math.max(1,s.deadline-Date.now());v.dur=(c.stage?s.set.ts:s.set.tq)*1000;v.ring=1}
