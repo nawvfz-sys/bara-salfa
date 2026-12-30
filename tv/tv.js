@@ -198,7 +198,7 @@ function draw(){
   if(fresh||shell!=="g"){shell="g";app.className="play";app.innerHTML=pic(bg,"bgi")+'<div class="shade"></div><div class="fr in"><div class="hd"></div><div class="bd"><section class="mn"></section><aside class="sd"></aside></div></div>'}
   var $=function(s){return app.querySelector(s)};
   $(".hd").innerHTML='<h1 class="o">'+esc(g.n)+"</h1>"+(v.tag?'<span class="pill tg">'+esc(v.tag)+"</span>":"<i></i>")+'<i class="sp"></i>'+(v.join||!v.code?"<i></i>":'<span class="pill">الكود '+num(v.code)+"</span>");
-  $(".bd").className="bd"+(side?v.wide?" wide":"":" full");$(".mn").className="mn"+(v.win?" dk wn":v.dark?" dk":"")+(v.cls==="spl"?" spl":"");
+  $(".bd").className="bd"+(side?v.wide?" wide":"":" full");$(".mn").className="mn"+(v.win?" dk wn":v.dark?" dk":"")+(v.cls==="spl"?" spl":v.cls==="col"?" cl":"");
   // ما نرسم من جديد إلا اللي تغيّر، عشان الحركة ما تنقطع
   var mh=main();$(".mn").style.setProperty("--age",Date.now()-sceneAt+"ms");
   if(mh!==mnH){mnH=mh;$(".mn").innerHTML=mh;turn()}
