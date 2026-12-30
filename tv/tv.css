@@ -213,8 +213,8 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 
 @media(prefers-reduced-motion:no-preference){
 #tv::before{animation:spin 160s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
-/* وقت اللعب الأشعة باهتة ورا الصورة، فـ15 حركة بالثانية تكفي بدل 60، والشاشة ما تنرسم كلها مع كل فريم */
-#tv.play::before{animation-timing-function:steps(2400)}
+/* وقت اللعب الأشعة باهتة ورا الصورة، فـ15 حركة بالثانية تكفي بدل 60، والشاشة ما تنرسم كلها مع كل فريم. إلا WebKit، يمشّيها متقطعة بدون فايدة */
+@supports not (-webkit-hyphens:none){#tv.play::before{animation-timing-function:steps(2400)}}
 .op,.cd1{animation:up .45s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*110ms - var(--age,0ms))}@keyframes up{from{opacity:0;transform:translateY(40%)}}
 .in .mn{animation:in .5s cubic-bezier(.2,.9,.3,1.25)}@keyframes in{from{transform:scale(.92);opacity:0}}
 .p.new{animation:pp .5s cubic-bezier(.2,.9,.3,1.6)}@keyframes pp{0%{transform:scale(1)}40%{transform:scale(1.1)}}
