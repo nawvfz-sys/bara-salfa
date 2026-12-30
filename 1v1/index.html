@@ -23,7 +23,7 @@
 <!-- ?v= بصمة الملف: غيّرها مع أي تعديل في الملف، عشان الجوال ما يخلط ملف قديم محفوظ مع صفحة جديدة -->
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
-<link rel="stylesheet" href="../shared/podium.css?v=2e46db23">
+<link rel="stylesheet" href="../shared/podium.css?v=d7f65f34">
 <link rel="stylesheet" href="../shared/account.css?v=ce327ed7">
 <link rel="stylesheet" href="../shared/board.css?v=ffb4b7ec">
 <style>
@@ -63,7 +63,7 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 </style>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
-<script src="../shared/fx.js?v=205de233"></script>
+<script src="../shared/fx.js?v=c7f49512"></script>
 </head>
 <body>
 <main id="app"><h1 class="c">تحدي 1v1</h1><p class="mute c">جاري التحميل…</p></main>
@@ -71,10 +71,10 @@ main{padding:max(10px,env(safe-area-inset-top)) 16px 100px}
 <script>window.ROOMS_URL="wss://rooms.playestraha.com";window.DUEL_HUB=1</script>
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/duel.js?v=a49a1365"></script>
-<script src="../shared/podium.js?v=b5e268e4"></script>
+<script src="../shared/duel.js?v=601a0ded"></script>
+<script src="../shared/podium.js?v=19984b2d"></script>
 <script src="../shared/account.js?v=13b54906"></script>
-<script src="../shared/board.js?v=941d37df"></script>
+<script src="../shared/board.js?v=4511663e"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
@@ -156,7 +156,7 @@ function vGame(){const s=D.state,f=D.finished(s.gcode);return`${AR.stage(`<div c
 
 function vFinal(){const s=D.state,o=D.opp(),a=s.pts[D.me.pid]||0,b=s.pts[o.pid]||0,l=s.left;
   const early=l&&!s.on,w=l?(l===D.me.pid?-1:1):a===b?0:a>b?1:-1;
-  const sub=l?(l===D.me.pid?s.on?"انقطعت عن التحدي، فانحسب الفوز لخصمك":"انقطعت قبل تبدأ اللعبة":s.on?`${esc(o.name)} طلع من التحدي، فالفوز لك`:"ما بدأت اللعبة، فما انحسب فوز لأحد"):w>0?"كفو! أنت بطل التحدي":w<0?"قريبة! خذ ثأرك بتحدي جديد":"نفس النقاط. تبون تعيدونها؟";
+  const sub=l?(l===D.me.pid?s.on?"انقطعت عن التحدي، فانحسب الفوز لخصمك":"انقطعت قبل تبدأ اللعبة":s.on?`${esc(o.name)} طلع من التحدي، فالفوز لك`:"ما بدأت اللعبة، فما انحسب فوز لأحد"):w>0?"كفو! أنت بطل التحدي":w<0?(b?a/b:1)>=.8?"قريبة! خذ ثأرك بتحدي جديد":"خذ ثأرك بتحدي جديد":"نفس النقاط. تبون تعيدونها؟";
   const mine=s.again&&s.again[D.me.pid],his=s.again&&s.again[o.pid],off=l||s.off;
   // النقاط من سجل اللعبة، ولو أحد انسحب قبل النهاية ما فيه نقاط
   const r=s.log[0],x=r?r.s[D.me.pid]||0:0,y=r?r.s[o.pid]||0:0,top=Math.max(x,y,1),mood=m=>AR.face(m)+(early||w===0?"":(w>0)===!!m?"_win":"_sad");
