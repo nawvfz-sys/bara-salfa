@@ -149,7 +149,7 @@ ol li{margin:4px 0}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=e8446793"></script>
+<script src="../shared/fx.js?v=d4d20a8e"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=04bf4641"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
@@ -160,11 +160,11 @@ ol li{margin:4px 0}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=667a20ca"></script>
+<script src="../shared/party.js?v=71e40810"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=d352d016"></script>
+<script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/duel.js?v=a49a1365"></script>
+<script src="../shared/duel.js?v=601a0ded"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
 {
@@ -588,7 +588,7 @@ function onMsg(sub,m){
       if(view==="join"&&(ls.get("t10_last",null)||{}).code!==code)L.back=1;
       if(!L.back){ls.del("t10_last");disconnect();st=null;go("home");return toast("المضيف طلّعك من الغرفة")}
     }else L.back=0;
-    if(view==="join"){view="room";ls.set("t10_last",{code,host:false})}
+    if(view==="join"){view="room";ls.set("t10_last",{code,host:false,t:Date.now()})}
     afterState();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
@@ -627,7 +627,7 @@ function newHost(name){
 }
 function newOne(){newHost("الليدر");H.one=1;H.set.judge=1;H.set.mode="turns";H.set.teams=2;fixTeams();window.FX&&FX.track&&FX.track("توب ١٠ · شاشة وحدة")}
 function pubState(){H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;if(st===H)recvAt=performance.now();pub("state",H,true)}
-function commit(){window.Party&&Party.fix(H,"top10");H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();window.TV&&TV.push();ls.set("t10_host",H);ls.set("t10_last",{code,host:true});afterState();render()}
+function commit(){window.Party&&Party.fix(H,"top10");H.seq++;H.left=H.deadline?Math.max(0,H.deadline-Date.now()):0;st=H;recvAt=performance.now();pubState();window.TV&&TV.push();ls.set("t10_host",H);ls.set("t10_last",{code,host:true,t:Date.now()});afterState();render()}
 // الحكم: المضيف ما يلعب مع أي فريق، يشوف كل الإجابات ويكشفها للكل
 const isJ=(s,p)=>!!(s.set.judge&&p===s.host);
 const playing=s=>s.players.filter(x=>!isJ(s,x.pid));
@@ -824,7 +824,7 @@ function mmTake(keep,sec){
   toast(H.mm?"القائد طلع، وصرت أنت القائد 👑":"👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 // لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
-function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("t10_host");ls.set("t10_last",{code,host:false});mmHb=Date.now()}
+function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("t10_host");ls.set("t10_last",{code,host:false,t:Date.now()});mmHb=Date.now()}
 // التصويت اختار لعبة ثانية: القائد يروح يفتح غرفتها بنفس الكود، والباقين يلحقونه
 function mmMove(g,c){Match.unadvertise();ls.del("t10_host");ls.del("t10_last");Match.nextGo(g,c,me.name,true)}
 function mmLeaveHost(){pub("hb",{sid:H.sid,h:me.pid,bye:1});Match.unadvertise();ls.del("t10_host");ls.del("t10_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;go("home")}
