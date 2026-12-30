@@ -70,8 +70,8 @@ const G={
 // مثّلها: البطاقة تطلع والوقت واقف لين الممثل يقول جاهز
 G.wala={...G.qool,ns:"walakalma",set:{target:2,t:30},k:H=>[H.phase,H.turn,H.cn,!!H.deadline],bot:(H,p,S,i)=>H.phase==="play"&&!H.deadline?(p===H.desc?{k:"rdy",pid:p,cn:H.cn}:null):G.qool.bot(H,p,S,i)};
 const kset=l=>({m:l,n:{quiz:1,zoom:1,career:1,lineup:1,more:1,whoami:1,xo:1,link:1,fee:1,score:1,rank:1,bid:1}});
-const VAR={k1:kset(["quiz","zoom","career"]),k2:kset(["lineup","more","whoami"]),k3:kset(["xo","link","fee"]),k4:kset(["score","rank","bid"]),t:{mode:"teams"},s:{mode:"solo"},team:{kind:"team"},pick:{pm:"pick"},ph:{src:"ph"},sq:{src:"sq"},race:{mode:"race",teams:0}};
-const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","qaddir:t","wazzi3","daqqiq:ph","daqqiq:t","laffiq","darb","mazad","mazad:team","kilma:s","kilma:t","bain:s","bain:t","koora:k1","koora:k2","koora:k3","koora:k4","jaras","sitmiya","top10","top10:race","talmiha","tabiqhum","tabiqhum:t","qool","wala","bara","ghadr"];
+const VAR={k1:kset(["quiz","zoom","career"]),k2:kset(["lineup","more","whoami"]),k3:kset(["xo","link","fee"]),k4:kset(["score","rank","bid"]),t:{mode:"teams"},s:{mode:"solo"},team:{kind:"team"},pick:{pm:"pick"},fin:{q:6},ph:{src:"ph"},sq:{src:"sq"},race:{mode:"race",teams:0}};
+const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","qaddir:t","wazzi3","daqqiq:ph","daqqiq:t","laffiq","darb","mazad","mazad:team","kilma:s","kilma:t","bain:s","bain:t","koora:k1","koora:k2","koora:k3","koora:k4","jaras","jaras:fin","sitmiya","top10","top10:race","talmiha","tabiqhum","tabiqhum:t","qool","wala","bara","ghadr"];
 
 async function play(br,name){
   const log=[],ok=(c,m)=>{if(!c){fails++;log.push("  ✗ "+m)}};

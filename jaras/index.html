@@ -48,6 +48,9 @@ label{font-weight:700;display:block;margin-top:8px}
 .av{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:800;font-size:15px}
 .nm{flex:1;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .x{min-height:38px;padding:2px 12px;font-size:15px;box-shadow:none;border-width:2px}
+.tag.x2{background:var(--gold);color:#121a33}
+.fin{background:var(--gold);color:#121a33;border:3px solid var(--line);border-radius:18px;text-align:center;padding:12px;margin:10px 0}
+.fin b{display:block;font:400 30px/1.2 Lalezar,Tajawal,sans-serif}
 .tag{display:inline-block;background:var(--soft);border:2px solid var(--line);border-radius:999px;padding:2px 12px;font-weight:700;font-size:15px;color:var(--ink)}
 .tag.hot{background:var(--gold);color:#121a33}
 .you{background:var(--acc);color:#fff;border-radius:8px;padding:0 7px;font-size:12px;margin-inline-start:6px;vertical-align:2px}
@@ -8393,7 +8396,7 @@ const MAXC=10; // أكثر عدد فئات، بعدد أقل جولة عشان �
 const LVS=[1,2],EASY=.3; // 30% سهل (1) و70% متوسط (2). الصعب (3) والموقوف (0) ما ينسحبون، وباقين في البنك عشان أرقام الأسئلة ما تتغير
 function newHost(name){
   code=String(10000+rnd(90000));isHost=true;window.FX&&FX.track&&FX.track("الجرس · غرفة جديدة");
-  H={v:2,sid:uid(),seq:0,code,host:me.pid,phase:"lobby",game:0,set:{teams:2,q:20,tq:20,ta:7,mix:1,judge:0,cats:[],steal:1,neg:1},
+  H={v:2,sid:uid(),seq:0,code,host:me.pid,phase:"lobby",game:0,set:{teams:2,q:20,tq:20,ta:7,mix:1,judge:0,cats:[],steal:1,neg:1,fin:1},
      players:[{pid:me.pid,name,team:0}],names:{[me.pid]:name},scores:{},ps:{},list:[],qi:0,order:[],cur:null,deadline:0,left:0,paused:0};
 }
 function newTV(){newHost("الليدر");H.tv=1;H.set.judge=1;H.set.steal=1;fixTeams();window.FX&&FX.track&&FX.track("الجرس · شاشة وحدة")}
@@ -8409,6 +8412,8 @@ function fixTeams(){H.players.forEach(x=>{if(isJudge(x.pid))x.team=-1;else if(!(
 const noRep=s=>s.tv?TEAMS.slice(0,s.set.teams).map((_,i)=>i).filter(t=>!s.players.some(x=>x.team===t&&!x.local)):[];
 const noRepT=s=>{const l=noRep(s);return l.length?`ننتظر واحد على الأقل من ${l.map(t=>"فريق "+TEAMS[t].n).join(" و")} يدخل بالكود`:""};
 function shuffleTeams(){const p=shuffle(H.players.filter(x=>!isJudge(x.pid)));p.forEach((x,i)=>x.team=i%H.set.teams);fixTeams()}
+// آخر 3 أسئلة الصح فيها بنقطتين، عشان الفريق المتأخر يقدر يرجع. لغرف الأصحاب بس، والجولة القصيرة ما فيها
+const FIN=3,finOf=s=>!!(s.set.fin&&!s.mm&&s.list.length>=FIN*2),isFin=(s,i)=>finOf(s)&&i>=s.list.length-FIN,worth=s=>isFin(s,s.qi)?2:1;
 const nCats=s=>Math.ceil(s.set.q/PER);
 const stealT=()=>Math.max(5,Math.round(H.set.tq/2));
 // الفرق اللي تقدر تضغط الجرس الحين
@@ -8488,8 +8493,8 @@ function swapQ(){
   H.sw=(H.sw||0)+1;H.cur={q:nq,lock:[],buzz:null,res:null,minus:{},swapped:1};H.phase="play";H.paused=0;H.deadline=H.set.tq?Date.now()+H.set.tq*1000:0;commit();
 }
 function award(t,p){
-  H.paused=0;const c=H.cur;H.scores[t]=(H.scores[t]||0)+1;if(p)H.ps[p]=(H.ps[p]||0)+1;
-  c.res={t,p:p||null};c.buzz=null;H.phase="reveal";H.deadline=0;commit();
+  H.paused=0;const c=H.cur,v=worth(H);H.scores[t]=(H.scores[t]||0)+v;if(p)H.ps[p]=(H.ps[p]||0)+v;
+  c.res={t,p:p||null,v};c.buzz=null;H.phase="reveal";H.deadline=0;commit();
 }
 // اللي ضغط الجرس طلع أو انطرد وهو يجاوب: ينفتح الجرس من جديد بدون خصم
 function dropP(p){
@@ -8603,6 +8608,7 @@ function rulesHtml(){return`<ol style="padding-inline-start:20px;margin:6px 0">
 <li>أسرع واحد يضغط <b>🔔 الجرس</b> من جواله يجاوب بصوت عالي، وعنده ثواني محدودة (7 ثواني بشكل أساسي).</li>
 <li>المضيف يحكم: الصح ياخذ نقطة لفريقه. الغلط ينقص نقطة من فريقه ويقفل عليهم الجرس، والفرق الثانية تقدر تسرق السؤال. ولو ما تبون الخصم، المضيف يطفّيه من الإعدادات.</li>
 <li>لو السؤال تكرر أو مر عليكم قبل، المضيف يضغط <b>🔄 غيّر السؤال لأنه مكرر</b> ويجي سؤال ثاني من نفس الفئة (أو من غيرها لو خلصت)، وما ينحسب سؤال ولا تتغير النقاط.</li>
+<li><b>⭐ آخر 3 أسئلة دبل:</b> الصح فيها بنقطتين، والغلط يبقى مثل ما هو. والمضيف يقدر يطفّيها من الإعدادات.</li>
 <li>تخلص الأسئلة، والفريق الأعلى نقاط يفوز.</li></ol>`}
 
 function vHome(){const last=ls.get("jr_last",null),hs=ls.get("jr_host",null);const canResume=last&&(last.host?hs&&hs.v===2&&hs.phase!=="ended":true);return`
@@ -8647,6 +8653,8 @@ ${h(s.tq?`عندكم ${AR(s.tq)} ثانية أحد يضغط الجرس، لو خ
 ${h(s.steal!==0?"لو اللي ضغط الجرس غلط، الجرس يتقفل على فريقه بس، والفرق الثانية تقدر تضغط وتجاوب.":"أول جواب غلط ينهي السؤال وينكشف الجواب.")}
 <label>الجواب الغلط</label><div class="seg">${b("neg",0,"بدون خصم")}${b("neg",1,"ينخصم نقطة")}</div>
 ${h(s.neg?"الجواب الغلط ينقص نقطة من الفريق، فلا تضغطون إلا وأنتم واثقين.":"الغلط ما يخصم شي، بس يقفل الجرس على الفريق.")}
+<label>آخر 3 أسئلة ⭐</label><div class="seg">${b("fin",1,"دبل ×2")}${b("fin",0,"عادية")}</div>
+${h(s.fin?"الصح في آخر 3 أسئلة بنقطتين، فالفريق المتأخر يقدر يرجع. والغلط ما يزيد خصمه.":"كل الأسئلة بنقطة، من أولها لآخرها.")}
 <label>عدد الفرق</label><div class="seg">${b("teams",2,"فريقين")}${b("teams",3,"3 فرق")}${b("teams",4,"4 فرق")}</div>
 ${st.tv?"":`<label>المضيف</label><div class="seg">${b("judge",0,"يلعب مع فريق")}${b("judge",1,"حكم بس")}</div>
 ${h(s.judge?"المضيف ما يلعب مع أي فريق، والجواب يطلع عنده واضح عشان يحكم.":"المضيف لاعب في فريق، والجواب مخفي عنده تحت زر، يفتحه بس وقت الحكم.")}`}
@@ -8682,7 +8690,7 @@ function adjustCard(){const s=st;return`<details class="card" ${L.adj?"open":""}
 function timeLeft(){return Math.max(0,st.left-(performance.now()-recvAt))}
 function qCard(showAns){const s=st,c=s.cur,qq=QB[c.q],cat=CAT[qq.c];
  const lbl=s.phase==="buzz"?"وقت الجواب":c.lock.length?duel()?c.lock.includes(myTeam())?"فرصة خصمك":"فرصتك!":"فرصة سرقة!":"الجرس مفتوح";
- return`<div class="card qcard"><div class="qmeta">${Cats.img(cat.n,"sm")}<span class="tag">${esc(cat.n)}</span><span class="tag">${["","سهل","متوسط","صعب"][qq.lv]}</span></div>
+ return`<div class="card qcard"><div class="qmeta">${Cats.img(cat.n,"sm")}<span class="tag">${esc(cat.n)}</span><span class="tag">${["","سهل","متوسط","صعب"][qq.lv]}</span>${isFin(s,s.qi)?`<span class="tag x2">⭐ دبل ×2</span>`:""}</div>
 <div class="q">${esc(qq.q)}</div>${showAns?`<div class="ans">${esc(qq.a)}</div>`:""}
 ${(s.phase==="play"||s.phase==="buzz")&&(s.left||s.paused)?`<div class="turn" style="margin-top:6px"><span class="mute" id="tl">${lbl}</span><span class="timer" id="tm"></span></div><div class="tbar"><i id="tb"></i></div>`:""}</div>`}
 
@@ -8722,10 +8730,14 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
  const pmsg=s.paused?`<div class="msg info">⏸ المؤقت واقف، خذوا راحتكم بالنقاش</div>`:"";
  return`${header()}${scoreBar()}${qCard(false)}${smsg}${pmsg}${triesHtml()}${mid}${locks}${kmsg}${pause}${hostAnswer()}${host}${swap}${hostEnd()}`}
 
+// قبل أول سؤال دبل: ننبّه الكل وقت الكشف، والمضيف يبدأ لما يجهزون. والفرق المكتوب هو الفرق الحقيقي
+const finNext=s=>s.phase==="reveal"&&isFin(s,s.qi+1)&&!isFin(s,s.qi);
+function finGap(s){const v=s.order.map(t=>[t,s.scores[t]||0]).sort((a,b)=>b[1]-a[1]),d=v[0][1]-v[1][1];return d===0?"متعادلين، وكل شي ينحسم الحين":d<=FIN*2?`${tName(v[0][0])} متقدم ب${d===1?"نقطة":d===2?"نقطتين":"ـ"+d+" نقاط"}، واللعبة ما انتهت`:"كل صح بنقطتين"}
+function finNote(){return finNext(st)?`<div class="fin pop"><b>⭐ آخر 3 أسئلة، النقاط دبل</b>${esc(finGap(st))}</div>`:""}
 function vReveal(){const s=st,c=s.cur,r=c.res||{},last=s.qi>=s.list.length-1;
- const msg=r.t!=null?`<div class="msg ok pop">${r.p?esc(nameOf(r.p))+" جاب الجواب! ":""}+1 ل${duel()?"ـ":""}${esc(tName(r.t))}</div>`:`<div class="msg no pop">${r.to?"خلص الوقت ⏰ ":""}محد جاوب صح</div>`;
+ const msg=r.t!=null?`<div class="msg ok pop">${r.p?esc(nameOf(r.p))+" جاب الجواب! ":""}+${AR(r.v||1)} ل${duel()?"ـ":""}${esc(tName(r.t))}</div>`:`<div class="msg no pop">${r.to?"خلص الوقت ⏰ ":""}محد جاوب صح</div>`;
  const lost=s.order.filter(t=>c.minus&&c.minus[t]),lmsg=lost.length?`<div class="msg no" style="font-size:16px">${lost.map(t=>esc(tName(t))+minus(c,t)).join("، ")}</div>`:"";
- return`${header()}${scoreBar()}${qCard(true)}${triesHtml()}${msg}${lmsg}${mmNote()}
+ return`${header()}${scoreBar()}${qCard(true)}${triesHtml()}${msg}${lmsg}${finNote()}${mmNote()}
 ${s.mm?"":isHost?`<button class="go" id="bNext">${last?"شوف النتيجة 🏆":"السؤال اللي بعده"}</button>`:`<p class="mute dots" style="text-align:center;">ننتظر ${esc(nameOf(s.host))} ${last?"يعرض النتيجة":"يجيب السؤال اللي بعده"}</p>`}
 ${isHost&&!s.mm?adjustCard():""}${hostEnd()}`}
 
@@ -8854,8 +8866,8 @@ function tvView(s){
   const ph=s.phase,c=s.cur,qq=c&&QB[c.q],T=TEAMS.slice(0,s.set.teams),nm=p=>TV.names(s,[p]),el=ph==="play"?eligibleOf(s):[],teams=TV.teams(s,T,ph==="lobby"?null:s.scores,{on:ph==="buzz"?c.buzz.t:-1,x:t=>["play","buzz"].includes(ph)&&c.lock.includes(t)?"✗ الجرس مقفول"+(c.minus&&c.minus[t]?" (-1)":""):""});
   if(ph==="over")return{...TV.teamWin(s.order.map(t=>({...T[t],v:s.scores[t]||0}))),k:"over"+s.game,rows:TV.rank(s,Object.fromEntries(s.players.filter(x=>x.team>=0).map(x=>[x.pid,(s.ps||{})[x.pid]||0])))};
   if(!qq||ph==="lobby")return{k:"lobby",join:1,sub:needMsg(s)?"":"ننتظر المضيف يبدأ اللعب",teams};
-  const v={k:[ph,s.game,s.qi,c.q,c.lock.length].join(),tag:`السؤال ${s.qi+1} من ${s.list.length}`,kp:Cats.path(CAT[qq.c].n),kick:CAT[qq.c].n,big:qq.q,teams};
-  if(ph==="reveal"){const r=c.res||{};return Object.assign(v,{ans:qq.a,sub:r.t!=null?`${r.p?nm(r.p)+" جاب الجواب! ":""}+1 ل${duel()?"ـ":""}${tName(r.t)}`:(r.to?"خلص الوقت ⏰ ":"")+"محد جاوب صح"})}
+  const v={k:[ph,s.game,s.qi,c.q,c.lock.length].join(),tag:`السؤال ${s.qi+1} من ${s.list.length}${isFin(s,s.qi)?" ⭐ دبل ×2":""}`,kp:Cats.path(CAT[qq.c].n),kick:CAT[qq.c].n,big:qq.q,teams};
+  if(ph==="reveal"){const r=c.res||{};return Object.assign(v,{ans:qq.a,sub:r.t!=null?`${r.p?nm(r.p)+" جاب الجواب! ":""}+${r.v||1} ل${duel()?"ـ":""}${tName(r.t)}`:(r.to?"خلص الوقت ⏰ ":"")+"محد جاوب صح",...(finNext(s)?{kick:"⭐ الجاي آخر 3 أسئلة، النقاط دبل"}:{})})}
   if(s.paused)v.pau=1;else if(s.deadline){v.ms=Math.max(1,s.deadline-Date.now());v.dur=(ph==="buzz"?s.set.ta:c.lock.length?Math.max(5,Math.round(s.set.tq/2)):s.set.tq)*1000}
   if(ph==="buzz"){const b=c.buzz;return Object.assign(v,{who:{...(b.p?TV.one(s,b.p):{n:tName(b.t)}),k:"🔔 ضغط الجرس",c:tCol(b.t),t:T[b.t].n,b:1}})}
   return Object.assign(v,{art:"shared/look-art/jaras",sub:c.lock.length?"فرصة سرقة! "+el.map(t=>T[t].n).join(" و"):"أسرع واحد يضغط الجرس 🔔"})}
