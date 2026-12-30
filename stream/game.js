@@ -25,7 +25,10 @@ let set=Object.assign({tw:"",kk:"",rounds:10,auto:1,dur:{},off:{},prove:60,ko:1}
 window.FX&&FX.keep("sc_used",()=>used=ls.get("sc_used",{}));
 let used=ls.get("sc_used",{}),S=null,view="setup",err="",net={twitch:"",kick:""},demo=false,seen=[],loading=false;
 const D={}; // بيانات الألعاب بعد التحميل
-const save=()=>{ls.set("sc_set",set);ls.set("sc_used",used);S?ss.set("sc_live",{S,demo,t:Date.now()}):ss.del("sc_live")};
+// الحفظ يكتب كل المشاهدين من جديد. فكل ما زادوا تباعدت مرات الحفظ مع التخمينات: 100 مشاهد كل 0.2 ثانية، و1500 وفوق كل 3 ثواني
+let dirty=false,savedAt=0,gap=0;
+const keep=()=>{dirty=false;savedAt=performance.now();gap=S?Math.min(3000,Object.keys(S.names).length*2):0;S?ss.set("sc_live",{S,demo,t:Date.now()}):ss.del("sc_live")};
+const save=()=>{ls.set("sc_set",set);ls.set("sc_used",used);keep()};
 
 // ===== الأسئلة من صفحات الألعاب =====
 async function load(g){
@@ -164,7 +167,7 @@ function randomDuel(){
 }
 function mazad(m){
   const x=EN(m.x).trim(),u=m.u;
-  if((S.ph==="join"||S.ph==="call"||!set.ko)&&/^!?(دخول|دخلني|ادخل|join)\b|^!?(دخول|دخلني|ادخل)([\s!.]|$)/i.test(x)){if(!isP(u)&&joinP(m))paint();return}
+  if((S.ph==="join"||S.ph==="call"||!set.ko)&&/^!?(دخول|دخلني|ادخل|join)\b|^!?(دخول|دخلني|ادخل)([\s!.]|$)/i.test(x)){if(!isP(u)&&joinP(m))paintSoon();return}
   if(S.ph==="call"){
     const c=x.match(/^!?(?:[اأ]?تحد[ىيا]|challenge)\s+(.+)$/i);if(!c||!joinP(m))return;const t=target(c[1],u);if(t)duel(u,t.u);return;
   }
@@ -200,7 +203,6 @@ function onMsg(m){
     if(ch){fx("good");if(Object.keys(S.found).length>=D.top10.lists[li].items.length)return reveal();paint()}
   }
 }
-let dirty=false;
 function chatSeen(){const e=$("seen");if(e)e.innerHTML=seenHtml()}
 const seenHtml=()=>seen.length?seen.map(m=>`<div>${m.p==="kick"?"🟩":m.p==="twitch"?"🟪":"🧪"} <b>${esc(Match.clean(String(m.n).slice(0,25),"name")||"مشاهد")}:</b> ${esc(okTxt(m.x).slice(0,80))}</div>`).join(""):`<span class="mute">اكتبوا أي شي في الشات، ويطلع هنا.</span>`;
 
@@ -211,10 +213,12 @@ setInterval(()=>{
     if(S.ph==="bid"){if(S.duel.by)return prove();toast("محد زايد، نرجع للتحدي");return callPh()}
     if(S.ph==="prove")return timeUp()}
   if(S.nx&&now>=S.nx){S.nx=0;return nextQ()}
-  const t=$("tm");if(t&&S.end){const ms=Math.max(0,S.end-now),s=String(Math.ceil(ms/1000));if(t.firstChild.textContent!==s){t.firstChild.textContent=s;t.classList.toggle("low",ms<=10000)}t.querySelector("i").style.width=ms/S.tot*100+"%"}
+  const t=$("tm");if(t&&S.end){const ms=Math.max(0,S.end-now),s=String(Math.ceil(ms/1000));if(t.firstChild.textContent!==s){t.firstChild.textContent=s;t.classList.toggle("low",ms<=10000)}t.querySelector("i").style.transform=`translateX(${Math.max(0,100-ms/S.tot*100)}%)`}
   const c=$("nx");if(c&&S.nx)c.textContent=Math.ceil((S.nx-now)/1000);
-  if(dirty){dirty=false;save()}
+  if(dirty&&performance.now()-savedAt>=gap)keep();
 },200);
+// تحديث الصفحة أو تسكيرها ما يضيّع اللي ما انحفظ
+for(const e of["pagehide","visibilitychange"])addEventListener(e,()=>{if(dirty)keep()});
 
 // ===== الواجهة =====
 let toastT;function toast(t){let e=document.querySelector(".toast");if(!e){e=document.createElement("div");e.className="toast";e.setAttribute("role","status");document.body.append(e)}e.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>e.remove(),3000)}
@@ -222,7 +226,7 @@ const NET={wait:"يتصل…",on:"متصل",no_channel:"ما لقينا القن
 const chips=()=>[["twitch","Twitch",set.tw],["kick","Kick",set.kk]].filter(x=>net[x[0]]).map(([k,n,c])=>`<span class="st ${net[k]==="on"?"on":net[k]==="wait"?"":"bad"}"><i></i><bdi>${n}: ${esc(StreamChat.slug(c))}</bdi> · ${NET[net[k]]}</span>`).join(" ")+(demo?`<span class="st on"><i></i>تجربة بدون بث</span>`:"");
 const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,t])=>`<button data-set="${k}" data-v="${v}" class="${String(cur)===String(v)?"on":""}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join("")}</div>`;
 const secs=n=>n===60?"دقيقة":n===120?"دقيقتين":n===180?"3 دقايق":n+" ث";
-const timer=tot=>{S.tot=tot;const ms=Math.max(0,S.end-Date.now());return`<div class="tm ${ms<=10000?"low":""}" id="tm"><b>${Math.ceil(ms/1000)}</b><div><i style="width:${ms/tot*100}%"></i></div></div>`};
+const timer=tot=>{S.tot=tot;const ms=Math.max(0,S.end-Date.now());return`<div class="tm ${ms<=10000?"low":""}" id="tm"><b>${Math.ceil(ms/1000)}</b><div><i style="transform:translateX(${Math.max(0,100-ms/tot*100)}%)"></i></div></div>`};
 const tryBox=()=>demo?`<form class="card try" id="fTry"><p class="mute">🧪 جرّب كأنك الشات: غيّر الاسم عشان تصير مشاهد ثاني</p><input id="tN" maxlength="20" aria-label="اسم المشاهد" value="${esc(tn)}" autocomplete="off"><input id="tX" maxlength="200" aria-label="الرسالة" placeholder="اكتب رسالة الشات" autocomplete="off"><button type="submit">أرسل</button></form>`:"";
 let tn="تركي";
 
@@ -296,7 +300,10 @@ function render(){
   if(k){const e=$(k.id);if(e){e.focus({preventScroll:true});try{e.setSelectionRange(k.s,k.e)}catch(_){}}}
   const nk=view+(S?S.ph:"");if(nk!==key){key=nk;Look.enter(app);if(!demo)scrollTo(0,0)}
 }
-function paint(){save();render()}
+let soon=0,drawn=-1e3;
+function paint(){clearTimeout(soon);soon=0;drawn=performance.now();save();render()}
+// لو دخلوا كثير مع بعض نرسم مرتين بالثانية بس، عشان الشاشة ما تتبدل والستريمر يضغط زر
+function paintSoon(){const ms=drawn+500-performance.now();if(ms<=0)return paint();dirty=true;soon=soon||setTimeout(paint,ms)}
 
 // ===== الأزرار =====
 function link(){

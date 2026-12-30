@@ -21,7 +21,8 @@ const img=(n,c="",x="")=>`<img class="z ${c}" src="${src(n)}" alt="" draggable="
 const team=(s,p)=>o.teams||U.teams(s)?U.tOf(s,p):null;
 const mk=(s,p,c="",x="")=>{const t=team(s,p),i=s.players.findIndex(y=>y.pid===p);return img("m_"+(t!=null?["red","blue"][t]:COL[Math.max(0,i)%8]),"bz "+c,x)};
 const off=(c="")=>img("m_off","bz "+c);
-const stg=(inner,c="",h="")=>`<div class="stg ${c}" ${h?`style="--h:${h}"`:""}>${img(c==="hero"?"card":"stage","bgi")}${inner}</div>`;
+// المشهد: تحته نسخة البطاقة الصغيرة، محفوظة من الرئيسية فتطلع على طول لين ينزل الكبير
+const stg=(inner,c="",h="")=>`<div class="stg ${c}" ${h?`style="--h:${h}"`:""}>${c==="hero"?img("card","bgi",'style="background:url(art/card-s.webp) 50% 100%/cover"'):img("stage","bgi")}${inner}</div>`;
 // الأقل والأكثر: كل زر يحمل القيمة اللي بعده
 const stp=(k,v,l,u)=>{const i=l.indexOf(v),b=(d,t,a)=>`<button data-cfg="${k}" data-v="${l[i+d]}" ${l[i+d]===undefined?"disabled":""} aria-label="${a}">${t}</button>`;
   return`<div class="stp">${b(-1,"−","أقل")}<b class="num" aria-live="polite">${v}${u?`<i>${u}</i>`:""}</b>${b(1,"+","أكثر")}</div>`};
@@ -34,7 +35,7 @@ const hd=(t,n)=>`<p class="t1">${t}</p><div class="big gt gd">${n}</div>`;
 const how=l=>`<div class="how">${l.map(([g,t,d])=>`<div>${img(g)}<p><b>${t}</b><span>${d}</span></p></div>`).join("")}</div>`;
 const left=(s,R)=>s.goAt-(Date.now()+(R.isHost?0:R.L.off));
 const lit=(n,k)=>`<div class="chg">${[3,2,1].map(i=>`<i data-l="${i}" class="${n<=i?"on":""}">${img(k)}</i>`).join("")}</div>`;
-const tb=(s,R,ic)=>{if(!s.end)return"";const ms=R.left(),T=s.dur*1000;return`<div class="tw2 ${ms<5500?"hot":""}"><b class="num" data-tm>${Math.ceil(ms/1000)}</b><div class="pw ${ms<5500?"hot":""}" data-pw style="--p:${Math.max(0,Math.min(1,ms/T)).toFixed(3)}"><i></i>${img(ic||o.bar)}</div></div>`};
+const tb=(s,R,ic)=>{if(!s.end)return"";const ms=R.left(),T=s.dur*1000;return`<div class="tw2 ${ms<5500?"hot":""}"><b class="num" data-tm>${Math.ceil(ms/1000)}</b><div class="pw ${ms<5500?"hot":""}" data-pw style="--p:${Math.max(0,Math.min(1,ms/T)).toFixed(3)}"><i><s></s></i><u>${img(ic||o.bar)}</u></div></div>`};
 const ui={
   hero:()=>stg("","hero",o.heroH||"min(66vw,390px)")+`<div class="hz"><h1 class="gt">${o.name}</h1></div><p class="tagl">${o.tagl}</p>`,
   top:t=>stg(`<h1 class="gt">${t}</h1>`,"low"),

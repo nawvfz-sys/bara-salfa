@@ -32,8 +32,8 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 .mn .pic{display:block;height:calc(var(--u)*17);width:auto;max-width:100%;object-fit:cover;border:calc(var(--u)*.35) solid var(--ol);border-radius:calc(var(--u)*1.6);margin:calc(var(--u)*1.4) 0 calc(var(--u)*.4)}
 .cnt{font-weight:800;font-size:calc(var(--u)*2.4);margin-top:calc(var(--u)*1.6)}.cnt .num{font-size:calc(var(--u)*4);margin:0 calc(var(--u)*.5)}
 .tm{display:grid;grid-template-columns:auto 1fr;grid-gap:calc(var(--u)*1.4);align-items:center;width:100%;margin-top:calc(var(--u)*2)}
-.tm .num{font-size:calc(var(--u)*6);min-width:1.3em}.tm>div{height:calc(var(--u)*2.2);border:calc(var(--u)*.3) solid var(--ol);border-radius:99px;background:rgba(0,0,0,.14);overflow:hidden}
-.tm i{display:block;height:100%;background:var(--hc);transition:width .25s linear}.tm.low .num{color:#e2462f}.tm.low i{background:#e2462f}
+.tm .num{font-size:calc(var(--u)*6);min-width:1.3em}.tm>div{height:calc(var(--u)*2.2);border:calc(var(--u)*.3) solid var(--ol);border-radius:99px;background:rgba(0,0,0,.14);overflow:hidden;isolation:isolate}
+.tm i{display:block;height:calc(100% + 1px);background:var(--hc);transition:transform .25s linear}.tm.low .num{color:#e2462f}.tm.low i{background:#e2462f}
 
 /* ---------- عناصر الشاشة الكبيرة (B في tv.js) ---------- */
 .mn .cut{height:calc(var(--u)*13);width:auto;margin:calc(var(--u)*.8) 0;filter:drop-shadow(0 calc(var(--u)*.6) 0 rgba(0,0,0,.25))}
@@ -179,7 +179,7 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 .p{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-gap:calc(var(--u)*.9);align-items:center;background:rgba(20,15,28,.82);border:calc(var(--u)*.28) solid var(--ol);border-radius:calc(var(--u)*1.8);padding:calc(var(--u)*.55) calc(var(--u)*1)}
 .p .nm{font-weight:800;font-size:calc(var(--u)*var(--n,2.1));line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .p small{display:block;font-weight:700;font-size:calc(var(--u)*var(--sm,1.5));line-height:1.25;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.fc{display:block;width:calc(var(--u)*var(--f,4.6));height:calc(var(--u)*var(--f,4.6));border-radius:50%;border:calc(var(--u)*.28) solid var(--ol);background:#fff url(../shared/look-art/faces.webp?v=5) calc(var(--x)*100%/3) calc(var(--y)*100%/3)/400% 400%}
+.fc{display:block;width:calc(var(--u)*var(--f,4.6));height:calc(var(--u)*var(--f,4.6));border-radius:50%;border:calc(var(--u)*.28) solid var(--ol);background:#fff url(../shared/look-art/faces.webp?v=1383a6c7) calc(var(--x)*100%/3) calc(var(--y)*100%/3)/400% 400%}
 .p .mk{display:grid;place-items:center;width:calc(var(--u)*2.8);height:calc(var(--u)*2.8);border-radius:50%;font:800 calc(var(--u)*1.8)/1 Tajawal,sans-serif;background:rgba(255,255,255,.14);color:#fff}
 .p.y{background:#1f8f52}.p.y .mk{background:#fff;color:#1f8f52}
 .p.w .mk::after{content:"…"}
@@ -214,6 +214,8 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 
 @media(prefers-reduced-motion:no-preference){
 #tv::before{animation:spin 160s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+/* وقت اللعب الأشعة باهتة ورا الصورة، فـ15 حركة بالثانية تكفي بدل 60، والشاشة ما تنرسم كلها مع كل فريم. إلا WebKit، يمشّيها متقطعة بدون فايدة */
+@supports not (-webkit-hyphens:none){#tv.play::before{animation-timing-function:steps(2400)}}
 .op,.cd1{animation:up .45s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*110ms - var(--age,0ms))}@keyframes up{from{opacity:0;transform:translateY(40%)}}
 .in .mn{animation:in .5s cubic-bezier(.2,.9,.3,1.25)}@keyframes in{from{transform:scale(.92);opacity:0}}
 .p.new{animation:pp .5s cubic-bezier(.2,.9,.3,1.6)}@keyframes pp{0%{transform:scale(1)}40%{transform:scale(1.1)}}
@@ -226,7 +228,8 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 .who.bz .fc{animation:bz .5s linear 3}@keyframes bz{0%,100%{transform:none}25%{transform:rotate(-9deg)}75%{transform:rotate(9deg)}}
 .an .w .fr{animation:bxf 1.05s calc(var(--at) - var(--ag)) both}@keyframes bxf{0%{visibility:visible;transform:none}9%{transform:translateX(-1%) rotate(-1deg)}18%{transform:translateX(1%) rotate(1deg)}27%{transform:translateX(-1%) rotate(-1deg)}36%{transform:translateX(1%) rotate(1deg)}45%{transform:none;animation-timing-function:cubic-bezier(.6,0,.9,.4)}99%{visibility:visible;transform:translateY(118%) rotate(6deg)}100%{visibility:hidden;transform:translateY(118%)}}
 .an .r{animation:bxd .5s calc(var(--w) - var(--ag)) both}@keyframes bxd{0%{border-color:#1d1a16}45%{transform:scale(1.05)}}.an .r .fr{animation:bxr .3s calc(var(--w) - var(--ag)) both}@keyframes bxr{from{background:var(--b)}}
-.te.on{animation:on 1.6s ease-in-out infinite}@keyframes on{50%{outline-color:#fff}}
+/* إطار أبيض فوق الأصفر يطلع ويختفي، فما ينرسم شي من جديد. الحد الشفاف والهامش auto يحطونه على نفس بكسل الإطار الأصلي */
+.te.on{position:relative}.te.on::after{content:"";position:absolute;top:-99px;right:-99px;bottom:-99px;left:-99px;width:100%;height:100%;margin:auto;border:calc(var(--u)*.35) solid transparent;border-radius:calc(var(--u)*2);outline:calc(var(--u)*.55) solid #fff;opacity:0;pointer-events:none;animation:on 1.6s ease-in-out infinite}@keyframes on{50%{opacity:1}}
 .late{animation:lt .5s both}@keyframes lt{from{opacity:0;transform:translateY(20px)}}
 .pod .b{transform-origin:bottom;animation:gr .7s .25s cubic-bezier(.2,.9,.3,1.2) both}@keyframes gr{from{transform:scaleY(.05)}}}
 
@@ -259,3 +262,14 @@ h1,h2,.big{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.
 .flr img{flex:1;min-height:0;width:100%;object-fit:cover}.flr b{font:400 calc(var(--u)*2.1)/1.15 Lalezar,Tajawal,sans-serif;white-space:nowrap}.flr small{font-weight:800;font-size:calc(var(--u)*1.75);line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 calc(var(--u)*.4) calc(var(--u)*.2)}
 .flr .h{border-color:#ffd23f;box-shadow:0 0 calc(var(--u)*2) rgba(255,210,63,.7)}.flr .new{animation:flr .7s cubic-bezier(.2,1.5,.4,1) both}@keyframes flr{from{transform:rotateY(90deg)}}
 .clk{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--u)*1.4);width:100%}.clk>div{display:flex;align-items:center;justify-content:space-between;gap:calc(var(--u)*1);padding:calc(var(--u)*.5) calc(var(--u)*2);border:calc(var(--u)*.35) solid var(--ol);border-radius:calc(var(--u)*1.8);color:#fff;filter:brightness(.5) saturate(.7)}.clk .on{filter:none;outline:calc(var(--u)*.45) solid #ffd23f}.clk span{font:400 calc(var(--u)*3)/1.2 Lalezar,Tajawal,sans-serif;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clk small{display:block;font:800 calc(var(--u)*1.6)/1.2 Tajawal,sans-serif}.clk b{font-size:calc(var(--u)*5)}.clk .low b{color:#ffe08a}
+/* كذّاب المجلس: الأوراق والفناجيل */
+.kc{position:relative;display:block;width:calc(var(--u)*11);height:calc(var(--u)*15.4);border:calc(var(--u)*.3) solid #1d1a16;border-radius:calc(var(--u)*1.6);background:#fff6e2;box-shadow:inset 0 0 0 calc(var(--u)*.6) var(--c);color:var(--c);overflow:hidden}
+.kc img{position:absolute;left:12%;top:12%;width:76%;height:60%;object-fit:contain}.kc b{position:absolute;left:0;right:0;bottom:7%;text-align:center;font:400 calc(var(--u)*2.5)/1.1 Lalezar,Tajawal,sans-serif}
+.kc.bk{box-shadow:inset 0 0 0 calc(var(--u)*.6) #fff6e2}.kc.bk i{position:absolute;left:11%;right:11%;top:9%;bottom:9%;background:#1d1a16 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 60'%3E%3Crect width='40' height='60' fill='%23a51f1a'/%3E%3Cpath d='M0 0h40v8H0zM0 52h40v8H0z' fill='%231d1a16'/%3E%3Cpath d='M0 8l5 7 5-7 5 7 5-7 5 7 5-7 5 7 5-7v-3H0zM0 52l5-7 5 7 5-7 5 7 5-7 5 7 5-7 5 7v3H0z' fill='%23fff6e2'/%3E%3Cpath d='M20 16l14 14-14 14L6 30z' fill='%231d1a16'/%3E%3Cpath d='M20 21l9 9-9 9-9-9z' fill='%23ffc93c'/%3E%3Cpath d='M20 26l4 4-4 4-4-4z' fill='%23a51f1a'/%3E%3C/svg%3E") center/100% 100%}
+.kdt{display:flex;align-items:center;justify-content:center;margin:calc(var(--u)*1) 0}.kdt small{display:block;text-align:center;font-weight:800;font-size:calc(var(--u)*1.9);color:#9c3d12}
+.kdt .pl{position:relative;width:calc(var(--u)*26);height:calc(var(--u)*20)}.kdt .pl .kc{position:absolute;left:50%;top:50%;margin:calc(var(--u)*-7.7) 0 0 calc(var(--u)*-5.5);transform:translate(calc(var(--u)*var(--x)),calc(var(--u)*var(--y))) rotate(var(--r))}
+.kdt .nw{animation:kdn .5s cubic-bezier(.2,.8,.3,1) both}@keyframes kdn{from{transform:translate(0,calc(var(--u)*-30)) rotate(190deg)}}
+.kcr{display:flex;justify-content:center;margin:calc(var(--u)*1.2) 0}.kcr>div{margin:0 calc(var(--u)*1)}.kcr .in{animation:kdi .5s var(--d) cubic-bezier(.3,1.5,.5,1) both}@keyframes kdi{from{transform:rotateY(90deg)}}
+.kcr i{display:block;position:relative;width:calc(var(--u)*4);height:calc(var(--u)*4);margin:calc(var(--u)*-2) auto 0;border-radius:50%;border:calc(var(--u)*.3) solid #1d1a16;background:#1f8f52;color:#fff;font:900 calc(var(--u)*2.3)/calc(var(--u)*3.4) system-ui;text-align:center}.kcr .n i{background:#e2462f}
+.kcu{display:flex;justify-content:center;margin:calc(var(--u)*1.4) 0}.kcu>div{margin:0 calc(var(--u)*.5);padding:calc(var(--u)*.8);text-align:center;border:calc(var(--u)*.3) solid #1d1a16;border-radius:calc(var(--u)*1.6);background:#fff6e2;color:#1d1a16}.kcu img{display:block;width:calc(var(--u)*6);height:calc(var(--u)*6);object-fit:contain}.kcu .num{font-size:calc(var(--u)*2.4)}
+.kcu .u{opacity:.4}.kcu .sp{background:#ffd23f;animation:kds .5s ease-in-out infinite}@keyframes kds{0%,100%{transform:rotate(-6deg) scale(1.15)}50%{transform:rotate(6deg) scale(1.15)}}.kcu .ok{background:#5fd38a;transform:scale(1.15)}.kcu .bad{background:#ff6a52;transform:scale(1.2)}

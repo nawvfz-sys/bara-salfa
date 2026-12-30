@@ -3,6 +3,7 @@
 
    Rounds.start({ id,key,name,tag,art,rules,min,max,  مثل Room.start
      data          {cats:[[id,إيموجي,اسم]],q:[[فئة,صعوبة,…]]} لو فيها فئات، وتضيف خيارات الفئات والصعوبة لحالها
+     bank,fill(d)  (اختياري) البنك ينزل بعد الصفحة: <link id="bank" href="data.js"> وbank اسم متغيره في window، وfill يعبّيه في data أول ما يوصل. مافي داعي له قبل كذا إلا عند المضيف
      extraQ        كم سؤال عند اللعبة زيادة على data، تطلع بس لو كل الفئات وكل الصعوبات
      noAll:[id]    فئات ما تطلع إلا لو اختاروها
      n,dur         [القيمة الأولى, الخيارات]
@@ -43,7 +44,7 @@ const cnt=(n,a)=>n===1?a[0]:n===2?a[1]:n+" "+(n<11?a[2]:a[3]);
 
 const UI={num,fmt,bst,art,teams,tOf,mem,small,deal,tag,plus,cnt,TN,
   hero:(G)=>()=>bst("hero",`${art(G.art,230,"cut")}<h1 class="out">${G.name}</h1>`)+`<p class="tagl">${G.tag}</p>`,
-  timer(s,R){if(!s.end)return"";const ms=R.left();return`<div class="tbar ${ms<5500?"hot":""}"><b class="num" data-tm>${Math.ceil(ms/1000)}</b><span><i data-tb style="width:${(ms/(s.dur*1000)*100).toFixed(1)}%"></i></span></div>`},
+  timer(s,R){if(!s.end)return"";const ms=R.left();return`<div class="tbar ${ms<5500?"hot":""}"><b class="num" data-tm>${Math.ceil(ms/1000)}</b><span><i data-tb style="transform:translateX(${Math.max(0,100-ms/(s.dur*10)).toFixed(1)}%)"></i></span></div>`},
   tug(s,R){const[a,b]=s.ts||[0,0],w=a+b?Math.max(37,Math.min(63,a/(a+b)*100)):50,me=tOf(s,R.me.pid);
     return`<div class="hudt" style="--w:${w.toFixed(0)}%"><div><b class="num">${fmt(a)}</b><span>${TN[0]}${me===0?"<small>فريقك</small>":""}</span></div><div><b class="num">${fmt(b)}</b><span>${TN[1]}${me===1?"<small>فريقك</small>":""}</span></div></div>`},
   pips(s){if(s.tb||!s.total||s.total>15||!s.round)return"";return`<div class="pps" aria-hidden="true">${Array.from({length:s.total},(_,i)=>`<i class="${i+1<s.round?"on":i+1===s.round?"now":""}"></i>`).join("")}</div>`},
@@ -71,6 +72,14 @@ const UI={num,fmt,bst,art,teams,tOf,mem,small,deal,tag,plus,cnt,TN,
 
 function start(G){
   const X=G.ui||{},D=G.data,cats=D?D.cats:[],nDef=G.n||[10,[5,8,10,15,20]],dDef=G.dur||[20,[10,20,30]];
+  // بنك الأسئلة: المضيف بس اللي يقراه، فما نوقف الصفحة عليه. ينزل على طول، إلا اللي داخل بكود فبعد ما تهدا صفحته (عشان لو صار هو المضيف ما ينتظر). ولو فشل أو علّق أو جا ناقص نطلبه من جديد
+  const bk=G.bank&&document.getElementById("bank"),t0=Date.now();let ready=!bk,tries=0,due=0;
+  if(!bk&&G.bank&&window[G.bank])G.fill(window[G.bank]); // صفحة فيها <script src="data.js"> القديم
+  function bank(){const n=Date.now();if(ready||!RR||n<due||!tries&&!RR.isHost&&RR.code&&(document.readyState!=="complete"||n-t0<4000))return;
+    const s=document.createElement("script"),bad=()=>{due=Math.min(due,Date.now()+3000)};
+    s.src=bk.href+(tries++?"&r="+n:"");due=n+30000*tries;s.onerror=bad;
+    s.onload=()=>{const d=window[G.bank];if(ready)return;if(!d||!(d.q||d).length)return bad();G.fill(d);ready=true;if(RR.isHost&&RR.st&&RR.st.phase==="lobby")RR.render()};document.head.append(s)}
+  const WB="ننزّل الأسئلة، لحظة…";
   const pr=H=>H.players.filter(x=>x.pid!==H.pr);
   const can=H=>{const ps=pr(H).filter(x=>!teams(H)||x.team===0||x.team===1).map(x=>x.pid);return H.who&&!teams(H)?ps.filter(p=>H.who.includes(p)):ps};
   const isGold=s=>!s.tb&&s.round===s.gr;
@@ -80,6 +89,8 @@ function start(G){
   function caps(H,keep){if(keep&&H.cap&&[0,1].every(t=>mem(H,t).includes(H.cap[t])&&!(H.off||[]).includes(H.cap[t])))return;if(!keep)H.ci=(H.ci||0)+1;H.cap=[0,1].map(t=>{const m=mem(H,t).filter(p=>!(H.off||[]).includes(p)),l=m.length?m:mem(H,t);return l.length?l[H.ci%l.length]:null})}
   const answerers=H=>G.cap&&teams(H)?H.cap.filter(Boolean):G.who?G.who(H,can(H)):can(H);
   function ask(H,R,keep){
+    // صار مضيف وبنكه ما وصل: العد ينتظر، وأول ما يوصل نسأل (every)
+    if(!ready){R.show("cd");H.goAt=Date.now()+CD;H.nb={t:H.goAt,k:keep};return R.note(WB)}
     H.rv=null;H.delta={};H.td=[0,0];H.fix={};H.scored=0;R.S.x=null;
     if(G.cap&&teams(H))caps(H,keep);
     if(G.prep(H,R)===false)return R.show("done"),false;
@@ -116,7 +127,7 @@ function start(G){
       G.left&&G.left(H,p,R,t=>again(H,R,t))},
     away(H,p,R){G.left&&G.left(H,p,R,t=>again(H,R,t))},
     settings(s,R){const st=s.set;
-      const chips=()=>`${Cats.sum(st.cats.length,pool(s).length+(st.cats.length||st.diff?0:G.extraQ||0),"q")}<div class="cg"><button data-c="cat" data-v="" data-all class="${st.cats.length?"":"on"}"><span>الكل</span></button>${cats.map(c=>`<button data-c="cat" data-v="${c[0]}" class="${st.cats.includes(c[0])?"on":""}" aria-pressed="${st.cats.includes(c[0])}">${Cats.in(c[2])}</button>`).join("")}</div>`;
+      const chips=()=>!ready?`<p class="mute">${WB}</p>`:`${Cats.sum(st.cats.length,pool(s).length+(st.cats.length||st.diff?0:G.extraQ||0),"q")}<div class="cg"><button data-c="cat" data-v="" data-all class="${st.cats.length?"":"on"}"><span>الكل</span></button>${cats.map(c=>`<button data-c="cat" data-v="${c[0]}" class="${st.cats.includes(c[0])?"on":""}" aria-pressed="${st.cats.includes(c[0])}">${Cats.in(c[2])}</button>`).join("")}</div>`;
       if(X.settings)return X.settings(s,R,{chips,nDef,dDef,catN:st.cats.length?cnt(st.cats.length,["فئة وحدة","فئتين","فئات","فئة"]):"كلها"});
       return`<label>طريقة اللعب</label>${R.seg("mode",[["solo","كل واحد لحاله"],["teams","فريقين"]])}${G.extra?G.extra(s,R):""}
 ${G.noN&&G.noN(s)?"":`<label>عدد الأسئلة</label>${R.seg("n",nDef[1].map(v=>[v,v]))}`}
@@ -125,7 +136,7 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
 <details class="more"><summary>الفئات: ${st.cats.length?cnt(st.cats.length,["فئة وحدة","فئتين","فئات","فئة"]):"كلها"} ▾</summary>${chips()}</details>`:""}
 <label>سؤال الذهب ⭐ نقاطه دبل</label>${R.seg("gold",[[1,"مرة وحدة"],[0,"بدون"]])}`},
     cfg(H,k,v,R){if(k==="mode"&&v==="teams"&&[0,1].some(t=>!mem(H,t).length))deal(H,R);return G.cfg&&G.cfg(H,k,v,R)},
-    block(s){const m=G.minTeam||1;if(teams(s)&&[0,1].some(t=>mem(s,t).filter(p=>!s.set.vsHost||p!==s.host).length<m))return m>1?`كل فريق يحتاج ${cnt(m,["لاعب","لاعبين","لاعبين"])} على الأقل`:"كل فريق يحتاج لاعب على الأقل";return G.block?G.block(s):""},
+    block(s){const m=G.minTeam||1;if(teams(s)&&[0,1].some(t=>mem(s,t).filter(p=>!s.set.vsHost||p!==s.host).length<m))return m>1?`كل فريق يحتاج ${cnt(m,["لاعب","لاعبين","لاعبين"])} على الأقل`:"كل فريق يحتاج لاعب على الأقل";return G.block&&G.block(s)||(ready||!RR.isHost?"":WB)},
     lobby:(s,R)=>X.lobby?X.lobby(s,R):teams(s)?UI.split(s,R):"",
     begin(H,R){H.ts=[0,0];H.td=[0,0];H.ps={};H.tb=0;H.who=null;H.mid=G.mid||"";H.ci=R.rnd(9);H.total=H.set.n;H.pr=null;G.begin&&G.begin(H,R);
       H.gr=H.set.gold&&H.total>=4?2+R.rnd(H.total-1):0;H.round=1;ask(H,R)},
@@ -133,6 +144,7 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
     every(H,R){
       // القائد انقطع وما أرسل: واحد متصل من فريقه يصير القائد
       if(G.cap&&teams(H)&&H.phase==="play"&&H.cap){let ch=0;H.cap.forEach((c,t)=>{if(!c||H.done[c]||!(H.off||[]).includes(c))return;const m=mem(H,t).find(p=>!(H.off||[]).includes(p));if(m){H.cap[t]=m;H.inr=H.inr.map(p=>p===c?m:p);ch=1}});if(ch)return true}
+      if(H.phase==="cd"&&H.nb&&H.nb.t===H.goAt){if(!ready)return;ask(H,R,H.nb.k);return true}
       if(H.phase==="cd"&&Date.now()>=H.goAt){if(!(G.before&&G.before(H,R)))open(H,R);return true}
       if(H.midAt&&H.phase===H.mid&&Date.now()>=H.midAt){H.midAt=0;open(H,R);return true}},
     sub(H,p,v,R){if(H.phase==="play"||H.phase===H.mid)return G.valid(H,p,v,R)},
@@ -194,8 +206,8 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
       G.click&&G.click(d,b,R)},
     mute
   });
-  let cd="";
-  setInterval(()=>{const el=document.querySelector("[data-cd]"),s=RR&&RR.st;
+  let cd="";queueMicrotask(bank);
+  setInterval(()=>{bank();const el=document.querySelector("[data-cd]"),s=RR&&RR.st;
     if(el&&s){const n=String(Math.min(3,Math.max(1,Math.ceil((s.goAt-(Date.now()+(RR.isHost?0:RR.L.off)))/1000)))),k=s.goAt+n;if(el.textContent!==n)el.textContent=n;if(cd!==k){cd=k;window.FX&&FX.sound("tap");if(A.on)A.G.fromTo(el,{scale:1.7},{scale:1,duration:.45,ease:"back.out(2)",clearProps:"transform"})}}
     const b=document.querySelector(".tbar");if(b&&RR)b.classList.toggle("hot",RR.left()<5500);
     if(s&&G.late&&s.phase==="play"&&late(s,RR)&&!document.querySelector('[data-h="force"]'))RR.render();
