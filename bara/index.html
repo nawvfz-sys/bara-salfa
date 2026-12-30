@@ -90,7 +90,7 @@ label{font-weight:700;display:block;margin-top:8px}
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
 <link rel="stylesheet" href="../shared/look.css?v=20baee37">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=7e9232cc"></script>
+<script src="../shared/fx.js?v=02a95ed6"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/cats.js?v=04bf4641"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
@@ -101,9 +101,9 @@ label{font-weight:700;display:block;margin-top:8px}
 <script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=e99489b0"></script>
+<script src="../shared/party.js?v=f7e20127"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=d352d016"></script>
+<script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/side.js?v=a8ea06a6"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
@@ -205,7 +205,7 @@ function onMsg(sub,m){
       if(view==="join"&&(ls.get("bs_last",null)||{}).code!==code)L.back=1;
       if(!L.back){ls.del("bs_last");disconnect();st=null;go("home");return toast("المضيف طلّعك من الغرفة")}
     }else L.back=0;
-    if(view==="join"){view="room";ls.set("bs_last",{code,host:false})}
+    if(view==="join"){view="room";ls.set("bs_last",{code,host:false,t:Date.now()})}
     resync();render();
   }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
@@ -234,7 +234,7 @@ function newHost(name){
 }
 function commit(){window.Party&&Party.fix(H,"bara");
   roomL(H.sid);H.seq++;H.nxl=H.nextAt?Math.max(0,H.nextAt-Date.now()):0;st=H;L.rv=performance.now();pub("state",H,true);window.TV&&TV.push();
-  ls.set("bs_host",H);ls.set("bs_last",{code,host:true});render();
+  ls.set("bs_host",H);ls.set("bs_last",{code,host:true,t:Date.now()});render();
 }
 function inR(pid){return H.inRound.includes(pid)}
 function hostAct(a){
@@ -350,7 +350,7 @@ function mmTake(keep,sec){
   toast(H.mm?"القائد طلع، وصرت أنت القائد 👑":"👑 الحين أنت المضيف، كمّلوا من نفس النقطة");window.FX&&FX.sound&&FX.sound("good");commit();
 }
 // لو رجع القائد القديم ولقى قائد جديد، يصير لاعب عادي
-function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("bs_host");ls.set("bs_last",{code,host:false});mmHb=Date.now()}
+function mmDemote(){Match.unadvertise();isHost=false;H=null;st=null;ls.del("bs_host");ls.set("bs_last",{code,host:false,t:Date.now()});mmHb=Date.now()}
 // التصويت اختار لعبة ثانية: القائد يروح يفتح غرفتها بنفس الكود، والباقين يلحقونه
 function mmMove(g,c){Match.unadvertise();ls.del("bs_host");ls.del("bs_last");Match.nextGo(g,c,me.name,true)}
 function mmLeaveHost(){pub("hb",{sid:H.sid,h:me.pid,bye:1});Match.unadvertise();ls.del("bs_host");ls.del("bs_last");setTimeout(disconnect,700);H=null;isHost=false;st=null;go("home")}

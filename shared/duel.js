@@ -129,6 +129,7 @@
     lbBusy=false;if(ok)flushLb();
   }
   setInterval(flushLb,5000);flushLb();
+  setInterval(()=>{window.Rooms&&code&&inIt()&&Rooms.touch(code)},10000);
 
   /* ---------- الشبكة ---------- */
   const netUp=()=>clients.some(c=>c.connected);
