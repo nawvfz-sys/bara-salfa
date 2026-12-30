@@ -43,6 +43,7 @@
     {id:"qaddir",i:"📏",n:"قدّرها",d:"الأقرب ياخذ أكثر",min:2,k:"qd",c:"#f7b04a",t:"#2b1503"},
     {id:"daqqiq",i:"🔎",n:"دقّق",d:"احفظ الصورة وجاوب",min:2,k:"dq",c:"#5b2fb8",t:"#fff"},
     {id:"bain",i:"🧭",n:"بين بين",d:"لمّح لهم وين الهدف",min:3,k:"bn",c:"#9a1f8f",t:"#fff"},
+    {id:"ardi",i:"🚩",n:"خذ أرضه",d:"اعرف الصور وخذ أرض جارك",min:2,k:"ar",c:"#0e7c86",t:"#fff"},
     {id:"kaddab",i:"☕",n:"كذّاب المجلس",d:"اكذب ولا تنكشف",min:2,k:"kd",c:"#9c3d12",t:"#fff"},
     {id:"wazzi3",i:"💸",n:"وزّع فلوسك",d:"الغلط يطيّر فلوسك",min:2,k:"wz",c:"#0a7d50",t:"#fff"},
     {id:"darb",i:"🐝",n:"خلية الحروف",d:"وصّلوا دربكم حرف حرف",min:2,k:"db",c:"#4338ca",t:"#fff"},
@@ -62,7 +63,7 @@
     if(id==="mazad"||id==="koora"||id==="feud"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(id==="saar"?G.scores:G.ps)};
     if(BOTH.includes(id))return{kind:"solo",s:obj(G.scores)};
     switch(id){
-      case"bara":case"tabiqhum":case"laffiq":case"wazzi3":case"kaddab":return{kind:"solo",s:obj(G.scores)};
+      case"bara":case"tabiqhum":case"laffiq":case"wazzi3":case"kaddab":case"ardi":return{kind:"solo",s:obj(G.scores)};
             case"qool":case"wala":return{kind:"team",t:[+(G.scores||[])[0]||0,+(G.scores||[])[1]||0]};
       case"talmiha":return{kind:"team",t:[+(G.wins||[])[0]||0,+(G.wins||[])[1]||0]};
       case"sitmiya":return{kind:"team",t:[+(G.scores||{})[0]||0,+(G.scores||{})[1]||0]};
@@ -94,7 +95,7 @@
     switch(id){
       case"bara":return ph==="lobby"||ph==="reveal";
       case"saar":return ph==="lobby"||ph==="done"&&G.round>=G.total; // المضيف يقدر ينهيها قبل آخر سؤال
-      case"tabiqhum":case"laffiq":case"bain":case"wazzi3":case"kaddab":case"darb":case"mazad":case"koora":case"feud":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
+      case"tabiqhum":case"laffiq":case"bain":case"wazzi3":case"kaddab":case"ardi":case"darb":case"mazad":case"koora":case"feud":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
       case"talmiha":return ph!=="play";
       case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
       case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}
