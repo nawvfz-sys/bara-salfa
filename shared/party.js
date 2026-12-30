@@ -263,15 +263,21 @@
   function nav(u){if(leaving)return;leaving=true;cleanupGame();setTimeout(()=>location.replace(u),isHost?400:0)}
   /* لعبة المضيف انفتحت عنده (up) وباقي ثواني لين تجهز غرفته: اللاعب ينزّل صفحتها وملفاتها (js وcss) فيها، فتنفتح من الكاش.
      ما نبدأ قبل up: لو الشلة كلهم على نت واحد يبطّون المضيف، وكلهم ينتظرونه.
-     fetch عادي لنفس الرابط، لأن prefetch مقفل في سفاري. وملفين ملفين: اللي ما كمل وقت الانتقال ينزل من جديد، فما نبيه كثير على النت البطيء.
+     prefetch مقفل في سفاري، وصفحة نزلت بـ fetch ما يفتحها سفاري من الكاش (ينزّلها مرة ثانية)، بس لو نزلت في iframe يفتحها. sandbox يوقف كل السكربتات اللي فيها.
+     التصفح الخاص في سفاري ما فيه كاش، فنطلب هالملف نفسه أول: ما جا من الكاش (transferSize مو 0)؟ ما ننزّل شي.
+     وملفين ملفين: اللي ما كمل وقت الانتقال ينزل من جديد، فما نبيه كثير على النت البطيء.
      لو المضيف غيّر اللعبة أو ألغاها نوقف، ولو فشل شي الصفحة تنزّله بنفسها مثل أول */
-  let warmG="",warmC=null;
+  const SELF=(document.currentScript||{}).src,APPLE=/^Apple/.test(navigator.vendor);
+  let warmG="",warmC=null,warmF=null,hot=null;
+  const cached=()=>hot=hot||fetch(SELF).then(r=>r.text()).then(()=>new Promise(ok=>setTimeout(()=>{const e=performance.getEntriesByName(SELF).pop();ok(!!e&&e.transferSize===0)},50)));
   function warm(s){
     if(PAGE!=="lobby")return;
     const g=!isHost&&s&&byId(s.game)&&(s.phase==="starting"&&s.up===s.gcode||s.phase==="game"&&s.gcode===warmG)?s.gcode:"";if(g===warmG)return;
-    warmG=g;if(warmC)warmC.abort();warmC=null;if(!g||(navigator.connection||{}).saveData)return;
-    const u=new URL(gameURL(s),location.href),o={signal:(warmC=new AbortController()).signal};
-    fetch(u,o).then(r=>r.ok?r.text():"").then(t=>{const q=[...t.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+\.(?:js|css)\?v=\w+)"/g)],one=()=>{const m=q.shift();return m&&fetch(new URL(m[1],u),o).then(r=>r.blob()).then(one)};
+    warmG=g;if(warmC)warmC.abort();if(warmF)warmF.remove();warmC=warmF=null;if(!g||!SELF||(navigator.connection||{}).saveData)return;
+    const u=new URL(gameURL(s),location.href),o={signal:(warmC=new AbortController()).signal},get=x=>fetch(x,o).then(r=>r.ok?r.text():"");
+    const frame=()=>new Promise(ok=>{const f=warmF=document.createElement("iframe");f.setAttribute("sandbox","");f.hidden=true;f.onload=()=>{f.remove();ok()};f.src=u;document.body.append(f)});
+    cached().then(y=>{if(!y||warmG!==g)throw 0;return APPLE&&frame()}).then(()=>get(u)).then(t=>{
+      const q=[...t.matchAll(/<(?:script|link)\b[^>]*?\b(?:src|href)="([^":]+\.(?:js|css)\?v=\w+)"/g)],one=()=>{const m=q.shift();return m&&get(new URL(m[1],u)).then(one)};
       return Promise.all([one(),one()])}).catch(()=>{})}
   subs.push(warm);
   // آخر لعبة دخلها هالجوال (أو اختار يطلع منها). ما نسحبه تلقائياً إلا للعبة أجدد منها
