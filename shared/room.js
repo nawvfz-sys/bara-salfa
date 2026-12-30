@@ -308,7 +308,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
     // لو ما فيه نت أبد، ما نوقف اللعبة عند المضيف
     setTimeout(()=>{if(hold&&resumed){hold=0;resumed=false}},9000)}
   function enterPlayer(c,soft){track("لاعب دخل غرفة");code=c;isHost=false;H=null;st=null;view="join";L.err="";L.sent={};connect();render();
-    const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}clearTimeout(L.joinT);
+    const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…";window.FX&&FX.look&&FX.look(b,netUp,()=>{clearTimeout(L.joinT);disconnect()})}clearTimeout(L.joinT);
     if(!soft)L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del(K("last"));L.err="ما لقينا الغرفة. تأكد من الكود.";render()}},9000);wake()}
 
   app.addEventListener("submit",e=>{e.preventDefault();const f=e.target,k=f.dataset.f;
