@@ -1,5 +1,5 @@
 /* توزيع الغرف على أكثر من سيرفر.
-   ينضاف بعد mqtt.min.js. الألعاب تكتب في BROKERS الرابط "route:hosted"، وهذا الملف يختار
+   مكتبة mqtt.min.js ينزّلها هذا الملف بنفسه (تحت). الألعاب تكتب في BROKERS الرابط "route:hosted"، وهذا الملف يختار
    لكل غرفة سيرفر واحد من HOSTED حسب كود الغرفة. كل اللي بنفس الكود يروحون لنفس السيرفر،
    والسيرفرات العامة المجانية (emqx وhivemq) تبقى شغالة جنبه كاحتياط مثل قبل.
    Cloudflare ياخذ كل الغرف، والباقين احتياط (overflow) بس لو وقف أو وصل حد الصرف.
@@ -21,7 +21,7 @@
    w = الوزن: كم نصيبه من الغرف مقارنة بالباقين.
    للتجربة: ?via=2 يجبر الغرفة تروح للسيرفر رقم ٢ في القائمة (من صفر). */
 (function(){
-  if(!window.mqtt)return;
+  const SELF=(document.currentScript&&document.currentScript.src)||location.href;
   const HOSTED=[
     {type:"mqtt",overflow:true,url:"wss://f6f08efc.aka.eu-central-1.emqxsl.com:8084/mqtt",username:"games-public",password:"Wd75F7LNxvG7kzXEKiUx"},
     {type:"ably",off:true,overflow:true,key:"ocu4Aw._7V4hA:13kETh-40D9CnAWHRyB4qqeY4he__cHyfuYc7bYJbr8"},
@@ -29,8 +29,27 @@
     {type:"cf",w:1},
   ];
   const SWITCH_MS=25000,HOME_MS=120000;
-  const M=window.mqtt,orig=M.connect.bind(M);
-  const SELF=(document.currentScript&&document.currentScript.src)||location.href;
+
+  /* ---------- مكتبة MQTT بعد أول شاشة ----------
+     غرف Cloudflare ما تحتاجها، بس الاحتياطي والسيرفرات العامة. فتنزل بعد ما تفتح الصفحة، ولين توصل
+     نعطي اللعبة بديل يحفظ طلباتها ويسلّمها للمكتبة. صفحة قديمة محفوظة فيها المكتبة نفسها؟ نكمل عليها. */
+  let need=()=>{},routes=0; // need = نزّلها الحين. routes = كم route:hosted مفتوح
+  function lazy(){
+    let on=false,n=0,got;const lib=new Promise(ok=>got=ok);
+    const get=()=>{const s=document.createElement("script"),was=window.mqtt;s.src=new URL("../shared/mqtt.min.js?v=eb38fa97",SELF).href;
+      const fail=()=>{s.remove();setTimeout(get,Math.min(20000,2000*Math.pow(2,n++)))};
+      // المكتبة تكتب نفسها فوق window.mqtt، فنرجّع نسختنا
+      s.onload=()=>{const l=window.mqtt;window.mqtt=was;l&&l!==was?got(l):fail()};s.onerror=fail;document.head.append(s)};
+    need=()=>{if(!on){on=true;get()}};
+    if(document.readyState==="complete")setTimeout(need,300);else addEventListener("load",()=>setTimeout(need,300));
+    return{connect(url,opt){
+      let r=null,end=false;const q=[],f=k=>(...a)=>{if(r)r[k](...a);else q.push([k,a]);return c};
+      const c={get connected(){return!!(r&&r.connected)},on:f("on"),subscribe:f("subscribe"),publish:f("publish"),end(...a){end=true;if(r)r.end(...a);return c}};
+      lib.then(l=>{if(end)return;r=l.connect(url,opt);q.forEach(([k,a])=>r[k](...a))}).catch(()=>{});
+      // فيه غرفة تشتغل بدونها؟ ننتظر الصفحة تخلص تحميل، بس مو أكثر من ثانية
+      if(routes)setTimeout(need,1000);else need();
+      return c}}}
+  const M=window.mqtt||lazy(),orig=M.connect.bind(M);
 
   function match(filter,topic){const f=filter.split("/"),t=topic.split("/");
     for(let i=0;i<f.length;i++){if(f[i]==="#")return true;if(i>=t.length)return false;if(f[i]!=="+"&&f[i]!==t[i])return false}
@@ -169,7 +188,7 @@
 
   function make(p,opt){
     if(p.type==="cf")return CF(window.ROOMS_URL,opt);
-    if(p.type==="mqtt")return orig(p.url,Object.assign({},opt,{username:p.username,password:p.password}));
+    if(p.type==="mqtt"){need();return orig(p.url,Object.assign({},opt,{username:p.username,password:p.password}))}
     if(p.type==="ably")return Bus((room,h)=>ablyT(p,room,h));
     if(p.type==="supabase")return Bus((room,h)=>supaT(p,room,h));
     throw new Error("unknown provider");
@@ -235,8 +254,8 @@
       else if(real&&real.connected)real.subscribe(add,{qos:1});
       return c};
     c.publish=(t,p,o)=>{if(real&&real.connected)real.publish(t,p,o);return c};
-    c.end=()=>{closed=true;clearInterval(chk);if(home)try{home.end(true)}catch(e){}home=null;if(real)try{real.end(true)}catch(e){}};
-    setTimeout(()=>emit("connect"),0);
+    c.end=()=>{if(!closed)routes--;closed=true;clearInterval(chk);if(home)try{home.end(true)}catch(e){}home=null;if(real)try{real.end(true)}catch(e){}};
+    routes++;setTimeout(()=>emit("connect"),0);
     return c;
   }
 
