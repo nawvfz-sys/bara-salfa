@@ -117,7 +117,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=e8446793"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
-<script src="../shared/cats.js?v=01f41fc8"></script>
+<script src="../shared/cats.js?v=04bf4641"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="wala"></script>
 </head>
@@ -128,7 +128,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="../rooms/client.js?v=f3553426"></script>
 <script src="../shared/party.js?v=e99489b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../shared/live.js?v=d352d016"></script>
 <script>
 {
 // ===== البطاقات =====
@@ -1967,7 +1967,7 @@ let netT;
 function onNet(){
   clearTimeout(netT);const up=netUp();
   if(up){if(isHost&&H)pubState();else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room"||view==="join")send({k:"hello",name:me.name,j:L.back?1:0})}
@@ -2071,7 +2071,7 @@ function nextTurn(){if(H.one)ls.set("wk_names",H.players.map(x=>({n:x.name,t:x.t
 function beginPlay(){H.phase="play";H.deadline=0;H.rs=0;drawCard();commit()}
 function startClock(){if(H.phase!=="play"||H.deadline)return;H.deadline=Date.now()+H.set.t*1000;commit()}
 // إعادة الوقت من أوله. العدد يطلع عند الكل، وn يمنع الضغطة الوحدة تنحسب مرتين
-function resetClock(p,n){if(H.phase!=="play"||!H.deadline||n!==(H.rs||0)||Date.now()-(L.rsAt||0)<1200)return;L.rsAt=Date.now();H.rs=(H.rs||0)+1;H.deadline=Date.now()+H.set.t*1000;ev("reset",{turn:H.turn,by:H.one?H.desc:p,n:H.rs});commit()}
+function resetClock(p,n){if(H.phase!=="play"||!H.deadline||H.rs||n||Date.now()-(L.rsAt||0)<1200)return;L.rsAt=Date.now();H.rs=1;H.deadline=Date.now()+H.set.t*1000;ev("reset",{turn:H.turn,by:H.one?H.desc:p,n:H.rs});commit()}
 function endTurn(timeUp){
   if(H.phase!=="play")return;
   if(H.card>=0)H.res.push({i:H.card,r:"time",t:H.team});
@@ -2145,7 +2145,7 @@ function rulesHtml(){const one=view==="room"&&st&&st.one;return`<ol style="paddi
 <li>مسموح يأشر بأصابعه عدد الكلمات ورقم الكلمة اللي يمثّلها، و«تشبه» بشد أذنه.</li>
 <li>${one?"واحد من الفريق الثاني يمسك الجوال جنب الممثل ويراقبه. لو تكلّم اضغطوا <b>«تكلّم»</b> وينخصم من فريقه نقطة.":"الفريق الثاني يشوف نفس البطاقة. لو الممثل تكلّم يضغطون <b>«تكلّم!»</b> وينخصم من فريقه نقطة."}</li>
 <li>كل وحدة صح بنقطة. التخطّي ما يخصم، بس تضيع البطاقة.</li>
-<li>لو البطاقة تكررت أو مرت عليكم قبل، ${one?"اضغطوا":"المضيف يضغط"} <b>🔄 غيّر البطاقة لأنها مكررة</b> وتجي غيرها، وما تنحسب تخطّي ولا تنقص من عدد التخطّي. ولو راح الوقت عليكم، الممثل أو المضيف يضغط <b>🔁 أعد الوقت</b>، وكم مرة انعاد يطلع للكل.</li>
+<li>لو البطاقة تكررت أو مرت عليكم قبل، ${one?"اضغطوا":"المضيف يضغط"} <b>🔄 غيّر البطاقة لأنها مكررة</b> وتجي غيرها، وما تنحسب تخطّي ولا تنقص من عدد التخطّي. ولو راح الوقت عليكم، الممثل أو المضيف يضغط <b>🔁 أعد الوقت</b>، مرة وحدة في الدور، ويطلع للكل إنه انعاد.</li>
 <li>الفريقين ياخذون نفس ترتيب الفئات والصعوبة، عشان ما يطيح فريق في السهل والثاني في الصعب.</li>
 <li>الفرق تتناوب والممثل يتغير كل مرة. أول فريق يوصل الهدف يفوز، بعد ما ياخذ الفريق الثاني نفس عدد الأدوار.</li></ol>`}
 
@@ -2233,7 +2233,7 @@ function cardHtml(){const c=CARDS[st.card];if(!c)return"";const n=words(c.w);ret
 function evCls(){const e=st.ev,k=st.turn+"."+st.cn;const fresh=L.evk&&L.evk!==k&&L.evk.split(".")[0]===String(st.turn)&&e;L.evk=k;return fresh?"swish "+e.t:""}
 const times=n=>n===1?"مرة وحدة":n===2?"مرتين":ar(n)+(n>10?" مرة":" مرات");
 const rsChip=()=>st.rs?`<p class="rsc">🔁 انعاد ${times(st.rs)}</p>`:"";
-function timerHtml(){const can=st.deadline&&(isHost||st.desc===me.pid);return`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">يمثّل لـ${tchip(st.team)}</div><div class="big" style="font-size:26px">${esc(nameOf(st.desc))}</div></div><div class="timer" id="tm"></div></div><div class="tbar"><i id="tb"></i></div>${st.rs||can?`<div class="rsr">${rsChip()||"<span></span>"}${can?`<button id="bRt" ${L.pend?"disabled":""}>🔁 أعد الوقت</button>`:""}</div>`:""}`}
+function timerHtml(){const can=st.deadline&&!st.rs&&(isHost||st.desc===me.pid);return`<div class="turn"><div><div style="font-size:14px;color:var(--mute)">يمثّل لـ${tchip(st.team)}</div><div class="big" style="font-size:26px">${esc(nameOf(st.desc))}</div></div><div class="timer" id="tm"></div></div><div class="tbar"><i id="tb"></i></div>${st.rs||can?`<div class="rsr">${rsChip()||"<span></span>"}${can?`<button id="bRt" ${L.pend?"disabled":""}>🔁 أعد الوقت</button>`:""}</div>`:""}`}
 
 const slowP=()=>`<p id="pSlow" class="mute" style="text-align:center" hidden>📵 ننتظر جوال المضيف يفتح، والوقت اللي يضيع يرجع لكم</p>`;
 function vPlay(){const s=st,r=role(),sent=L.pend&&L.pend.cn===s.cn;
