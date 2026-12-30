@@ -243,7 +243,7 @@ function cfgCheck(s){
   const n=(s.cfg.hostPlays?s.players.length:s.players.length-1);const c=s.cfg.counts;
   const sp=ORDER.reduce((a,r)=>a+(c[r]||0),0),mt=(c.mafia||0)+(c.godfather||0)+(c.silencer||0);
   let err="";
-  if(n<4)err=H.one?"تحتاجون 4 لاعبين على الأقل":Live.need(n,4);
+  if(n<4)err=s.one?"تحتاجون 4 لاعبين على الأقل":Live.need(n,4);
   else if(mt<1)err="لازم يكون فيه مافيا واحد على الأقل";
   else if(sp>n)err=`الأدوار (${sp}) أكثر من اللاعبين (${n})`;
   else if(mt>=n-mt)err="المافيا كثير، لازم يكونون أقل من الباقين";

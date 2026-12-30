@@ -246,7 +246,7 @@ function cfgCheck(s){
   const n=(s.cfg.hostPlays?s.players.length:s.players.length-1);const c=s.cfg.counts;
   const sp=ORDER.reduce((a,r)=>a+(c[r]||0),0),mt=(c.traitor||0)+(c.chief||0);
   let err="";
-  if(n<5)err=H.one?"تحتاجون 5 لاعبين على الأقل":Live.need(n,5);
+  if(n<5)err=s.one?"تحتاجون 5 لاعبين على الأقل":Live.need(n,5);
   else if(mt<1)err="لازم يكون فيه خاين واحد على الأقل";
   else if(sp>n)err=`الأدوار (${sp}) أكثر من اللاعبين (${n})`;
   else if(mt>=n-mt)err="الخونة كثير، لازم يكونون أقل من الباقين";
