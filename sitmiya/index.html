@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="../shared/report.js?v=61eb79b0"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#6cc9f2">
 <title>سؤال وجواب: لعبة أسئلة وفئات لفريقين | ألعاب الاستراحة</title>
@@ -85,7 +86,6 @@ label{font-weight:700;display:block;margin-top:8px}
 .turnbar{color:#fff;border:3px solid var(--line);border-radius:16px;padding:9px 14px;text-align:center;font-family:Lalezar,Tajawal,sans-serif;font-size:24px;line-height:1.25;margin:12px 0;box-shadow:3px 3px 0 var(--line)}
 .turnbar small,.msg small{display:block;font:700 15px/1.5 Tajawal,sans-serif}
 .aid{font-size:17px}.aid.on{background:var(--gold);color:#0d2433;opacity:1}
-.rep{text-align:center;margin:4px 0}.rep .link{min-height:36px;padding:2px 6px}.rep p{margin:0 0 4px;font-weight:800}.rep .aidrow{margin-top:4px}
 .still .pop{animation:none}
 @media(min-width:760px){
  body.wideb main,body.tv main{max-width:1080px}
@@ -550,28 +550,8 @@ function fillBank(){
   if($("bkw"))render();if(isHost&&window.TV)TV.push();return true;
 }
 
-// ===== بلاغ: صعوبة السؤال ما تناسب نقاطه =====
-// ينحفظ في قاعدة بيانات عندنا (reports/worker.js). لو ما فيه نت ينتظر بالجهاز ويوصل بعدين
-const REPORT_URL=Q.get("report")||"https://rooms.playestraha.com/report";
-const DIRS={easy:"أسهل من نقاطه",hard:"أصعب من نقاطه"};
-let reps=ls.get("b6_rep",{}),repQ=ls.get("b6_repq",[]),repOpen=null,repBusy=false;
-async function flushRep(){
-  if(repBusy||!repQ.length)return;repBusy=true;
-  while(repQ.length){const x=repQ[0];let ok=false;
-    // text/plain عشان المتصفح يرسله على طول. البلاغ الغلط (4xx) ما نعيده، والزحمة (429) نعيدها
-    try{const f=await fetch(REPORT_URL,{method:"POST",body:JSON.stringify(x),keepalive:true});ok=f.ok||f.status>=400&&f.status<500&&f.status!==429}catch(e){}
-    if(!ok)break;repQ=repQ.filter(y=>y!==x);ls.set("b6_repq",repQ)}
-  repBusy=false;
-}
-setInterval(flushRep,60000);addEventListener("online",flushRep);flushRep();
-function sendRep(q,l,d){
-  const x=QB[q];if(!x)return toast(lostT());reps[q]=d;ls.set("b6_rep",reps);repOpen=null;
-  repQ=repQ.filter(y=>y.id!==q).concat({g:"sitmiya",id:q,q:x.q,a:x.a,c:x.c,p:VAL[l],d,u:me.pid,m:st&&st.tv?"tv":"room"}).slice(-100);ls.set("b6_repq",repQ);
-  window.FX&&FX.track("سؤال وجواب · بلاغ صعوبة");flushRep();toast("سجلنا بلاغك، شكرا 🫡");render();
-}
-function repHtml(q,l){const d=reps[q],o=repOpen===q;
-  if(o)return`<div class="rep"><p>السؤال بـ${AR(VAL[l])}، وش رأيك فيه؟</p><div class="aidrow">${Object.keys(DIRS).map(k=>`<button data-rep="${k}" data-q="${q}" data-l="${l}">${k==="easy"?"😴":"🥵"} ${DIRS[k]}</button>`).join("")}</div><button class="link" data-repo="">إلغاء</button></div>`;
-  return`<div class="rep"><button class="link" data-repo="${q}">${d?`✓ بلّغت إنه ${DIRS[d]} (غيّره)`:"🚩 بلّغ: صعوبة السؤال ما تناسب نقاطه"}</button></div>`}
+// ===== بلاغ على السؤال (shared/report.js): الجواب غلط، سيء، أو صعوبته ما تناسب نقاطه =====
+function repHtml(q,l){const x=QB[q];return x&&window.Report?Report.btn({g:"sitmiya",id:q,q:x.q,a:x.a,c:x.c,p:VAL[l],m:st&&st.tv?"tv":"room"}):""}
 
 // ===== الواجهة =====
 let toastT;
@@ -768,8 +748,6 @@ app.addEventListener("click",e=>{
   if(id==="bLeave"&&isHost&&H&&H.mm)return sure(b)&&mmLeaveHost();
   if(d.nv&&st.nv&&!st.nv.go){send({k:"nv",g:d.nv});window.FX&&FX.sound&&FX.sound("tick");return}
   if(d.mmrdy!=null&&st.mm&&!isHost){L.rdy=+d.mmrdy;send({k:"rdy",v:L.rdy});window.FX&&FX.sound&&FX.sound("tick");return}
-  if(d.repo!=null){repOpen=d.repo||null;return render()}
-  if(d.rep)return sendRep(d.q,+d.l,d.rep);
   if(d.team!=null)return send({k:"team",t:+d.team});
   const n=doneN(st);
   if(d.pick){const [x,l]=d.pick.split(".");return send({k:"pick",b:+x,l:+l,n})}

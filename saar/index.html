@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="../shared/report.js?v=61eb79b0"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f4d38">
 <title>خمّن السعر: لعبة أسعار السوق السعودي | ألعاب الاستراحة</title>
@@ -2190,6 +2191,7 @@ const age=revealAge(),aft=(x=0)=>`style="animation-delay:${SW-age+x}ms"`;
 const msg=!inr?"":!mine?"ما خمّنت":mine.pl<0?"كتبت أعلى من السعر، فما لك نقاط":mine.far?(mine.pl===0?"أنت الأقرب، بس بعيد مرة عن السعر":"تخمينك بعيد مرة عن السعر"):mine.pl===0?"أنت الأقرب! 🎯":`ترتيبك ${ar(mine.pl+1)}`;return`${header()}
 <div class="qcard"><span class="badge">${esc(CATS[q[3]])}</span>${picHtml(q,"sm")}<div class="qname" style="font-size:clamp(24px,7vw,32px)">${esc(q[0])}</div><p class="qdesc">كم سعره؟ المؤشر بيوقف على السعر الحقيقي…</p></div>
 ${lineHtml(age)}
+${window.Report?Report.btn({g:"saar",q:q[0]+" · "+q[1],a:q[2]+" ريال",c:CATS[q[3]]}):""}
 <div class="after" ${aft()}>
 ${inr?`<div class="card res ${d?"":"zero"}"><p class="mute" style="margin:0">${msg}</p><div class="big">${plus(d||0)}</div>${isT(s)&&d&&teamOf(s,me.pid)!=null?`<p class="mute" style="margin:0">انضافت لفريقك</p>`:""}</div>`:""}
 ${teamBar(1)}
