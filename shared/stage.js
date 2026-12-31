@@ -56,7 +56,7 @@ const ui={
     const rows=Object.entries(s.scores||{}).filter(([p,v])=>v>0&&R.nameOf(p)).sort((x,y)=>y[1]-x[1]);
     if(!rows.length)return`<div data-nowin>${stg(hd("هالمرة","محد سجّل!")+off("cup"),"fin")}</div>`;
     const top=rows.filter(r=>r[1]===rows[0][1]),place=v=>rows.filter(r=>r[1]>v).length+1,p3=rows.slice(0,3),H=[0,140,120,106],C=["","#ffd23f","#d9dde6","#eda768"];
-    return stg(hd(top.length>1?o.wins:o.win,top.length>2?"كلكم أبطال":top.map(r=>e(R.nameOf(r[0]))).join(" و"))+img(o.cup,"cup")+`<div class="pz">${[p3[1],p3[0],p3[2]].filter(Boolean).map(([p,v])=>{const n=Math.min(3,place(v));return`<div>${mk(s,p)}<div class="bk" style="--h:${H[n]}px;--c:${C[n]}"><b class="num">${place(v)}</b><span>${e(R.nameOf(p))}</span><small>${U.fmt(v)}</small></div></div>`}).join("")}</div>`,"fin")},
+    return stg(hd(top.length>1?o.wins:o.win,top.length>2?"كلكم أبطال":top.map(r=>e(R.nameOf(r[0]))).join(" و"))+(top.length>3?`<p>${top.map(r=>e(R.nameOf(r[0]))).join("، ")}</p>`:"")+img(o.cup,"cup")+`<div class="pz">${[p3[1],p3[0],p3[2]].filter(Boolean).map(([p,v])=>{const n=Math.min(3,place(v));return`<div>${mk(s,p)}<div class="bk" style="--h:${H[n]}px;--c:${C[n]}"><b class="num">${place(v)}</b><span>${e(R.nameOf(p))}</span><small>${U.fmt(v)}</small></div></div>`}).join("")}</div>`,"fin")},
   move(s,app){const A=window.Arena,G=A.G;if(!A.on)return;const q=x=>A.all(app,x);
     if(s.phase==="cd"){G.from(q(".chg"),{y:-150,duration:.5,ease:"back.out(1.4)",clearProps:"transform"});G.from(q(".stg .me"),{y:240,duration:.55,ease:"back.out(1.3)",clearProps:"y"})}
     if(s.phase==="play")G.from(q(".pw"),{scaleX:.7,duration:.4,ease:"back.out(2)",clearProps:"transform"});

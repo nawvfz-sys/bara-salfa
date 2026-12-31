@@ -60,9 +60,9 @@
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
-<script src="../shared/room.js?v=f5993fe0"></script>
-<script src="../shared/rounds.js?v=cb10c9ef"></script>
-<script src="../shared/stage.js?v=a94c567b"></script>
+<script src="../shared/room.js?v=882aa3e8"></script>
+<script src="../shared/rounds.js?v=02a97515"></script>
+<script src="../shared/stage.js?v=f626b81d"></script>
 <script src="data.js?v=615fb42b"></script>
 <script>
 {
@@ -97,8 +97,9 @@ function score(H,ok){const pts=(w,s)=>{H.ts[w]+=s;H.td[w]+=s};
   const b=H.bd[H.bid.t],r=H.bd[1-H.bid.t],d={};if(ok){d[H.perf]=1;if(mate(H))d[b]=1}else d[r]=1;H.delta=d;for(const p in d)H.ps[p]=(H.ps[p]||0)+d[p]}
 function end(H,R,ok){score(H,ok);const g=H.stat;
   if(!ok&&mate(H)){const b=H.bd[H.bid.t];g.bad[b]=(g.bad[b]||0)+1}
-  if(H.cnt>((g.top||{}).n||0))g.top={p:H.perf,n:H.cnt,x:H.x};
-  if(ok&&H.bid.n>((g.big||{}).n||0))g.big={p:mate(H)?b0(H):H.perf,n:H.bid.n};
+  // الأعلى، واللي يتعادل معه ينضاف اسمه. x الموضوع، ويختفي لو أكثر من واحد
+  const rec=(k,p,n,x)=>{const o=g[k];if(n>(o?o.n:0))g[k]={p:[p],n,x};else if(o&&n===o.n){if(!o.p.includes(p))o.p=[...[].concat(o.p),p];o.x=""}};
+  rec("top",H.perf,H.cnt,H.x);if(ok)rec("big",mate(H)?b0(H):H.perf,H.bid.n);
   R.show("reveal")}
 // آخر مزاد، أو الفرق أكبر من اللي باقي
 const lastR=H=>H.round>=H.total||Math.abs(H.ts[0]-H.ts[1])>H.total-H.round;
@@ -183,8 +184,8 @@ const RR=Room.start({
     if(s.phase==="reveal"){const last=s.tb||lastR(s),ok=s.res,B=s.bd[s.bid.t];
       return hud+Z.stg(`${ok?Z.img("coins","dvl"):Z.img(mt?"devil":"gavel","dvl")}<div class="big gt gd">${ok?"جابها! 🎉":mt?"انكب خويه! 😂":"ما جابها! 😂"}</div><p>${mt?(ok?`${nm(B)} عارف خويه ${nm(s.perf)} زين`:`${nm(B)} قال إن ${nm(s.perf)} يجيب ${s.bid.n}، ${s.fl?"والحكم قال ما كمّلها":`وجاب ${s.cnt}`}`):s.fl?`الحكم عدّل: ${nm(s.perf)} ${ok?"جاب":"ما جاب"} الـ${s.bid.n}`:`${nm(s.perf)} جاب ${s.cnt} من ${s.bid.n}`}${s.gave?" واستسلم 🏳️":""}</p><p><span class="pill">${U.plus(1)} ${U.TN[s.win]}</span></p>`,"mid")+card(s.x)+(last&&!s.tb&&s.round<s.total?`<p class="mid b">الفرق ما عاد ينلحق، خلص المزاد!</p>`:"")+R.next(last?"النتيجة":"الجولة الجاية")+(s.jd===me?`<button class="wide" data-c="flip">${ok?"لا، ما جابها. عدّل الحكم":"لا، جابها. عدّل الحكم"}</button>`:"")}
     if(s.phase==="tie")return Z.ui.tie(s,R)+R.next("ابدأ جولة الحسم","يبدأ جولة الحسم");
-    const g=s.stat||{},bad=Object.entries(g.bad||{}).sort((a,b)=>b[1]-a[1])[0];
-    return Z.ui.finale(s,R)+R.awards([bad&&{i:"😂",t:"أكثر واحد نكب خويه",n:R.nameOf(bad[0]),d:U.cnt(bad[1],["مرة وحدة","مرتين","مرات","مرة"])},g.top&&{i:"🧠",t:"أكثر أجوبة",n:R.nameOf(g.top.p),d:`${g.top.n} · ${g.top.x}`},g.big&&{i:"🔨",t:"أكبر مزاد ناجح",n:R.nameOf(g.big.p),d:"بـ "+g.big.n}])+R.again()+U.board(s,R)},
+    const g=s.stat||{},bad=R.tops(g.bad),who=p=>R.names([].concat(p));
+    return Z.ui.finale(s,R)+R.awards([bad&&{i:"😂",t:"أكثر واحد نكب خويه",n:bad.n,d:U.cnt(bad.v,["مرة وحدة","مرتين","مرات","مرة"])},g.top&&{i:"🧠",t:"أكثر أجوبة",n:who(g.top.p),d:g.top.x?`${g.top.n} · ${g.top.x}`:U.cnt(g.top.n,["جواب واحد","جوابين","أجوبة","جواب"])},g.big&&{i:"🔨",t:"أكبر مزاد ناجح",n:who(g.big.p),d:"بـ "+g.big.n}])+R.again()+U.board(s,R)},
   after(s,R){if(s.phase==="perf"&&R.isHost&&canSw(s,R)){clearTimeout(swT);swT=setTimeout(()=>R.st&&R.st.phase==="perf"&&R.render(),R.left()-(s.dur*1000-SW)+80)}
     const A=Arena,app=R.$("app"),k=s.phase+s.round+(s.key||"")+(s.goAt||"");if(app._k===k)return;const old=app._k;app._k=k;if(!old)return;
     Z.ui.move(s,app);if(["pick","bid","perf"].includes(s.phase)){A.pop(A.all(app,".qq"),{scale:.8,duration:.35});A.rise(A.all(app,".rise"))}

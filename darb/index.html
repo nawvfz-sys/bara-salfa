@@ -66,7 +66,7 @@
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
-<script src="../shared/room.js?v=f5993fe0"></script>
+<script src="../shared/room.js?v=882aa3e8"></script>
 <script>
 {
 // #الحرف، وبعده: السؤال | الجواب | كتابات ثانية تنقبل
@@ -2337,8 +2337,8 @@ Room.start({
     if(s.phase==="res"){const bad=c.tries.map((x,i)=>({...x,i})).filter(x=>x.t&&!x.ok);
       return`${teams}<div class="ban pop" style="background:${c.w==null?"#475569":COL[c.w]}">${c.w==null?"محد عرفها، الخانة باقية":`الخانة للفريق ${TN[c.w]}${c.wp?`، كفو ${nm(c.wp)}`:""}`}</div>${qc(true)}${window.Report?Report.btn({g:"darb",q:b.q,a:b.a,c:c.l}):""}${tr}${host&&c.w==null?bad.map(x=>`<button class="wide" data-c="right" data-i="${x.i}">جواب ${nm(x.p)} «${e(x.t)}» صح، احسبوه</button>`).join(""):""}${bd(false)}${host?`<button class="wide" data-h="next">كمّل</button>`:""}`}
     if(s.phase==="rend")return`${teams}<div class="ban pop" style="background:${COL[s.last]};font-size:26px">الفريق ${TN[s.last]} كمّل دربه! 🎉</div>${bd(false)}${R.next("الجولة الجاية","يبدأ الجولة الجاية")}`;
-    const best=Object.entries(s.ps).sort((a,b)=>b[1]-a[1])[0];
-    return`${Look.win({t:best2(s)==null?"تعادل!":`فاز ${TN[best2(s)]}`,pod:[0,1].map(i=>({n:TN[i],v:s.wins[i],c:COL[i]}))})}${bd(false)}${R.awards([best&&{i:"⭐",t:"نجم اللعبة",n:R.nameOf(best[0]),d:`جاب ${best[1]} ${best[1]>2&&best[1]<11?"خانات":"خانة"}`}])}${R.again()}`},
+    const best=R.tops(s.ps);
+    return`${Look.win({t:best2(s)==null?"تعادل!":`فاز ${TN[best2(s)]}`,pod:[0,1].map(i=>({n:TN[i],v:s.wins[i],c:COL[i]}))})}${bd(false)}${R.awards([best&&{i:"⭐",t:"نجم اللعبة",n:best.n,d:`جاب ${best.v} ${best.v>2&&best.v<11?"خانات":"خانة"}`}])}${R.again()}`},
   submit(f,R){const i=R.$("inA"),t=i&&i.value.trim();if(!t)return;R.L.drafts={};i.value="";R.keep({k:"ans",n:R.st.n,t})},
   click(d,b,R){const s=R.st;
     if(d.c==="pick")R.keep({k:"pick",i:+d.i,n:s.n});

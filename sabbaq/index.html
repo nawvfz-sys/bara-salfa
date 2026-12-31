@@ -44,9 +44,9 @@
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
-<script src="../shared/room.js?v=f5993fe0"></script>
-<script src="../shared/rounds.js?v=cb10c9ef"></script>
-<script src="../shared/stage.js?v=a94c567b"></script>
+<script src="../shared/room.js?v=882aa3e8"></script>
+<script src="../shared/rounds.js?v=02a97515"></script>
+<script src="../shared/stage.js?v=f626b81d"></script>
 <link id="bank" rel="bank" href="data.js?v=d50daa84">
 <script>
 {
@@ -362,7 +362,7 @@ Z.bind(Rounds.start({ui,bank:"SQ_DATA",fill(d){D.cats.push(...d.cats);D.q=d.q;D.
     return btns(s,R,{cls:i=>(i===s.rv.x?"good":"dim")+(v===i?" sel":""),more:i=>`<span class="cnt">${s.rv.n[i]}</span>`})+
     order(s,R)},
   awards(s,R){const k=Object.entries(s.stat.ok).sort((a,b)=>b[1]-a[1]),v=k.map(([p,n])=>[p,s.stat.ms[p]/n]).sort((a,b)=>a[1]-b[1])[0];
-    return[k[0]&&{i:"🎯",t:"الأكثر دقة",n:k.filter(x=>x[1]===k[0][1]).slice(0,3).map(x=>R.nameOf(x[0])).join(" و"),d:Rounds.cnt(k[0][1],["جواب واحد صح","جوابين صح","أجوبة صح","جواب صح"])},v&&{i:"⚡",t:"أسرع إصبع",n:R.nameOf(v[0]),d:`بمعدل ${sec(v[1])} ثانية`}]},
+    return[k[0]&&{i:"🎯",t:"الأكثر دقة",n:R.names(k.filter(x=>x[1]===k[0][1]).map(x=>x[0])),d:Rounds.cnt(k[0][1],["جواب واحد صح","جوابين صح","أجوبة صح","جواب صح"])},v&&{i:"⚡",t:"أسرع إصبع",n:R.nameOf(v[0]),d:`بمعدل ${sec(v[1])} ثانية`}]},
   submit(f,R){if(f.dataset.f!=="mq")return;const g=i=>R.$("mq"+i).value.replace(/\s+/g," ").trim(),q=g(0),c=[1,2,3,4].map(g);
     if(!q||c.some(x=>!x))return R.toast("اكتب السؤال و4 خيارات");if(new Set(c.map(Room.norm)).size<4)return R.toast("فيه خيارين مثل بعض");
     if(my.length>=50)return R.toast("وصلت 50 سؤال، احذف بعضها");my.push({q,c});save();[0,1,2,3,4].forEach(i=>{R.$("mq"+i).value=""});R.L.drafts={};if(R.H){R.H.my=my.length;R.commit()}R.toast("انحفظ السؤال ✓");const i=R.$("mq0");i&&i.focus()},

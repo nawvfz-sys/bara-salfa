@@ -505,15 +505,20 @@ function jn(s){return String(s||"").toLowerCase().replace(/[٠-٩]/g,d=>"٠١٢�
   .replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
   .replace(/[^\p{L}\p{N}\s]/gu," ").split(/\s+/).filter(Boolean).map(w=>w.length>3&&w.startsWith("ال")?w.slice(2):w.length>4&&w.startsWith("وال")?w.slice(3):w).join(" ")
   .replace(/(احد|اثنا|اثني|اثن) ?عشر/g,m=>m.startsWith("ا"+"حد")?"11":"12").split(" ").map(w=>NUMW[w]||w).join("")}
-const NUMW={واحد:"1",واحده:"1",اثنين:"2",اثنان:"2",ثنتين:"2",ثلاث:"3",ثلاثه:"3",اربع:"4",اربعه:"4",خمس:"5",خمسه:"5",ست:"6",سته:"6",سبع:"7",سبعه:"7",ثمان:"8",ثمانيه:"8",ثماني:"8",تسع:"9",تسعه:"9",عشر:"10",عشره:"10"};
+const NUMW={واحد:"1",واحده:"1",اثنين:"2",اثنان:"2",ثنتين:"2",ثلاث:"3",ثلاثه:"3",اربع:"4",اربعه:"4",خمس:"5",خمسه:"5",ست:"6",سته:"6",سبع:"7",سبعه:"7",ثمان:"8",ثمانيه:"8",ثماني:"8",تسع:"9",تسعه:"9",عشر:"10",عشره:"10",اتنين:"2",تلات:"3",تلاته:"3",تمان:"8",تمانيه:"8",تماني:"8"};
+// الحروف اللي تنكتب مكان بعض: غوغل وقوقل وجوجل، ضفدع وظفدع، ثلاجة وتلاجة. والحرف المكرر «برازييييل» واحد
+const jf=s=>s.replace(/(.)\1{2,}/g,"$1").replace(/[غجگ]/g,"ق").replace(/ظ/g,"ض").replace(/ث/g,"ت").replace(/ذ/g,"د").replace(/ڤ/g,"ف");
 function jlev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+// مثل jlev، بس حرفين متبادلين («ليونادرو») غلطة وحدة
+function jswap(a,b){let q=[],p=Array.from({length:b.length+1},(_,j)=>j);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++){c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])c[j]=Math.min(c[j],q[j-2]+1)}q=p;p=c}return p[b.length]}
+const jnear=(g,o)=>Math.abs(o.length-g.length)<=2&&(o.length>=8?jswap(g,o)<=2:jlev(g,o)<=1);
 function ansOk(t,a){
   const g=jn(t),raw=String(t).trim();if(!g&&!raw)return false;if(raw===String(a).trim())return true;
   const main=String(a).replace(/\(.*?\)/g," ");
   const opts=[a,main,...main.split(/[،,\/]|\sأو\s|\sاو\s/)].map(jn).filter(Boolean);
   // «البسوس» تكفي لجواب «حرب البسوس»
   const short=main.trim().match(/^(?:حرب|معركة|غزوة)\s+(.{4,})$/);if(short)opts.push(jn(short[1]));
-  for(const o of opts){if(g===o)return true;if(/\d/.test(g+o))continue;if(o.length>=4&&g.length>=3&&Math.abs(o.length-g.length)<=2&&jlev(g,o)<=(o.length>=8?2:1))return true;
+  for(const o of opts){if(g===o)return true;if(/\d/.test(g+o))continue;if(o.length>=4&&g.length>=3&&(jnear(g,o)||jf(o).length>=4&&(jf(g)===jf(o)||jf(o).length>=8&&jlev(jf(g),jf(o))<=1)))return true;
     if(g.length>=3&&o.includes(g)&&g.length>=o.length*.6)return true;if(o.length>=3&&g.includes(o)&&g.length<=o.length+8)return true}
   // الأرقام: «٣» تكفي لجواب «٣ مرات»
   const na=(main.replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).match(/\d+/g)||[]),nt=(g.match(/\d+/g)||[]);
