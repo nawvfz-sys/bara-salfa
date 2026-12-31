@@ -7,21 +7,21 @@ const U=Rounds,GOLD=200,FQ=5,FT=[50,60];
 /* ---------- الأسئلة والمطابقة ---------- */
 const CN=[],QQ=[];let CC=0; // نفس الفئة ممكن تنكتب مرتين، والسطر اللي يبدأ بـ - ملغي ويحفظ رقمه
 FEUD.trim().split("\n").forEach(l=>{if(l[0]==="#"){const n=l.slice(1).trim();CC=CN.indexOf(n);if(CC<0)CC=CN.push(n)-1;return}const off=l[0]==="-",[q,...a]=(off?l.slice(1):l).split("|");
-  QQ.push({c:CC,off,q,a:a.map(x=>{const[t,v,k]=x.split(":");return{t,v:+v,k:[t,...(k||"").split(",")].filter(Boolean)}}).sort((x,y)=>y.v-x.v)})});
+  QQ.push({c:CC,off,q,a:a.map(x=>{const[t,v,k]=x.split(":");const l=(k||"").split(",");return{t,v:+v,k:[t,...l.filter(y=>y&&y[0]!=="!")],no:l.filter(y=>y[0]==="!").map(y=>Room.words(y.slice(1))[0])}}).sort((x,y)=>y.v-x.v)})});
 const bare=w=>{const x=w.replace(/^و?(ال|بال|لل|كال)(?=..)/,"");return x.length>1?x:w};
 const toks=t=>Room.words(t).map(bare);
-// أشكال الكلمة بدون حروف المضارع والضماير: يتعطر، تتعطر، عطره
+// أشكال الكلمة بدون حروف المضارع والضماير: يتعطر، تتعطر، عطره. والتا قبل الضمير ترجع ه: ريحتي وخبرته هي ريحه وخبره
 const forms=w=>{const o=new Set([w]),add=x=>{if(x.length>2)o.add(x)},pre=x=>[x,x.replace(/^[بو](?=[يتناا])/,""),x.replace(/^ب?[يتنا]ت?/,""),x.replace(/^ب?[يتنا]/,"")],suf=x=>[x,x.replace(/(ها|هم|نا|وا|ون|ين|ات|كم)$/,""),x.replace(/[هيكت]$/,"")];
-  for(const a of pre(w))for(const b of suf(a))add(b);return o};
+  for(const a of pre(w))for(const b of suf(a))add(b);const m=w.match(/^(.{3,})ت(ي|ه|ك|ها|هم|نا|كم)$/);if(m)add(m[1]+"ه");return o};
 const lev1=(a,b)=>{if(Math.abs(a.length-b.length)>1)return false;let i=0;while(i<a.length&&a[i]===b[i])i++;let x=a.length-1,y=b.length-1;while(x>=i&&y>=i&&a[x]===b[y]){x--;y--}return x-i<1&&y-i<1};
 // كلمات لها نفس المعنى بالعامية
-const SYN={};`فلوس دراهم كاش مصاري بيزات قروش|سياره موتر سيارات|اطفال بزران عيال ورعان طفل بزر ورع|جوال موبايل تلفون هاتف جوالات|نت انترنت|مويه ماء ما|مطعم مطاعم|حرمه زوجه|يروح يمشي|ثوب ملابس لبس هدوم|زحمه زحام ازدحام`.split("|").forEach(g=>g.split(" ").forEach(w=>{if(w!=="ما"&&w!=="يمشي"&&w!=="يروح")SYN[w]=g}));
+const SYN={};`فلوس دراهم كاش مصاري بيزات قروش|سياره موتر سيارات|اطفال بزران عيال ورعان طفل بزر ورع|جوال موبايل تلفون هاتف جوالات|نت انترنت|مويه ماء ما ماي موي|مطعم مطاعم|حرمه زوجه|يروح يمشي|ثوب ملابس لبس هدوم|زحمه زحام ازدحام`.split("|").forEach(g=>g.split(" ").forEach(w=>{if(w!=="ما"&&w!=="يمشي"&&w!=="يروح")SYN[w]=g}));
 const COM=new Set("يقول تقول يسوي تسوي نفسه نفسك شي كل فيه على من في بدون ما وش مين وين كم هذا يشوف اول مره واحد احد انت".split(" "));
 const one=(k,w)=>{if(k===w||SYN[k]&&SYN[k]===SYN[w])return true;if(k.length>3&&w.includes(k))return true;if(k.length<3||w.length<3)return false;
   const a=forms(k);for(const f of forms(w))if(a.has(f))return true;return k.length>4&&w.length>4&&k[0]===w[0]&&lev1(k,w)};
 // رقم الجواب على اللوحة، أو -1. لو طابق أكثر من جواب ناخذ اللي كلامه أطول
 function hit(q,t){const w=toks(t);if(!w.length)return-1;let best=-1,bs=0;
-  QQ[q].a.forEach((a,i)=>a.k.forEach((k,j)=>{const kt=toks(k);if(!kt.length||!kt.every(x=>w.some(y=>one(x,y))))return;
+  QQ[q].a.forEach((a,i)=>a.no.some(x=>w.includes(x))||a.k.forEach((k,j)=>{const kt=toks(k);if(!kt.length||!kt.every(x=>w.some(y=>one(x,y))))return;
     const s=kt.reduce((n,x)=>n+(w.includes(x)?x.length+.5:w.some(y=>SYN[x]&&SYN[x]===SYN[y])?2:x.length),0)+(kt.length===w.length?.3:0);if(s>bs){bs=s;best=i}}));
   // كلمة وحدة من جواب طويل («يخفف» من «يخفف السرعة») تكفي، لو ما فيه جواب ثاني يشاركه فيها
   if(best<0&&w.length===1&&w[0].length>3&&!COM.has(w[0])){const m=QQ[q].a.map((a,i)=>toks(a.t).some(x=>x.length>3&&!COM.has(x)&&one(x,w[0]))?i:-1).filter(i=>i>=0);if(m.length===1)return m[0]}
@@ -66,9 +66,10 @@ function miss(H,R){if(++H.fails>2){R.note("محد جابها، والقرعة ا
 function faceEnd(H,R){H.n++;H.fd&&H.fd.i>=0?win(H,R,tm(H,H.fd.p)):miss(H,R)}
 /* ---------- الكنز ---------- */
 function treasure(H,R){const t=H.ts[0]>H.ts[1]?0:1,l=mem(H,t).sort((a,b)=>on(H,b)-on(H,a)||(H.ps[b]||0)-(H.ps[a]||0));H.fs={t,pl:[l[0],l[1]||l[0]],i:0,q:fastQ(H,R),r:null};R.S.f=[[],[]];R.show("fintro")}
+const fastSum=f=>{f.sum=f.r.reduce((n,l)=>n+l[0].v+l[1].v,0);f.won=f.sum>=GOLD?1:0};
 const fastQ=(H,R)=>Array.from({length:FQ},()=>R.pick("q",pool(H)));
 function fast(H,R){R.open("fast",FT[H.fs.i],[H.fs.pl[H.fs.i]])}
-function fastRes(H,R){let sum=0;H.fs.r=H.fs.q.map((q,k)=>{const l=[0,1].map(j=>{const t=(R.S.f[j]||[])[k]||"",i=t?hit(q,t):-1;return{t,i,v:i<0?0:QQ[q].a[i].v}});if(l[0].i>=0&&l[1].i===l[0].i)l[1].v=0;sum+=l[0].v+l[1].v;return l});H.fs.sum=sum;H.fs.won=sum>=GOLD?1:0;R.show("frev")}
+function fastRes(H,R){H.fs.r=H.fs.q.map((q,k)=>{const l=[0,1].map(j=>{const t=(R.S.f[j]||[])[k]||"",i=t?hit(q,t):-1;return{t,i,v:i<0?0:QQ[q].a[i].v}});if(l[0].i>=0&&l[1].i===l[0].i)l[1].v=0;return l});fastSum(H.fs);R.show("frev")}
 
 /* ---------- الشاشات ---------- */
 const X3=(n,c="")=>`<span class="x3 ${c}" aria-label="${n} غلطات من 3">${[0,1,2].map(i=>`<i class="${i<n?"on":""}">✗</i>`).join("")}</span>`;
@@ -118,7 +119,10 @@ RR=Room.start({
     // المضيف يحسب جواب صح ما تعرفت عليه اللعبة، أو يرجّعه
     if(a.k==="fix"&&a.pid===H.host&&H.phase==="reveal"&&QQ[H.q].a[a.i]){const f=H.f[a.i],v=QQ[H.q].a[a.i].v;
       if(f){if(!f.fx)return;const t=f.g;delete H.log[f.l].u;H.f[a.i]=null;H.ps[f.p]-=v;H.ts[t]-=v*mult(H);H.td[t]-=v*mult(H);return true}
-      const l=H.log[a.l];if(!l||l.u||l.g==null)return;const t=l.g;l.u=1;H.f[a.i]={p:l.p,t:l.t,g:t,fx:1,l:a.l};H.ps[l.p]=(H.ps[l.p]||0)+v;H.ts[t]+=v*mult(H);H.td[t]+=v*mult(H);return true}},
+      const l=H.log[a.l];if(!l||l.u||l.g==null)return;const t=l.g;l.u=1;H.f[a.i]={p:l.p,t:l.t,g:t,fx:1,l:a.l};H.ps[l.p]=(H.ps[l.p]||0)+v;H.ts[t]+=v*mult(H);H.td[t]+=v*mult(H);return true}
+    // ونفس الشي في الكنز: a.q رقم السؤال، وa.j أي لاعب، وa.i مكان الجواب
+    if(a.k==="ffix"&&a.pid===H.host&&H.phase==="frev"){const f=H.fs,l=f.r[a.q],x=l&&(a.j===0||a.j===1)&&l[a.j];if(!x)return;
+      if(x.fx){x.i=-1;x.v=0;delete x.fx}else{const o=QQ[f.q[a.q]].a[a.i];if(!o||!x.t||x.i>=0||l[1-a.j].i===a.i)return;x.i=a.i;x.v=o.v;x.fx=1}f.still=1;fastSum(f);return true}},
   close(H,R){
     if(H.phase==="face")return faceEnd(H,R);
     if(H.phase==="pick"){const w=H.tt;if(R.S.a[H.rep[w]]==="pass")H.tt=1-w;H.last=null;H.n++;H.tn=after(H,H.tt,H.rep[H.tt]);return left(H)?play(H,R):end(H,R,H.tt)}
@@ -147,7 +151,8 @@ RR=Room.start({
       return Z.stg(`<p class="t1">${ph==="fintro"?`${U.TN[f.t]} وصلوا للكنز`:`${nm(f.pl[0])} خلّص`}</p>${Z.img("fast","cup")}<div class="big gt gd">${nm(p)}</div><p>${ph==="fintro"?`5 أسئلة في ${FT[0]} ثانية. ${two?`بعده ${nm(f.pl[1])}، و`:""}المطلوب ${GOLD} نقطة`:two?`نفس الأسئلة في ${FT[1]} ثانية. لا تقولون له وش انقال!`:"نفس الأسئلة مرة ثانية، بأجوبة غيرها"}</p>`,"fin mid")+(p===my?`<p class="say hot">جهّز أصابعك، أنت اللي بتكتب</p>`:"")+R.next(`ابدأ، ${nm(p)} جاهز`,"يبدأ")}
     if(ph==="fast"){if(!can||R.sent!==undefined)return Z.stg(`<p class="t1">الكنز</p>${Z.img("fast","cup")}<div class="big gt gd">${nm(f.pl[f.i])}</div><p class="dots">يجاوب بسرعة</p>`,"fin mid")+Z.tb(s,R)+(f.i?"":R.hostTools({swap:"غيّر الأسئلة لأنها مكررة"}));
       fkey(s);const q=f.q[F.i];return Z.tb(s,R)+`<div class="pps">${f.q.map((_,i)=>`<i class="${i<F.i?"on":i===F.i?"now":""}"></i>`).join("")}</div><div class="fq big2"><small>${F.i+1} من ${FQ}</small><b>${e(QQ[q].q)}</b></div><form class="gf"><input id="inF" data-keep="f${s.key}.${F.i}" maxlength="30" autocomplete="off" enterkeyhint="next" aria-label="جوابك" placeholder="أول شي ببالك"><button class="go" type="submit">التالي</button></form><button class="wide" data-c="skp">تخطّى</button>`+(f.i?"":R.hostTools({swap:"غيّر الأسئلة لأنها مكررة"}))}
-    if(ph==="frev")return`<div class="fr">${f.r.map((l,k)=>`<div style="--i:${k}"><p>${e(QQ[f.q[k]].q)}</p>${l.map((x,j)=>`<span class="${x.v?"":"z"}">${x.t?e(x.t):"ما جاوب"}<b class="num">${x.v}</b></span>`).join("")}</div>`).join("")}</div><div class="res late ${f.won?"gd2":"z"}"><p>${f.pl[0]===f.pl[1]?nm(f.pl[0]):nm(f.pl[0])+" و"+nm(f.pl[1])}</p><div class="big">${U.num(f.sum)} من ${GOLD}</div><p>${f.won?"فتحوا الكنز! 💰":`باقي عليهم ${GOLD-f.sum}، والكنز يبقى مقفل`}</p></div>`+R.next("النتيجة","يعرض النتيجة");
+    if(ph==="frev"){const sl=R.isHost&&R.L.ff&&R.L.ff.k===f.q.join()?R.L.ff:null,may=x=>R.isHost&&x.t&&(x.i<0||x.fx),still=f.still||sl;
+      return`<div class="fr ${still?"still":""}">${f.r.map((l,k)=>`<div style="--i:${k}"><p>${e(QQ[f.q[k]].q)}</p>${l.map((x,j)=>{const g=may(x)?"button":"span";return`<${g} class="${x.v?"":"z"}${sl&&sl.q===k&&sl.j===j?" on":""}"${may(x)?` data-c="ff" data-q="${k}" data-j="${j}"`:""}>${x.t?(x.fx?"✓ ":"")+e(x.t):"ما جاوب"}<b class="num">${x.v}</b></${g}>`}).join("")}${sl&&sl.q===k?`<div class="wr"><small>وش يقصد؟</small>${QQ[f.q[k]].a.map((o,n)=>l[1-sl.j].i===n?"":`<button data-c="fs" data-i="${n}">${e(o.t)}<small>${o.v}</small></button>`).join("")}</div>`:""}</div>`).join("")}</div>${f.r.some(l=>l.some(may))?`<p class="mute mid">فيه جواب صح ظلمناه؟ اضغط عليه وبعدها على اللي يقصده</p>`:""}<div class="res ${still?"":"late"} ${f.won?"gd2":"z"}"><p>${f.pl[0]===f.pl[1]?nm(f.pl[0]):nm(f.pl[0])+" و"+nm(f.pl[1])}</p><div class="big">${U.num(f.sum)} من ${GOLD}</div><p>${f.won?"فتحوا الكنز! 💰":`باقي عليهم ${GOLD-f.sum}، والكنز يبقى مقفل`}</p></div>`+R.next("النتيجة","يعرض النتيجة")}
     const g=s.stat,bst=o=>Object.entries(o||{}).filter(x=>x[1]>0&&R.nameOf(x[0])).sort((a,b)=>b[1]-a[1])[0],times=n=>U.cnt(n,["مرة وحدة","مرتين","مرات","مرة"]),a=bst(s.ps),b=bst(g.top),c=bst(g.st),d=bst(g.x);
     return Z.ui.finale(s,R)+(f&&f.won?`<div class="res gd2"><div class="big">وفتحوا الكنز 💰</div><p>${U.num(f.sum)} نقطة</p></div>`:"")+R.awards([a&&{i:"💬",t:"لسان الناس",n:R.nameOf(a[0]),d:`جاب ${a[1]} نقطة`},b&&{i:"🥇",t:"يجيب الأشهر",n:R.nameOf(b[0]),d:times(b[1])},c&&{i:"🦹",t:"حرامي اللوحة",n:R.nameOf(c[0]),d:`سرق ${times(c[1])}`},d&&d[1]>1&&{i:"✗",t:"ملك الغلطات",n:R.nameOf(d[0]),d:times(d[1])}])+R.again()+U.board(s,R)},
   after(s,R){
@@ -172,6 +177,8 @@ RR=Room.start({
     if(d.c==="pp")R.submit(d.v);
     if(d.c==="skp"){fkey(R.st);step(R,"")}
     if(d.c==="wr"){R.L.fx={k:R.st.round,l:+d.i};R.render()}
+    if(d.c==="ff"){const q=+d.q,j=+d.j,f=R.st.fs;if(f.r[q][j].fx){R.L.ff=null;return R.send({k:"ffix",q,j})}R.L.ff={k:f.q.join(),q,j};R.render()}
+    if(d.c==="fs"&&R.L.ff){const{q,j}=R.L.ff;R.L.ff=null;R.send({k:"ffix",q,j,i:+d.i})}
     if(d.c==="slot"){const l=R.L.fx&&R.L.fx.k===R.st.round?R.L.fx.l:-1;R.L.fx=null;R.send({k:"fix",i:+d.i,l})}},
   // الشاشة ما يوصلها إلا الأجوبة اللي انكشفت، ومن الكنز ولا شي لين النتيجة
   mute:s=>["face","pick","play","steal","fast","fmid"].includes(s.phase)?"الشات يفتح بعد الجولة":"",
