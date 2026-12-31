@@ -33,6 +33,8 @@ const secs=ms=>Math.max(0,Math.ceil(ms/1000));
 
 /* ---------- المضيف ---------- */
 const ALL=TP.map((_,i)=>i);
+// صور ما تناسب موضوعها (بيضة وعملة في «الطبيعة»). ما نحذف سطرها من data.js لأن الجوالات تحفظ رقم السطر
+const OFF=new Set(["f9267194","2a970b16"]);
 // موضوع جديد للمربع: الأقل لعباً، ومو موجود على الأرضية لو نقدر
 function fresh(H){const c=ALL,on=H.cells.map(x=>x.t),k=i=>on.filter(x=>x===i).length*100+(H.tu[i]||0),m=Math.min(...c.map(k)),l=c.filter(i=>k(i)===m);return l[rnd(l.length)]}
 function begin(H,R){
@@ -70,7 +72,7 @@ function face(H,R,p,t,cell,from){
   H.du={p,t,cell,from,c:p.map(x=>T+((H.stk[x]||0)>=2?WIN2:0)),w:0,n:0,sc:[0,0],q:[],rd:{},vt:{},last:null,pu:0};
   H.du.b=p.map(x=>(H.stk[x]||0)>=2?1:0);p.forEach(x=>{if((H.stk[x]||0)>=2)H.stk[x]=0});
   for(let i=0;i<4;i++)more(H,R);judge(H);R.show("vs");H.key="";H.dur=READY;H.end=Date.now()+READY*1000;H.goAt=0}
-function more(H,R){const D=H.du,Q=TP[D.t].q,no=D.used||(D.used=[]);let i=R.best(TP[D.t].id,Q.map((_,k)=>k).filter(k=>!no.includes(k)));if(i===undefined)return;no.push(i);D.q.push(i)}
+function more(H,R){const D=H.du,Q=TP[D.t].q,no=D.used||(D.used=[]);let i=R.best(TP[D.t].id,Q.map((_,k)=>k).filter(k=>!OFF.has(Q[k][0])&&!no.includes(k)));if(i===undefined)return;no.push(i);D.q.push(i)}
 // بالصوت: واحد يتفرج يحكم، ولو ما فيه إلا اثنين فالخصم يحكم
 function judge(H){if(H.set.ans!=="voice")return;const D=H.du,on=H.players.map(x=>x.pid).filter(p=>!(H.off||[]).includes(p)),l=on.filter(p=>!D.p.includes(p));D.jd=l.length?(l.includes(H.host)?H.host:l[0]):""}
 function start(H,R){H.du.w=0;R.show("duel");H.key="";clock(H,R)}
@@ -163,7 +165,11 @@ R=Room.start({
     if(i>=0||H.phase==="pick"&&H.at===p||H.phase==="vs"&&D&&D.p.includes(p)){H.round=Math.max(0,H.round-1);return turn(H,R)}
     if(D&&D.jd===p)judge(H)},
   away(H,p,R){if(H.du&&H.du.jd===p)judge(H);if(H.phase==="pick"&&H.at===p)H.end=Math.min(H.end,Date.now()+6000)},
-  swap(H,R){if(H.phase!=="duel"||H.du.pu)return false;const D=H.du;D.c[D.w]-=Math.min(D.c[D.w]-1000,Date.now()-D.at);next(H,R);R.note("🔄 المضيف غيّر السؤال لأنه مكرر")},
+  // المضيف في دوره: أول تغيير بالمواجهة ببلاش، وبعده كل واحد بـ3 ثواني مثل التخطي
+  swap(H,R){if(H.phase!=="duel"||H.du.pu)return false;const D=H.du,w=D.w,t=Date.now()-D.at,pay=D.p[w]===H.host&&D.fr;
+    if(D.p[w]===H.host)D.fr=1;
+    if(pay){D.c[w]-=t+PASS;if(D.c[w]<=0){D.c[w]=0;return over(H,R,1-w)}}else D.c[w]-=Math.min(D.c[w]-1000,t);
+    next(H,R);R.note(`🔄 المضيف غيّر السؤال لأنه مكرر${pay?"، وخسر 3 ثواني":""}`)},
   every(H,R){const now=Date.now(),D=H.du;
     if(R.late())return false;
     if(H.phase==="own"){if(now>=H.end||online(H).every(p=>full(H,p))){deal(H,R);return true}return false}
@@ -206,7 +212,7 @@ R=Room.start({
       return hud(s)+`<div class="pic0 ${T.k==="t"?"txt":""} ${D.pu?"ps":""}">${shown(s)}${D.pu?`<div class="an0"><small>الجواب</small><b>${R.esc(ansOf(s,D.q[0]))}</b></div>`:""}</div>`
         +`<div class="st0 ${D.pu?"":my?"me":i>=0?"no":"wa"}" style="--c:${colOf(s,D.p[D.w])}"><b>${D.pu?"⏭️ تخطّاها، 3 ثواني وتجي اللي بعدها":my?`<i>👈</i> دورك! <em>${askOf(s)}</em>`:i>=0?`<i>✋</i> دور ${nm(s,D.p[D.w])}`:`دور ${nm(s,D.p[D.w])}`}</b>${!D.pu&&l&&l.ok?`<span>✓ ${R.esc(ansOf(s,l.i))}</span>`:""}</div>`
         +(j&&!D.pu?`<div class="jd0"><small>الجواب</small><b>${R.esc(ansOf(s,D.q[0]))}</b><div><button type="button" class="ok0" data-c="ok">✓ قالها صح</button><button type="button" data-c="pass">تخطّى</button></div></div>`:"")
-        +(vo&&my&&!D.pu?`<button type="button" class="wide" data-c="pass">تخطّى (−3 ثواني)</button>`:"")+`<div class="ho">${R.hostTools()}</div>`}
+        +(vo&&my&&!D.pu?`<button type="button" class="wide" data-c="pass">تخطّى (−3 ثواني)</button>`:"")+`<div class="ho">${R.hostTools({swap:my&&R.isHost&&D.fr?"غيّر السؤال لأنه مكرر (−3 ثواني)":""})}</div>`}
     if(s.phase==="res"){const W=D.p[D.win],Lo=D.p[1-D.win],i=role(s),v=D.vt[me],n=D.took.length;
       const t=D.cell<0?`${W===me?"فزت":nm(s,W)+" فاز"} بمواجهة الحسم!`:W===me?`خذيت ${sq(n)}!`:Lo===me?`راح عليك ${sq(n)}`:`${nm(s,W)} خذ ${sq(n)}`;
       return`<div class="rs0 ${i>=0&&W!==me?"bad":""}" style="--c:${colOf(s,W)}"><p>${D.cell<0?"":D.win===0?"الهجوم نجح ⚔️":"الدفاع صمد 🛡️"}</p><h2 class="gt">${t}</h2><p><bdi dir="ltr">${D.sc[D.win]} - ${D.sc[1-D.win]}</bdi> · باقي له ${(D.c[D.win]/1000).toFixed(1)} ث</p>${D.miss!==undefined&&D.c[1-D.win]<=0?`<p>كانت: <b>${R.esc(ansOf(s,D.miss))}</b></p>`:""}${D.out?`<p><b>${Lo===me?"طلعت من اللعبة، بس توقعاتك تنحسب":nm(s,Lo)+" طلع من اللعبة 🚪"}</b></p>`:""}${v!==undefined?`<p>${v===D.win?"توقعك صح ✓":"توقعك غلط ✕"}</p>`:""}</div>`
