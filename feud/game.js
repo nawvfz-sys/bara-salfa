@@ -145,6 +145,7 @@ RR=Room.start({
     if(ph==="reveal"){const r=s.rv,w=s.log.map((l,i)=>({...l,i})).filter(l=>l.g!=null),sel=R.isHost&&R.L.fx&&R.L.fx.k===s.round?R.L.fx.l:null,sl=sel!=null&&s.log[sel]&&!s.log[sel].u;
       return hud()+`<div class="res t${r.w}"><p>${r.st?"سرقوها! 😱":left(s)?s.x>2?"السرقة ما ضبطت":"":"كملوا اللوحة! 👏"}</p><div class="big">${U.tag(r.w)} ${U.plus(r.b)}</div></div>`+R.next(!s.tb&&s.round<s.total?"الجولة الجاية":s.ts[0]===s.ts[1]&&s.tb<3?"تعادل! جولة حسم":s.set.fast&&s.ts[0]!==s.ts[1]?"للكنز 💰":"النتيجة")+qcard(s,R)
         +(sl?`<p class="say hot">وين مكان «${e(s.log[sel].t)}»؟ اضغط عليه باللوحة</p>`:"")+board(s,R,{all:1,fix:R.isHost&&(sl||s.f.some(x=>x&&x.fx))})
+        +(window.Report?Report.btn({g:"feud",id:"q"+s.q,q:QQ[s.q].q,a:QQ[s.q].a.map(x=>x.t+" "+x.v).join("، ").slice(0,200),no:["wrong"],unreal:1}):"")
         +(w.length?`<div class="card"><h2>ما انحسبت</h2>${R.isHost?`<p class="mute">فيه جواب صح ظلمناه؟ اضغط عليه وبعدها على مكانه</p>`:""}<div class="wr">${w.map(l=>`<button data-c="wr" data-i="${l.i}" class="${l.u?"u":sel===l.i?"on":""}" ${R.isHost&&!l.u?"":"disabled"}>${l.u?"✓ ":""}${e(l.t)}<small>${nm(l.p)}</small></button>`).join("")}</div></div>`:"")}
     const f=s.fs;
     if(ph==="fintro"||ph==="fmid"){const p=f.pl[f.i],two=f.pl[0]!==f.pl[1];
