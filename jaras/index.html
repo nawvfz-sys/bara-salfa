@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="../shared/report.js?v=61eb79b0"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4b7bff">
 <title>لعبة الجرس: مسابقة أسئلة وأسرع واحد يجاوب | ألعاب الاستراحة</title>
@@ -134,7 +135,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=96c7cbda"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
-<script src="../shared/cats.js?v=e5f62db5"></script>
+<script src="../shared/cats.js?v=a82a50db"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="jaras"></script>
 </head>
@@ -150,7 +151,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="../shared/duel.js?v=601a0ded"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <!-- <bank> يكتبها .github/stamp.js من bank.js، لا تعدّلها بيدك. فيها تعارض دمج؟ شغّله وبس -->
-<link id="bank" rel="bank" href="bank.js?v=a8f593a2">
+<link id="bank" rel="bank" href="bank.js?v=1c0df60e">
 <script>const JR_CATS="ksa|السعودية|🇸🇦|263|94|90\n\
 geo|جغرافيا|🌍|199|49|58\n\
 ball|كورة|⚽|239|66|88\n\
@@ -201,9 +202,10 @@ mdr|أيام المدرسة|🎒|51|33|18\n\
 app|تطبيقات وسوشال|📱|54|31|23\n\
 grb|قصص غريبة|😮|63|24|39\n\
 swt|حلويات ومشروبات|🍰|47|18|29\n\
-act|وش التصرف الصح؟|🧭|28|16|12\n\
-mdn|مدن العالم|🏙️|21|5|16\n\
-byt|بيوتنا وعوايدنا|🏠|24|23|1"</script>
+act|وش التصرف الصح؟|🧭|44|26|18\n\
+mdn|مدن العالم|🏙️|25|6|19\n\
+byt|بيوتنا وعوايدنا|🏠|44|39|5\n\
+res|مطاعم وطلبات|🍔|26|9|17"</script>
 <!-- </bank> -->
 <script>
 {
@@ -686,10 +688,12 @@ function vPlay(){const s=st,c=s.cur,mt=myTeam(),el=eligibleOf(s);
 const finNext=s=>s.phase==="reveal"&&isFin(s,s.qi+1)&&!isFin(s,s.qi);
 function finGap(s){const v=s.order.map(t=>[t,s.scores[t]||0]).sort((a,b)=>b[1]-a[1]),d=v[0][1]-v[1][1];return d===0?"متعادلين، وكل شي ينحسم الحين":d<=FIN*2?`${tName(v[0][0])} متقدم ب${d===1?"نقطة":d===2?"نقطتين":"ـ"+d+" نقاط"}، واللعبة ما انتهت`:"كل صح بنقطتين"}
 function finNote(){return finNext(st)?`<div class="fin pop"><b>⭐ آخر 3 أسئلة، النقاط دبل</b>${esc(finGap(st))}</div>`:""}
+// بلاغ على السؤال (shared/report.js): الجواب غلط، سيء، أو صعوبته ما تناسب مستواه
+function repHtml(){const c=st.cur,qq=c&&QB[c.q];return qq&&window.Report?Report.btn({g:"jaras",id:c.q,q:qq.q,a:qq.a,c:qq.c,lv:qq.lv,ln:["","سهل","متوسط","صعب"][qq.lv],m:st.tv?"tv":"room"}):""}
 function vReveal(){const s=st,c=s.cur,r=c.res||{},last=s.qi>=s.list.length-1;
  const msg=r.t!=null?`<div class="msg ok pop">${r.p?esc(nameOf(r.p))+" جاب الجواب! ":""}+${AR(r.v||1)} ل${duel()?"ـ":""}${esc(tName(r.t))}</div>`:`<div class="msg no pop">${r.to?"خلص الوقت ⏰ ":""}محد جاوب صح</div>`;
  const lost=s.order.filter(t=>c.minus&&c.minus[t]),lmsg=lost.length?`<div class="msg no" style="font-size:16px">${lost.map(t=>esc(tName(t))+minus(c,t)).join("، ")}</div>`:"";
- return`${header()}${scoreBar()}${qCard(true)}${triesHtml()}${msg}${lmsg}${finNote()}${mmNote()}
+ return`${header()}${scoreBar()}${qCard(true)}${repHtml()}${triesHtml()}${msg}${lmsg}${finNote()}${mmNote()}
 ${s.mm?"":isHost?`<button class="go" id="bNext">${goT(last?"شوف النتيجة 🏆":"السؤال اللي بعده")}</button>`:`<p class="mute dots" style="text-align:center;">ننتظر ${esc(nameOf(s.host))} ${last?"يعرض النتيجة":"يجيب السؤال اللي بعده"}</p>`}
 ${isHost&&!s.mm?adjustCard():""}${hostEnd()}`}
 

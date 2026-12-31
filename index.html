@@ -100,6 +100,13 @@ h1{margin:0;line-height:0}
 .fresh .kaddab b{font-size:clamp(16px,4.9vw,31px)}
 .fresh small{font-weight:700;font-size:clamp(12.5px,3.5vw,16px);line-height:1.4}
 .fresh .wazzi3{--c:#0a6b45;--ts:#01281a}.fresh .koora{--c:#157a35;--ts:#03290f}.fresh .bain{--c:#9a1f8f;--ts:#2e0530}.fresh .feud{--c:#0b7285;--ts:#03262e}.fresh .ardi{--c:#0e7c86;--ts:#03282e}.fresh .kaddab{--c:#9c3d12;--ts:#2c0d02}
+/* الترند تحت الألعاب الجديدة: نواف يختار ألعابه. لعبة وحدة تاخذ العرض كله، ولعبتين أو ثلاث يصيرون جنب بعض مثل الجديدة. لعبة زيادة؟ زد سطرها في #trend ولونها في .fresh فوق */
+.trend{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+.trend .tag{background:#ffc93c;color:#1d1a16}.trend p{display:none}
+.trend a:only-child{height:clamp(124px,35vw,168px);padding:12px 0 6px;padding-inline-start:16px;align-items:flex-start;justify-content:center;text-align:start;isolation:isolate}
+.trend a:only-child img{position:absolute;z-index:-1;left:0;top:0;width:62%;height:100%;aspect-ratio:auto;object-position:50% 40%;border-radius:17px 0 0 17px;-webkit-mask:linear-gradient(90deg,#000 66%,transparent);mask:linear-gradient(90deg,#000 66%,transparent)}
+.trend a:only-child b{margin:0;font-size:clamp(36px,11vw,56px);line-height:1.05}
+.trend a:only-child p{display:block;margin:2px 0;width:42%;font-weight:700;font-size:clamp(14px,3.9vw,18px);line-height:1.3;text-wrap:balance}
 @media(prefers-reduced-motion:no-preference){.fresh .tag{animation:frTag 2.4s ease-in-out infinite}@keyframes frTag{50%{rotate:2deg;scale:1.06}}}
 /* بانر «كل أسبوع 5000 سؤال»: خبر مو زر، فما له ظل ولا ينضغط. الرسمة shared/new-q.webp (FLUX.2 klein) */
 @font-face{font-family:NumQ;src:url(shared/digits-p.woff2?v=390b4c5d) format("woff2");font-weight:400;font-display:block;unicode-range:U+30-39}
@@ -221,6 +228,9 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
   <a class="feud" href="feud/"><img src="feud/art/card.webp?v=a8085271" srcset="feud/art/card-s.webp?v=e391173f 672w,feud/art/card.webp?v=a8085271 1200w" sizes="(max-width:559px) calc(50vw - 28px),330px" width="1200" height="800" alt=""><span class="tag">لعبة جديدة</span><b>فاميلي فيود</b><small>فريقين</small></a>
   <a class="ardi" href="ardi/"><img src="ardi/art/card.webp?v=8d9524f3" srcset="ardi/art/card-s.webp?v=30273df8 672w,ardi/art/card.webp?v=8d9524f3 1200w" sizes="(max-width:559px) calc(50vw - 28px),330px" width="1200" height="800" alt=""><span class="tag">لعبة جديدة</span><b>خذ أرضه</b><small>2 وأكثر</small></a>
   <a class="kaddab" href="kaddab/"><img src="kaddab/art/card.webp?v=6e585e7e" srcset="kaddab/art/card-s.webp?v=6325a10e 672w,kaddab/art/card.webp?v=6e585e7e 1200w" sizes="(max-width:559px) calc(50vw - 28px),330px" width="1200" height="800" alt=""><span class="tag">لعبة جديدة</span><b>كذّاب المجلس</b><small>2 إلى 6</small></a>
+</nav>
+<nav class="fresh trend" id="trend" aria-label="ألعاب ترند">
+  <a class="bain" href="bain/"><img src="bain/art/card.webp?v=e6ecee9f" srcset="bain/art/card-s.webp?v=08336698 672w,bain/art/card.webp?v=e6ecee9f 1200w" sizes="(max-width:559px) 60vw,370px" width="1200" height="800" alt=""><span class="tag">ترند الحين</span><b>بين بين</b><p>لمّح لهم وين الهدف، وحركوا المؤشر</p><small>3 وأكثر</small></a>
 </nav>
 <section class="newq" aria-label="أسئلة جديدة كل أسبوع">
   <div class="up"><p class="q">شايل هم تكرار الأسئلة؟</p><h2>لا تشيل هم</h2><img src="shared/new-q.webp?v=b1200b18" width="384" height="491" alt=""></div>
@@ -457,6 +467,7 @@ document.getElementById("duelGo").addEventListener("click",()=>FX.track("الر�
   b.onclick=()=>{Acct.ask(Acct.need()?"name":Acct.me?"me":"save");if(!Acct.me)FX.track("الرئيسية · بار التسجيل")};
 })();
 document.querySelectorAll("#fresh a").forEach(a=>a.addEventListener("click",()=>FX.track("الرئيسية · لعبة جديدة · "+a.className)));
+document.querySelectorAll("#trend a").forEach(a=>a.addEventListener("click",()=>FX.track("الرئيسية · ترند · "+a.className)));
 document.getElementById("kxSlot").addEventListener("click",()=>FX.track("ad-slot-click"));
 document.getElementById("ijSlot").addEventListener("click",()=>FX.track("ad-ijram-click"));
 </script>
