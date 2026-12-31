@@ -52,12 +52,12 @@
 .res{text-align:center;margin:12px 0;padding:8px 14px 12px;border:3px solid var(--line);border-radius:24px;color:#fff;box-shadow:0 6px 0 var(--line);background:#4a5557}.res.t0{background:#b52d1a}.res.t1{background:#1f56bd}.res.gd2{background:var(--gold);color:#1d1a16}.res .big{font-size:clamp(32px,9.6vw,46px)}.res p{margin:2px 0;font-weight:800}
 .wr{display:flex;flex-wrap:wrap;gap:8px}.wr button{min-height:46px;padding:5px 12px;font-size:16px;opacity:1}.wr small{display:block;font-weight:700;font-size:12.5px;color:var(--mute)}.wr .on{background:var(--gold);color:#1d1a16}.wr .on small{color:#4a3200}.wr .u{background:#157a42;color:#fff}
 .stg.fin .cup{width:min(38vw,150px)}
-.fr{display:grid;gap:9px;margin:10px 0}.fr>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px 10px;border:3px solid var(--line);border-radius:18px;background:var(--card)}.fr p{grid-column:1/-1;margin:0;font-weight:800;font-size:15.5px}.fr span{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 6px 5px 10px;border-radius:11px;background:#157a42;color:#fff;font-weight:800;overflow-wrap:anywhere}.fr .z{background:var(--soft);color:var(--mute)}.fr .num{font-size:20px;flex:none;overflow-wrap:normal;white-space:nowrap}
+.fr{display:grid;gap:9px;margin:10px 0}.fr>div{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px 10px 10px;border:3px solid var(--line);border-radius:18px;background:var(--card)}.fr p{grid-column:1/-1;margin:0;font-weight:800;font-size:15.5px}.fr span{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:5px 6px 5px 10px;border-radius:11px;background:#157a42;color:#fff;font-weight:800;overflow-wrap:anywhere}.fr .z{background:var(--soft);color:var(--mute)}.fr .num{font-size:20px;flex:none;overflow-wrap:normal;white-space:nowrap}.fr>div>button{pointer-events:auto;display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:46px;margin:0;padding:5px 6px 5px 10px;border:2.5px dashed currentColor;border-radius:11px;background:#157a42;color:#fff;font-size:inherit;font-weight:800;text-align:start;box-shadow:none;overflow-wrap:anywhere}.fr>div>button.on{background:var(--gold);color:#1d1a16}.fr .wr{grid-column:1/-1}.fr .wr>small{width:100%;font-size:15px}
 /* الغلطة تطلع كبيرة على الشاشة، وما تمنع الضغط */
 .bigx{position:fixed;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;gap:2vw;pointer-events:none}.bigx img{width:min(30vw,190px)}
 @media(prefers-reduced-motion:no-preference){.fb .new{animation:fbn .6s cubic-bezier(.2,.9,.3,1.2) both}.fb .ms{animation:fbn .5s calc(.35s + var(--i)*.14s) both}@keyframes fbn{0%{transform:rotateX(-90deg)}60%{transform:rotateX(14deg)}100%{transform:none}}
   .bigx img{animation:bgx 1.1s both}@keyframes bgx{0%{transform:scale(3);opacity:0}18%{transform:none;opacity:1}75%{transform:none;opacity:1}100%{transform:scale(.8);opacity:0}}
-  .stl img{animation:pr 1.2s ease-in-out infinite}.fr>div{animation:frr .4s calc(var(--i)*.45s) both}.res.late{animation:frr .5s 2.5s both}@keyframes frr{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}}
+  .stl img{animation:pr 1.2s ease-in-out infinite}.fr>div{animation:frr .4s calc(var(--i)*.45s) both}.res.late{animation:frr .5s 2.5s both}.fr.still>div{animation:none}@keyframes frr{from{transform:translateY(16px);opacity:0}to{transform:none;opacity:1}}}
 .hush .ch-btn{display:none}
 @media(max-height:700px){.fb li{min-height:48px}.fq{padding:7px 12px 11px}}
 </style>
@@ -79,7 +79,7 @@
 <script src="../shared/rounds.js?v=d3087386"></script>
 <script src="../shared/stage.js?v=a94c567b"></script>
 <script src="../shared/cats.js?v=a82a50db"></script>
-<script src="data.js?v=68126e48"></script>
-<script src="game.js?v=b83710e9"></script>
+<script src="data.js?v=46d265c1"></script>
+<script src="game.js?v=a2a532a1"></script>
 </body>
 </html>
