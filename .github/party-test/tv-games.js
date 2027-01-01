@@ -44,6 +44,9 @@ const G={
     bot(H,p,S,i){if(!(H.inr||[]).includes(p)||H.done[p])return null;if(H.phase==="pick")return sub(H,p,H.round%2?"play":"pass");if(H.phase==="fast")return sub(H,p,S.f.map(x=>x[1+H.fs.i]));if(!["face","play","steal"].includes(H.phase))return null;
       const l=S.b.filter(Boolean),bad=H.phase==="steal"?H.round===2:H.phase==="play"&&(H.round===1?H.n%2:H.round===2);return{k:"g",pid:p,key:H.key,n:H.n,t:bad?"سلحفاة":l[l.length-1]}},
     leak:(s,S,v)=>["face","pick","play","steal"].includes(s.phase)&&(v.fam.l.filter(x=>x).length!==s.f.filter(Boolean).length||v.fam.l.some(x=>x&&S.b.includes(x.t)))||["fintro","fast","fmid"].includes(s.phase)&&(v.clu||S.f.some(f=>has(v,f[0])))},
+  // محد يعرف مين وقّف ولا وقته قبل الكشف
+  ihsibha:{key:"ih",set:{n:2},slow:4600,bot:(H,p,S,i)=>H.phase==="play"&&Date.now()>H.goAt?sub(H,p,H.tg+[0,-13,42,-90,155,6][i%6]):null,k:H=>[H.phase,H.key,H.round,H.phase==="play"&&Date.now()>H.goAt],
+    leak:(s,S,v)=>s.phase==="play"&&(v.line||v.rows||v.cnt||v.dur||v.ppl.some(p=>p.s!==undefined))},
   kaddab:{key:"kd",n:4,set:{cups:3,t:0},time:110000,shots:2,host:h=>h.evaluate(()=>{const H=__o.H();if(H.nextAt)H.nextAt=1}),k:H=>[H.phase,H.key,H.round],bot(H,p,S,i){if(p!==H.cur)return null;if(H.phase==="cup")return sub(H,p,{u:[0,1,2].find(u=>!H.cl[p].includes(u))});if(H.phase!=="turn")return null;return H.last&&(H.fc||H.pile>2)?sub(H,p,{l:1}):sub(H,p,{c:S.h[p].slice(0,2)})},
     leak:(s,S,v)=>v.kd&&(v.kd.c&&s.phase!=="reveal"||v.kd.b!=null&&s.phase!=="sipped")||["deal","turn"].includes(s.phase)&&/كذب ب|جوكر/.test(JSON.stringify(v))},
   // طور الكورة: كل 3 ألعاب في غرفة (k1 لين k4)، والإجابات من داخل صفحتها
@@ -82,8 +85,8 @@ const G={
 // مثّلها: البطاقة تطلع والوقت واقف لين الممثل يقول جاهز
 G.wala={...G.qool,ns:"walakalma",set:{target:2,t:30},k:H=>[H.phase,H.turn,H.cn,!!H.deadline],bot:(H,p,S,i)=>H.phase==="play"&&!H.deadline?(p===H.desc?{k:"rdy",pid:p,cn:H.cn}:null):G.qool.bot(H,p,S,i)};
 const kset=l=>({m:l,n:{quiz:1,zoom:1,career:1,lineup:1,more:1,whoami:1,xo:1,link:1,fee:1,score:1,rank:1,bid:1}});
-const VAR={k1:kset(["quiz","zoom","career"]),k2:kset(["lineup","more","whoami"]),k3:kset(["xo","link","fee"]),k4:kset(["score","rank","bid"]),t:{mode:"teams"},out:{kind:"out",dur:8},big:{per:4},s:{mode:"solo"},team:{kind:"team"},pick:{pm:"pick"},ph:{src:"ph"},sq:{src:"sq"},race:{mode:"race",teams:0}};
-const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","qaddir:t","wazzi3","daqqiq:ph","daqqiq:t","laffiq","darb","mazad","mazad:team","kilma:s","kilma:t","ardi","ardi:big","ardi:out","bain:s","bain:t","kaddab","koora:k1","koora:k2","koora:k3","koora:k4","feud","jaras","sitmiya","top10","top10:race","talmiha","tabiqhum","tabiqhum:t","qool","wala","bara","ghadr"];
+const VAR={show:{mode:"show"},k1:kset(["quiz","zoom","career"]),k2:kset(["lineup","more","whoami"]),k3:kset(["xo","link","fee"]),k4:kset(["score","rank","bid"]),t:{mode:"teams"},out:{kind:"out",dur:8},big:{per:4},s:{mode:"solo"},team:{kind:"team"},pick:{pm:"pick"},ph:{src:"ph"},sq:{src:"sq"},race:{mode:"race",teams:0}};
+const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","qaddir:t","wazzi3","daqqiq:ph","daqqiq:t","laffiq","darb","mazad","mazad:team","kilma:s","kilma:t","ardi","ardi:big","ardi:out","bain:s","bain:t","kaddab","ihsibha","ihsibha:show","koora:k1","koora:k2","koora:k3","koora:k4","feud","jaras","sitmiya","top10","top10:race","talmiha","tabiqhum","tabiqhum:t","qool","wala","bara","ghadr"];
 
 async function play(br,name){
   const log=[],ok=(c,m)=>{if(!c){fails++;log.push("  ✗ "+m)}};
