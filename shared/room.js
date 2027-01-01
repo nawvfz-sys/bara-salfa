@@ -92,6 +92,9 @@ function start(G){
     winCard(){const{top,w}=R.winners(),s=st,j=w.length>1?w.slice(0,-1).map(esc).join("، ")+" و"+esc(w[w.length-1]):esc(w[0]||"");
       if(window.Look)return Look.win(w.length?{t:w.length>1?"تعادل!":"فاز "+j,s:w.length>1?j:"",pod:Object.entries(s.scores).filter(([p])=>nameOf(p)).map(([p,v])=>({n:nameOf(p),v}))}:{t:"محد جاب نقاط",art:G.id});
       return w.length?`<div class="card winner pop"><p style="margin:0">${w.length>1?"تعادل! الفايزين":"الفايز"}</p><div class="big">${j}</div><p style="margin:6px 0 0">${top} نقطة 🏆</p></div>`:`<div class="card winner pop"><div class="big">محد جاب نقاط 🤷</div></div>`},
+    // أعلى رقم في إحصائية {لاعب: رقم} وكل اللي متعادلين عليه: {v الرقم, n أساميهم, l أرقامهم}. min أقل رقم يستاهل الجائزة
+    tops(o,min){const e=Object.entries(o||{}).filter(([p,v])=>v>0&&v>=(min||0)&&((st||H).names||{})[p]),v=Math.max(...e.map(x=>x[1])),l=e.filter(x=>x[1]===v).map(x=>x[0]);return l.length?{v,l,n:R.names(l)}:null},
+    names:l=>{const n=l.map(nameOf);return n.length>1?n.slice(0,-1).join("، ")+" و"+n[n.length-1]:n[0]||""},
     awards(a){a=a.filter(Boolean);return a.length?`<div class="aw">${a.map(x=>`<div class="pop"><span>${x.i}</span><small>${x.t}</small><b>${esc(x.n)}</b>${x.d?`<small>${esc(x.d)}</small>`:""}</div>`).join("")}</div>`:""},
     again(){return isHost?`<button class="go" data-h="again">لعبة جديدة بنفس اللعيبة</button>`:`<p class="mute dots mid">ننتظر ${esc(nameOf(st.host))} يبدأ لعبة جديدة</p>`},
     next(label,wait){return isHost?`<button class="go" data-h="next">${label}</button>`:`<p class="mute dots mid">ننتظر ${esc(nameOf(st.host))} ${wait||"يكمّل"}</p>`},

@@ -53,12 +53,12 @@
 <script src="../rooms/client.js?v=bf6432c4"></script>
 <script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
 <script src="../shared/party.js?v=5eccd2b0"></script>
-<script src="../shared/tv.js?v=f9fd567c"></script>
+<script src="../shared/tv.js?v=1acdd26e"></script>
 <script src="../shared/live.js?v=2bd6b67f"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
-<script src="../shared/room.js?v=f5993fe0"></script>
-<script src="../shared/rounds.js?v=cb10c9ef"></script>
-<script src="../shared/stage.js?v=a94c567b"></script>
+<script src="../shared/room.js?v=882aa3e8"></script>
+<script src="../shared/rounds.js?v=0a7b2c40"></script>
+<script src="../shared/stage.js?v=f626b81d"></script>
 <link id="bank" rel="bank" href="data.js?v=a4f56274">
 <script>
 {
@@ -99,7 +99,7 @@ Z.bind(Rounds.start({ui:Z.ui,bank:"QD_DATA",fill(d){D.cats.push(...d.cats);D.q=d
     // مكان السهم من نسبة البعد، والهدف على اليسار
     const mx=Math.max(...r.l.map(x=>x.d),1),at=x=>x.d?Math.min(1,.08+.92*Math.sqrt(x.d/mx)):0;
     return`<div class="bull">${Z.img("target")}<div><small>الجواب</small><b>${s.qq.k==="y"?r.x:fmt(r.x)}</b>${s.qq.k!=="y"&&s.qq.u?`<small>${R.esc(unit(s.qq.u,r.x))}</small>`:""}</div></div>${r.l.length?`<div class="dr">${r.l.slice(0,12).map(x=>`<div class="dl ${x.p===R.me.pid?"me":""}"><div class="a"><span>${R.esc(R.nameOf(x.p))}${x.b?" 👑":""}<small>${df(x)}</small></span><b>${s.qq.k==="y"?x.v:fmt(x.v)}</b><em class="${x.s?"":"z"}">+${x.s*(Rounds.isGold(s)?2:1)}</em></div><div class="tk">${Z.img("target","tg")}${Z.mk(s,x.p,"",`style="--x:${at(x).toFixed(3)}"`)}</div></div>`).join("")}</div>`:`<p class="mid b">محد كتب رقم</p>`}<p class="mute mid">${GUIDE[s.qq.k]}${r.l.length>1?"، و👑 للأقرب +1":""}</p>`},
-  awards(s,R){const l=Object.entries(s.stat).sort((a,b)=>b[1]-a[1]),t=l[0];return[t&&{i:"🎯",t:"جابها بالضبط",n:l.filter(x=>x[1]===t[1]).slice(0,3).map(x=>R.nameOf(x[0])).join(" و"),d:Rounds.cnt(t[1],["مرة وحدة","مرتين","مرات","مرة"])}]},
+  awards(s,R){const t=R.tops(s.stat);return[t&&{i:"🎯",t:"جابها بالضبط",n:t.n,d:Rounds.cnt(t.v,["مرة وحدة","مرتين","مرات","مرة"])}]},
   tvArt:"qaddir/art/target",
   tv(s){const q=s.qq,r=s.phase==="reveal"&&s.rv,y=q.k==="y"?1:0,f=x=>y?String(x):fmt(x);
     if(!r)return{big:q.q,sub:q.u&&!y?"الوحدة: "+q.u:"",line:{idle:1}};

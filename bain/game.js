@@ -143,9 +143,9 @@ RR=Room.start({
         :`<div class="big ${n?"gt gd":""}">${n?U.plus(n)+" ":""}${gv?n?"تلميحك وصل":"محد فهمك 😅":mineR?{4:"بالنص! 🎯",3:"قريب مرة",2:"قريب",0:"بعيد 😅"}[n]:"ما ثبّت مؤشرك"}</div>${gv?"<p>متوسط نقاطهم</p>":""}`;
       return top+board(s,Object.assign({x:s.x,nd},r.none?{}:{by,clue}))+`<div class="res ${n?"":"z"}">${head}</div>`+R.next(over(s)?"النتيجة":"الدور الجاي")
         +(T||!r.l.length?"":`<div class="gl">${r.l.map(x=>`<div class="${x.p===my?"me":""}"><i style="background:${col(s,x.p)}"></i><span>${nm(x.p)}</span><em class="${x.n?"":"z"}">+${x.n}</em></div>`).join("")}<div class="${gv?"me":""}"><i style="background:#1d1a16"></i><span>${nm(s.g)} <small>لمّح</small></span><em class="${r.n?"":"z"}">+${r.n}</em></div></div>`)+(T?"":R.scores())}
-    const g=s.stat||{c:{},s:{},b:{}},bst=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0],times=n=>U.cnt(n,["مرة وحدة","مرتين","مرات","مرة"]);
-    const cl=Object.entries(g.c).map(([p,[a,b]])=>[p,a/b,a]).filter(x=>x[2]).sort((a,b)=>b[1]-a[1]||b[2]-a[2])[0],sd=bst(g.s),bl=bst(g.b);
-    return Z.ui.finale(s,R)+R.awards([cl&&{i:"💡",t:"أحسن ملمّح",n:R.nameOf(cl[0]),d:`متوسط تلميحاته ${U.fmt(Math.round(cl[1]*10)/10)} من 4`},g.top&&{i:"🧠",t:"أدق تلميح",n:g.top.c,d:"من "+R.nameOf(g.top.p)},bl&&{i:"🎯",t:"جابها بالنص",n:R.nameOf(bl[0]),d:times(bl[1])},sd&&{i:"↔️",t:"أحسن من خمّن الجهة",n:R.nameOf(sd[0]),d:times(sd[1])}])+R.again()+(T?"":R.scores("النتيجة النهائية"))},
+    const g=s.stat||{c:{},s:{},b:{}},bst=o=>R.tops(o),times=n=>U.cnt(n,["مرة وحدة","مرتين","مرات","مرة"]);
+    const cl=Object.entries(g.c).map(([p,[a,b]])=>[p,a/b,a]).filter(x=>x[2]).sort((a,b)=>b[1]-a[1]||b[2]-a[2]).filter((x,_,l)=>x[1]===l[0][1]&&x[2]===l[0][2]),sd=bst(g.s),bl=bst(g.b);
+    return Z.ui.finale(s,R)+R.awards([cl[0]&&{i:"💡",t:"أحسن ملمّح",n:R.names(cl.map(x=>x[0])),d:`متوسط التلميحات ${U.fmt(Math.round(cl[0][1]*10)/10)} من 4`},g.top&&{i:"🧠",t:"أدق تلميح",n:g.top.c,d:"من "+R.nameOf(g.top.p)},bl&&{i:"🎯",t:"جابها بالنص",n:bl.n,d:times(bl.v)},sd&&{i:"↔️",t:"أحسن من خمّن الجهة",n:sd.n,d:times(sd.v)}])+R.again()+(T?"":R.scores("النتيجة النهائية"))},
   after(s,R){
     if(s.phase==="dial"&&tms(s)&&M.key===s.key&&!M.drag&&(Date.now()>M.hold||s.pos===Math.round(M.v))){M.hold=0;if(M.v!==s.pos)M.v=s.pos}
     else if(s.phase==="dial"&&tms(s)&&M.key!==s.key)mine(s),M.v=s.pos;
