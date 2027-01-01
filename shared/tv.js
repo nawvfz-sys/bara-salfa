@@ -101,7 +101,7 @@ window.TV={card,push:send,
   // فرق: l=[{n,c}]، sc نقاطهم، of(لاعب) رقم فريقه
   teams(s,l,sc,o){o=o||{};const of=o.of||(x=>x.team);return l.map((t,i)=>({n:t.n,c:t.c,v:sc?sc[i]||0:undefined,on:o.on===i?1:0,x:o.x?o.x(i):"",m:TV.ppl(s,(s.players||[]).filter(x=>of(x)===i&&!(o.not&&o.not(x.pid))).map(x=>x.pid),o.f)}))},
   // فوز فريق: l=[{n,c,v}]
-  teamWin(l,s){const r=l.slice().sort((a,b)=>b.v-a.v),w=r.filter(x=>x.v===r[0].v);return{tag:"النتيجة",win:{t:w.length>1?"تعادل!":"فاز "+w[0].n+"!",s:s||"",pod:r.slice(0,3)}}},
+  teamWin(l,s){const r=l.slice().sort((a,b)=>b.v-a.v),w=r.filter(x=>x.v===r[0].v);return{tag:"النتيجة",win:{t:w.length>1?"تعادل!":"فاز "+w[0].n+"!",s:s||(w.length>1?w.map(x=>x.n).join(" و"):""),pod:r.slice(0,3)}}},
   // المضيف وقت اللعب: نفس الزر تحت الشاشة
   foot(st){return st&&st.phase!=="lobby"&&st.phase!=="ended"?card():""},
   attach(o){O=o;setInterval(loop,1000);loop()},

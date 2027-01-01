@@ -209,7 +209,7 @@ law|ماذا لو؟|🧪|29"</script>
 <script src="../rooms/client.js?v=bf6432c4"></script>
 <script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
 <script src="../shared/party.js?v=15ae414f"></script>
-<script src="../shared/tv.js?v=f9fd567c"></script>
+<script src="../shared/tv.js?v=1acdd26e"></script>
 <script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=601a0ded"></script>
@@ -683,14 +683,14 @@ function vJudge(){const s=st,c=s.cur,own=turnTeam(s),ts=[own];
 ${s.mm?`${triesHtml()}<p class="mute" style="text-align:center">محد جاوب صح. نرجع للوحة بعد ${Match.cd(mmLeft())} ثانية</p>`:isHost?`<div class="card"><h2 style="font-size:24px">مين جاوب صح؟</h2><div class="teams">${ts.map(t=>`<button data-win="${t}" style="background:${tCol(t)}">${esc(TEAMS[t].n)} <bdi dir="ltr">+${AR(t===own?valOf(c):VAL[c.l])}</bdi></button>`).join("")}</div><button class="wide" id="bNobody">محد جاوب صح</button>${c.dbl?`<p class="hint" style="margin:10px 0 0">✌️ دبل: لو ${esc(tName(own))} ما جاوب صح ينخصم منه ${AR(VAL[c.l])}.</p>`:""}</div>`:`<p class="mute dots" style="text-align:center">${esc(nameOf(s.host))} يحسب النقاط</p>`}${hostEnd()}`}
 
 function vOver(){const s=st,rows=s.order.map(t=>[t,s.scores[t]||0]).sort((a,b)=>b[1]-a[1]),top=rows[0][1],win=rows.filter(r=>r[1]===top),mt=myTeam(),tie=win.length>1;
- return`${header()}${Look.win({t:tie?"تعادل!":"فاز "+esc(tName(win[0][0])),s:!tie&&mt===win[0][0]?`مبروك ${duel()?"عليك":"عليكم"} 🎉`:"",pod:rows.map(([t,v])=>({n:tName(t),v,c:duel()?"":tCol(t)}))})}
+ return`${header()}${Look.win({t:tie?"تعادل!":"فاز "+esc(tName(win[0][0])),s:tie?win.map(w=>esc(tName(w[0]))).join(" و"):mt===win[0][0]?`مبروك ${duel()?"عليك":"عليكم"} 🎉`:"",pod:rows.map(([t,v])=>({n:tName(t),v,c:duel()?"":tCol(t)}))})}
 ${lastMsg()}${s.last?repHtml(s.last.q,s.last.l):""}
 <div class="card"><h2>النتيجة</h2><ul class="list">${rows.map(([t,v])=>`<li><span class="av" style="background:${tCol(t)}">${AR(rows.findIndex(r=>r[1]===v)+1)}</span><span class="nm">${esc(tName(t))}${t===mt?`<span class="you">${duel()?"أنت":"فريقك"}</span>`:""}</span><span class="pts" dir="ltr">${sgn(v)}</span></li>`).join("")}</ul></div>
 ${s.mm?"":isHost?`<button class="go" id="bStart">${goT("لوحة جديدة بنفس الإعدادات")}</button><button class="wide" id="bLobby">غيّر الفئات والإعدادات</button>${undo?`<button class="wide" id="bUndo">↩ غلطت بالحكم، رجّعني</button>`:""}`:`<p class="mute dots" style="text-align:center">ننتظر ${esc(nameOf(s.host))} يبدأ لوحة جديدة</p>`}
 ${boardHtml(false)}${hostEnd()}`}
 
 function endScore(){const s=st;if(!s||s.mm||!(s.order||[]).length||!s.game)return"";const rows=s.order.map(t=>[t,(s.scores||{})[t]||0]).sort((a,b)=>b[1]-a[1]),w=rows.filter(r=>r[1]===rows[0][1]);
- return`<div class="card"><h2>${w.length>1?"تعادل!":"فاز "+esc(tName(w[0][0]))+" 🏆"}</h2><ul class="list">${rows.map(([t,v])=>`<li><span class="av" style="background:${tCol(t)}">${AR(rows.findIndex(r=>r[1]===v)+1)}</span><span class="nm">${esc(tName(t))}</span><span class="pts" dir="ltr">${AR(v)}</span></li>`).join("")}</ul></div>`}
+ return`<div class="card"><h2>${w.length>1?"تعادل: "+w.map(x=>esc(tName(x[0]))).join(" و"):"فاز "+esc(tName(w[0][0]))+" 🏆"}</h2><ul class="list">${rows.map(([t,v])=>`<li><span class="av" style="background:${tCol(t)}">${AR(rows.findIndex(r=>r[1]===v)+1)}</span><span class="nm">${esc(tName(t))}</span><span class="pts" dir="ltr">${AR(v)}</span></li>`).join("")}</ul></div>`}
 function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت اللعبة</div><p class="mute">شكرا على اللعب</p></div>${endScore()}<button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){

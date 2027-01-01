@@ -235,9 +235,9 @@ R=Room.start({
 });
 function fin(s,R){const sc=s.scores,ids=Object.keys(sc).filter(p=>(s.ord||[]).includes(p)),ord=s.kd==="out"?[...alive(s).sort((a,b)=>own(s,b).length-own(s,a).length),...s.gone.slice().reverse().filter(p=>ids.includes(p))]:ids.sort((a,b)=>sc[b]-sc[a]);
   const top=s.kd==="out"?ord.slice(0,1):ord.filter(p=>sc[p]===sc[ord[0]]),pl=p=>s.kd==="out"?ord.indexOf(p)+1:ids.filter(q=>sc[q]>sc[p]).length+1,p3=ord.slice(0,3),Hh=[0,140,120,106],C=["","#ffd23f","#d9dde6","#eda768"];
-  const best=o=>Object.entries(o||{}).filter(([p,v])=>v>0&&s.names[p]).sort((a,b)=>b[1]-a[1])[0],f=best(s.fan),w=best(s.wins);
-  return Z.stg(`<p class="t1">${top.length>1?"رعاة الأرض":"راعي الأرض"}</p><div class="big gt gd">${top.length>2?"كلكم أبطال":top.map(p=>nm(s,p)).join(" و")}</div>${Z.img("cup","cup")}<div class="pz">${[p3[1],p3[0],p3[2]].filter(Boolean).map(p=>{const n=Math.min(3,pl(p));return`<div><div class="bk" style="--h:${Hh[n]}px;--c:${C[n]}"><b class="num">${pl(p)}</b><span>${nm(s,p)}</span><small>${sq(sc[p]||0)}</small></div></div>`}).join("")}</div>`,"fin")
-    +R.awards([w&&{i:"⚔️",t:"أكثر واحد فاز بمواجهات",n:R.nameOf(w[0]),d:U.cnt(w[1],["مواجهة وحدة","مواجهتين","مواجهات","مواجهة"])},s.fast&&s.names[s.fast[0]]&&{i:"⚡",t:"أسرع جواب",n:R.nameOf(s.fast[0]),d:`${(s.fast[1]/1000).toFixed(1)} ثانية`},f&&{i:"🔮",t:"أحسن توقعات",n:R.nameOf(f[0]),d:U.cnt(f[1],["توقع واحد صح","توقعين صح","توقعات صح","توقع صح"])}])
+  const f=R.tops(s.fan),w=R.tops(s.wins);
+  return Z.stg(`<p class="t1">${top.length>1?"رعاة الأرض":"راعي الأرض"}</p><div class="big gt gd">${top.length>2?"كلكم أبطال":top.map(p=>nm(s,p)).join(" و")}</div>${top.length>3?`<p>${top.map(p=>nm(s,p)).join("، ")}</p>`:""}${Z.img("cup","cup")}<div class="pz">${[p3[1],p3[0],p3[2]].filter(Boolean).map(p=>{const n=Math.min(3,pl(p));return`<div><div class="bk" style="--h:${Hh[n]}px;--c:${C[n]}"><b class="num">${pl(p)}</b><span>${nm(s,p)}</span><small>${sq(sc[p]||0)}</small></div></div>`}).join("")}</div>`,"fin")
+    +R.awards([w&&{i:"⚔️",t:"أكثر واحد فاز بمواجهات",n:w.n,d:U.cnt(w.v,["مواجهة وحدة","مواجهتين","مواجهات","مواجهة"])},s.fast&&s.names[s.fast[0]]&&{i:"⚡",t:"أسرع جواب",n:R.nameOf(s.fast[0]),d:`${(s.fast[1]/1000).toFixed(1)} ثانية`},f&&{i:"🔮",t:"أحسن توقعات",n:f.n,d:U.cnt(f.v,["توقع واحد صح","توقعين صح","توقعات صح","توقع صح"])}])
     +R.again()+floor(s)+legend(s)}
 
 /* ---------- الكتابة: الخانة ثابتة برا الشاشة اللي تنرسم، عشان الكيبورد يبقى مفتوح طول المواجهة ---------- */

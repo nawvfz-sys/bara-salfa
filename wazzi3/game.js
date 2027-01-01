@@ -98,8 +98,8 @@ RR=Room.start({
         :`<div class="res z aft"><div class="big">فلّست! 💸</div><p>${last?`طار منك ${fmt(had)}`:`طار منك ${fmt(had)}، ومعك ${fmt(grant(s.round+1))} جديدة السؤال الجاي`}</p></div>`,un=b?had-sum(b):0;
       return`<div style="--e:${o.e}s">${b?`<div class="wal">${Z.mk(s,me)}<div><small>فلوسك</small><b class="num" data-live data-w="1">${fmt(calm?kept:had)}</b></div></div>`:""}${qbox(s,R)}<div class="bx">${doors}</div>${res}${un?`<p class="mid b aft">⏰ ${fmt(un)} منها ما وزّعتها قبل يخلص الوقت</p>`:""}<div class="aft" style="--w:.6s"><p class="fct"><i>💡</i><span>${e(D[s.qi].f)}</span></p>${R.next(last?"النتيجة":"السؤال الجاي")}${money(s,R,"",v.was)}</div></div>`}
     if(s.phase==="tie")return(s.gv?Z.stg(`<p class="t1">كلكم فلّستوا!</p><div class="big gt gd">تعادل على صفر</div>${Z.img("door","cup")}<p>كل واحد ياخذ ${fmt(s.gv)}، وسؤال واحد يحسمها</p>`,"fin tie"):Z.ui.tie(s,R))+R.next("ابدأ سؤال الحسم","يبدأ سؤال الحسم");
-    const g=s.stat||{hit:{},loss:{},all:{}},top=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1])[0],h=top(g.hit),l=top(g.loss),a=top(g.all);
-    return Z.ui.finale(s,R)+R.awards([h&&{i:"😎",t:"أقوى مغامرة",n:R.nameOf(h[0]),d:`حط ${short(h[1])} على خيار واحد وطلع صح`},l&&{i:"💸",t:"أكبر طيحة",n:R.nameOf(l[0]),d:`طارت ${short(l[1])} في سؤال واحد`},a&&a[1]>1&&{i:"🎲",t:"ما يعرف يوزّع",n:R.nameOf(a[0]),d:`حطها كلها على خيار واحد ${again(a[1])}`}])+R.again()+money(s,R)},
+    const g=s.stat||{hit:{},loss:{},all:{}},h=R.tops(g.hit),l=R.tops(g.loss),a=R.tops(g.all,2);
+    return Z.ui.finale(s,R)+R.awards([h&&{i:"😎",t:"أقوى مغامرة",n:h.n,d:`حط ${short(h.v)} على خيار واحد وطلع صح`},l&&{i:"💸",t:"أكبر طيحة",n:l.n,d:`طارت ${short(l.v)} في سؤال واحد`},a&&{i:"🎲",t:"ما يعرف يوزّع",n:a.n,d:`حطها كلها على خيار واحد ${again(a.v)}`}])+R.again()+money(s,R)},
   // شاشة العرض: المحافظ معروفة للكل، بس التوزيع والصح ما يوصلون لها إلا بعد الكشف
   tv(s,R){
     const ph=s.phase,sc=s.scores,ids=all(s),money=p=>sc[p]?short(sc[p]):"مفلّس",tag=s.tb?"سؤال الحسم ⚔️":`السؤال ${s.round} من ${s.total}`;
