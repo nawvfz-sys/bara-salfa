@@ -142,7 +142,7 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <script src="../rooms/client.js?v=bf6432c4"></script>
 <script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
 <script src="../shared/party.js?v=66f215d6"></script>
-<script src="../shared/tv.js?v=f9fd567c"></script>
+<script src="../shared/tv.js?v=1acdd26e"></script>
 <script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=601a0ded"></script>
@@ -454,11 +454,18 @@ function unbuzz(p){const c=H.cur;if(H.phase!=="buzz"||!c||!c.buzz||c.buzz.p!==p)
   c.buzz=null;H.phase="play";H.paused=0;H.sw=(H.sw||0)+1;H.deadline=H.set.tq?Date.now()+(c.lock.length?stealT():H.set.tq)*1000:0}
 function wrong(){
   const c=H.cur,who=c.buzz;if(!who)return;c.lock.push(who.t);c.buzz=null;
+  if(!H.mm)(c.wr=c.wr||[]).push({p:who.p||null,t:who.t,n:H.set.neg?1:0});
   if(H.set.neg){H.scores[who.t]=(H.scores[who.t]||0)-1;c.minus[who.t]=1;if(who.p){H.ps[who.p]=(H.ps[who.p]||0)-1;(c.mp=c.mp||[]).push(who.p)}}
   if(!eligibleOf(H).length){c.res={none:1};H.phase="reveal";H.deadline=0;H.paused=0}
   else{H.phase="play";H.paused=0;H.deadline=H.set.tq?Date.now()+stealT()*1000:0}
   commit();
 }
+// بعد كشف الجواب: المضيف حكم غلط على جواب كان صح. يرجع كل شي صار بعده (الخصم ونقطة اللي سرق) وتنحسب لصاحبه
+function fixAns(i){
+  const c=H.cur,w=c&&c.wr&&c.wr[i];if(!w||H.phase!=="reveal"||H.mm)return;const r=c.res||{},add=(t,p,n)=>{H.scores[t]=(H.scores[t]||0)+n;if(p)H.ps[p]=(H.ps[p]||0)+n};
+  if(r.t!=null)add(r.t,r.p,-1);
+  c.wr.slice(i).forEach(x=>{if(x.n){add(x.t,x.p,1);delete c.minus[x.t]}});
+  c.wr=c.wr.slice(0,i);c.lock=c.wr.map(x=>x.t);award(w.t,w.p)}
 function revealNone(to){H.paused=0;H.cur.res={none:1,to:to?1:0};H.cur.buzz=null;H.phase="reveal";H.deadline=0;commit()}
 setInterval(()=>{const late=window.Live&&Live.late();if(isHost&&H&&H.phase==="play"&&H.deadline&&Date.now()>=H.deadline&&(!late||H.mm))revealNone(1)},400);
 
@@ -690,18 +697,18 @@ function vReveal(){const s=st,c=s.cur,r=c.res||{},last=s.qi>=s.list.length-1;
  const lost=s.order.filter(t=>c.minus&&c.minus[t]),lmsg=lost.length?`<div class="msg no" style="font-size:16px">${lost.map(t=>esc(tName(t))+minus(c,t)).join("، ")}</div>`:"";
  return`${header()}${scoreBar()}${qCard(true)}${repHtml()}${triesHtml()}${msg}${lmsg}${mmNote()}
 ${s.mm?"":isHost?`<button class="go" id="bNext">${goT(last?"شوف النتيجة 🏆":"السؤال اللي بعده")}</button>`:`<p class="mute dots" style="text-align:center;">ننتظر ${esc(nameOf(s.host))} ${last?"يعرض النتيجة":"يجيب السؤال اللي بعده"}</p>`}
-${isHost&&!s.mm?adjustCard():""}${hostEnd()}`}
+${isHost&&!s.mm?(c.wr||[]).map((x,i)=>`<button class="wide" data-fix="${i}">جواب ${x.p?esc(nameOf(x.p)):esc(tName(x.t))} كان صح، احسبوه</button>`).join("")+adjustCard():""}${hostEnd()}`}
 
 function vOver(){const s=st,rows=s.order.map(t=>[t,s.scores[t]||0]).sort((a,b)=>b[1]-a[1]),top=rows[0][1],winners=rows.filter(r=>r[1]===top),mt=myTeam();
  const tie=winners.length>1;
- return`${header()}${Look.win({t:tie?"تعادل!":"فاز "+esc(tName(winners[0][0])),s:!tie&&mt===winners[0][0]?`مبروك ${duel()?"عليك":"عليكم"} 🎉`:"",pod:rows.map(([t,v])=>({n:rows.length>2&&!duel()?TEAMS[t].n:tName(t),v,c:duel()?"":tCol(t)}))})}
+ return`${header()}${Look.win({t:tie?"تعادل!":"فاز "+esc(tName(winners[0][0])),s:tie?winners.map(w=>esc(tName(w[0]))).join(" و"):mt===winners[0][0]?`مبروك ${duel()?"عليك":"عليكم"} 🎉`:"",pod:rows.map(([t,v])=>({n:rows.length>2&&!duel()?TEAMS[t].n:tName(t),v,c:duel()?"":tCol(t)}))})}
 <div class="card"><h2>النتيجة</h2><ul class="list">${rows.map(([t,v])=>`<li><span class="av" style="background:${tCol(t)}">${AR(rows.findIndex(r=>r[1]===v)+1)}</span><span class="nm">${esc(tName(t))}${t===mt?`<span class="you">${duel()?"أنت":"فريقك"}</span>`:""}</span><span class="pts" dir="ltr">${AR(v)}</span></li>`).join("")}</ul></div>
 ${duel()?"":playerBoard("أكثر اللاعبين نقاط")}${mmNote()}
 ${s.mm?"":isHost?`<button class="go" id="bStart">${goT("جولة جديدة بنفس الإعدادات")}</button><button class="wide" id="bLobby">غيّر الفئات والإعدادات</button>`:`<p class="mute dots" style="text-align:center;">ننتظر ${esc(nameOf(s.host))} يبدأ جولة جديدة</p>`}
 ${duel()?"":teamPicker()}${hostEnd()}`}
 
 function endScore(){const s=st;if(!s||s.mm||!(s.order||[]).length||!s.game)return"";const rows=s.order.map(t=>[t,(s.scores||{})[t]||0]).sort((a,b)=>b[1]-a[1]),w=rows.filter(r=>r[1]===rows[0][1]);
- return`<div class="card"><h2>${w.length>1?"تعادل!":"فاز "+esc(tName(w[0][0]))+" 🏆"}</h2><ul class="list">${rows.map(([t,v])=>`<li><span class="av" style="background:${tCol(t)}">${AR(rows.findIndex(r=>r[1]===v)+1)}</span><span class="nm">${esc(tName(t))}</span><span class="pts" dir="ltr">${AR(v)}</span></li>`).join("")}</ul></div>`}
+ return`<div class="card"><h2>${w.length>1?"تعادل: "+w.map(x=>esc(tName(x[0]))).join(" و"):"فاز "+esc(tName(w[0][0]))+" 🏆"}</h2><ul class="list">${rows.map(([t,v])=>`<li><span class="av" style="background:${tCol(t)}">${AR(rows.findIndex(r=>r[1]===v)+1)}</span><span class="nm">${esc(tName(t))}</span><span class="pts" dir="ltr">${AR(v)}</span></li>`).join("")}</ul></div>`}
 function vEnded(){return`<div class="card wait">${Look.say()}<div class="big" style="font-size:36px">انتهت الغرفة</div><p class="mute">شكرا على اللعب</p></div>${endScore()}<button class="go" data-go="home">الرئيسية</button>`}
 
 function vRoom(){
@@ -787,6 +794,7 @@ app.addEventListener("click",e=>{
     const pid="l_"+uid();H.players.push({pid,name:n,team:+d.addp,local:1});H.names[pid]=n;inp.value="";commit();const ib=$("inAdd");ib&&ib.focus();return}
   if(d.move){const x=H.players.find(y=>y.pid===d.move);if(!x||x.team<0)return;x.team=(x.team+1)%H.set.teams;return commit()}
   if(id==="bNext"&&H.phase==="reveal")return nextQ();
+  if(d.fix!=null)return fixAns(+d.fix);
   if(d.adj!=null){const t=+d.adj;H.scores[t]=(H.scores[t]||0)+(+d.v);return commit()}
   if(id==="bEnd"){if(!d.sure){b.dataset.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}H.phase="ended";H.deadline=0;commit();setTimeout(()=>{pub("state",null,true);ls.del("jr_host");ls.del("jr_last");disconnect()},800);return}
 });
