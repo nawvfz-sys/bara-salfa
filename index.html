@@ -153,7 +153,10 @@ h1{margin:0;line-height:0}
 @media(max-resolution:1.4dppx){.jam .st::after{inset:-2px}}
 .stream{--c:#0f5a61;--t:#fff}.stream .meta b{background:transparent}
 /* مساحة إعلانية فاضية، بنفس مقاس البانر: 1280×209 على الكمبيوتر و700×209 على الجوال */
-.kx-slot{display:grid;place-items:center;margin:22px 0 0;aspect-ratio:700/209;border:3px dashed var(--line);border-radius:22px;background:repeating-linear-gradient(-45deg,var(--card) 0 14px,color-mix(in srgb,var(--card) 88%,var(--ink)) 14px 28px);color:var(--ink);font:400 clamp(28px,8vw,36px)/1 Lalezar,Tajawal,sans-serif}
+.kx-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;text-decoration:none;margin:22px 0 0;aspect-ratio:700/209;border:3px dashed var(--line);border-radius:22px;background:repeating-linear-gradient(-45deg,var(--card) 0 14px,color-mix(in srgb,var(--card) 88%,var(--ink)) 14px 28px);color:var(--ink)}
+.kx-slot b{font:400 30px/1.1 Lalezar,Tajawal,sans-serif}
+.kx-slot span{font-size:14px;line-height:1.4;font-weight:700;color:var(--mute)}
+.kx-slot:focus-visible{outline:4px solid #e2462f;outline-offset:3px}
 @media(min-width:560px){.kx-slot{aspect-ratio:1280/209}}
 /* المساحة اللي بين الألعاب تاخذ الصف كله */
 .grid .kx-slot{grid-column:1/-1;margin:0}
@@ -239,7 +242,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 </a>
 <div class="top pd" id="dTop"></div>
 </section>
-<div class="kx-slot">مساحة إعلانية</div>
+<a class="kx-slot" href="https://x.com/NAWVFZ" target="_blank" rel="noopener"><b>مساحة إعلانية</b><span>تبي تعلن هنا؟ راسلني على إكس <bdi dir="ltr">@NAWVFZ</bdi></span></a>
 <section class="jam" id="jam" aria-labelledby="jamT">
   <h2 id="jamT"><b>الجَمعة</b> سهرتكم كلها بكود واحد</h2>
   <p>تدخلون مرة وحدة، والمضيف ينقلكم كلكم من لعبة للعبة بدون أكواد جديدة.</p>
@@ -288,7 +291,7 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
     <img class="sc" src="talmih/art/card.webp?v=059bd897" srcset="talmih/art/card-s.webp?v=95988922 672w,talmih/art/card.webp?v=059bd897 1200w" sizes="(max-width:559px) calc(50vw - 28px),330px" width="1200" height="800" alt="" loading="lazy" decoding="async">
     <div class="tx"><h2>التلميحات</h2><p>5 ظروف مختومة، والأذكى يحلها أول</p><span class="md"><img src="shared/card-art/solo.webp?v=1ea253d1" width="112" height="199" alt="" loading="lazy"><img src="shared/card-art/team.webp?v=aa082881" width="240" height="200" alt="" loading="lazy">فردي أو فريقين</span></div>
   </a>
-  <div class="kx-slot">مساحة إعلانية</div>
+  <a class="kx-slot" href="https://x.com/NAWVFZ" target="_blank" rel="noopener"><b>مساحة إعلانية</b><span>تبي تعلن هنا؟ راسلني على إكس <bdi dir="ltr">@NAWVFZ</bdi></span></a>
   <a class="g gx jawib" href="jawib/" data-k="jw">
     <img class="sc" src="jawib/art/card.webp?v=37f0a92c" srcset="jawib/art/card-s.webp?v=6475b952 672w,jawib/art/card.webp?v=37f0a92c 1200w" sizes="(max-width:559px) calc(50vw - 28px),330px" width="1200" height="800" alt="" loading="lazy" decoding="async">
     <div class="tx"><h2>جاوب عنه</h2><p>كم تعرف ربعك؟ اقرأ أفكارهم</p><span class="md"><img src="shared/card-art/solo.webp?v=1ea253d1" width="112" height="199" alt="" loading="lazy"><img src="shared/card-art/team.webp?v=aa082881" width="240" height="200" alt="" loading="lazy">3 لاعبين وأكثر</span></div>
@@ -469,6 +472,7 @@ document.getElementById("duelGo").addEventListener("click",()=>FX.track("الر�
 })();
 document.querySelectorAll("#fresh a").forEach(a=>a.addEventListener("click",()=>FX.track("الرئيسية · لعبة جديدة · "+a.className)));
 document.querySelectorAll("#trend a").forEach(a=>a.addEventListener("click",()=>FX.track("الرئيسية · ترند · "+a.className)));
+document.querySelectorAll(".kx-slot").forEach(a=>a.addEventListener("click",()=>FX.track("ad-slot-click")));
 </script>
 <script src="shared/site.js?v=ed1f0c53"></script>
 </body>
