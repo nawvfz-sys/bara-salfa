@@ -5,17 +5,17 @@
    المراحل: play (العد والجولة)، reveal، done */
 {
 const U=Rounds,CD=3400,
-  LEN={s:["لين 15 ثانية","من 3 إلى 15 ثانية",3,15],m:["فوق 30 ثانية","من 31 إلى 45 ثانية",31,45],l:["فوق الدقيقة","من 61 إلى 90 ثانية",61,90]},PT=[3,2,1],BONUS=2;
+  LEN={s:["2 إلى 15","من 2 إلى 15 ثانية",2,15],m:["16 إلى 30","من 16 إلى 30 ثانية",16,30],l:["30 إلى دقيقة","من 30 ثانية إلى دقيقة",30,60]},PT=[3,2,1],BONUS=2;
 const Z=Stage({name:"احسبها",tagl:"وقّف العداد عند الوقت المطلوب بالضبط",players:"اللعيبة",ready:n=>`ساعتك جاهزة يا ${n}`,cd:"m_yellow",bar:"m_yellow",q:"جولة",fem:1,cup:"/cup",win:"ساعته مضبوطة",wins:"ساعاتهم مضبوطة"});
 const f2=c=>(Math.abs(c)/100).toFixed(2),ft=c=>String(c/100);
-const sec=c=>c%100===0&&c>=300&&c<=1000?"ثواني":"ثانية";
+const sec=c=>c%100===0&&c>=200&&c<=1000?"ثواني":"ثانية";
 const hid=s=>s.set.mode!=="show",ids=s=>s.players.map(x=>x.pid);
 // شبه بالضبط: عُشر ثانية والعداد مخفي (وفي الأوقات الطويلة 1% من الوقت)، و0.03 والعداد ظاهر
 const tight=s=>hid(s)?Math.max(10,Math.round(s.tg/100)):3;
 
 /* ---------- المضيف ---------- */
 function target(H,R){const[,,a,b]=LEN[H.set.len]||LEN.s;let t,i=0;
-  do t=hid(H)?(a+R.rnd(b-a+1))*100-(H.set.len==="s"&&R.rnd(4)===0?50:0):a*100+R.rnd((b-a)*100+1);while((t<300||H.used.includes(t))&&i++<60);
+  do t=hid(H)?(a+R.rnd(b-a+1))*100-(H.set.len==="s"&&R.rnd(4)===0?50:0):a*100+R.rnd((b-a)*100+1);while((t<200||H.used.includes(t))&&i++<60);
   H.used.push(t);return t}
 function ask(H,R){H.rv=null;H.delta={};H.tg=target(H,R);
   // مهلة بعد الوقت المطلوب للي حسبها طويلة
