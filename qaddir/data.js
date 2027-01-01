@@ -2793,4 +2793,4 @@ window.QD_DATA=(()=>{const C=[["qyear","📅","سنوات وتواريخ"],["qco
 «قاعة المرايا» المشهورة في قصر فرساي، كم مراية فيها؟|357|مراية
 #qcount|3
 أول مجموعة «إيموجي» يابانية مشهورة سنة 1999، كم رمز كان فيها؟|176|رمز
-`.trim().split("\n").forEach(l=>{if(l[0]==="#"){[c,d]=l.slice(1).split("|");d=+d;return}Q.push([c,d,...l.split("|")])});return{cats:C,q:Q}})();
+`.trim().split("\n").forEach(l=>{if(l[0]==="#"){[c,d]=l.slice(1).split("|");d=+d;return}const off=l[0]==="-",x=[c,d,...(off?l.slice(1):l).split("|")];x.off=off;Q.push(x)});return{cats:C,q:Q}})();

@@ -10,3 +10,4 @@
 - أسئلة الجرس في `jaras/bank.js` (بنفس الشكل القديم، ومو في `index.html`)، وبعد أي سؤال: `node .github/stamp.js`.
 - بعد أي تعديل على ملف js أو css: `node .github/stamp.js`.
 - أي صفحة لعبة جديدة: عنوان فيه الكلام اللي يبحث عنه الناس، ووصف، و`canonical` (مثل باقي الألعاب). وبعدها `node .github/stamp.js` يضيفها في `sitemap.xml`.
+- **حذف سؤال:** ما ينحذف سطره ولا ينتقل، لأن رقمه محفوظ عند اللاعبين. يتلغي في مكانه: المستوى 0 في `sitmiya/bank.js` و`jaras/bank.js`، و`-` أول السطر في feud وdarb وtalmih وsabbaq وqaddir، وخانة خامسة `1` في saar، و`OFF` في tabiqhum. توب 10 محفوظ بالنص، فقائمته تنحذف عادي.

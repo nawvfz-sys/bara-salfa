@@ -446,6 +446,8 @@ const QS=[
 "وش يخليك تصحى من القيلولة معصب؟","وش أغرب شي ممكن تسويه وانت نعسان؟","قمت من النوم ولقيت 20 مكالمة، وش السالفة؟","مادة ما تتحملها في آخر حصة","وش كان يخليك بطل قدام عيال الحارة؟",
 "تتابع كرتونك وانت صغير، وش دايم يخرب عليك؟","مين آخر واحد يدري عن طلعة الشلة؟","انلغت الطلعة آخر لحظة، وش تسوي؟","خويك قال نكتة بايخة، وش ترد؟"
 ];
+// أسئلة ملغية بلّغوا عنها: ما تطلع، وتبقى في القائمة عشان أرقام باقي الأسئلة ما تتغير
+const OFF=new Set(["وش يقول اللي يرسل لوكيشن غلط؟", "وش أول شي تسويه بعد ما تسدد كل الأقساط؟", "وش علاج جدتك لأي وجع؟"]);
 const NS="mawja/v1/";
 const Q=new URLSearchParams(location.search);
 const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
@@ -590,7 +592,7 @@ function removeP(p){
   if(H.phase==="answer"&&inR(p)){H.inRound=H.inRound.filter(x=>x!==p);delete H.done[p];delete A[p];if(allDone())toJudge()}
 }
 function pickQ(){
-  const q=SAW.sort("q",QS.map((_,i)=>i).filter(i=>i!==H.q))[0];
+  const q=SAW.sort("q",QS.map((_,i)=>i).filter(i=>i!==H.q&&!OFF.has(QS[i])))[0];
   if(SAW.old("q",q))toast(Saw.OLD);used=Saw.add(used,q);ls.set("mw_used",used);return q;
 }
 function startGame(){window.FX&&FX.track&&FX.track("طابق أو اختلف · بدأ اللعب",H.code);H.scores={};H.tscores={};H.round=0;H.gid=uid();L.ansSent={};L.edit={};L.draft={};nextQ()}
