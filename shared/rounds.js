@@ -85,7 +85,7 @@ function start(G){
   const can=H=>{const ps=pr(H).filter(x=>!teams(H)||x.team===0||x.team===1).map(x=>x.pid);return H.who&&!teams(H)?ps.filter(p=>H.who.includes(p)):ps};
   const isGold=s=>!s.tb&&s.round===s.gr;
   // أرقام الأسئلة المسموحة حسب الفئات والصعوبة. لو الاختيار ضيّق مرة نوسّع الصعوبة
-  function pool(H){const c=H.set.cats||[],f=d=>{const o=[];D.q.forEach((q,i)=>{if((c.length?c.includes(q[0]):!(G.noAll||[]).includes(q[0]))&&(!d||q[1]===d))o.push(i)});return o};const a=f(H.set.diff);return a.length?a:f(0)}
+  function pool(H){const c=H.set.cats||[],f=d=>{const o=[];D.q.forEach((q,i)=>{if(!q.off&&(c.length?c.includes(q[0]):!(G.noAll||[]).includes(q[0]))&&(!d||q[1]===d))o.push(i)});return o};const a=f(H.set.diff);return a.length?a:f(0)}
   // keep: نفس الجولة بسؤال ثاني، فالقائد ما يتغير إلا لو طلع
   function caps(H,keep){if(keep&&H.cap&&[0,1].every(t=>mem(H,t).includes(H.cap[t])&&!(H.off||[]).includes(H.cap[t])))return;if(!keep)H.ci=(H.ci||0)+1;H.cap=[0,1].map(t=>{const m=mem(H,t).filter(p=>!(H.off||[]).includes(p)),l=m.length?m:mem(H,t);return l.length?l[H.ci%l.length]:null})}
   const answerers=H=>G.cap&&teams(H)?H.cap.filter(Boolean):G.who?G.who(H,can(H)):can(H);

@@ -48,7 +48,7 @@ for(const d of dirs)
   try{new Function('window',fs.readFileSync(bf,'utf8'))(w)}catch(e){bad('sitmiya/bank.js فيه غلط وما ينقرا: '+e.message)}
   if(!w.SM_BANK)bad('sitmiya/bank.js لازم يبدأ بـ window.SM_BANK=`');
   const ids=new Set();w.SM_BANK.trim().split('\n').map(l=>l.trim()).forEach(l=>{if(!l)return;const c=/^#\s*([a-z0-9]+)\|[^|]+\|[^|]+$/.exec(l);
-    if(c?ids.has(c[1]):!ids.size||!/^[1-3]\|[^|]+\|[^|]+(\|[^|]*)?$/.test(l))bad('sitmiya/bank.js، '+(c?'رمز الفئة مكرر':'سطر مو على الشكل «المستوى|السؤال|الجواب|أجوبة ثانية»')+': '+l);if(c)ids.add(c[1])});
+    if(c?ids.has(c[1]):!ids.size||!/^[0-3]\|[^|]+\|[^|]+(\|[^|]*)?$/.test(l))bad('sitmiya/bank.js، '+(c?'رمز الفئة مكرر':'سطر مو على الشكل «المستوى|السؤال|الجواب|أجوبة ثانية»')+': '+l);if(c)ids.add(c[1])});
   const fn=/function readBank\(t\)\{[^]*?\nreturn\{CATS,QB\}\}/.exec(old),box=/(<!-- <bank>[^\n]*\n)[^]*?(<!-- <\/bank> -->)/;
   if(!fn||!box.test(old))bad('sitmiya/index.html ناقصها دالة readBank أو سطور <bank>');
   const rows=new Function(fn[0]+';return readBank')()(w.SM_BANK).CATS.map(c=>[c.id,c.n,c.e,Object.values(c.q).flat().length].join('|'));

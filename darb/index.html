@@ -100,7 +100,7 @@ const BANK={};{let l="";`
 عضو بالوجه نشم فيه|أنف
 دولة عربية عاصمتها عمّان|أردن|الأردن
 كلمة ثانية معناها امتحان|اختبار
-صوت عالي يضايقك وما يخليك تنام|إزعاج|ازعاج
+-صوت عالي يضايقك وما يخليك تنام|إزعاج|ازعاج
 بلد الكنغر|أستراليا|استراليا
 حلوى مثلجة نلحسها بالصيف|آيسكريم|ايسكريم|ايس كريم|آيس كريم
 الجهاز اللوحي من أبل|آيباد|ايباد
@@ -2242,7 +2242,7 @@ const BANK={};{let l="";`
 معركة قادها خالد بن الوليد ضد الروم|يرموك|اليرموك
 البحر اللي انرمى فيه تابوت موسى بلفظ القرآن|يم|اليم
 ميقات أهل اليمن للإحرام|يلملم
-المادة الخضرا في ورق الشجر بالعربي|يخضور
+-المادة الخضرا في ورق الشجر بالعربي|يخضور
 إذا نقزت من الخوف تنادي أمك وتقول|يمه|يمّه|يمة|يما
 البرتقال الصغير اللي يتقشر بسهولة اسمه|يوسفي|يوسف أفندي|يوسف افندي
 صفار يطلع على بعض المواليد أول أيامهم|يرقان
@@ -2267,7 +2267,7 @@ const BANK={};{let l="";`
 منظمة الأمم المتحدة المسؤولة عن الأطفال|يونيسيف|اليونيسيف|يونسيف
 العداء الجامايكي بولت، وش اسمه الأول؟|يوسين|يوسين بولت
 ماركة ملابس يابانية بسيطة، شعارها مربع أحمر|يونيكلو|يونيكلوه
-`.trim().split("\n").forEach(x=>{if(x[0]==="#"){l=x[1];BANK[l]=[];return}const [q,a,...alt]=x.split("|");BANK[l].push({q,a,alt})})}
+`.trim().split("\n").forEach(x=>{if(x[0]==="#"){l=x[1];BANK[l]=[];return}const off=x[0]==="-",[q,a,...alt]=(off?x.slice(1):x).split("|");BANK[l].push({q,a,alt,off})})}
 const LET=Object.keys(BANK),N=5,TN=["الأحمر","الأزرق"],DIR=["يمين ↔ يسار","فوق ↕ تحت"],COL=["#c8361f","#0e7490"];
 window.Party&&Party.names&&Party.names(TN); // أسماء فرق الجَمعة
 const logo=`<svg viewBox="0 0 220 150" aria-hidden="true"><g stroke="#141a4a" stroke-width="6" stroke-linejoin="round">${[[48,48,"#e2462f","د"],[110,48,"#fff8dc","ر"],[172,48,"#e2462f","ب"],[79,102,"#0891b2","ح"],[141,102,"#facc15","؟"]].map(([x,y,c,t])=>`<path d="M${x} ${y-35}l31 17.5v35l-31 17.5-31-17.5v-35z" fill="${c}"/><text x="${x}" y="${y+13}" stroke="none" font-family="Lalezar,sans-serif" font-size="36" text-anchor="middle" fill="${c==="#fff8dc"||c==="#facc15"?"#141a4a":"#fff"}">${t}</text>`).join("")}</g></svg>`;
@@ -2289,7 +2289,7 @@ let RR=null;
 setInterval(()=>{const s=RR&&RR.st;if(!s||s.phase!=="ask"||!s.set.ww)return;const n=shown(s,RR.left());
   document.querySelectorAll("[data-ww] .w:not(.on)").forEach(x=>{if(+x.dataset.n<n)x.classList.add("on","in")})},100);
 function round(H,R){H.board=R.shuffle(LET).slice(0,N*N).map(l=>({l,o:null}));H.cur=null;H.path=null;H.last=null;ph(H,R,"pick",25)}
-function ask(H,R,i){const l=H.board[i].l;H.cur={i,l,q:R.pick("q"+l,BANK[l].map((_,k)=>k)),out:[],by:null,bt:null,tries:[]};H.n=(H.n||0)+1;ph(H,R,"ask",H.set.tq)}
+function ask(H,R,i){const l=H.board[i].l;H.cur={i,l,q:R.pick("q"+l,BANK[l].map((_,k)=>k).filter(k=>!BANK[l][k].off)),out:[],by:null,bt:null,tries:[]};H.n=(H.n||0)+1;ph(H,R,"ask",H.set.tq)}
 function wrong(H,R,p,t){const c=H.cur;c.tries.push({p,t,b:c.bt});c.out.push(c.bt);
   if(c.out.length>1)return res(H,R,null,null);c.bt=1-c.bt;c.by=null;ph(H,R,"steal",15)}
 function res(H,R,t,p){const c=H.cur;c.w=t;H.last=t;if(t!=null){H.board[c.i].o=t;H.turn=t;c.wp=p;if(p)H.ps[p]=(H.ps[p]||0)+1;H.path=path(H.board,t)}else H.turn=1-H.turn;ph(H,R,"res",0);H.resAt=Date.now()+(c.tries.some(x=>x.t&&!x.ok&&x.b!==t)?12000:t!=null?4500:6500)}
