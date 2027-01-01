@@ -124,7 +124,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)document.t
 const CAP=88;let est=null,estAt=0;
 async function loadEst(){estAt=Date.now();
   try{const r=await fetch("https://rooms.playestraha.com/report");if(!r.ok)return;const j=await r.json();est=j.n>=20?{s:j.wait}:null;tick()}catch(e){}}
-// الرقم لأقرب 5 ثواني، وما يتعدى CAP حتى لو الإحصائية أكثر (طلب نواف)
+// الرقم لأقرب 5 ثواني، وما يتعدى CAP حتى لو الإحصائية أكثر 
 const estSec=()=>est.s==null||est.s>=CAP?CAP:Math.max(5,Math.round(est.s/5)*5);
 function estText(){const t=estSec(),m=Math.floor(t/60),x=t%60,sec=x?`${AR.num(x)} ${x<=10?"ثواني":"ثانية"}`:"";return m?"دقيقة"+(x?" و"+sec:""):sec}
 
