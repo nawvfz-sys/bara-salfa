@@ -33,6 +33,7 @@ var GAMES={
   saar:{n:"خمّن السعر",c:"#148a5b",a:"shared/card-art/saar"},
   mafia:{n:"المافيا",c:"#7c1f2b",a:"shared/card-art/mafia"},
   kaddab:{n:"كذّاب المجلس",c:"#9c3d12",a:"kaddab/art/card"},
+  ihsibha:{n:"احسبها",c:"#c5261c",a:"ihsibha/art/card"},
   koora:{n:"طور الكورة",c:"#157a35",a:"koora/art/card"}
 };
 var mnH="",sdH="",app=document.getElementById("tv"),clients=[],code="",v=null,last={},heard=0,dl=0,sceneAt=0,scene="",prev={},rollT=0,err="",tried=0,shell="",hiT=0,offAt=0;
