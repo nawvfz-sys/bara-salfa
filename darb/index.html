@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="../shared/report.js?v=61eb79b0"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#4338ca">
 <title>خلية الحروف أونلاين: لعبة حروف وأسئلة لفريقين | ألعاب الاستراحة</title>
@@ -61,7 +62,7 @@
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=bf6432c4"></script>
 <script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
-<script src="../shared/party.js?v=b59f17b4"></script>
+<script src="../shared/party.js?v=5eccd2b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=2bd6b67f"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
@@ -2334,7 +2335,7 @@ Room.start({
     if(s.phase==="buzz"||s.phase==="steal"){const m=s.phase==="buzz"?c.by===me:t===c.bt;
       return`${teams}<div class="ban" style="background:${COL[c.bt]}">${s.phase==="buzz"?(m?"جاوب بسرعة!":`🔔 ${nm(c.by)} ضرب الجرس`):m?"الفرصة لفريقك! أول واحد يرسل يحسب":`الفرصة الحين للفريق ${TN[c.bt]}`}</div>${qc()}${R.timer()}${tr}${m?`<form class="card" data-auto><input id="inA" data-keep="a${s.n}${s.phase}" maxlength="30" autocomplete="off" enterkeyhint="send" placeholder="يبدأ بحرف ${c.l}" aria-label="جوابك"><button class="go" type="submit">أرسل</button></form>`:`<p class="mute dots mid">ننتظر الجواب</p>`}`}
     if(s.phase==="res"){const bad=c.tries.map((x,i)=>({...x,i})).filter(x=>x.t&&!x.ok);
-      return`${teams}<div class="ban pop" style="background:${c.w==null?"#475569":COL[c.w]}">${c.w==null?"محد عرفها، الخانة باقية":`الخانة للفريق ${TN[c.w]}${c.wp?`، كفو ${nm(c.wp)}`:""}`}</div>${qc(true)}${tr}${host&&c.w==null?bad.map(x=>`<button class="wide" data-c="right" data-i="${x.i}">جواب ${nm(x.p)} «${e(x.t)}» صح، احسبوه</button>`).join(""):""}${bd(false)}${host?`<button class="wide" data-h="next">كمّل</button>`:""}`}
+      return`${teams}<div class="ban pop" style="background:${c.w==null?"#475569":COL[c.w]}">${c.w==null?"محد عرفها، الخانة باقية":`الخانة للفريق ${TN[c.w]}${c.wp?`، كفو ${nm(c.wp)}`:""}`}</div>${qc(true)}${window.Report?Report.btn({g:"darb",q:b.q,a:b.a,c:c.l}):""}${tr}${host&&c.w==null?bad.map(x=>`<button class="wide" data-c="right" data-i="${x.i}">جواب ${nm(x.p)} «${e(x.t)}» صح، احسبوه</button>`).join(""):""}${bd(false)}${host?`<button class="wide" data-h="next">كمّل</button>`:""}`}
     if(s.phase==="rend")return`${teams}<div class="ban pop" style="background:${COL[s.last]};font-size:26px">الفريق ${TN[s.last]} كمّل دربه! 🎉</div>${bd(false)}${R.next("الجولة الجاية","يبدأ الجولة الجاية")}`;
     const best=Object.entries(s.ps).sort((a,b)=>b[1]-a[1])[0];
     return`${Look.win({t:best2(s)==null?"تعادل!":`فاز ${TN[best2(s)]}`,pod:[0,1].map(i=>({n:TN[i],v:s.wins[i],c:COL[i]}))})}${bd(false)}${R.awards([best&&{i:"⭐",t:"نجم اللعبة",n:R.nameOf(best[0]),d:`جاب ${best[1]} ${best[1]>2&&best[1]<11?"خانات":"خانة"}`}])}${R.again()}`},

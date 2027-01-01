@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="../shared/report.js?v=61eb79b0"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141118">
 <title>أسرع إجابة: مسابقة أسئلة وخيارات جماعية | ألعاب الاستراحة</title>
@@ -28,7 +29,7 @@
 <link rel="stylesheet" href="../shared/stage.css?v=16d409ea">
 <link rel="stylesheet" href="theme.css?v=1dd959d6">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/cats.js?v=e5f62db5"></script>
+<script src="../shared/cats.js?v=839f61b8"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
 <script src="../shared/fx.js?v=96c7cbda"></script>
@@ -39,14 +40,14 @@
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=bf6432c4"></script>
 <script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
-<script src="../shared/party.js?v=b59f17b4"></script>
+<script src="../shared/party.js?v=5eccd2b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=2bd6b67f"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script src="../shared/room.js?v=f5993fe0"></script>
-<script src="../shared/rounds.js?v=d3087386"></script>
+<script src="../shared/rounds.js?v=cb10c9ef"></script>
 <script src="../shared/stage.js?v=a94c567b"></script>
-<link id="bank" rel="bank" href="data.js?v=974836cd">
+<link id="bank" rel="bank" href="data.js?v=32500740">
 <script>
 {
 // السؤال | الصح | ثلاث خيارات غلط
@@ -339,12 +340,14 @@ Z.bind(Rounds.start({ui,bank:"SQ_DATA",fill(d){D.cats.push(...d.cats);D.q=d.q;D.
   redo(H,R){if(mineOn(H)&&R.S.used.length)R.S.used.pop()}, // رجعنا بعد التوقف: نفس سؤاله، ما نضيّعه
   prep(H,R){let q;const all=[...BANK.keys()];
     if(mineOn(H)){const f=(R.S.mine||[]).map((_,i)=>i).filter(i=>!R.S.used.includes(i));
-      if(f.length){R.S.used.push(f[0]);q=R.S.mine[f[0]]}else q=BANK[R.pick("q",all.slice(N0))]} // خلصت أسئلته وتعادلوا: الحسم من أسئلتنا
+      if(f.length){R.S.used.push(f[0]);q=Object.assign({my:1},R.S.mine[f[0]])}else q=BANK[R.pick("q",all.slice(N0))]} // خلصت أسئلته وتعادلوا: الحسم من أسئلتنا
     else if(H.set.src==="tf")q=BANK[R.pick("q",all.slice(N4,N0))];
     else{const wide=!H.set.cats.length&&!H.set.diff;q=BANK[R.pick("q",[...(wide?all.slice(0,N0):[]),...Rounds.pool(H).map(i=>i+N0)])]}
     R.S.why=q.why||"";
-    if(q.tf!==undefined){R.S.x=q.tf;H.qq={q:q.q,c:["صح","خطأ"],tf:1}}
-    else{const o=R.shuffle([0,1,2,3]),c=q.k&&D.cats.find(z=>z[0]===q.k);R.S.x=o.indexOf(0);H.qq={q:q.q,c:o.map(i=>q.c[i]),k:c?c[2]:""}}},
+    if(q.tf!==undefined){R.S.x=q.tf;H.qq={q:q.q,c:["صح","خطأ"],tf:1,my:q.my}}
+    else{const o=R.shuffle([0,1,2,3]),c=q.k&&D.cats.find(z=>z[0]===q.k);R.S.x=o.indexOf(0);H.qq={q:q.q,c:o.map(i=>q.c[i]),k:c?c[2]:"",lv:q.d||0,my:q.my}}},
+  // بلاغ على السؤال، إلا الأسئلة اللي كتبها اللاعبين
+  rpt:s=>s.qq.my?null:{q:s.qq.q,a:s.qq.c[s.rv.x],lv:s.qq.lv},
   // الوقت من جوال اللاعب نفسه عشان بطء النت ما يظلمه، وما يصير أقل من المعقول
   valid(H,p,v,R){if(!v||!(v.i>=0&&v.i<H.qq.c.length)||H.done[p])return R.S.a[p];const e=Date.now()-(H.end-H.dur*1000);return{i:+v.i,ms:Math.round(Math.max(Math.min(+v.ms||0,e,H.dur*1000),H.slack===H.key?0:e-3000,150))}},
   score(H,R,a){const x=R.S.x,p={},T=H.dur*1000,n=H.qq.c.map(()=>0),l=[];H.miss={};

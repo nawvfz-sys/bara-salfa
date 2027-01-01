@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="../shared/report.js?v=61eb79b0"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d6225f">
 <title>لفّقها: لعبة كذب وخداع جماعية | ألعاب الاستراحة</title>
@@ -55,7 +56,7 @@
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=bf6432c4"></script>
 <script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
-<script src="../shared/party.js?v=b59f17b4"></script>
+<script src="../shared/party.js?v=5eccd2b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=2bd6b67f"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
@@ -799,7 +800,7 @@ Room.start({
     if(s.phase==="reveal"){
       const o=s.map.map((m,i)=>({...m,v:Object.keys(s.votes).filter(p=>s.votes[p]===i)})).filter(m=>m.tr||m.v.length||m.by.length).sort((a,b)=>(a.tr||0)-(b.tr||0)||a.v.length-b.v.length),last=s.round>=s.set.total;
       const d=s.delta[R.me.pid];
-      return`${q(b.a)}${o.map((m,i)=>`<div class="rv ${m.tr?"tr":"lie"}" style="animation-delay:${i*.25}s"><div class="t">${m.tr?"✅ ":""}${R.esc(m.t)}</div><div class="by">${m.tr?"الحقيقة":m.by.length?"كذبة "+m.by.map(p=>R.esc(R.nameOf(p))).join(" و"):"كذبة من الموقع"}</div>${m.v.length||m.tr&&s.knew.length?`<div class="vt">${m.tr?s.knew.map(p=>`<span>🎯 ${R.esc(R.nameOf(p))} كتبها من البداية</span>`).join(""):""}${m.v.map(p=>`<span>${m.tr?"👏":"🤦"} ${R.esc(R.nameOf(p))}</span>`).join("")}</div>`:`<div class="by">محد صدقها</div>`}</div>`).join("")}
+      return`${q(b.a)}${window.Report?Report.btn({g:"laffiq",q:b.q,a:b.a}):""}${o.map((m,i)=>`<div class="rv ${m.tr?"tr":"lie"}" style="animation-delay:${i*.25}s"><div class="t">${m.tr?"✅ ":""}${R.esc(m.t)}</div><div class="by">${m.tr?"الحقيقة":m.by.length?"كذبة "+m.by.map(p=>R.esc(R.nameOf(p))).join(" و"):"كذبة من الموقع"}</div>${m.v.length||m.tr&&s.knew.length?`<div class="vt">${m.tr?s.knew.map(p=>`<span>🎯 ${R.esc(R.nameOf(p))} كتبها من البداية</span>`).join(""):""}${m.v.map(p=>`<span>${m.tr?"👏":"🤦"} ${R.esc(R.nameOf(p))}</span>`).join("")}</div>`:`<div class="by">محد صدقها</div>`}</div>`).join("")}
 ${R.isPlayer?`<p class="mid" style="font-size:20px"><b>نقاطك هالجولة: <bdi dir="ltr">+${d||0}</bdi></b></p>`:""}${R.next(last?"النتيجة النهائية":"الجولة الجاية")}${R.scores()}`}
     const best=(o,i,t,u)=>{const e=Object.entries(o||{}).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);if(!e.length)return null;const w=e.filter(x=>x[1]===e[0][1]);return{i,t,n:w.map(x=>R.nameOf(x[0])).join(" و"),d:u(e[0][1])}};
     return`${R.winCard()}${R.awards([best(s.stat.f,"🤥","أكبر ملفّق",n=>`خدعهم ${n===1?"مرة":n===2?"مرتين":n+(n<11?" مرات":" مرة")}`),best(s.stat.r,"🔎","كاشف الكذب",n=>`عرف الحقيقة ${n===1?"مرة":n===2?"مرتين":n+(n<11?" مرات":" مرة")}`)])}${R.again()}${R.scores("النتيجة النهائية")}`},

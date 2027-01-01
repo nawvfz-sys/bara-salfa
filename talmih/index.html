@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="../shared/report.js?v=61eb79b0"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141118">
 <title>التلميحات: لعبة ألغاز وتخمين جماعية | ألعاب الاستراحة</title>
@@ -38,7 +39,7 @@
 .top5{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;margin:4px 4px 0}.top5 .w{display:flex;align-items:center;gap:8px}.top5 .w b{font-size:42px;color:var(--gold)}
 @media(max-height:700px){.h{min-height:52px;font-size:17px;padding:2px 10px;grid-template-columns:46px 1fr 30px}.h .z{width:46px;height:44px}.hs{gap:7px}.top5 .w b{font-size:34px}}
 </style>
-<script src="../shared/cats.js?v=e5f62db5"></script>
+<script src="../shared/cats.js?v=839f61b8"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/arena.js?v=31d74756"></script>
 <script src="../shared/fx.js?v=96c7cbda"></script>
@@ -49,14 +50,14 @@
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
 <script src="../rooms/client.js?v=bf6432c4"></script>
 <script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
-<script src="../shared/party.js?v=b59f17b4"></script>
+<script src="../shared/party.js?v=5eccd2b0"></script>
 <script src="../shared/tv.js?v=f9fd567c"></script>
 <script src="../shared/live.js?v=2bd6b67f"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script src="../shared/room.js?v=f5993fe0"></script>
-<script src="../shared/rounds.js?v=d3087386"></script>
+<script src="../shared/rounds.js?v=cb10c9ef"></script>
 <script src="../shared/stage.js?v=a94c567b"></script>
-<link id="bank" rel="bank" href="data.js?v=2f4ba474">
+<link id="bank" rel="bank" href="data.js?v=a367cbd9">
 <script>
 {
 const D={cats:[],q:[]},CAT={};
@@ -75,6 +76,8 @@ Z.bind(Rounds.start({ui:Z.ui,bank:"TL_DATA",fill(d){D.cats.push(...d.cats);D.q=d
     ["glass","لك محاولة وحدة","بعد أول ظرف الصح بـ5 نقاط، وبعد الخامس بنقطة. فاختر وقتك!"],
     ["/team","لحالك أو فريقين","في الفرق تتشاورون، والقائد يرسل، ويتبدل كل قضية."]]),
   prep(H,R){const q=D.q[R.pick("q",Rounds.pool(H))];H.qq={h:q.slice(3,8),c:CAT[q[0]][1]+" "+CAT[q[0]][2]};R.S.x=q[2].split("/")},
+  // ما فيها مستويات، فالبلاغ: الجواب غلط أو القضية سيئة. «السؤال» هنا هو التلميحات الخمسة
+  rpt:s=>({q:s.qq.h.join(" ← "),a:s.rv.x,c:s.qq.c}),
   valid(H,p,v){if(!v||H.done[p])return;const t=String(v.t||"").replace(/\s+/g," ").trim().slice(0,40);if(!Room.norm(t))return;const e=Date.now()-(H.end-H.dur*1000);return{t,ms:Math.max(Math.min(+v.ms||0,e,H.dur*1000-1),H.slack===H.key?0:e-3000,0)}},
   score(H,R,a){const p={},l=[];H.miss={};for(const x of H.inr){p[x]=0;const v=a[x];if(!v){H.miss[x]=1;continue}
       const n=shown(H,v.ms),y=x in H.fix?!!H.fix[x]:ok(v.t,R.S.x);if(y)p[x]=6-n;l.push({p:x,t:v.t,n,y:y?1:0,s:p[x]})}
