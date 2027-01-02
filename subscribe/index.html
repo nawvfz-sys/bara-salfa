@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141118">
+<meta name="robots" content="noindex">
+<title>الاشتراك | ألعاب الاستراحة</title>
+<meta name="description" content="اشتراك ألعاب الاستراحة: شهر أو 3 شهور أو سنة.">
+<link rel="canonical" href="https://playestraha.com/subscribe/">
+<link rel="icon" href="../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/page.css">
+<link rel="stylesheet" href="../shared/site.css">
+<style>
+body{--c:#12805c}
+.stage .in{min-height:216px;grid-template-columns:1fr auto}
+.stage .art{width:clamp(150px,45vw,230px);margin:0 0 -14px}
+.stage h1{font-size:clamp(46px,14vw,76px)}
+.why{margin:18px 0 0;padding:16px 18px;border:3px solid var(--line);border-radius:24px;background:var(--card)}
+.why h2{color:#ffc93c;font-size:29px;margin-bottom:6px}
+.why p{margin:8px 0;text-wrap:pretty}
+.note{display:flex;align-items:center;gap:12px;margin:14px -18px -16px;padding:8px 18px;background:#ffc93c;color:#1d1a16;border-top:3px solid var(--line);border-radius:0 0 20px 20px;font:400 23px/1.25 Lalezar,Tajawal,sans-serif}
+.note img{width:72px;height:72px;flex:none}
+.plans{display:grid;gap:22px;margin:30px 0 0;padding:0;border:0}
+.plans legend{padding:0;margin:0 0 20px;font:400 32px/1.15 Lalezar,Tajawal,sans-serif}
+.pl{--k:#2f6fe2;position:relative;display:grid;grid-template-columns:84px 1fr auto;align-items:center;gap:10px;min-height:112px;padding:10px 14px;border:3px solid var(--line);border-radius:24px;background:var(--k);color:#fff;box-shadow:5px 5px 0 var(--line);cursor:pointer;touch-action:manipulation;transition:transform .1s,box-shadow .1s}
+.pl:active{transform:translate(3px,3px);box-shadow:2px 2px 0 var(--line)}
+.pl input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pl.q{--k:#7b3fd1}.pl.y{--k:#12805c}
+.pl:has(:checked){outline:5px solid #ffc93c;outline-offset:3px}
+.pl:has(:focus-visible){outline:5px solid #fff;outline-offset:3px}
+.pl img{width:84px;height:84px;object-fit:contain}
+.pl b{display:block;font:400 32px/1.1 Lalezar,Tajawal,sans-serif}
+.pl small{display:block;font-weight:700;font-size:15px;line-height:1.35}
+.pr{text-align:center;font:400 37px/1 Lalezar,Tajawal,sans-serif;white-space:nowrap}
+.pr small{font:700 15px/1.3 Tajawal,sans-serif}
+.sv{position:absolute;top:-17px;inset-inline-end:16px;padding:5px 14px 2px;border:3px solid #1d1a16;border-radius:99px;background:#ffc93c;color:#1d1a16;font:400 20px/1.2 Lalezar,Tajawal,sans-serif;rotate:-2deg}
+.go{display:block;width:100%;min-height:68px;margin:28px 0 0;padding:8px 14px 12px;border:3px solid #1d1a16;border-radius:20px;background:#ffc93c;color:#1d1a16;font:400 29px/1.1 Lalezar,Tajawal,sans-serif;box-shadow:inset 0 -6px 0 #d99a10,0 0 0 3px var(--line);cursor:pointer}
+.go:active{transform:translateY(3px)}
+.sm{text-align:center;color:var(--mute);font-size:15px;margin:14px 0 0}
+@media(max-width:359px){.pl{grid-template-columns:62px 1fr auto;padding:10px}.pl img{width:62px;height:62px}.pr{font-size:31px}.pl b{font-size:27px}}
+@media(prefers-reduced-motion:no-preference){.stage .art{transform-origin:50% 100%;animation:gr .7s cubic-bezier(.2,.9,.3,1.4) backwards}@keyframes gr{from{scale:.3}}}
+</style>
+</head>
+<body>
+<main>
+<a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>كل الألعاب</a>
+<header class="stage"><div class="in"><h1>اشترك<br>وكبّرها</h1><img class="art" src="art/plant.webp" width="480" height="480" alt=""></div></header>
+<section class="why">
+<h2>ليش صار فيه اشتراك؟</h2>
+<p>ما توقعنا هالإقبال الكبير على الموقع، وشكراً لكل واحد لعب معنا وشارك الرابط مع أصحابه.</p>
+<p>مع زيادة اللاعبين زادت تكاليف التشغيل، ونبي نستمر في تطوير الموقع وإضافة ألعاب وأسئلة جديدة.</p>
+<p>اشتراكك يساعدنا نكمّل. شكراً لدعمك 💚</p>
+<div class="note"><img src="art/rings.webp" width="480" height="480" alt=""><span>ملاحظة: ويساعدنا نتزوج 😂</span></div>
+</section>
+<form id="f">
+<fieldset class="plans"><legend>اختر اشتراكك</legend>
+<label class="pl m"><input type="radio" name="p" value="شهر"><img src="art/seedling.webp" alt=""><span><b>شهر</b></span><span class="pr">8.99<small>ريال</small></span></label>
+<label class="pl q"><input type="radio" name="p" value="3 شهور"><span class="sv">وفّر 11%</span><img src="art/sapling.webp" alt=""><span><b>3 شهور</b><small>8 ريال بالشهر</small></span><span class="pr">23.99<small>ريال</small></span></label>
+<label class="pl y"><input type="radio" name="p" value="سنة" checked><span class="sv">وفّر 44%</span><img src="art/tree.webp" alt=""><span><b>سنة</b><small>5 ريال بالشهر</small></span><span class="pr">59.99<small>ريال</small></span></label>
+</fieldset>
+<button class="go" type="submit">اشترك سنة</button>
+</form>
+<p class="sm"><a href="../terms/#refund">شروط الاشتراك والاسترجاع</a></p>
+</main>
+<script>
+/* تصميم بس: الدفع ما انربط للحين */
+const f=document.getElementById("f"),go=f.querySelector(".go"),s=()=>go.textContent="اشترك "+f.p.value;
+f.addEventListener("change",s);f.addEventListener("submit",e=>e.preventDefault());s();
+</script>
+</body>
+</html>
