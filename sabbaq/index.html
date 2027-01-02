@@ -27,7 +27,7 @@
 <link rel="stylesheet" href="../shared/arena.css?v=5758daf5">
 <link rel="stylesheet" href="../shared/rounds.css?v=0bc4db39">
 <link rel="stylesheet" href="../shared/stage.css?v=16d409ea">
-<link rel="stylesheet" href="theme.css?v=1dd959d6">
+<link rel="stylesheet" href="theme.css?v=a0b02fcf">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/cats.js?v=3814e90e"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
@@ -369,12 +369,17 @@ Z.bind(Rounds.start({ui,bank:"SQ_DATA",fill(d){D.cats.push(...d.cats);D.q=d.q;D.
   tvArt:"sabbaq/art/bolt",
   tv(s){const q=s.qq,r=s.phase==="reveal"&&s.rv,l=r?r.l.filter(x=>x.y):[];
     return Object.assign({kp:!q.tf&&q.k?Cats.path(q.k):"",kick:q.tf?"صح أو خطأ؟":q.k||"",big:q.q,opts:q.c.map((t,i)=>r?{t,g:i===r.x?1:0,p:TV.ppl(s,r.l.filter(x=>x.i===i).map(x=>x.p))}:{t})},r?{sub:l.length?`⚡ الأسرع: ${TV.names(s,[l[0].p])} في ${sec(l[0].ms)} ث`:"محد عرفها!",lines:r.why?[r.why]:[]}:{})},
-  tick(s,R){
+  after:fit,
+  tick(s,R){fit(s);
     const r=s.phase==="play"&&document.querySelector(".pw");if(!r)return;const T=s.dur*1000,ms=R.left(),v=r.dataset.t,el=v?+v:T-ms,p=document.querySelector("[data-pts]");
     r.classList.toggle("hot",ms<5500);r.style.setProperty("--p",Math.max(0,1-el/T).toFixed(3));if(p&&p.textContent!==String(worth(s,el)))p.textContent=worth(s,el)},
   click(d,b,R){if(d.c==="a")R.submit({i:+d.i,ms:Math.round(performance.now()-t0)});
     if(d.c==="del"){my.splice(+d.i,1);save();if(R.H){R.H.my=my.length;R.commit()}}}
 }));
+// الخيارات لازم تبان كلها بدون نزول: نصغّر درجة درجة لين تدخل في الشاشة. مرة لكل سؤال أو مقاس شاشة، عشان الأزرار ما تتحرك تحت الإصبع
+let fk="";
+function fit(s){const c=document.body.classList,o=s.phase==="play"&&document.querySelector(".ops"),k=o?[s.gid,s.key,innerWidth,innerHeight].join():"";if(k===fk)return;fk=k;c.remove("f1","f2","f3");
+  if(o)for(const f of["f1","f2","f3"]){if(o.getBoundingClientRect().bottom+scrollY<=innerHeight-4)break;c.add(f)}}
 // كل واحد جاوب له صاعقة: الصح توصل للزر، وكل ما كان أسرع كانت أطول. والغلط زره ينطفي
 function order(s,R){const l=s.rv.l,ok=l.filter(x=>x.y),m0=ok.length?ok[0].ms:0,d=Math.max(1500,ok.length?ok[ok.length-1].ms-m0:0),show=l.slice(0,8),me=l.find(x=>x.p===R.me.pid);if(me&&!show.includes(me))show.push(me);
   if(!l.length)return`<p class="mid b">محد جاوب!</p>`;
