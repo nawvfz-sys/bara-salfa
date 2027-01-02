@@ -42,14 +42,19 @@
   const late=()=>{const r=ls.get("du_lbr");return r&&r.j.st==="wait"&&Date.now()-r.t<70000?`<p class="dots">نحسب مباراتك الأخيرة، وتطلع هنا خلال دقيقة</p>`:""};
   const mine=()=>{const m=A.me;if(!m)return`<div class="lb-in"><p>سجّل عشان يطلع اسمك هنا وينحسب ستريكك</p><button type="button" class="lb-cta" data-lb="sign">ادخل الترتيب</button></div>`;
     if(!m.u)return`<div class="lb-in"><p>باقي تختار اليوزر اللي يطلع في الترتيب</p><button type="button" class="lb-cta" data-lb="sign">اختر اليوزر</button></div>`;
-    if(!m.rank)return`<div class="lb-in">${late()||"<p>أنت مسجّل. اجمع أول نقطة وتدخل الترتيب.</p>"}</div>`;
+    if(!m.rank)return`<div class="lb-in">${late()||`<p>${A.L.prev?"بدأ دوري جديد والكل من الصفر.":"أنت مسجّل."} اجمع أول نقطة وتدخل الترتيب.</p>`}</div>`;
     return`<div class="lb-me"><div><b class="num">${m.rank}</b>ترتيبك</div><div><b class="num">${m.p}</b>نقاطك</div><div><b class="num">${m.s}</b>ستريكك</div><p>${m.next?`باقي لك ${wins(m.next.wins)} وتعدّي ${nm(m.next.n)}`:"أنت الأول! حافظ على مركزك"}</p>${late()}</div>`};
   const opt=o=>({rank:A.me&&A.me.rank||0,me:A.me,...o});
-  const home=()=>!on()?"":`<section class="pd lb-home" id="lbPod" aria-labelledby="lbT">${P.html(A.L.top,opt({n:5,head:`<div class="lb-h"><h2 id="lbT">أبطال 1v1</h2>${A.L.total?`<small>${crowd()}</small>`:""}</div>`}))}<div class="lb-ft">${A.me?"":`<button type="button" class="lb-cta" data-lb="sign">ادخل الترتيب</button>`}<button type="button" class="lb-all" data-lb="open">الترتيب كامل</button></div></section>`;
+  const home=()=>!on()?"":`<section class="pd lb-home" id="lbPod" aria-labelledby="lbT">${P.html(A.L.top,opt({n:5,head:`<div class="lb-h"><h2 id="lbT">أبطال 1v1</h2>${A.L.total?`<small>${crowd()}</small>`:""}</div>${P.league(A.L)}`}))}<div class="lb-ft">${A.me?"":`<button type="button" class="lb-cta" data-lb="sign">ادخل الترتيب</button>`}<button type="button" class="lb-all" data-lb="open">الترتيب كامل</button></div></section>`;
   const ach=()=>`<div class="card"><h2>إنجازات الستريك</h2><p class="mute" style="margin:2px 0 0">كم مباراة تفوزها ورا بعض</p><div class="bdgs">${ACH.map(a=>{const ok=A.me&&A.me.b>=a[0];return`<div class="bdg${ok?"":" off"}">${badge(a)}<small>${a[1]}<span class="mute" style="display:block">${ok?"أخذته":wins(a[0])}</span></small></div>`}).join("")}</div></div>`;
-  const full=()=>P.html(A.L.top,opt({n:50,head:`<div class="lb-t"><h1 class="out g">الترتيب</h1>${A.L.total?`<p>${crowd()} يتنافسون</p>`:""}</div>`,mid:mine()}));
-  const page=()=>!on()?"":`<section class="pd lb-full" id="lbPod">${full()}</section>${ach()}
-<div class="card"><h2>كيف تنحسب؟</h2><p>الفوز ${num(3)} نقاط، والتعادل نقطة، والخسارة تنقصك نقطة وترجّع ستريكك صفر. ونقاطك ما تنزل تحت الصفر.</p><p>تنحسب لك ${num(3)} مباريات باليوم ضد نفس الخصم، والباقي للتسلية.</p></div>
+  const full=()=>P.html(A.L.top,opt({n:50,head:`<div class="lb-t"><h1 class="out g">الترتيب</h1>${A.L.total?`<p>${crowd()} يتنافسون</p>`:""}</div>${P.league(A.L)}`,mid:mine()}));
+  // آخر دوري خلص: أول 3، ومركزي فيه
+  const ART=["gold","silver","bronze"],art=new URL("duel-art/",document.currentScript.src).href;
+  const prev=()=>{const p=A.L.prev,m=A.me&&A.me.lg;return!p?"":`<div class="card"><h2>أبطال الدوري اللي قبل</h2><ol class="lb-pv">${p.top.map((x,i)=>`<li><img src="${art}${ART[i]}.webp" width="480" height="480" alt="المركز ${i+1}"><strong dir="auto">${nm(x.n)}</strong><span>${num(x.p)} ${x.p>2&&x.p<11?"نقاط":"نقطة"}</span></li>`).join("")}</ol>${m?`<p class="lb-note">${m.r===1?"أنت بطل الدوري اللي قبل!":`مركزك كان ${num(m.r)}`}</p>`:""}</div>`};
+  // نهايته بتوقيت السعودية. ناقص ثانية، لأنه ينتهي على 12 بالليل
+  const when=()=>!A.L.lg?"":`<p>ينتهي هذا الدوري ${new Date(A.L.lg.end-1000).toLocaleDateString("ar-u-nu-latn-ca-gregory",{weekday:"long",day:"numeric",month:"long",timeZone:"Asia/Riyadh"})} الساعة ${num("11:59")} مساءً بتوقيت السعودية. بعدها يبدأ دوري جديد كل أسبوعين، وترجع النقاط صفر للكل. ستريكك وإنجازاتك تبقى معك.</p>`;
+  const page=()=>!on()?"":`<section class="pd lb-full" id="lbPod">${full()}</section>${prev()}${ach()}
+<div class="card"><h2>كيف يمشي الدوري؟</h2>${when()}<p>الفوز ${num(3)} نقاط، والتعادل نقطة، والخسارة تنقصك نقطة وترجّع ستريكك صفر. ونقاطك ما تنزل تحت الصفر.</p><p>تنحسب لك ${num(3)} مباريات باليوم ضد نفس الخصم، والباقي للتسلية.</p></div>
 <button type="button" class="go" data-lb="back">العب 1v1</button>
 ${A.me?`<button type="button" class="link" data-lb="acc">حسابي</button>`:""}
 <button type="button" class="lb-stick" id="lbSt" data-lb="mine" hidden></button>`;

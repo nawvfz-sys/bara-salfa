@@ -21,7 +21,7 @@
   async function post(o){const r=await fetch(URL_,{method:"POST",body:JSON.stringify(o)});if(r.status===429||r.status>=500)throw new Error("board "+r.status);return r.json()}
   async function load(){if(!URL_)return null;
     try{const t=A.tok(),[l,m]=await Promise.all([fetch(URL_).then(r=>r.ok?r.json():null),t?post({k:"me",token:t}):null]);
-      if(l)A.L=l;if(t&&m&&"me"in m&&A.tok()===t){mine(m.me);if(!m.me)del("du_tok")}tell()}catch(e){}
+      if(l){if(l.lg)l.endAt=Date.now()+l.lg.left;A.L=l}if(t&&m&&"me"in m&&A.tok()===t){mine(m.me);if(!m.me)del("du_tok")}tell()}catch(e){}
     return A.L}
 
   /* ---------- زر Google ---------- */

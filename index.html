@@ -207,12 +207,12 @@ dialog.sug::backdrop{background:rgba(20,17,24,.55)}
 </style>
 <script>/* نسخة صغيرة ما نزلت؟ نرجع للصورة الكبيرة بدال صورة مكسورة */addEventListener("error",e=>{const i=e.target;if(i.srcset&&i.tagName==="IMG"){i.removeAttribute("srcset");i.removeAttribute("sizes")}},true)</script>
 <link rel="stylesheet" href="shared/cards.css?v=0851740e">
-<link rel="stylesheet" href="shared/podium.css?v=d7f65f34">
+<link rel="stylesheet" href="shared/podium.css?v=556b8922">
 <link rel="stylesheet" href="shared/account.css?v=ce327ed7">
 <link rel="stylesheet" href="shared/site.css?v=284bd3b2">
 <script src="shared/match.js?v=aa8a7d00"></script>
-<script src="shared/podium.js?v=19984b2d"></script>
-<script src="shared/account.js?v=13b54906"></script>
+<script src="shared/podium.js?v=30c6be11"></script>
+<script src="shared/account.js?v=7413ac9a"></script>
 <script src="shared/fx.js?v=96c7cbda"></script>
 </head>
 <body>
@@ -464,7 +464,7 @@ document.getElementById("duelGo").addEventListener("click",()=>FX.track("الر�
   const head='<div class="th"><h3>أبطال 1v1</h3><a id="duelAll" href="1v1/#board">الترتيب كامل</a></div>';
   box.innerHTML=Podium.html([],{head});
   const draw=()=>{const L=Acct.L;if(!Acct.cid)return;bar.classList.toggle("on",!!Acct.user());b.innerHTML=Acct.need()?"<b>اختر اليوزر</b><small>عشان تدخل الترتيب</small>":Acct.me?`<b>${Podium.name(Acct.me.n)}</b><small>أسئلتك محفوظة</small>`:"<b>سجّل دخول</b><small>عشان ما تتكرر الأسئلة</small>";b.hidden=false;
-    const put=()=>{box.innerHTML=Podium.html(L.top,{n:5,rank:Acct.me&&Acct.me.rank||0,me:Acct.me,head})};
+    const put=()=>{box.innerHTML=Podium.html(L.top,{n:5,rank:Acct.me&&Acct.me.rank||0,me:Acct.me,head:head+Podium.league(L)})};
     if(first){first=false;put();Podium.play(box)}else if(!box.matches(".pre,.in"))Podium.flip(box,put)};
   Acct.on(draw);Acct.load().then(()=>{if(!Acct.cid)box.hidden=true});
   box.addEventListener("click",e=>{if(e.target.closest("#duelAll"))FX.track("الرئيسية · ترتيب 1v1")});

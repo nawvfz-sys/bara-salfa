@@ -1,7 +1,7 @@
 /* ليدر بورد 1v1 (shared/board.js). المنصة والصفوف في podium.css، والألوان والخطوط من arena.css */
 .lb-home{margin:14px 0;border:3px solid var(--line);border-radius:26px;box-shadow:0 6px 0 var(--line);--lh:360px}
 .lb-h{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:14px 16px 0}.lb-h h2{color:var(--gold);font-size:30px}.lb-h small{font-weight:800;font-size:15px}
-.lb-home .pd-p{padding:0 12px;margin-top:-6px!important}
+.lb-home .pd-p{padding:0 12px;margin-top:-6px!important}.lb-home .pd-t+.pd-p{margin-top:8px!important}
 .lb-ft{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;padding:0 12px 18px;background:#1d1a16}
 .lb-ft button,.lb-cta{font:400 21px/1.2 var(--head);min-height:54px;border-color:#000;box-shadow:inset 0 -5px 0 var(--k2),0 0 0 2px #4a3d28;--d:3px}
 .lb-ft button:active:not(:disabled),.lb-cta:active:not(:disabled){box-shadow:inset 0 -2px 0 var(--k2),0 0 0 2px #4a3d28}
@@ -16,6 +16,7 @@
 .lb-full .pd-r,.lb-full .lb-me,.lb-full .lb-in{padding-inline:max(14px,calc(50vw - 264px))!important}
 .lb-me,.lb-in{position:relative;border-top:4px solid #1d1a16;background:linear-gradient(#ffd24d,#f0ae22);color:#1d1a16;text-align:center;font-weight:800;padding-block:12px 13px}
 .lb-me{display:grid;grid-template-columns:repeat(3,1fr);font-size:15px}.lb-me b{display:block;font-size:40px;margin-bottom:2px}.lb-me div+div{border-inline-start:3px solid rgba(29,26,22,.2)}
+.lb-me p b{display:inline;font-size:inherit;margin:0}
 .lb-me p{grid-column:1/-1;margin:10px 0 0;padding:7px 12px 6px;border-radius:14px;background:#1d1a16;color:#fff;font-size:16.5px}
 .lb-in p{margin:0;font-size:18px}.lb-in .lb-cta{width:100%;max-width:340px;margin-top:10px;background:#1d1a16!important;color:#fff;--k2:#000!important;box-shadow:none}
 /* مركزي مثبّت تحت لين يوصل لسطره */
@@ -41,3 +42,8 @@
 .lr .nx{font-weight:800;margin:13px 0 0;text-wrap:balance}
 .lr .ac{display:flex;align-items:center;gap:14px;text-align:start;margin:14px 0 0;padding:10px 14px;background:var(--gold);color:#1d1a16;border:3px solid var(--line);border-radius:20px}
 .lr .ac svg{width:78px;height:auto;flex:none}.lr .ac strong{display:block;font:400 25px/1.2 var(--head)}.lr .ac span{font-weight:700}
+
+/* أول 3 في الدوري اللي خلص */
+.lb-pv{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.lb-pv li{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}.lb-pv img{width:46px;height:46px;flex:none}
+.lb-pv strong{flex:1;min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lb-pv span{flex:none;font-size:16px}

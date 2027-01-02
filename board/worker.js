@@ -1,16 +1,20 @@
 /* ليدر بورد 1v1 (Cloudflare Workers + D1): تسجيل بحساب Google، نقاط، ترتيب، ستريك وإنجازات.
    اللعب نفسه ما يحتاج تسجيل. المسجّل بس يدخل الترتيب، وتنحسب له المباراة حتى لو خصمه مو مسجّل.
 
-   GET  /board                    {cid, top:[{n,p,w,s,b}], total}   cid فاضي = الليدر بورد مقفل
+   GET  /board                    {cid, top:[{n,p,w,s,b}], total, lg:{n,end,left}, prev}   cid فاضي = الليدر بورد مقفل
+                                  lg الدوري الحالي (left كم باقي له)، وprev أول 3 في اللي قبله {n, top:[{n,p}]} أو null
    POST /board  (JSON، والرد JSON)
      {k:"login", cred}            cred = توكن Google. يرجّع {token, me}. لو me.u صفر، لسا ما اختار اليوزر
      {k:"name", token, name}      يثبّت اليوزر مرة وحدة: {me} أو {err:"taken|bad|set"}
-     {k:"me", token}              {me} أو {me:null} لو الجلسة انتهت
+     {k:"me", token}              {me} أو {me:null} لو الجلسة انتهت. me.lg = {r,p} مركزه ونقاطه في الدوري اللي قبل
      {k:"logout", token}          {k:"delete", token} يمسح الحساب ونتايجه
      {k:"start", id, side:"h|g", pid, opp, key, token?}      بدأت المباراة
      {k:"end", id, side, key, r, token?}     r: "h:نقاطه:g" مثل "80:65"، أو "left:h" / "left:g" للي طلع
      {k:"seen", token, have:{مفتاح:نسخة}, put?:{مفتاح:{v,d}}}   الأسئلة اللي مرت عليه (shared/seen.js). يرجّع {ok:{مفتاح:النسخة الجديدة}, seen:{اللي نسخته عندنا غير}}
      {k:"res", id, side, key}     نتيجة الحساب: {st:"wait"} أو {st:"no",why} أو {st:"ok", ...}
+
+   الدوري: أسبوعين، وينتهي السبت 11:59 مساءً بتوقيت الرياض. بعد نهايته بدقيقة ينحفظ ترتيبه في standings وترجع النقاط صفر للكل.
+   الستريك والإنجازات ما تتصفر. والمباراة تنحسب للدوري اللي خلصت فيه حتى لو تأخر بلاغ الخصم.
 
    ضد الغش: الجوالين يبلّغون، وما تنحسب إلا لو بدأت عند الاثنين واتفقوا على النتيجة.
    بلاغ «أنا خسرت» نصدقه على طول، وبلاغ «أنا فزت» لحاله ينتظر WAIT، عشان اللي سكّر جواله ما يحرم الفايز.
@@ -21,6 +25,8 @@ const WAIT = 45e3;          // ننتظر بلاغ الخصم
 const FULL = 60e3;          // أقصر مباراة كاملة ممكنة أطول من كذا (3 جولات بمقدماتها)
 const SAME = 3;             // كم مباراة تنحسب باليوم ضد نفس الخصم
 const SESSION = 180 * 864e5, DAY = 864e5, RIYADH = 3 * 36e5, TOP = 50;
+const END0 = Date.UTC(2027, 0, 9, 21), LEN = 14 * 864e5; // نهاية الدوري الأول: 10 يناير 2027 الساعة 00:00 بالرياض
+const GRACE = 60e3;         // أطول من WAIT، عشان مباريات آخر لحظة تنحسب قبل التصفير
 const JWKS = "https://www.googleapis.com/oauth2/v3/certs";
 
 const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
@@ -84,6 +90,31 @@ async function meOf(env, a) {
   return me;
 }
 
+/* ---------- الدوري ---------- */
+const endOf = (n) => END0 + (n - 1) * LEN;
+let cur = 0; // الدوري المفتوح الحين. يزيد بس
+async function league(env, now) {
+  if (cur && now < endOf(cur) + GRACE) return cur;
+  const open = async () => (cur = 1 + ((await env.DB.prepare("SELECT MAX(n) n FROM leagues").first()).n || 0));
+  await open();
+  while (now >= endOf(cur) + GRACE) {
+    const n = cur, end = endOf(n);
+    // مباريات هالدوري اللي ما انحسبت للحين
+    const { results } = await env.DB.prepare("SELECT * FROM matches WHERE st IS NULL AND (h_end<?1 OR g_end<?1)").bind(end).all();
+    for (const m of results) { const q = settle(env, m, now); if (q.length) await env.DB.batch(q).catch((e) => console.error(e)); }
+    // كلها سوا، وآخر أمر يقفل الدوري. فلو وصل طلبين مع بعض يتصفّر مرة وحدة
+    const go = "NOT EXISTS (SELECT 1 FROM leagues WHERE n=?1)";
+    await env.DB.batch([
+      env.DB.prepare(`INSERT OR IGNORE INTO standings (n,rank,acc,pts,w,d,l) SELECT ?1, ROW_NUMBER() OVER (ORDER BY pts DESC, w DESC, last), id, pts, w, d, l FROM accounts WHERE pts>0 AND ${go}`).bind(n),
+      env.DB.prepare(`UPDATE accounts SET pts=0, w=0, d=0, l=0 WHERE (pts>0 OR w>0 OR d>0 OR l>0) AND ${go}`).bind(n),
+      env.DB.prepare("INSERT OR IGNORE INTO leagues (n,end_at,closed) VALUES (?1,?2,?3)").bind(n, end, now),
+    ]);
+    memo = null;
+    await open();
+  }
+  return cur;
+}
+
 /* ---------- حساب المباراة ---------- */
 const parse = (r) => {
   if (!r) return null;
@@ -118,7 +149,9 @@ const OPEN = "EXISTS (SELECT 1 FROM matches WHERE id=?2 AND st IS NULL)";
 function settle(env, m, now) {
   const j = m.st ? null : judge(m, now);
   if (!j) return [];
-  const at = Math.min(m.h_end || Infinity, m.g_end || Infinity), day = Math.floor((at + RIYADH) / DAY) * DAY - RIYADH;
+  const at = Math.min(m.h_end || Infinity, m.g_end || Infinity);
+  if (at >= endOf(cur)) return []; // خلصت بعد نهاية الدوري، تنتظر التصفير وتنحسب للجديد
+  const day = Math.floor((at + RIYADH) / DAY) * DAY - RIYADH;
   const close = (st, why, q = "", ...v) => env.DB.prepare(`UPDATE matches SET st=?, why=?, at=? WHERE id=? AND st IS NULL${q}`).bind(st, why, at, m.id, ...v);
   if (j.st !== "ok") return [close("no", j.why)];
   const accs = ["h", "g"].filter((s) => (m[s + "_who"] || "").startsWith("a:")).map((s) => [s, m[s + "_who"].slice(2), m[(s === "h" ? "g" : "h") + "_who"]]);
@@ -167,6 +200,7 @@ async function resultOf(env, m, side, now) {
 /* ---------- الطلبات ---------- */
 // المباريات اللي بلّغ عنها جوال واحد وخلص وقت انتظارها. مع كل قراءة للترتيب ومع الكرون، عشان الفايز ما ينتظر الكرون
 async function sweep(env, now) {
+  await league(env, now);
   const { results } = await env.DB.prepare("SELECT * FROM matches WHERE st IS NULL AND (h_end<?1 OR g_end<?1) LIMIT 50").bind(now - WAIT).all();
   for (const m of results) {
     const q = settle(env, m, now);
@@ -178,13 +212,15 @@ let memo = null, memoAt = 0; // القائمة نفسها للكل كل 10 ثو�
 async function board(env) {
   if (!memo || Date.now() - memoAt > 1e4) {
     await sweep(env, Date.now()).catch((e) => console.error(e));
-    const [t, c] = await env.DB.batch([
+    const [t, c, p] = await env.DB.batch([
       env.DB.prepare(`SELECT name n, pts p, w, streak s, best b FROM accounts WHERE pts>0 ORDER BY pts DESC, w DESC, last LIMIT ${TOP}`),
       env.DB.prepare("SELECT COUNT(*) n FROM accounts WHERE pts>0"),
+      env.DB.prepare("SELECT a.name n, s.pts p FROM standings s JOIN accounts a ON a.id=s.acc WHERE s.n=? AND s.rank<4 ORDER BY s.rank").bind(cur - 1),
     ]);
-    memo = { top: t.results, total: c.results[0].n }; memoAt = Date.now();
+    memo = { top: t.results, total: c.results[0].n, prev: p.results.length ? { n: cur - 1, top: p.results } : null }; memoAt = Date.now();
   }
-  return { cid: env.GOOGLE_ID, ...memo };
+  const end = endOf(cur);
+  return { cid: env.GOOGLE_ID, ...memo, lg: { n: cur, end, left: end - Date.now() } };
 }
 
 async function post(env, r) {
@@ -198,7 +234,11 @@ async function post(env, r) {
     memo = null;
     return [200, { token, me: await meOf(env, a) }];
   }
-  if (r.k === "me") return [200, { me: await meOf(env, await account(env, r.token)) }];
+  if (r.k === "me") {
+    const a = await account(env, r.token), me = await meOf(env, a);
+    if (me && await league(env, now) > 1) me.lg = await DB.prepare("SELECT rank r, pts p FROM standings WHERE n=? AND acc=?").bind(cur - 1, a.id).first();
+    return [200, { me }];
+  }
   if (r.k === "name") {
     const a = await account(env, r.token), n = cleanName(r.name), u = userKey(n);
     if (!a) return [401, { err: "token" }];
@@ -215,7 +255,7 @@ async function post(env, r) {
     if (r.k === "logout") await DB.prepare("DELETE FROM sessions WHERE token=?").bind(await sha(r.token)).run();
     else {
       await DB.batch([
-        ...["sessions", "results", "achievements", "seen"].map((t) => DB.prepare(`DELETE FROM ${t} WHERE acc=?`).bind(a.id)),
+        ...["sessions", "results", "achievements", "seen", "standings"].map((t) => DB.prepare(`DELETE FROM ${t} WHERE acc=?`).bind(a.id)),
         DB.prepare("DELETE FROM accounts WHERE id=?").bind(a.id),
       ]);
       memo = null;
@@ -247,6 +287,7 @@ async function post(env, r) {
       .bind(r.id, a ? "a:" + a.id : "g:" + r.pid, r.pid, r.opp, key, now).run();
     return [200, { st: "ok" }];
   }
+  await league(env, now);
   // البلاغ وقراءة المباراة في رحلة وحدة
   const good = r.k === "end" && /^(left:[hg]|\d{1,3}:\d{1,3})$/.test(r.r || "");
   const got = await DB.batch([

@@ -1,6 +1,7 @@
 /* منصة تتويج 1v1 (الشكل في podium.css). تحتاج match.js لفلتر الأسماء.
      Podium.html(top,{n:5,rank:ترتيبي,me:حسابي,total})   top من board/worker.js: [{n,p,w,s,b}]
      Podium.play(el)   حركة الدخول وعدّ النقاط أول ما تنشاف، مرة وحدة
+     Podium.league(L)   سطر الدوري تحت العنوان: كم باقي له، وبطل اللي قبله. L من Acct.L
      Podium.flip(el,run)   run يعيد رسم الترتيب، واللي تغيّر مكانه ينتقل له بنعومة */
 (function(){
   const BASE=new URL("duel-art/",document.currentScript.src).href,V="dae61f95",calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -35,5 +36,11 @@
       if(!o){n.e.animate([{opacity:0,transform:"translateX(36px)"},{opacity:1,transform:"none"}],{duration:420,easing:"cubic-bezier(.2,1.1,.4,1)"});continue}
       const dx=o.x-n.x,dy=o.y-n.y;if(Math.abs(dx)+Math.abs(dy)>1){n.e.style.zIndex=3;n.e.animate([{transform:`translate(${dx}px,${dy}px)`},{transform:"none"}],{duration:750,easing:"cubic-bezier(.3,1.2,.4,1)"}).onfinish=()=>{n.e.style.zIndex=""}}
       if(n.c&&n.v!==o.v){count(n.c,o.v,n.v,250,700);n.c.animate([{transform:"scale(1)"},{transform:"scale(1.35)"},{transform:"scale(1)"}],{duration:600,delay:250})}}}
-  window.Podium={html,play,flip,name,fire,esc};
+  // كم باقي للدوري: أيام، وآخر يوم عدّاد بالثواني. من ساعة السيرفر (L.endAt في account.js)
+  const two=n=>String(n).padStart(2,"0");
+  const left=t=>{const s=Math.floor((t-Date.now())/1000),d=Math.floor(s/86400);
+    return s<=0?"خلص الدوري! نحسب الفايزين":s<86400?`الدوري ينتهي بعد <bdi class="t">${two(Math.floor(s/3600))}:${two(Math.floor(s/60)%60)}:${two(s%60)}</bdi>`:`الدوري ينتهي بعد ${d===1?"يوم":d===2?"يومين":`<bdi class="t">${d}</bdi> ${d<11?"أيام":"يوم"}`}`};
+  const league=L=>!L||!L.endAt?"":`<div class="pd-t"><span data-end="${L.endAt}">${left(L.endAt)}</span>${L.prev?`<span class="w">بطل الدوري اللي قبل: <b dir="auto">${name(L.prev.top[0].n)}</b></span>`:""}</div>`;
+  setInterval(()=>{if(!document.hidden)document.querySelectorAll("[data-end]").forEach(e=>{const h=left(+e.dataset.end);if(e._h!==h)e.innerHTML=e._h=h})},1000);
+  window.Podium={league,left,html,play,flip,name,fire,esc};
 })();
