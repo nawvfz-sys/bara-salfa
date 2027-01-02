@@ -47,7 +47,7 @@ function begin(H,R){
 function choose(H,R){
   H.ow={};H.need={};
   alive(H).forEach(p=>H.need[p]=own(H,p).length);
-  R.show("own");H.key="";H.dur=15+6*Math.max(...Object.values(H.need));H.end=Date.now()+H.dur*1000}
+  R.show("own");H.key="";H.dur=30+8*Math.max(...Object.values(H.need));H.end=Date.now()+H.dur*1000}
 const full=(s,p)=>(s.ow[p]||[]).length===s.need[p]; // خلص اختياره. واللي اختار بعضها وانتهى الوقت تنحسب له
 // اللي اختاره ينحط على مربعاته، والباقي عشوائي بأقل تكرار
 function deal(H,R){H.cells.forEach(c=>c.t=-1);
@@ -62,11 +62,12 @@ function turn(H,R,again){
   if(l.length<2)return R.few();
   H.round++;
   let a=again;if(!a){const v=p=>H.kd==="out"?Math.min(1,H.atk[p]||0):(H.atk[p]||0),c=l.length>1?l.filter(p=>p!==H.lastA):l,m=Math.min(...c.map(v)),k=c.filter(p=>v(p)===m);a=k[rnd(k.length)]}
-  H.at=a;H.lastA=a;H.again=again?1:0;H.atk[a]=(H.atk[a]||0)+1;R.show("pick");H.key="";H.dur=PICK;H.end=Date.now()+PICK*1000+(again?0:1800)}
+  H.at=a;H.aim=-1;H.lastA=a;H.again=again?1:0;H.atk[a]=(H.atk[a]||0)+1;R.show("pick");H.key="";H.dur=PICK;H.end=Date.now()+PICK*1000+(again?0:1800)}
 const leaders=H=>{const l=alive(H),m=Math.max(...l.map(p=>own(H,p).length));return l.filter(p=>own(H,p).length===m)};
 function end(H,R){mark(H);H.du=null;R.show("done")}
 function attack(H,R,c){const d=H.cells[c].o,a=H.at,from=near(H.cells.length)[c].filter(j=>H.cells[j].o===a);face(H,R,[a,d],H.cells[c].t,c,from[rnd(from.length)])}
-function tie(H,R,t){H.round++;const p=R.shuffle(t);face(H,R,p,fresh(H),-1,-1)}
+// الحسم على موضوع من الأرضية نفسها، الأقل لعباً
+function tie(H,R,t){H.round++;const p=R.shuffle(t),l=R.shuffle([...new Set(H.cells.map(c=>c.t))]).sort((a,b)=>(H.tu[a]||0)-(H.tu[b]||0));face(H,R,p,l[0],-1,-1)}
 function face(H,R,p,t,cell,from){
   const T=H.set.dur*1000;H.tu[t]=(H.tu[t]||0)+1;
   H.du={p,t,cell,from,c:p.map(x=>T+((H.stk[x]||0)>=2?WIN2:0)),w:0,n:0,sc:[0,0],q:[],rd:{},vt:{},last:null,pu:0};
@@ -89,7 +90,7 @@ function over(H,R,w){
   H.wins[W]=(H.wins[W]||0)+1;H.stk[W]=(H.stk[W]||0)+1;H.stk[L]=0;for(const p in D.vt)if(D.vt[p]===w)H.fan[p]=(H.fan[p]||0)+1;
   D.took=[];
   if(D.cell>=0){
-    if(H.kd==="sq"){const c=w===0?D.cell:D.from;D.took=[c];H.cells[c]={o:W,t:-1};H.cells[c].t=fresh(H);if(c!==D.cell){H.cells[D.cell].t=-1;H.cells[D.cell].t=fresh(H)}}
+    if(H.kd==="sq"){const c=w===0?D.cell:D.from;D.took=[c];H.cells[c].o=W} // المربع يبقى على فئته اللي اختاروها، لو تغيّر صاحبه
     else{ // الموضوع اللي انلعب يروح: المهاجم يبقى على موضوعه، والمدافع لو فاز ياخذ موضوع المهاجم
       const t=H.cells[own(H,D.p[0])[0]].t;D.took=own(H,L);H.cells.forEach(c=>{if(c.o===L)c.o=W;if(c.o===W)c.t=t})}
     if(!own(H,L).length){H.gone.push(L);D.out=1}}
@@ -173,7 +174,7 @@ R=Room.start({
   every(H,R){const now=Date.now(),D=H.du;
     if(R.late())return false;
     if(H.phase==="own"){if(now>=H.end||online(H).every(p=>full(H,p))){deal(H,R);return true}return false}
-    if(H.phase==="pick"&&now>=H.end){const l=targets(H,H.at);if(!l.length)return turn(H,R),true;attack(H,R,l[rnd(l.length)]);return true}
+    if(H.phase==="pick"&&now>=H.end){const l=targets(H,H.at);if(!l.length)return turn(H,R),true;attack(H,R,l.includes(H.aim)?H.aim:l[rnd(l.length)]);return true}
     if(H.phase==="vs"){if(!H.goAt&&(D.p.every(p=>D.rd[p])||now>=H.end)){H.goAt=now+3400;H.end=0;return true}if(H.goAt&&now>=H.goAt){start(H,R);return true}}
     if(H.phase==="duel"){
       if(D.jd&&(H.off||[]).includes(D.jd)){judge(H);return true}
@@ -184,6 +185,8 @@ R=Room.start({
   act(H,a,R){const D=H.du,p=a.pid;
     if(a.k==="own"){const l=a.l;if(H.phase!=="own"||a.g!==H.gid||!H.need[p]||!Array.isArray(l)||l.length>H.need[p]||new Set(l).size!==l.length||!l.every(t=>TP[t]))return false;H.ow[p]=l;return true}
     if(a.k==="atk"){if(H.phase!=="pick"||p!==H.at||a.r!==H.round||!targets(H,p).includes(a.c))return false;attack(H,R,a.c);return true}
+    // حدد مربع وما ضغط «هاجم»: لو خلص الوقت نهاجم اللي حدده، مو واحد عشوائي
+    if(a.k==="aim"){if(H.phase!=="pick"||p!==H.at||a.r!==H.round||H.aim===a.c||!targets(H,p).includes(a.c))return false;H.aim=a.c;return true}
     if(a.k==="rdy"){if(H.phase!=="vs"||a.r!==H.round||!D.p.includes(p)||D.rd[p])return false;D.rd[p]=1;return true}
     if(a.k==="vt"){if(H.phase!=="vs"||a.r!==H.round||D.p.includes(p)||a.v!==0&&a.v!==1)return false;D.vt[p]=a.v;return true}
     if(a.k==="go"){if(H.phase!=="res"||a.r!==H.round||D.ask!==p)return false;after(H,R,a.v?p:"");return true}
@@ -203,7 +206,7 @@ R=Room.start({
     if(s.phase==="pick"){const mine=s.at===me,t=mine?targets(s,me):null;if(!mine||!t.includes(L.sel))L.sel=-1;const c=L.sel>=0?s.cells[L.sel]:null;
       return`<div class="who0" style="--c:${colOf(s,s.at)}"><p>${s.again?"كمّل الهجوم":"الدور على"}</p><h2 class="gt" data-live id="spin">${mine?"أنت!":nm(s,s.at)}</h2></div>${Z.tb(s,R,"clock")}`
         +floor(s,mine?{can:t,keep:me,sel:L.sel}:{hot:own(s,s.at)})
-        +(mine?c?`<button type="button" class="go" data-c="atk">⚔️ هاجم ${nm(s,c.o)} في «${TP[c.t].n}»</button>`:`<p class="mid b">اختر مربع جنب أرضك تهاجمه</p>`:`<p class="mute dots mid">${nm(s,s.at)} يختار مين يهاجم</p>`)+legend(s)}
+        +(mine?c?`<button type="button" class="go atk" data-c="atk">⚔️ هاجم ${nm(s,c.o)} في «${TP[c.t].n}»</button>`:`<p class="mid b">اختر مربع جنب أرضك تهاجمه</p>`:`<p class="mute dots mid">${nm(s,s.at)} يختار مين يهاجم</p>`)+legend(s)}
     if(s.phase==="vs"){const i=role(s),T=TP[D.t],n=[0,1].map(k=>Object.values(D.vt).filter(v=>v===k).length),v=D.vt[me];
       return`<div class="vs0">${tpic(D.t,"bg0")}<p class="pill">${D.cell<0?"مواجهة الحسم":"الموضوع"}</p><h1 class="gt">${T.n}</h1><div class="two0">${[0,1].map(k=>{const p=D.p[k];return`<div style="--c:${colOf(s,p)}"><b>${p===me?"أنت":nm(s,p)}</b><small>${k?"يدافع":"يهاجم"}${D.b[k]?" · +5 ثواني":""}</small><em>${D.rd[p]?"✓ جاهز":s.goAt?"":"يجهز"}</em></div>`}).join(`<i class="num">VS</i>`)}</div>${s.goAt?`<div class="cdn gt gd" id="cd0" data-live>3</div>`:""}</div>`
         +(i>=0?D.rd[me]||s.goAt?`<p class="mid b">${i===0?"أنت تبدأ أول، ركّز!":"خصمك يبدأ، وبعده أنت"}</p>`:`<button type="button" class="go" data-c="rdy">أنا جاهز</button><p class="mute mid">${s.set.ans==="type"?"اكتب وش بالصورة، وتنحسب لحالها أول ما تكتبها صح":D.jd?`قولها بصوتك، و${nm(s,D.jd)} يحكم`:"قولها بصوتك، وخصمك يحكم"}</p>`
@@ -221,7 +224,7 @@ R=Room.start({
     return fin(s,R)},
   tv:tvView,after:after2,
   click(d,b,R){const s=R.st;if(!s)return;
-    if(d.c==="cell"){L.sel=+d.i;window.FX&&FX.sound("tap");return R.render()}
+    if(d.c==="cell"){L.sel=+d.i;if(s.phase==="pick")R.send({k:"aim",c:L.sel,r:s.round});window.FX&&FX.sound("tap");return R.render()}
     if(d.c==="own"&&s.phase==="own"){const i=+d.i,n=s.need[R.me.pid];if(!n)return;window.FX&&FX.sound("tap");
       L.own=n===1?[i]:L.own.includes(i)?L.own.filter(x=>x!==i):L.own.length<n?[...L.own,i]:[...L.own.slice(1),i];
       L.oa={k:"own",g:s.gid,l:L.own};L.ot=Date.now();R.send({...L.oa});return R.render()}

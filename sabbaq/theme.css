@@ -8,3 +8,18 @@
 .o:not(.good).dim{opacity:.42}
 .did{text-align:center;padding:20px 14px}.did .big{font-size:30px}.did b.a{display:inline-block;margin-top:8px;border-radius:14px;padding:6px 18px;background:var(--c);color:#fff}.c0{--c:#7b3be8}.c1{--c:#c98a00}.c2{--c:#1098ad}.c3{--c:#d6336c}.ch0{--c:#e0405e}.ch1{--c:#1f9d57}
 @media(max-height:700px){.worth{margin-top:4px}.worth b{font-size:26px}.o i{width:30px;height:30px;font-size:17px;border-radius:9px}}
+
+/* وقت الجواب (hush): السؤال والخيارات الأربع كلها في شاشة وحدة بدون نزول. ولو السؤال طويل أو الجوال صغير، fit() في index.html يزيد f1 ثم f2 ثم f3 */
+.hush .top:has(.tag){flex-wrap:nowrap;gap:5px}.hush .top .tag,.hush .top .x{font-size:13.5px;padding:1px 9px;white-space:nowrap}.hush .top .x{min-height:38px}
+.hush .huds{margin:7px 0 8px}.hush .huds div{display:flex;align-items:center;justify-content:center;gap:9px;padding:1px 6px;border-radius:14px}.hush .huds b{font-size:22px;line-height:1.5}
+.hush .hudt{height:44px;margin:7px 0 9px;border-radius:15px}.hush .hudt b{font-size:25px}.hush .hudt small{display:inline;margin-inline-start:6px}
+.hush .pps{margin-bottom:7px}.hush .pps i{height:6px}
+.hush .qq{min-height:76px;padding:9px 12px 15px;margin:6px 0 11px;font-size:clamp(21px,6.2vw,28px);line-height:1.3}
+.hush .qq .cat-pic{width:45px;height:30px;border-width:2px;border-radius:9px}.hush .x2{margin-bottom:2px}
+.hush .worth{margin-top:0;line-height:1.3}.hush .worth b{font-size:25px}.hush .pw{height:26px;margin:5px 0 12px}.hush .pw .z{width:28px}
+.hush .ops{gap:12px 10px;margin:8px 0 12px}.hush .o{min-height:84px;padding:7px 9px 12px;font-size:18px;line-height:1.25}
+.f1 .pps{display:none}.f1 .o{min-height:66px;flex-direction:row;gap:8px;font-size:16.5px;padding:5px 8px 10px}.f1 .o i{flex:none;width:27px;height:27px;font-size:15px;border-radius:8px}.f1 .o>span{flex:0 1 auto}
+.f1 .qq{min-height:0;font-size:clamp(20px,5.6vw,24px);padding:7px 10px 13px}.f1 .ops{gap:10px 8px}
+.f2 .qq .cat-pic{display:none}.f2 .qq{font-size:19px;line-height:1.25}.f2 .o{font-size:15px;line-height:1.2;min-height:56px}.f2 .pw{height:20px;margin:3px 0 9px}.f2 .worth b{font-size:21px}.f2 .hudt{height:38px}
+.f3 .huds,.f3 .hudt,.f3 .qq .cat{display:none}.f3 .o i{display:none}.f3 .qq{font-size:18px}.f3 .o{min-height:50px}.f3 .ops{gap:9px 7px;margin-top:5px}
+@media(max-width:350px){.hush .top .tag,.hush .top .x{font-size:12px;padding:1px 6px}.hush .top .qr-ic{display:none}}

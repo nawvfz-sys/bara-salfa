@@ -150,13 +150,13 @@ details summary{cursor:pointer;font-weight:800;padding:6px 0}
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
 <script src="../shared/fx.js?v=96c7cbda"></script>
 <script src="../shared/saw.js?v=0574e1e0"></script>
-<script src="../shared/cats.js?v=839f61b8"></script>
+<script src="../shared/cats.js?v=3814e90e"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="sitmiya"></script>
 </head>
 <body>
 <!-- <bank> يكتبها .github/stamp.js من bank.js، لا تعدّلها بيدك. فيها تعارض دمج؟ شغّله وبس -->
-<link id="bank" rel="bank" href="bank.js?v=10abb873">
+<link id="bank" rel="bank" href="bank.js?v=56557954">
 <script>const SM_CATS="cap|عواصم ودول|🏛️|194\n\
 geo|جغرافيا وتضاريس|🌍|223\n\
 ihs|تاريخ إسلامي|🕌|187\n\
@@ -183,7 +183,7 @@ trv|سفر ومطارات|✈️|66\n\
 why|لماذا؟|🤔|50\n\
 sym|رموز وشعارات|🔣|51\n\
 nme|أصل الأسماء|🏷️|47\n\
-lnk|ما الرابط؟|🔗|84\n\
+lnk|ما الرابط؟|🔗|93\n\
 myt|معلومة خاطئة|🙅|52\n\
 fst|الأوائل|🥇|48\n\
 mny|مال وعملات|💵|41\n\
@@ -202,7 +202,8 @@ biz|قصص الماركات|🏷️|17\n\
 bts|خلف الكواليس|🎥|20\n\
 hlt|جسمك وعاداتك|🧍|28\n\
 err|أخطاء شهيرة|🙈|35\n\
-law|ماذا لو؟|🧪|29"</script>
+law|ماذا لو؟|🧪|42\n\
+mad|ممَّ يُصنع؟|🧱|30"</script>
 <!-- </bank> -->
 <main id="app"><div class="hero"><h1>سؤال وجواب</h1><p class="mute">جاري التحميل…</p></div></main>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
@@ -219,8 +220,8 @@ law|ماذا لو؟|🧪|29"</script>
 // ===== بنك الأسئلة =====
 function readBank(t){const CATS=[],QB={};
 t.trim().split("\n").forEach(l=>{l=l.trim();if(!l)return;
-  if(l[0]==="#"){const [id,n,e]=l.slice(1).trim().split("|");CATS.push({id,n,e,q:{1:[],2:[],3:[]}});return}
-  const [lv,q,a,alt]=l.split("|"),c=CATS[CATS.length-1],qid=c.id+"-"+(c.q[1].length+c.q[2].length+c.q[3].length);
+  if(l[0]==="#"){const [id,n,e]=l.slice(1).trim().split("|");CATS.push({id,n,e,q:{0:[],1:[],2:[],3:[]}});return}
+  const [lv,q,a,alt]=l.split("|"),c=CATS[CATS.length-1],qid=c.id+"-"+(c.q[0].length+c.q[1].length+c.q[2].length+c.q[3].length);
   c.q[+lv].push(qid);QB[qid]={q,a,alt:alt||"",c:c.id,lv:+lv};
 });
 return{CATS,QB}}
