@@ -30,13 +30,17 @@ function match(filter, topic) {
 export class Room extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
+    // الرسائل المحفوظة تنقرا من التخزين مرة وحدة وتبقى بالذاكرة، وما نكتب إلا إذا تغيّرت.
+    // ما نستخدم مؤقتات (setTimeout) لأنها تمنع الغرفة تنام وتصير تنحسب وقت.
     this.ensureTable();
+    this.kept = new Map();
+    for (const row of ctx.storage.sql.exec("SELECT topic, p FROM kept2")) this.kept.set(row.topic, row.p);
     // Cloudflare يرد على ping بنفسه بدون ما يصحّي الغرفة، فما ينحسب وقت
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('{"t":"ping"}', '{"t":"pong"}'));
   }
 
   ensureTable() {
-    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS kept (topic TEXT PRIMARY KEY, p TEXT)");
+    this.ctx.storage.sql.exec("CREATE TABLE IF NOT EXISTS kept2 (topic TEXT PRIMARY KEY, p TEXT) WITHOUT ROWID");
     this.wiped = false;
   }
 
@@ -54,7 +58,6 @@ export class Room extends DurableObject {
   async webSocketMessage(ws, raw) {
     if (typeof raw !== "string" || raw.length > MAX_MSG) return;
     let m; try { m = JSON.parse(raw); } catch { return; }
-    if (this.wiped) this.ensureTable();
     const a = ws.deserializeAttachment() || { f: [] };
     const inRoom = (s) => typeof s === "string" && s.startsWith(a.room + "/") && s.length < 200;
 
@@ -63,14 +66,20 @@ export class Room extends DurableObject {
       a.f = [...new Set([...a.f, ...add])].slice(0, 8);
       ws.serializeAttachment(a);
       // نرسل الرسائل المحفوظة اللي تطابق الاشتراك الجديد
-      for (const row of this.ctx.storage.sql.exec("SELECT topic, p FROM kept")) {
-        if (add.some((f) => match(f, row.topic))) ws.send(JSON.stringify({ topic: row.topic, p: row.p }));
+      for (const [topic, p] of this.kept) {
+        if (add.some((f) => match(f, topic))) ws.send(JSON.stringify({ topic, p }));
       }
     } else if (m.t === "pub" && inRoom(m.topic) && !/[+#]/.test(m.topic)) {
       const p = typeof m.p === "string" ? m.p : "";
-      if (m.r) {
-        if (p === "") this.ctx.storage.sql.exec("DELETE FROM kept WHERE topic = ?", m.topic);
-        else this.ctx.storage.sql.exec("INSERT OR REPLACE INTO kept (topic, p) VALUES (?, ?)", m.topic, p);
+      if (m.r && this.kept.get(m.topic) !== p) {
+        if (this.wiped) this.ensureTable();
+        if (p === "") {
+          this.kept.delete(m.topic);
+          this.ctx.storage.sql.exec("DELETE FROM kept2 WHERE topic = ?", m.topic);
+        } else {
+          this.kept.set(m.topic, p);
+          this.ctx.storage.sql.exec("INSERT OR REPLACE INTO kept2 (topic, p) VALUES (?, ?)", m.topic, p);
+        }
       }
       const out = JSON.stringify({ topic: m.topic, p });
       for (const w of this.ctx.getWebSockets()) {
@@ -102,6 +111,7 @@ export class Room extends DurableObject {
   async alarm() {
     // فيها ناس؟ نخليها. لما يطلع آخر واحد ينحط منبه جديد
     if (this.ctx.getWebSockets().some((w) => w.readyState === 1)) return;
+    this.kept.clear();
     await this.ctx.storage.deleteAll();
     // الجدول انمسح، فلو رجع أحد قبل ما تنشال الغرفة من الذاكرة نسويه من جديد
     this.wiped = true;
@@ -121,6 +131,11 @@ export default {
     const allowed = (env.ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
     if (allowed.length && origin && !allowed.includes(origin)) return new Response("forbidden", { status: 403 });
     const u = new URL(req.url); u.searchParams.set("room", room);
-    return env.ROOMS.getByName(room).fetch(new Request(u, req));
+    try {
+      return await env.ROOMS.getByName(room).fetch(new Request(u, req));
+    } catch (e) {
+      // لو Cloudflare وقف الغرف (حد الصرف مثلًا) نرد بخطأ واضح، والألعاب ترجع للسيرفرات العامة
+      return new Response("rooms_unavailable: " + String(e && e.message || e).slice(0, 200), { status: 503 });
+    }
   },
 };
