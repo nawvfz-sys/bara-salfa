@@ -259,6 +259,7 @@
   // كم غاب المضيف وجواله مقفول؟ يرجع الرقم مرة وحدة، عشان اللعبة ترجّع الوقت اللي ضاع
   function gap(){const g=gapMs;gapMs=0;return g}
   window.Live={late,gap,people,
+    room:()=>act()?{isHost:O.isHost(),H:O.isHost()?O.H():null,commit:()=>O.commit()}:null, // غرفة أصحاب شغالة، وإلا null
     mark:(s,p)=>(s.aw||[]).includes(p)?"☕ ":(s.off||[]).includes(p)?"📵 ":"", // جنب اسم اللي ما ننتظره
     away:(H,p)=>(H.aw||[]).includes(p), // قال «راجع لكم»، فما ننتظره
     // للي ينتظرون في غرفة الانتظار: «ناقصكم 2»

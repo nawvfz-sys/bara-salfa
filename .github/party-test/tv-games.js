@@ -72,7 +72,7 @@ const G={
     host:(h,H)=>tap(h,{judge:"#bScore",reveal:"#bNext"}[H.phase]),sec:"s=>0",leak:(s,S,v)=>s.phase==="answer"&&(v.cards||has(v,"سري"))},
   qool:{own:1,ns:"qoolbas",set:{target:2,t:30},shots:2,k:H=>[H.phase,H.turn,H.cn],bot(H,p,S,i){if(H.phase==="ready")return p===H.desc?{k:"go",pid:p}:null;if(H.phase!=="play"||H.res.length>=3)return null;const a=H.team?["ok","skip","flag"][H.res.length]:H.res.length===1?"skip":"ok";return p===H.desc?{k:a,pid:p,cn:H.cn}:null},
     host:(h,H)=>H.phase==="play"&&H.res.length>=3?tap(h,"#bStop"):H.phase==="done"?tap(h,"#bStart"):0,fin:H=>H.phase==="done"&&H.turn%2===0&&H.scores[0]!==H.scores[1],
-    sec:"s=>s.card>=0&&CARDS[s.card]?[CARDS[s.card].w,...(CARDS[s.card].f||[]),...s.res.map(r=>CARDS[r.i].w)]:[]",leak:(s,S,v)=>["ready","play"].includes(s.phase)&&S.some(x=>x.length>2&&has({...v,teams:0,kick:0},x))},
+    sec:"s=>s.card>=0&&CARDS[s.card]?[CARDS[s.card].w,...(CARDS[s.card].f||[]),...s.res.map(r=>CARDS[r.i].w)]:[]",leak:(s,S,v)=>["ready","play"].includes(s.phase)&&S.some(x=>x.length>2&&has({...v,teams:0,kick:0,who:{...v.who,t:0}},x))},
   // bara:2 وbara:3 دخيلين و3 دخلاء: كل واحد يصوّت على عددهم، وكل دخيل يخمّن بروحه
   bara:{own:1,n:7,ns:"barasalfa",start:'#bRound',pre:(h,v)=>v&&h.click(`[data-no="${v}"]`),half:1,k:H=>[H.phase,H.round,Object.keys(H.gu||{}).length],bot(H,p,S,i){if(H.phase==="roles")return{k:"ready",pid:p,r:H.round};
       if(H.phase==="vote"){const o=H.inRound.filter(x=>x!==p),n=H.ds.length;return{k:"vote",pid:p,r:H.round,t:[...o.filter(x=>H.ds.includes(x)===(i!==1)),...o.filter(x=>H.ds.includes(x)===(i===1))].slice(0,n)}}return null},
@@ -147,6 +147,9 @@ async function play(br,name){
     if(!g.own&&["reveal","tie","rend"].includes(H.phase)){if(g.max&&H.round>=g.max)await h.evaluate(()=>{const H=__o.H();if(H.total)H.total=H.round;if(H.set.goal)H.set.goal=1});const b=await h.$(g.next||"[data-h=next]");if(b)await b.click()}
   }
   ok(fin,"ما وصلت النهاية: "+last);
+  // «وش تلعبون بعدها؟» عند المضيف: 3 ألعاب غير هذي، ومرة وحدة
+  if(fin){const nx=await h.waitForFunction(()=>{const c=document.querySelectorAll(".pt-next");return c.length===1&&[...c[0].querySelectorAll(".ng [data-nx]")].map(b=>b.dataset.nx)},null,{timeout:4000}).then(r=>r.jsonValue(),()=>null);
+    ok(nx&&new Set(nx).size===3&&!nx.includes(id),"وش بعدها: "+nx);if(OUT)await h.screenshot({path:`${OUT}/next-${id}${vr?"-"+vr:""}.jpg`,type:"jpeg",fullPage:true})}
   const f=(await h.evaluate(sec=>window.__f.map(x=>{x=JSON.parse(x);if(sec)try{x[2]=__x("("+sec+")")(x[0])}catch(e){}return x}),g.sec)),bad=new Set();
   for(const[s,v,X]of f){let S={};if(g.sec)S=X;else try{const b=Buffer.from(s.sx||"","base64").map((c,i)=>c^s.sid.charCodeAt(i%s.sid.length));S=JSON.parse(b.toString())}catch(e){}
     if(v&&g.leak&&!["lobby","wait","done"].includes(s.phase)){let r;try{r=g.leak(s,S,v)}catch(e){r="خطأ بالفحص "+e.message}if(r)bad.add(s.phase+" "+(typeof r==="string"?r:"")+JSON.stringify(v).slice(0,300))}
