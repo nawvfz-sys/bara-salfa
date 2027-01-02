@@ -84,6 +84,8 @@ const G={
     host:(h,H)=>tap(h,H.phase==="morning"?H.winner?"#bOver":"#bVote":H.phase==="verdict"?H.winner?"#bOver":"#bNightGo":""),sec:"s=>H._s&&H._s.roles",
     leak:(s,S,v)=>["roles","night"].includes(s.phase)&&(v.ppl.some(x=>x.r)||s.phase==="night"&&v.ppl.some(x=>x.s!==undefined&&x.s!=="x"))||s.phase==="vote"&&(v.bars||v.ppl.some(x=>x.r))||s.phase!=="over"&&/"(خاين|الخاين|الحارس|العرّاف|المنتقم)"/.test(JSON.stringify(v.ppl||""))&&s.phase!=="morning"}
 };
+// الجرس بـ6 أسئلة: آخر 3 منها دبل. jaras لحالها 3 أسئلة وما فيها دبل
+G["jaras:fin"]={...G.jaras,set:{q:6}};
 // مثّلها: البطاقة تطلع والوقت واقف لين الممثل يقول جاهز
 G.wala={...G.qool,ns:"walakalma",set:{target:2,t:30},k:H=>[H.phase,H.turn,H.cn,!!H.deadline],bot:(H,p,S,i)=>H.phase==="play"&&!H.deadline?(p===H.desc?{k:"rdy",pid:p,cn:H.cn}:null):G.qool.bot(H,p,S,i)};
 const kset=l=>({m:l,n:{quiz:1,zoom:1,career:1,lineup:1,more:1,whoami:1,xo:1,link:1,fee:1,score:1,rank:1,bid:1}});
@@ -92,7 +94,7 @@ const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","q
 
 async function play(br,name){
   const log=[],ok=(c,m)=>{if(!c){fails++;log.push("  ✗ "+m)}};
-  const [id,vr]=name.split(":"),g=G[id];
+  const [id,vr]=name.split(":"),g=G[name]||G[id];
   const mk=async(vp,who)=>{const c=await br.newContext({viewport:vp});await c.addInitScript(()=>{Object.defineProperty(window,'ROOMS_URL',{get:()=>'ws://localhost:99',set(){}});
       // نمسك كل اللي تطلعه view للشاشة ومعه الحالة وقتها
       let tv;window.__f=[];window.__x=c=>(0,eval)(c);Object.defineProperty(window,"TV",{configurable:true,get:()=>tv,set(x){tv=x;const a=x.attach;x.attach=o=>{window.__o=o;const v=o.view;o.view=s=>{const r=v(s);window.__f.push(JSON.stringify([s,r]));return r};a(o)}}})});
@@ -159,6 +161,6 @@ async function play(br,name){
   await h.context().close()}
 // نفس الموقع، بس نفتح للاختبار باب يقرا كلمات اللعبة من داخل صفحتها
 const srv=http.createServer((q,r)=>http.get({port:8765,path:q.url,agent:false},x=>{const b=[];x.on("data",d=>b.push(d));x.on("end",()=>{let o=Buffer.concat(b);if(/html/.test(x.headers["content-type"]))o=Buffer.from(o.toString().replace("window.TV&&typeof mqtt","window.__x=c=>eval(c);window.TV&&typeof mqtt"));r.writeHead(x.statusCode,{"content-type":x.headers["content-type"]||"text/plain"});r.end(o)})}).on("error",()=>r.destroy())).listen(PORT);
-(async()=>{const br=await chromium.launch(),l=process.argv.slice(3);const q=(l.length?l:ALL).slice();
+(async()=>{const br=await chromium.launch(),l=process.argv.slice(3);const q=(l.length?l:[...ALL,...Object.keys(G).filter(k=>k.includes(":"))]).slice();
   await Promise.all(Array.from({length:4},async()=>{while(q.length)await play(br,q.shift())}));
   await br.close();console.log(fails?`\n${fails} غلط`:"\nكله تمام");srv.close();process.exit(fails?1:0)})();
