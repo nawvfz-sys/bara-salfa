@@ -1123,5 +1123,6 @@ window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"top10",H:()=>H,st:()=>st,isH
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.one,away:()=>{const k=H.order&&H.order[H.cur];if(H.phase==="play"&&H.set.mode==="turns"&&!H.fun&&H.players.filter(x=>keyOf(H,x.pid)===k).every(x=>(H.off||[]).includes(x.pid)))advance()},hand:{net:netUp,pub,take:mmTake,demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
+<script src="../shared/pay.js?v=42b33d46"></script>
 </body>
 </html>

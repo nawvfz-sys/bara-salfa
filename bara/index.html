@@ -716,5 +716,6 @@ window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"bara",H:()=>H,st:()=>st,isHo
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.mm&&!st.local,away:()=>{if(H.phase==="roles"&&H.inRound.every(x=>H.ready[x]||Live.away(H,x)))H.phase="vote";else if(H.phase==="vote"&&H.inRound.every(x=>H.votes[x]||Live.away(H,x)))reveal();outAway()},hand:{net:netUp,pub,take:mmTake,redo:()=>{lastResync=0;resync()},demote:mmDemote,leave:mmLeaveHost,remove:removeP}});
 }
 </script>
+<script src="../shared/pay.js?v=42b33d46"></script>
 </body>
 </html>

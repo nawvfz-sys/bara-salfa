@@ -2363,5 +2363,6 @@ window.TV&&typeof mqtt!=="undefined"&&TV.attach({g:"wala",H:()=>H,st:()=>st,isHo
 window.Live&&Live.attach({pub:m=>pub("lv",m),me:()=>me.pid,isHost:()=>isHost,H:()=>H,st:()=>st,commit:()=>commit(),active:()=>view==="room"&&!!st&&st.phase!=="ended"&&!st.one,away:p=>{if(p!==H.desc)return;if(H.phase==="play")endTurn();else if(H.phase==="ready")pickDesc()},hand:{net:netUp,pub,take:handTake,demote:handDemote,leave:handLeave,remove:removeP}});
 }
 </script>
+<script src="../shared/pay.js?v=42b33d46"></script>
 </body>
 </html>
