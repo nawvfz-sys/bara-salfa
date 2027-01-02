@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#7986cb">
+<title>علم مين؟ · تجربة</title>
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/fx.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--bg:#7986cb;--acc:#ffb300;--bgd:#141833}
+.flag{display:grid;place-items:center;margin:10px 0}
+.flag img{width:min(86vw,360px);aspect-ratio:3/2;object-fit:contain;background:var(--card);border:3px solid var(--line);border-radius:14px;box-shadow:5px 5px 0 var(--line);padding:6px}
+.ch4{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.ch4 button{min-height:64px;font-size:19px}
+.ch4 button.ok{background:var(--ok);color:#fff}.ch4 button.no{background:var(--bad);color:#fff}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../../shared/fx.js"></script>
+<script src="../kit.js"></script>
+<script>
+const C="sa:السعودية|ae:الإمارات|kw:الكويت|qa:قطر|bh:البحرين|om:عُمان|ye:اليمن|iq:العراق|jo:الأردن|sy:سوريا|lb:لبنان|ps:فلسطين|eg:مصر|sd:السودان|ly:ليبيا|tn:تونس|dz:الجزائر|ma:المغرب|mr:موريتانيا|so:الصومال|dj:جيبوتي|km:جزر القمر|tr:تركيا|ir:إيران|pk:باكستان|af:أفغانستان|in:الهند|bd:بنغلاديش|lk:سريلانكا|np:نيبال|cn:الصين|jp:اليابان|kr:كوريا الجنوبية|kp:كوريا الشمالية|mn:منغوليا|id:إندونيسيا|my:ماليزيا|sg:سنغافورة|th:تايلاند|vn:فيتنام|ph:الفلبين|kz:كازاخستان|uz:أوزبكستان|az:أذربيجان|ge:جورجيا|am:أرمينيا|gb:بريطانيا|fr:فرنسا|de:ألمانيا|it:إيطاليا|es:إسبانيا|pt:البرتغال|nl:هولندا|be:بلجيكا|ch:سويسرا|at:النمسا|se:السويد|no:النرويج|dk:الدنمارك|fi:فنلندا|ie:أيرلندا|pl:بولندا|cz:التشيك|gr:اليونان|ua:أوكرانيا|ru:روسيا|hr:كرواتيا|rs:صربيا|ba:البوسنة والهرسك|al:ألبانيا|ro:رومانيا|hu:المجر|is:آيسلندا|us:أمريكا|ca:كندا|mx:المكسيك|br:البرازيل|ar:الأرجنتين|uy:الأوروغواي|cl:تشيلي|co:كولومبيا|pe:بيرو|ve:فنزويلا|ec:الإكوادور|py:باراغواي|cu:كوبا|jm:جامايكا|ng:نيجيريا|gh:غانا|sn:السنغال|cm:الكاميرون|ci:ساحل العاج|et:إثيوبيا|ke:كينيا|tz:تنزانيا|za:جنوب أفريقيا|au:أستراليا|nz:نيوزيلندا".split("|").map(x=>x.split(":"));
+let S={};
+K.game({id:"alam",title:"علم مين؟",emoji:"🚩",tag:"سرعة",min:1,
+ how:["يطلع علم دولة، وتختارون اسمها من ٤ خيارات.","«بالدور»: كل واحد له علمه ووقته، والصح بنقطة.","«سباق»: العلم يطلع للكل، وأول واحد يقول الجواب صح، المضيف يختاره وياخذ النقطة.","حطّوا الجوال على التلفزيون في وضع السباق."],
+ settings:[{k:"mode",label:"طريقة اللعب",opts:[["turn","بالدور"],["race","سباق"]],def:"turn"},
+  {k:"lv",label:"الدول",opts:[["easy","مشهورة"],["all","كل الدول"]],def:"easy"},
+  {k:"n",label:"عدد الأعلام",opts:[[10,"١٠"],[20,"٢٠"],[30,"٣٠"]],def:20},{k:"tm",label:"الوقت",opts:[[8,"٨ ث"],[12,"١٢ ث"],[20,"٢٠ ث"]],def:12}],
+ start(){const pool=K.cfg.lv==="easy"?C.slice(0,22).concat(C.filter(c=>"tr,in,cn,jp,kr,gb,fr,de,it,es,pt,nl,us,ca,mx,br,ar,au,ru,se,ch,be,gr,ng,za,pk,id,my".split(",").includes(c[0]))):C;
+  S={r:0,pool,deck:K.deck("alam_"+K.cfg.lv,pool)};
+  // نحمّل الصور مسبقًا
+  pool.forEach(c=>{const i=new Image();i.src=url(c[0])});nf()}});
+const url=c=>`flags/${c}.svg`; // من مكتبة flag-icons (رخصة MIT)
+function nf(){S.r++;S.c=S.deck.next();const others=K.shuffle(S.pool.filter(x=>x[0]!==S.c[0])).slice(0,3);S.o=K.shuffle([S.c,...others]);S.done=false;
+ const race=K.cfg.mode==="race";
+ K.show(`${K.gamebar(`علم ${S.r} من ${K.cfg.n}`)}${K.sb({noTurn:race})}${race?"":K.turnLine()}${K.tbar()}
+ <div class="flag"><img src="${url(S.c[0])}" alt="علم"></div>
+ <div class="ch4">${S.o.map(o=>`<button type="button" data-a="${race?"nop":"ans"}" data-v="${o[0]}">${K.esc(o[1])}</button>`).join("")}</div>
+ <div id="res">${race?`<button class="go" data-a="rv">اكشف الجواب</button>`:""}</div>`);
+ K.timer(+K.cfg.tm,()=>race?K.act.rv():K.act.ans(""))}
+K.act.nop=()=>{};
+K.act.ans=(v)=>{if(S.done)return;S.done=true;K.stopTimer();const ok=v===S.c[0];
+ document.querySelectorAll(".ch4 button").forEach(b=>{if(b.dataset.v===S.c[0])b.classList.add("ok");else if(b.dataset.v===v)b.classList.add("no")});
+ if(ok)K.add(K.turn,1);else K.fx("bad");const last=S.r>=+K.cfg.n;
+ document.getElementById("res").innerHTML=`<h2 class="c">${ok?"صح ✓":v?"غلط، هذا علم "+K.esc(S.c[1]):"خلص الوقت، هذا علم "+K.esc(S.c[1])}</h2><button class="go" data-a="${last?"fin":"nx"}">${last?"النتيجة 🏆":"اللي بعده ←"}</button>`};
+K.act.nx=()=>{K.nextTurn();nf()};
+K.act.rv=()=>{if(S.done)return;S.done=true;K.stopTimer();K.fx("drum");document.querySelectorAll(".ch4 button").forEach(b=>{if(b.dataset.v===S.c[0])b.classList.add("ok")});
+ document.getElementById("res").innerHTML=`<h2 class="c">${K.esc(S.c[1])}</h2>${K.whoPick("rg","مين قالها صح أول؟")}`};
+K.act.rg=(v)=>{if(v==="pick")K.picked().forEach(i=>K.add(i,1));if(S.r>=+K.cfg.n)K.end();else nf()};
+K.act.fin=()=>K.end();
+
+</script>
+</body>
+</html>

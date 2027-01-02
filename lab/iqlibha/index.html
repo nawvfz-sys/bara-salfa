@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#3ddc97">
+<title>اقلبها · تجربة</title>
+<link rel="icon" href="../../shared/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../shared/fx.css">
+<link rel="stylesheet" href="../kit.css">
+<style>
+:root{--bg:#3ddc97;--acc:#6a00f4;--bgd:#0b2219}
+.rev{font-family:Lalezar,Tajawal,sans-serif;font-size:clamp(54px,18vw,110px);line-height:1.15;text-align:center;margin:10px 0;overflow-wrap:anywhere}
+.orig{font-family:Lalezar,Tajawal,sans-serif;font-size:40px;text-align:center;color:var(--ok)}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script src="../../shared/fx.js"></script>
+<script src="../kit.js"></script>
+<script>
+const W={
+ "منوع":"مكيف ثلاجة استراحة مخدة سجادة دلة فنجال مبخرة تلفزيون كنب ستارة مروحة مكنسة غسالة نظارة شنطة محفظة ساعة مفتاح جوال شاحن سماعة كاميرا طاولة كرسي باب شباك درج مطبخ حديقة مسبح سيارة طيارة قطار سفينة دراجة إشارة شارع جسر مطار محطة مستشفى مدرسة جامعة مكتبة سوق مطعم بقالة صيدلية ملعب".split(" "),
+ "أكل":"كبسة مندي جريش مرقوق مطازيز قرصان سليق هريس سمبوسة لقيمات كنافة بسبوسة معمول تمر قهوة شاهي حليب لبن خبز بيض جبن عسل زيتون طماطم بطاطس خيار جزر بصل ثوم ليمون برتقال تفاح موز عنب بطيخ فراولة رمان مانجو شاورما برقر بيتزا".split(" "),
+ "أماكن":"الرياض جدة مكة المدينة الدمام الخبر أبها الطائف تبوك حائل القصيم جازان نجران الباحة العلا ينبع الأحساء القطيف الجبيل بريدة عنيزة خميس الخرج دبي الكويت الدوحة مسقط المنامة القاهرة عمان بيروت بغداد تونس الرباط لندن باريس".split(" "),
+ "حيوانات":"جمل حصان غزال أسد نمر فهد ذيب ثعلب أرنب قطو كلب فيل زرافة قرد دب تمساح سلحفاة ثعبان عقرب صقر حمامة نسر بومة ببغاء دجاجة بطة خروف ماعز بقرة سمكة حوت دلفين قرش أخطبوط نملة نحلة فراشة".split(" ")};
+const ALL=Object.entries(W).flatMap(([c,ws])=>ws.map(w=>[c,w]));
+const rev=w=>[...w].reverse().join("");
+let S={};
+K.game({id:"iqlibha",title:"اقلبها",emoji:"🔁",tag:"بديهة",min:1,
+ how:["تطلع كلمة مكتوبة بالمقلوب، من آخر حرف لأول حرف.","أول واحد يقولها صح بصوت عالي ياخذ النقطة.","المضيف يكشف الكلمة ويختار مين قالها أول.","حطّوا الجوال على التلفزيون عشان يشوفها الكل."],
+ settings:[{k:"cat",label:"الكلمات",opts:[["all","منوعة"],...Object.keys(W).map(k=>[k,k])],def:"all"},
+  {k:"tm",label:"وقت كل كلمة",opts:[[10,"١٠ ث"],[15,"١٥ ث"],[25,"٢٥ ث"]],def:15},
+  {k:"n",label:"عدد الكلمات",opts:[[10,"١٠"],[20,"٢٠"],[30,"٣٠"]],def:20}],
+ start(){const items=K.cfg.cat==="all"?ALL:ALL.filter(x=>x[0]===K.cfg.cat);S={r:0,deck:K.deck("iqlibha_"+K.cfg.cat,items)};nw()}});
+function nw(){S.r++;S.w=S.deck.next();
+ K.show(`${K.gamebar(`كلمة ${S.r} من ${K.cfg.n}`)}${K.sb({noTurn:1})}<p class="c"><span class="tag">${K.esc(S.w[0])}</span> · ${[...S.w[1]].length} حروف</p>
+ <div class="card"><div class="rev">${K.esc(rev(S.w[1]))}</div></div><div class="bigt c" style="font:400 40px Lalezar" id="tt"></div>${K.tbar()}
+ <button class="go" data-a="show">اكشفها 👀</button>`);K.timer(+K.cfg.tm,()=>K.act.show(true))}
+K.act.show=(late)=>{K.stopTimer();K.fx("drum");
+ K.show(`${K.gamebar(`كلمة ${S.r} من ${K.cfg.n}`)}${K.sb({noTurn:1})}<div class="card c"><div class="rev" style="opacity:.45;font-size:40px">${K.esc(rev(S.w[1]))}</div><div class="orig">${K.esc(S.w[1])}</div></div>${K.whoPick("got","مين قالها أول؟")}`)};
+K.act.got=(v)=>{if(v==="pick")K.picked().forEach(i=>K.add(i,1));if(S.r>=+K.cfg.n)K.end();else nw()};
+
+</script>
+</body>
+</html>
