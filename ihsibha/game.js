@@ -40,6 +40,13 @@ const canStop=s=>!!s&&s.phase==="play"&&RR.inRound&&RR.sent===undefined&&!s.done
 function stop(ts){const s=RR.st;if(!canStop(s))return;arm(s);const v=Math.floor(gone(ts)/10);if(v<50)return;
   // مثل R.submit بس بدون صوت ولا اهتزاز: اللي جنبك ما يدري إنك وقّفت
   RR.L.sent[s.key]=v;RR.ls.set("ih_sent",{k:s.sid+s.key,v});RR.send({k:"sub",key:s.key,v});RR.render()}
+// آخر واحد يوقّف تطلع له اللوحة وإصبعه لسا على الشاشة، و«الجولة الجاية» تجي تحت إصبعه. فالضغطة اللي بدأت قبل اللوحة، أو كررها بسرعة، ما تنحسب عليها
+// لازم تنسمع قبل ضغطة «وقّف» نفسها
+const Q={dn:0,till:0};
+const qDown=()=>{Q.dn=1},qUp=()=>{if(Q.dn===2)Q.till=Math.max(Q.till,performance.now()+400);Q.dn=0};
+addEventListener("pointerdown",qDown,true);addEventListener("pointerup",qUp,true);addEventListener("pointercancel",qUp,true);
+addEventListener("keydown",e=>{if(!e.repeat)qDown()},true);addEventListener("keyup",qUp,true);addEventListener("blur",qUp);
+addEventListener("click",e=>{if(RR&&RR.st&&RR.st.phase==="reveal"&&(Q.dn===2||performance.now()<Q.till)&&e.target.closest&&e.target.closest("#app")){e.stopPropagation();e.preventDefault()}},true);
 // أول ما يلمس الإصبع، مو لما يرفعه. وقبل نقرة fx.js
 addEventListener("pointerdown",e=>{const b=e.target.closest&&e.target.closest("[data-stop]");if(!b||e.button>0)return;e.stopPropagation();e.preventDefault();stop(e.timeStamp)},{capture:true,passive:false});
 addEventListener("keydown",e=>{if(e.key!==" "&&e.key!=="Enter"||!RR||!RR.st||RR.st.phase!=="play")return;const a=document.activeElement;
@@ -99,7 +106,7 @@ ${inn?`<button class="stp1" data-stop aria-disabled="${cd||!!did}" aria-label="�
   after(s,R){
     document.body.classList.toggle("hush",s.phase==="play");if(s.phase==="play"&&!raf)raf=requestAnimationFrame(frame);
     const A=Arena,app=R.$("app"),k=s.phase+s.round+(s.key||"");if(app._k===k)return;const old=app._k;app._k=k;if(!old)return;
-    if(s.phase==="reveal"){A.pop(A.all(app,".rvl .big"),{duration:.5});A.rise(A.all(app,".hr"));if(A.on)A.G.from(A.all(app,".tk>i"),{scaleX:0,duration:.6,delay:.25,stagger:.07,ease:"back.out(1.4)",clearProps:"transform"});
+    if(s.phase==="reveal"){Q.till=performance.now()+900;if(Q.dn)Q.dn=2;A.pop(A.all(app,".rvl .big"),{duration:.5});A.rise(A.all(app,".hr"));if(A.on)A.G.from(A.all(app,".tk>i"),{scaleX:0,duration:.6,delay:.25,stagger:.07,ease:"back.out(1.4)",clearProps:"transform"});
       window.FX&&FX.sound(s.delta[R.me.pid]>0?"good":"bad")}
     if(s.phase==="done")Z.ui.move(s,app)},
   // الشاشة ما تعرض مين وقّف ولا كم باقي، لأن أي تلميح يخرب العد
