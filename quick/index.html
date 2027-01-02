@@ -81,7 +81,7 @@ form button{flex:none;min-width:86px;background:var(--acc);color:#fff;font:400 2
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/duel.js?v=601a0ded"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
-<script src="data.js?v=4338d297"></script>
+<script src="data.js?v=1748b82a"></script>
 <script>
 /* جولات 1v1 السريعة. ما تنفتح إلا من صفحة التحدي (1v1/)، عن طريق shared/duel.js.
    الجولات: 0 أسئلة بخيارات | 1 صورة مقرّبة | 2 خمّن السعر
@@ -181,7 +181,7 @@ function pick(r,theirs,size){
   // ما مر على أحد منهم، ثم اللي مر على واحد، ثم الأقدم. والقائمة من الأقدم للأحدث
   const n=ROUNDS[r].count,m=[seen[r],Array.isArray(theirs)?theirs:[]].map(l=>new Map(l.map((x,i)=>[x,1+(i+1)/l.length])));
   const v=x=>m.reduce((t,l)=>t+(l.has(x)?10+l.get(x):0),0);
-  return shuffle(POOLS[r].map((_,i)=>i).slice(0,size>0?size:OLD[r])).sort((x,y)=>v(x)-v(y)).slice(0,n);
+  return shuffle(POOLS[r].map((_,i)=>i).slice(0,size>0?size:OLD[r]).filter(i=>r!==2||!PRICES[i][3])).sort((x,y)=>v(x)-v(y)).slice(0,n);
 }
 function makePlan(sn,sz){
   sn=Array.isArray(sn)?sn:[];sz=Array.isArray(sz)?sz:[];

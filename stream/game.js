@@ -43,7 +43,7 @@ async function load(g){
 const catsOf=g=>g==="mazad"?MAZAD.map(c=>({id:c.n,n:c.n,e:c.e})):g==="saar"?D.saar.cats.map((n,i)=>({id:String(i),n})):g==="jaras"?D.jaras.cats.map(c=>({id:c.id,n:c.n,e:c.e})):[];
 function pool(g){const off=set.off[g]||[],ok=c=>!off.includes(String(c));
   if(g==="mazad")return MAZAD.filter(c=>ok(c.n)).map(c=>c.n);
-  if(g==="saar")return D.saar.qs.filter(q=>ok(q[3])).map(q=>q[0]);
+  if(g==="saar")return D.saar.qs.filter(q=>!q[4]&&ok(q[3])).map(q=>q[0]);
   if(g==="top10")return D.top10.lists.map(l=>l.q);
   return D.jaras.cats.filter(c=>ok(c.id)).flatMap(c=>[...c.q[1],...c.q[2]]);
 }

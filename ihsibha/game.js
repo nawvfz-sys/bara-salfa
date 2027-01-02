@@ -13,6 +13,9 @@ const hid=s=>s.set.mode!=="show",ids=s=>s.players.map(x=>x.pid);
 // شبه بالضبط: عُشر ثانية والعداد مخفي (وفي الأوقات الطويلة 1% من الوقت)، و0.03 والعداد ظاهر
 const tight=s=>hid(s)?Math.max(10,Math.round(s.tg/100)):3;
 
+// بعيد مرة: أكثر من ربع الوقت المطلوب (وأقلها ثانية)، فما ياخذ نقاط حتى لو كان الأقرب
+const wide=(s,d)=>Math.abs(d)>Math.max(100,s.tg/4);
+
 /* ---------- المضيف ---------- */
 function target(H,R){const[,,a,b]=LEN[H.set.len]||LEN.s;let t,i=0;
   do t=hid(H)?(a+R.rnd(b-a+1))*100-(H.set.len==="s"&&R.rnd(4)===0?50:0):a*100+R.rnd((b-a)*100+1);while((t<200||H.used.includes(t))&&i++<400);
@@ -23,7 +26,7 @@ function ask(H,R){H.rv=null;H.delta={};H.tg=target(H,R);
   R.open("play",CD/1000+H.tg/100+more);H.goAt=Date.now()+CD}
 function score(H,R){
   const l=H.inr.filter(p=>R.S.a[p]!==undefined).map(p=>({p,v:R.S.a[p],d:R.S.a[p]-H.tg})).sort((a,b)=>Math.abs(a.d)-Math.abs(b.d)),pts={};
-  l.forEach(r=>{r.r=l.filter(x=>Math.abs(x.d)<Math.abs(r.d)).length+1;r.b=Math.abs(r.d)<=tight(H)?1:0;r.n=(PT[r.r-1]||0)+(r.b?BONUS:0);pts[r.p]=r.n;
+  l.forEach(r=>{r.r=l.filter(x=>Math.abs(x.d)<Math.abs(r.d)).length+1;r.b=Math.abs(r.d)<=tight(H)?1:0;r.n=(wide(H,r.d)?0:PT[r.r-1]||0)+(r.b?BONUS:0);pts[r.p]=r.n;
     const t=H.stat[r.p]=H.stat[r.p]||{n:0,a:0,s:0,m:null};t.n++;t.a+=Math.abs(r.d);t.s+=r.d;if(!t.m||Math.abs(r.d)<Math.abs(t.m[0]))t.m=[r.d,H.tg]});
   H.rv={l,miss:H.inr.filter(p=>R.S.a[p]===undefined)};R.add(pts);R.show("reveal")}
 
@@ -72,7 +75,7 @@ RR=Room.start({
   rules:Z.how([["target","وقت مطلوب","كل جولة لها وقت، مثل 8 ثواني، والكل يشوفه."],
     ["blind","عدّ بقلبك","بعد 3، 2، 1 يمشي العداد وهو مخفي. اضغط «وقّف» لما تحس إنه وصل."],
     ["eye","أو العداد ظاهر","الطور الأسهل: تشوف العداد يجري، وتصيده عند الرقم."],
-    ["m_yellow","الأقرب يكسب",`3 نقاط للأقرب، و2 للثاني، و1 للثالث. واللي يجيبها شبه بالضبط ياخذ ${BONUS} زيادة.`]])+`<p class="mute">محد يشوف مين وقّف قبله. الأوقات تنكشف كلها مع بعض.</p>`,
+    ["m_yellow","الأقرب يكسب",`3 نقاط للأقرب، و2 للثاني، و1 للثالث. واللي يجيبها شبه بالضبط ياخذ ${BONUS} زيادة. والبعيد مرة ما ياخذ شي.`]])+`<p class="mute">محد يشوف مين وقّف قبله. الأوقات تنكشف كلها مع بعض.</p>`,
   head:s=>s.phase==="done"?"النتيجة":`الجولة ${s.round} من ${s.total}`,
   init(H){H.set={mode:"hide",len:"s",n:5}},
   settings:(s,R)=>Z.modes("mode",s.set.mode,[["hide","العداد مخفي","blind"],["show","العداد ظاهر","eye"]])+`<p class="mute mid" style="margin:0 0 10px">${hid(s)?"تشوفون الوقت المطلوب بس، وكل واحد يعدّ بقلبه":"تشوفون العداد يجري، والسرعة تحكم"}</p>`
@@ -95,7 +98,7 @@ RR=Room.start({
 ${inn?`<button class="stp1" data-stop aria-disabled="${cd||!!did}" aria-label="وقّف الوقت"><span class="c1">استعد</span><span class="c2">وقّف!</span><span class="c3">وقّفت ✓</span></button>`:""}
 <p class="nt">${!inn?"بتدخل معهم الجولة الجاية":did?h?"وقتك ينكشف مع الكل، لا تعلّمهم 🤐":"ننتظر الباقين":h?"العداد مخفي، عدّ بقلبك":"صيده عند الرقم"}</p></div>`}
     if(s.phase==="reveal"){const r=s.rv,m=r.l.find(x=>x.p===my),far=Math.max(1,...r.l.map(x=>Math.abs(x.d))),last=s.round>=s.total,w=r.l.filter(x=>x.r===1);
-      const head=m?`<p class="t1">${m.r===1?m.d===0?"بالضبط! 🎯":w.length>1?"تعادلتوا على الأقرب":"أنت الأقرب! 🎯":m.b?"شبه بالضبط! 🎯":m.n?"قريب":"مو هالمرة 😅"}</p><div class="big gt ${m.n?"gd":""}" dir="ltr">${f2(m.v)}</div><p><span class="pill">${word(m.d)}</span> ${m.n?`<span class="pill n">${U.plus(m.n)}</span>`:""}</p>`
+      const head=m?`<p class="t1">${m.r===1?m.d===0?"بالضبط! 🎯":w.length>1?"تعادلتوا على الأقرب":!m.n?"أنت الأقرب، بس بعيد مرة":"أنت الأقرب! 🎯":m.b?"شبه بالضبط! 🎯":m.n?"قريب":"مو هالمرة 😅"}</p><div class="big gt ${m.n?"gd":""}" dir="ltr">${f2(m.v)}</div><p><span class="pill">${word(m.d)}</span> ${m.n?`<span class="pill n">${U.plus(m.n)}</span>`:""}</p>`
         :`<p class="t1">${s.inr.includes(my)?"ما وقّفت ⏰":"الأقرب"}</p><div class="big gt gd">${w.length?w.map(x=>nm(x.p)).join(" و"):"محد وقّف!"}</div>`;
       return pips+Z.stg(head,"mid rvl")+`<p class="wt">الوقت المطلوب <b class="num">${ft(s.tg)}</b> ${sec(s.tg)}</p>`
         +(r.l.length||r.miss.length?`<div class="hl"><div class="hx" aria-hidden="true"><span>بدري</span><span>متأخر</span></div>${r.l.map(x=>`<div class="hr ${x.p===my?"me":""} ${x.r===1?"w":""}">${Z.mk(s,x.p)}<span class="nm">${nm(x.p)}</span><small><b class="num">${f2(x.v)}</b><span class="wd"> ${word(x.d)}</span>${x.b?" 🎯":""}</small><i class="tk"><i class="${x.d<0?"e":"l"}" style="--w:${(Math.abs(x.d)/far*50).toFixed(1)}%"></i></i><em class="${x.n?"":"z"}">+${x.n}</em></div>`).join("")}${r.miss.map(p=>`<div class="hr ${p===my?"me":""}">${Z.off()}<span class="nm">${nm(p)}</span><small>ما وقّف</small><i class="tk"></i><em class="z">+0</em></div>`).join("")}</div>`:"")

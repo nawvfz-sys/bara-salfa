@@ -66,7 +66,7 @@ function send(k,d){
   close();toast("وصلنا بلاغك، شكراً لك 🫡");
 }
 
-let sheet=null,back=null;
+let sheet=null,back=null,gone=0;
 function open(k){
   const o=INFO[k];if(!o)return;close();back=document.activeElement;
   sheet=document.createElement("div");sheet.className="rpt-bg";
@@ -75,9 +75,13 @@ function open(k){
 <div class="rpt-q"><p>${esc(o.q)}</p>${ans?`<p class="rpt-a"><small>الجواب</small> ${esc(o.a)}</p>`:""}</div>
 <div class="rpt-o">${opts(o).map(([d,i,t,sub,c])=>`<button type="button" data-rpd="${d}" style="--c:${c}" class="${done[k]===d?"on":""}"><span><b>${esc(t)}</b><small>${esc(sub)}</small></span><i aria-hidden="true">${done[k]===d?"✓":i}</i></button>`).join("")}</div>
 ${done[k]?`<p class="rpt-n">بلاغك الحين: ${esc(said(o,done[k]))}. تقدر تغيّره</p>`:""}<button type="button" class="rpt-x" data-rpd="">إلغاء</button></div>`;
-  sheet.dataset.k=k;document.body.append(sheet);const f=sheet.querySelector("[data-rpd]");f&&f.focus();
+  sheet.dataset.k=k;gone=0;document.body.append(sheet);const f=sheet.querySelector("[data-rpd]");f&&f.focus();
 }
 function close(){if(!sheet)return;sheet.remove();sheet=null;if(back&&back.isConnected)try{back.focus()}catch(e){}back=null}
+
+// السؤال راح وجا غيره (زره اختفى من الصفحة): نسكّر النافذة عشان ما تغطي السؤال الجاي ووقته يمشي. مرتين ورا بعض، لأن اللعبة ترسم الصفحة من جديد
+setInterval(()=>{if(!sheet)return;const k=sheet.dataset.k;if([...document.querySelectorAll(".rpt-b")].some(b=>b.dataset.rpt===k)){gone=0;return}
+  if(++gone>1){close();toast("سكّرنا البلاغ لأن اللعبة كملت")}},200);
 
 // الضغط يوصل هنا قبل اللعبة، عشان ما تحسبه حركة فيها
 document.addEventListener("click",e=>{
