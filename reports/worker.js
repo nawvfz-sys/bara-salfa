@@ -1,7 +1,8 @@
-/* بلاغات صعوبة الأسئلة، وبلاغات اللاعبين العشوائيين، وعدّاد 1v1 (Cloudflare Workers + D1).
+/* بلاغات الأسئلة (shared/report.js)، وبلاغات اللاعبين العشوائيين، وعدّاد 1v1 (Cloudflare Workers + D1).
    POST https://rooms.playestraha.com/report
-     {"g":"sitmiya","id":"cap-3","q":"نص السؤال","a":"الجواب","c":"cap","p":400,"d":"easy|hard","u":"رقم الجهاز العشوائي","m":"tv|room"}
-   d: easy = أسهل من نقاطه، hard = أصعب من نقاطه.
+     {"g":"sitmiya","id":"cap-3","q":"نص السؤال","a":"الجواب","c":"cap","p":400,"d":"easy|hard|wrong|bad|unreal","u":"رقم الجهاز العشوائي","m":"tv|room"}
+   d: wrong = الجواب غلط، bad = السؤال سيء، unreal = الأجوبة مو واقعية (فاميلي فيود)، easy = أسهل من نقاطه، hard = أصعب من نقاطه.
+   p: نقاط السؤال 200|400|600، أو مستواه 1 سهل|2 وسط|3 صعب بالألعاب اللي فيها مستويات، أو 0 لو ما له. easy وhard لازم معها p.
      {"k":"player","g":"saar","u":"جهاز المبلّغ","t":"جهاز اللاعب","n":"اسمه","w":"talk|name|spam|info","m":["آخر رسايله"],"r":"كود الغرفة"}
      {"k":"duel","u":"رقم الجهاز","o":"android|ios|pc","v":[{"id":"رقم البحث أو التحدي","e":"search|room|close|tap|miss|found|pair|start|r1|r2|r3|done|quit|gone|test","s":"h|g","ago":ملي ثانية,"m":"رقم التحدي","g":"أول لعبة","n":عدد الألعاب,"w":"مع gone بس: close|away|net"}]}
    كل جهاز له بلاغ واحد لكل سؤال، ولو بلّغ مرة ثانية يتحدث. ما فيه قراءة للبلاغات من هنا: القراءة من قاعدة D1 مباشرة.
@@ -12,10 +13,11 @@ const str = (v, n) => (typeof v === "string" ? v.trim().slice(0, n) : "");
 /* وقت الانتظار المتوقع في 1v1 = الوقت اللي يلقى فيه نص اللاعبين خصم، من آخر 60 غرفة عرفنا نهايتها خلال 24 ساعة.
    اللي ألغى غرفته قبل يدخل أحد ما نعرف كم كان بينتظر، فينحسب «انتظر على الأقل كذا» (Kaplan-Meier).
    لو حسبنا اللي لقوا خصم بس، يطلع الوقت أقصر من الحقيقة، لأن أكثر من نص الغرف تنلغى.
-   null = أقل من نصهم لقى خصم. أقل من 20 غرفة: ما نعطي رقم (n بس). */
+   null = أقل من نصهم لقى خصم. أقل من 20 غرفة: ما نعطي رقم (n بس).
+   +ev مو غلطة: بدونها القاعدة تمشي على فهرس (ev, at) من أول السجل لكل غرفة، وبها تروح للمفتاح (id) على طول. */
 const WAIT_SQL = `SELECT r.at a,
-  (SELECT MIN(at) FROM duel_log WHERE id = r.id || '-1' AND ev = 'pair') p,
-  (SELECT MIN(at) FROM duel_log WHERE id = r.id AND ev = 'close') c
+  (SELECT MIN(at) FROM duel_log WHERE id = r.id || '-1' AND +ev = 'pair') p,
+  (SELECT MIN(at) FROM duel_log WHERE id = r.id AND +ev = 'close') c
   FROM (SELECT id, at FROM duel_log WHERE ev = 'room' AND at > ? ORDER BY at DESC LIMIT 90) r ORDER BY r.at DESC`;
 export function expectedWait(rows) {
   const x = rows.filter((r) => r.p || r.c).slice(0, 60)
@@ -73,7 +75,7 @@ export default {
       return res(200, "ok");
     }
     const g = str(r?.g, 20), id = str(r?.id, 40), q = str(r?.q, 400), u = str(r?.u, 20), p = Number(r?.p);
-    if (!/^[a-z0-9]+$/.test(g) || !q || !/^[a-z0-9]{6,20}$/.test(u) || !["easy", "hard"].includes(r.d) || ![200, 400, 600].includes(p)) return res(400, "bad_report");
+    if (!/^[a-z0-9]+$/.test(g) || !q || !/^[a-z0-9]{6,20}$/.test(u) || !["easy", "hard", "wrong", "bad", "unreal"].includes(r.d) || ![0, 1, 2, 3, 200, 400, 600].includes(p) || (!p && ["easy", "hard"].includes(r.d))) return res(400, "bad_report");
     await env.DB.prepare(
       "INSERT INTO reports (game,qid,question,answer,cat,points,dir,device,mode,at) VALUES (?,?,?,?,?,?,?,?,?,?) " +
       "ON CONFLICT (game,question,device) DO UPDATE SET dir=excluded.dir, points=excluded.points, at=excluded.at"

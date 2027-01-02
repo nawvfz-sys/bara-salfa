@@ -43,12 +43,16 @@
     {id:"qaddir",i:"📏",n:"قدّرها",d:"الأقرب ياخذ أكثر",min:2,k:"qd",c:"#f7b04a",t:"#2b1503"},
     {id:"daqqiq",i:"🔎",n:"دقّق",d:"احفظ الصورة وجاوب",min:2,k:"dq",c:"#5b2fb8",t:"#fff"},
     {id:"bain",i:"🧭",n:"بين بين",d:"لمّح لهم وين الهدف",min:3,k:"bn",c:"#9a1f8f",t:"#fff"},
+    {id:"ardi",i:"🚩",n:"خذ أرضه",d:"اعرف الصور وخذ أرض جارك",min:2,k:"ar",c:"#0e7c86",t:"#fff"},
+    {id:"kaddab",i:"☕",n:"كذّاب المجلس",d:"اكذب ولا تنكشف",min:2,k:"kd",c:"#9c3d12",t:"#fff"},
+    {id:"ihsibha",i:"⏱️",n:"احسبها",d:"وقّف العداد عند الوقت المطلوب",min:2,k:"ih",c:"#c5261c",t:"#fff"},
     {id:"wazzi3",i:"💸",n:"وزّع فلوسك",d:"الغلط يطيّر فلوسك",min:2,k:"wz",c:"#0a7d50",t:"#fff"},
     {id:"darb",i:"🐝",n:"خلية الحروف",d:"وصّلوا دربكم حرف حرف",min:2,k:"db",c:"#4338ca",t:"#fff"},
+    {id:"feud",i:"💬",n:"فاميلي فيود",d:"دوروا أشهر الأجوبة واسرقوها",min:2,k:"ln",c:"#0b7285",t:"#fff"},
     {id:"koora",i:"⚽",n:"طور الكورة",d:"3 ألعاب كورة من 12",min:2,k:"kr",c:"#157a35",t:"#fff"},
   ];
   const byId=id=>GAMES.find(g=>g.id===id);
-  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad","koora"];
+  const TEAM_GAMES=["qool","wala","talmiha","jaras","sitmiya","darb","mazad","koora","feud"];
   // ألعاب فيها الطورين: كل واحد لحاله أو فريقين (shared/rounds.js)
   const BOTH=["bain","sabbaq","kilma","jawib","qaddir","talmih","daqqiq","saar"],setOf=(id,G)=>id==="saar"?G:G.set,vsNow=(id,G)=>BOTH.includes(id)&&!!setOf(id,G)&&setOf(id,G).mode==="teams"; // خمّن السعر إعداداتها في الحالة نفسها
   const SOLO_PTS=[5,3,2];
@@ -57,10 +61,10 @@
   function resultOf(id,G){
     if(!G||!G.players)return null;
     const obj=o=>{const r={};for(const k in o||{})if(typeof o[k]==="number")r[k]=o[k];return r};
-    if(id==="mazad"||id==="koora"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(id==="saar"?G.scores:G.ps)};
+    if(id==="mazad"||id==="koora"||id==="feud"||vsNow(id,G))return{kind:"team",t:[+(G.ts||[])[0]||0,+(G.ts||[])[1]||0],star:obj(id==="saar"?G.scores:G.ps)};
     if(BOTH.includes(id))return{kind:"solo",s:obj(G.scores)};
     switch(id){
-      case"bara":case"tabiqhum":case"laffiq":case"wazzi3":return{kind:"solo",s:obj(G.scores)};
+      case"bara":case"tabiqhum":case"laffiq":case"wazzi3":case"kaddab":case"ardi":case"ihsibha":return{kind:"solo",s:obj(G.scores)};
             case"qool":case"wala":return{kind:"team",t:[+(G.scores||[])[0]||0,+(G.scores||[])[1]||0]};
       case"talmiha":return{kind:"team",t:[+(G.wins||[])[0]||0,+(G.wins||[])[1]||0]};
       case"sitmiya":return{kind:"team",t:[+(G.scores||{})[0]||0,+(G.scores||{})[1]||0]};
@@ -92,7 +96,7 @@
     switch(id){
       case"bara":return ph==="lobby"||ph==="reveal";
       case"saar":return ph==="lobby"||ph==="done"&&G.round>=G.total; // المضيف يقدر ينهيها قبل آخر سؤال
-      case"tabiqhum":case"laffiq":case"bain":case"wazzi3":case"darb":case"mazad":case"koora":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
+      case"tabiqhum":case"laffiq":case"bain":case"wazzi3":case"kaddab":case"ardi":case"ihsibha":case"darb":case"mazad":case"koora":case"feud":case"sabbaq":case"kilma":case"jawib":case"qaddir":case"talmih":case"daqqiq":return ph==="lobby"||ph==="done";
       case"talmiha":return ph!=="play";
       case"jaras":case"sitmiya":return ph==="lobby"||ph==="over";
       case"top10":{const n=G.set&&G.set.rounds;return ph==="lobby"||ph==="done"&&(!n||G.round>=n)}
@@ -123,22 +127,26 @@
   /* ---------- نقل الجَمعة: لو طلع المضيف أو اختفى، غيره يمسكها ----------
      المضيف ينبض كل ١٠ ثواني (hb)، ولو اختفى ياخذها أول واحد بالقائمة. وgive يسلّمها بنفسه */
   const HT=Object.assign({beat:10000,gone:60000,bye:20000,step:5000},window.PARTY_T||{});
-  let hbAt=0,byeAt=0,lastT=Date.now(),rp,out=false;
+  let hbAt=0,byeAt=0,lastT=Date.now(),rp,out=false,hereAt=0;
   function take(){
     H=JSON.parse(JSON.stringify(st));H.host=me.pid;H.hostName=me.name;H.hand="";H.seq+=1000;isHost=true;hbAt=Date.now();byeAt=0;
-    if(H.phase==="starting")H.phase=H.gcode&&PAGE===H.game?"game":"lobby";
-    commit();if(PAGE!=="lobby")bar();window.FX&&FX.track&&FX.track("الجَمعة · انتقل المضيف")}
-  function demote(){isHost=false;H=null;st=null;ls.del("pt_host");ls.del("pt_seen");ls.set("pt_last",{code,host:false});hbAt=Date.now();byeAt=0;if(PAGE!=="lobby")bar()}
+    // اللاعبين يسبقون المضيف لصفحة اللعبة: لو راح قبل يفتح غرفتها ما فيه لعبة، ونرجع كلنا للجَمعة
+    if(H.phase==="starting")H.phase=H.gcode&&PAGE===H.game&&window.Live&&Live.people()?"game":"lobby";
+    commit();if(PAGE!=="lobby"){if(H.phase==="lobby")nav(lobbyURL());else bar()}window.FX&&FX.track&&FX.track("الجَمعة · انتقل المضيف")}
+  function demote(){isHost=false;H=null;st=null;ls.del("pt_host");ls.del("pt_seen");ls.set("pt_last",{code,host:false,t:Date.now()});hbAt=Date.now();byeAt=0;if(PAGE!=="lobby")bar()}
   function give(pid,leave){
     const x=isHost&&H&&H.players.find(p=>p.pid===pid);if(!x||pid===me.pid)return false;
     if(leave)H.players=H.players.filter(p=>p.pid!==me.pid);H.host=pid;H.hostName=x.name;H.hand=pid;commit();
     isHost=false;st=JSON.parse(JSON.stringify(H));H=null;ls.del("pt_host");hbAt=Date.now();byeAt=0;
     if(leave){ls.del("pt_last");leaving=out=true;const u=base+"party/";setTimeout(()=>{disconnect();location.replace(u)},900)}
-    else{ls.set("pt_last",{code,host:false});if(PAGE!=="lobby")bar();emit()}
+    else{ls.set("pt_last",{code,host:false,t:Date.now()});if(PAGE!=="lobby")bar();emit()}
     return true}
   const heir=()=>{const p=H&&H.players.find(x=>x.pid!==me.pid);return p?p.pid:null};
   setInterval(()=>{
     const now=Date.now(),slept=now-lastT>6000;lastT=now;if(!code||leaving)return;
+    window.Rooms&&Rooms.touch(code);
+    // كل جوال يقول إنه هنا، عشان ما تنقفل الجَمعة وفيها ناس ساكتين (Rooms.watch)
+    if(!isHost&&st&&now-hereAt>=20000){hereAt=now;pub("act",{k:"here",pid:me.pid})}
     if(isHost){if(H&&now-hbAt>=HT.beat){hbAt=now;pub("hb",{h:me.pid})}return}
     if(!st||st.phase==="ended"||!st.players.some(p=>p.pid===me.pid))return;
     if(slept||!hbAt||!netUp()){hbAt=now;if(byeAt)byeAt=now;return}
@@ -146,6 +154,8 @@
     const gone=byeAt?now-byeAt:now-hbAt,lim=byeAt?HT.bye:HT.gone;if(gone<lim)return;
     const i=st.players.map(p=>p.pid).filter(p=>p!==st.host).indexOf(me.pid);if(i>=0&&gone>=lim+i*HT.step)take();
   },1000);
+  // في صفحة اللعبة shared/live.js هو اللي يقفل
+  if(PAGE==="lobby"&&window.Rooms)Rooms.watch(()=>code&&!leaving&&st&&st.phase!=="ended"?[code]:null,()=>netUp());
   addEventListener("pagehide",()=>{if(isHost&&H)pub("hb",{h:me.pid,bye:1})});
 
   /* ---------- الشبكة ---------- */
@@ -169,12 +179,13 @@
   setInterval(()=>{if(code&&!isHost&&netUp()&&(!st||!st.players.some(p=>p.pid===me.pid)))hello()},4000);
 
   function onMsg(sub,m){
-    if(out)return;
+    if(out||leaving&&!isHost)return; // لاعب ينتقل: الصفحة الجاية تقرا الحالة بنفسها
+    {const p=m&&(sub==="hb"?m.h:sub==="act"?m.pid:null);if(window.Rooms&&p&&p!==me.pid&&!m.bye&&m.k!=="leave")Rooms.heard()}
     if(sub==="hb"){if(m&&st&&!isHost&&m.h===st.host){if(m.bye)byeAt=Date.now();else{hbAt=Date.now();byeAt=0}}return}
     if(sub==="state"){
       if(isHost){
         // مضيف قديم رجع، أو مضيف جديد مسكها وأنا غايب
-        if(!m||!H||m.sid!==H.sid||m.host===me.pid)return;
+        if(!m||!H||m.sid!==H.sid)return;if(m.host===me.pid){if(goNow&&m.seq===H.seq)goNow();return}
         if(m.seq>H.seq||m.seq===H.seq&&m.host<me.pid)demote();else{clearTimeout(rp);rp=setTimeout(()=>isHost&&H&&commit(),400);return}}
       if(!m){if(st){st=Object.assign({},st,{phase:"ended"});emit();follow(st)}return}
       if(!m||typeof m.seq!=="number")return;
@@ -182,7 +193,9 @@
       const sn=ls.get("pt_seen",null);
       if(st&&m.sid===st.sid&&m.seq<=st.seq)return;
       if(!st&&sn&&sn.code===code&&sn.sid===m.sid&&m.seq<sn.seq)return;
-      if(!st||m.host!==st.host){hbAt=Date.now();byeAt=0}
+      const next=!!st&&m.sid===st.sid&&m.seq===st.seq+1;
+      // أول حالة في صفحة جديدة وهي «starting»: المضيف ينتقل الحين، ووداعه راح علينا وإحنا ننتقل معه. نحسبه قالها عشان ما نطوّل لو ما رجع
+      if(next||!st||m.host!==st.host){hbAt=Date.now();byeAt=!st&&m.phase==="starting"?hbAt:0}
       const inn=(m.players||[]).some(x=>x.pid===me.pid);if(inn)back=false;
       // المضيف طلّعني: أطلع من الجَمعة واللعبة سوا. صفحة الجَمعة تعرض الكلام بنفسها
       if(!inn&&!back&&(m.ko||[]).includes(me.pid)){
@@ -190,9 +203,10 @@
         if(PAGE==="lobby")return emit();
         try{sessionStorage.setItem("pt_out","1")}catch(e){}
         const q=keep(new URLSearchParams()).toString();return nav(base+"party/"+(q?"?"+q:""))}
-      st=m;ls.set("pt_seen",{code,sid:m.sid,seq:m.seq,name:((m.players||[]).find(x=>x.pid===me.pid)||{}).name});ls.set("pt_last",{code,host:false});emit();
-      // ننتظر شوي قبل ننتقل، عشان لو فيه حالة أحدث جاية من سيرفر ثاني ناخذها هي
-      clearTimeout(folT);folT=setTimeout(()=>follow(st),600);
+      st=m;ls.set("pt_seen",{code,sid:m.sid,seq:m.seq,name:((m.players||[]).find(x=>x.pid===me.pid)||{}).name});ls.set("pt_last",{code,host:false,t:Date.now()});emit();
+      // ننتظر شوي قبل ننتقل، عشان لو فيه حالة أحدث جاية من سيرفر ثاني ناخذها هي.
+      // أما اللي رقمها بعد حالتنا على طول فوصلتنا وإحنا متصلين، وما ننتظر
+      clearTimeout(folT);folT=setTimeout(()=>follow(st,next),next?0:600);
     }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
   }
 
@@ -202,7 +216,7 @@
     if(!L||!L.locked||!L.tn)return"";const n=String(L.tn[t]||"").replace(/[<>&"'`]/g,"").replace(/^\s*فريق\s+/,"").trim();return n===DEF[t]?"":n}
   // أول رسمة في صفحة اللعبة تجي قبل حالة الجَمعة، فنحفظ الأسماء
   subs.push(s=>{const L=s&&s.league;if(L&&L.locked)ls.set("pt_tn",{code,locked:1,tn:L.tn})});
-  function commit(){H.seq++;st=H;pub("state",H,true);ls.set("pt_host",H);ls.set("pt_last",{code,host:true});emit()}
+  function commit(){H.seq++;st=H;pub("state",H,true);ls.set("pt_host",H);ls.set("pt_last",{code,host:true,t:Date.now()});emit()}
   function hostAct(a){
     if(!H)return;const p=a.pid;
     if(a.k==="hello"){
@@ -260,13 +274,17 @@
   const lobbyURL=()=>{const q=keep(new URLSearchParams()).toString();return base+"party/"+(q?"?"+q:"")+"#"+code};
   function gameURL(s){const q=keep(new URLSearchParams());q.set("party",s.code);q.set("pg",s.gcode);return base+s.game+"/?"+q}
   function cleanupGame(){if(gamePrefix){ls.del(gamePrefix+"_last");ls.del(gamePrefix+"_host")}}
-  function nav(u){if(leaving)return;leaving=true;cleanupGame();setTimeout(()=>location.replace(u),isHost?400:0)}
+  // المضيف ينتقل أول ما ترجع له حالته من السيرفر (يعني وصلت)، وبالكثير بعد 400
+  let goNow=null;
+  function nav(u){if(leaving)return;leaving=true;cleanupGame();const t=setTimeout(goNow=()=>{clearTimeout(t);goNow=null;location.replace(u)},isHost?400:0)}
   // آخر لعبة دخلها هالجوال (أو اختار يطلع منها). ما نسحبه تلقائياً إلا للعبة أجدد منها
   const seenGen=()=>{const v=ls.get("pt_gen",null);return v&&v.code===code?v.gen:-1};
   const setGen=g=>ls.set("pt_gen",{code,gen:g});
-  function follow(s){
+  /* now: الحالة وصلت الحين وإحنا متصلين. وقتها ما ننتظر غرفة المضيف تجهز: نفتح صفحة اللعبة وهو يفتحها، ونستناه فيها.
+     ولو ألغى نرجع للجَمعة. واللي يلقاها «starting» أول ما يدخل ينتظر في الجَمعة، يمكن المضيف مو موجود */
+  function follow(s,now){
     if(!s||leaving)return;
-    if(s.phase==="game"&&byId(s.game)){
+    if((s.phase==="game"||s.phase==="starting"&&now)&&byId(s.game)){
       if(PAGE===s.game&&curG===s.gcode){setGen(s.gen);return}
       // في صفحة الجَمعة: لو هو طالع من هاللعبة بنفسه نخليه، ونعرض له زر يرجع لها
       if(PAGE==="lobby"&&s.gen<=seenGen())return;
@@ -440,7 +458,10 @@
 .pt-howb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-inline-end:4px}
 .pt-howb li{margin-bottom:6px}
 .pt-how .go{flex:none;width:100%;margin:12px 0 4px}
-.pt-how [data-room]{display:none}`;
+.pt-how [data-room]{display:none}
+/* اللاعب وصل قبل المضيف: كلمة انتظار بدل نموذج «ادخل الغرفة». أول ما توصل الغرفة ينشال النموذج ومعه هالكلمة */
+#app:has(#bGo:disabled)>*{display:none}
+#app:has(#bGo:disabled)::before{content:"المضيف يفتح الغرفة، وبتدخلون تلقائياً";text-wrap:balance;display:block;margin:16px 0;padding:24px 16px;border-radius:22px;background:#1d0f3f;color:#f7f2ff;border:2px solid rgba(255,79,163,.55);text-align:center;font:800 18px/1.6 Tajawal,system-ui,sans-serif}`;
     document.head.append(css);
     document.querySelectorAll(".pt-bar").forEach(x=>x.remove()); // المضيف تغيّر: نرسم الشريط من جديد
     const d=document.createElement("div");d.className="pt-bar";

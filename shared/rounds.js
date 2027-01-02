@@ -3,6 +3,7 @@
 
    Rounds.start({ id,key,name,tag,art,rules,min,max,  مثل Room.start
      data          {cats:[[id,إيموجي,اسم]],q:[[فئة,صعوبة,…]]} لو فيها فئات، وتضيف خيارات الفئات والصعوبة لحالها
+     bank,fill(d)  (اختياري) البنك ينزل بعد الصفحة: <link id="bank" href="data.js"> وbank اسم متغيره في window، وfill يعبّيه في data أول ما يوصل. مافي داعي له قبل كذا إلا عند المضيف
      extraQ        كم سؤال عند اللعبة زيادة على data، تطلع بس لو كل الفئات وكل الصعوبات
      noAll:[id]    فئات ما تطلع إلا لو اختاروها
      n,dur         [القيمة الأولى, الخيارات]
@@ -18,6 +19,7 @@
      score(H,R,a)  يرجع {p:{pid:نقاط}, t:[أ,ب] اختياري}، ويحط اللي ينعرض في H.rv
      q(s,R)        بطاقة السؤال، in(s,R) مكان الجواب، rev(s,R) شاشة الكشف، phase(s,R) شاشة مرحلة before
      click,submit,mute,awards(s,R),result(s,R)
+     rpt(s,R)      (اختياري) زر بلاغ على السؤال بعد الكشف: يرجّع {id,q,a,lv,no} مثل Report.btn، والصفحة تحمّل shared/report.js
      tv(s,R)       شاشة العرض: يرجع اللي يخص اللعبة في play وreveal ومرحلة before (shared/tv.js). العد والفرق والترتيب والنهاية جاهزة هنا
      ui            (اختياري) شكل خاص للعبة: hero(R), settings(s,R,قطع), lobby(s,R), cd(s,R,ms), timer(s,R), tie(s,R), finale(s,R), move(s,app)
    })
@@ -43,7 +45,7 @@ const cnt=(n,a)=>n===1?a[0]:n===2?a[1]:n+" "+(n<11?a[2]:a[3]);
 
 const UI={num,fmt,bst,art,teams,tOf,mem,small,deal,tag,plus,cnt,TN,
   hero:(G)=>()=>bst("hero",`${art(G.art,230,"cut")}<h1 class="out">${G.name}</h1>`)+`<p class="tagl">${G.tag}</p>`,
-  timer(s,R){if(!s.end)return"";const ms=R.left();return`<div class="tbar ${ms<5500?"hot":""}"><b class="num" data-tm>${Math.ceil(ms/1000)}</b><span><i data-tb style="width:${(ms/(s.dur*1000)*100).toFixed(1)}%"></i></span></div>`},
+  timer(s,R){if(!s.end)return"";const ms=R.left();return`<div class="tbar ${ms<5500?"hot":""}"><b class="num" data-tm>${Math.ceil(ms/1000)}</b><span><i data-tb style="transform:translateX(${Math.max(0,100-ms/(s.dur*10)).toFixed(1)}%)"></i></span></div>`},
   tug(s,R){const[a,b]=s.ts||[0,0],w=a+b?Math.max(37,Math.min(63,a/(a+b)*100)):50,me=tOf(s,R.me.pid);
     return`<div class="hudt" style="--w:${w.toFixed(0)}%"><div><b class="num">${fmt(a)}</b><span>${TN[0]}${me===0?"<small>فريقك</small>":""}</span></div><div><b class="num">${fmt(b)}</b><span>${TN[1]}${me===1?"<small>فريقك</small>":""}</span></div></div>`},
   pips(s){if(s.tb||!s.total||s.total>15||!s.round)return"";return`<div class="pps" aria-hidden="true">${Array.from({length:s.total},(_,i)=>`<i class="${i+1<s.round?"on":i+1===s.round?"now":""}"></i>`).join("")}</div>`},
@@ -52,7 +54,7 @@ const UI={num,fmt,bst,art,teams,tOf,mem,small,deal,tag,plus,cnt,TN,
   teamAct(H,a){if(a.k!=="team"||H.phase!=="lobby")return false;const x=H.players.find(y=>y.pid===(a.pid===H.host?a.p:a.pid));if(!x)return false;x.team=a.t?1:0;return true},
   teamClick(d,R){if(d.c==="shuf"&&R.isHost){deal(R.H,R);R.commit();return true}
     if(d.c==="mv"){const t=tOf(R.st,d.team);R.send({k:"team",p:d.team,t:t?0:1});return true}},
-  board(s,R){const ps=s.ps||{};return`<div class="card"><h2>نقاط اللاعبين</h2><ul class="list">${s.players.filter(x=>x.pid!==s.pr).map(x=>[x,ps[x.pid]||0]).sort((a,b)=>b[1]-a[1]).map(([x,v],i)=>`<li><span class="av">${i+1}</span><span class="nm">${R.esc(x.name)}${x.pid===R.me.pid?'<span class="you">أنت</span>':""}</span>${x.team===0||x.team===1?tag(x.team):""}<span class="pts">${fmt(v)}</span></li>`).join("")}</ul></div>`},
+  board(s,R){const ps=s.ps||{};return`<div class="card"><h2>نقاط اللاعبين</h2><ul class="list">${s.players.filter(x=>x.pid!==s.pr).map(x=>[x,ps[x.pid]||0]).sort((a,b)=>b[1]-a[1]).map(([x,v],i,l)=>`<li><span class="av">${l.findIndex(y=>y[1]===v)+1}</span><span class="nm">${R.esc(x.name)}${x.pid===R.me.pid?'<span class="you">أنت</span>':""}</span>${x.team===0||x.team===1?tag(x.team):""}<span class="pts">${fmt(v)}</span></li>`).join("")}</ul></div>`},
   // شاشة العرض: عمود الفرق، ونهاية ألعاب الفرق
   tvTeams:(s,o)=>TV.teams(s,TC,s.ts,o),
   tvEnd(s,bg){const[a,b]=s.ts,w=a===b?-1:a>b?0:1;
@@ -66,20 +68,30 @@ const UI={num,fmt,bst,art,teams,tOf,mem,small,deal,tag,plus,cnt,TN,
     if(!rows.length)return bst("dk",`${art(G.art,180,"cut")}<div class="big out">محد جاب نقاط 🤷</div>`);
     const top=rows.filter(r=>r[1]===rows[0][1]),place=v=>rows.filter(r=>r[1]>v).length+1,H=[0,150,112,84],C=["","#ffc93c","#d9dde6","#eda768"];
     const p3=rows.slice(0,3),ord=[p3[1],p3[0],p3[2]].filter(Boolean);
-    return bst("",`<p><span class="pill">${top.length>1?"تعادل!":"الفايز"}</span></p><div class="big out">${top.length>3?"كلكم أبطال":top.map(r=>e(R.nameOf(r[0]))).join(" و")}</div>${art(G.art,130,"sm")}<div class="pod">${ord.map(([p,v])=>{const k=Math.min(3,place(v));return`<div style="--h:${H[k]}px;--c:${C[k]}"><b class="num">${place(v)}</b><span>${e(R.nameOf(p))}</span><small>${fmt(v)}</small></div>`}).join("")}</div>`)}
+    return bst("",`<p><span class="pill">${top.length>1?"تعادل!":"الفايز"}</span></p><div class="big out">${top.length>3?"كلكم أبطال":top.map(r=>e(R.nameOf(r[0]))).join(" و")}</div>${top.length>3?`<p>${top.map(r=>e(R.nameOf(r[0]))).join("، ")}</p>`:""}${art(G.art,130,"sm")}<div class="pod">${ord.map(([p,v])=>{const k=Math.min(3,place(v));return`<div style="--h:${H[k]}px;--c:${C[k]}"><b class="num">${place(v)}</b><span>${e(R.nameOf(p))}</span><small>${fmt(v)}</small></div>`}).join("")}</div>`)}
 };
 
 function start(G){
   const X=G.ui||{},D=G.data,cats=D?D.cats:[],nDef=G.n||[10,[5,8,10,15,20]],dDef=G.dur||[20,[10,20,30]];
+  // بنك الأسئلة: المضيف بس اللي يقراه، فما نوقف الصفحة عليه. ينزل على طول، إلا اللي داخل بكود فبعد ما تهدا صفحته (عشان لو صار هو المضيف ما ينتظر). ولو فشل أو علّق أو جا ناقص نطلبه من جديد
+  const bk=G.bank&&document.getElementById("bank"),t0=Date.now();let ready=!bk,tries=0,due=0;
+  if(!bk&&G.bank&&window[G.bank])G.fill(window[G.bank]); // صفحة فيها <script src="data.js"> القديم
+  function bank(){const n=Date.now();if(ready||!RR||n<due||!tries&&!RR.isHost&&RR.code&&(document.readyState!=="complete"||n-t0<4000))return;
+    const s=document.createElement("script"),bad=()=>{due=Math.min(due,Date.now()+3000)};
+    s.src=bk.href+(tries++?"&r="+n:"");due=n+30000*tries;s.onerror=bad;
+    s.onload=()=>{const d=window[G.bank];if(ready)return;if(!d||!(d.q||d).length)return bad();G.fill(d);ready=true;if(RR.isHost&&RR.st&&RR.st.phase==="lobby")RR.render()};document.head.append(s)}
+  const WB="ننزّل الأسئلة، لحظة…";
   const pr=H=>H.players.filter(x=>x.pid!==H.pr);
   const can=H=>{const ps=pr(H).filter(x=>!teams(H)||x.team===0||x.team===1).map(x=>x.pid);return H.who&&!teams(H)?ps.filter(p=>H.who.includes(p)):ps};
   const isGold=s=>!s.tb&&s.round===s.gr;
   // أرقام الأسئلة المسموحة حسب الفئات والصعوبة. لو الاختيار ضيّق مرة نوسّع الصعوبة
-  function pool(H){const c=H.set.cats||[],f=d=>{const o=[];D.q.forEach((q,i)=>{if((c.length?c.includes(q[0]):!(G.noAll||[]).includes(q[0]))&&(!d||q[1]===d))o.push(i)});return o};const a=f(H.set.diff);return a.length?a:f(0)}
+  function pool(H){const c=H.set.cats||[],f=d=>{const o=[];D.q.forEach((q,i)=>{if(!q.off&&(c.length?c.includes(q[0]):!(G.noAll||[]).includes(q[0]))&&(!d||q[1]===d))o.push(i)});return o};const a=f(H.set.diff);return a.length?a:f(0)}
   // keep: نفس الجولة بسؤال ثاني، فالقائد ما يتغير إلا لو طلع
   function caps(H,keep){if(keep&&H.cap&&[0,1].every(t=>mem(H,t).includes(H.cap[t])&&!(H.off||[]).includes(H.cap[t])))return;if(!keep)H.ci=(H.ci||0)+1;H.cap=[0,1].map(t=>{const m=mem(H,t).filter(p=>!(H.off||[]).includes(p)),l=m.length?m:mem(H,t);return l.length?l[H.ci%l.length]:null})}
   const answerers=H=>G.cap&&teams(H)?H.cap.filter(Boolean):G.who?G.who(H,can(H)):can(H);
   function ask(H,R,keep){
+    // صار مضيف وبنكه ما وصل: العد ينتظر، وأول ما يوصل نسأل (every)
+    if(!ready){R.show("cd");H.goAt=Date.now()+CD;H.nb={t:H.goAt,k:keep};return R.note(WB)}
     H.rv=null;H.delta={};H.td=[0,0];H.fix={};H.scored=0;R.S.x=null;
     if(G.cap&&teams(H))caps(H,keep);
     if(G.prep(H,R)===false)return R.show("done"),false;
@@ -97,12 +109,14 @@ function start(G){
     R.show("done")}
   const again=(H,R,t)=>{if(["cd","play","reveal"].includes(H.phase)||H.phase===H.mid){ask(H,R,1);R.note(t)}};
   const late=(s,R)=>{const n=(s.inr||[]).filter(p=>s.done[p]).length;return!!(G.late&&R.isHost&&s.phase==="play"&&!teams(s)&&n*2>=s.inr.length&&n<s.inr.length&&R.left()<s.dur*1000*G.late*(n*2>s.inr.length?1:.5))};
+  // بلاغ على السؤال بعد كشف الجواب (shared/report.js، اللعبة تناديه). rpt(s,R) يرجّع {id,q,a,lv,no} أو null
+  const rpt=(s,R)=>{const o=G.rpt&&window.Report&&G.rpt(s,R);return o?Report.btn(Object.assign({g:G.id},o)):""};
   const L={k:""},mute=G.mute||(s=>s.phase==="play"?"الشات يفتح بعد كشف الجواب":"");
 
   const RR=Room.start({
     id:G.id,key:G.key,name:G.name,min:G.min||2,max:G.max||30,tag:G.tag,rules:G.rules,morph:1,hero:X.hero||UI.hero(G),top:X.top,grid:X.grid,waiting:X.waiting,
     took:G.took,
-    head:s=>s.tb?"جولة حسم ⚔️":s.phase==="done"?"النتيجة":`${s.round} من ${s.total}`,
+    head:s=>s.phase==="done"?"النتيجة":s.tb?"جولة حسم ⚔️":`${s.round} من ${s.total}`,
     init(H,R){H.set=Object.assign({mode:"solo",n:nDef[0],dur:dDef[0],gold:1,cats:[],diff:0},G.set);H.ts=[0,0];H.players.forEach(x=>{x.team=0});G.init&&G.init(H,R)},
     join(H,p){H.players.find(x=>x.pid===p).team=small(H)},
     enough:H=>pr(H).length>=2&&!(teams(H)&&[0,1].some(t=>!mem(H,t).length)),
@@ -116,7 +130,7 @@ function start(G){
       G.left&&G.left(H,p,R,t=>again(H,R,t))},
     away(H,p,R){G.left&&G.left(H,p,R,t=>again(H,R,t))},
     settings(s,R){const st=s.set;
-      const chips=()=>`${Cats.sum(st.cats.length,pool(s).length+(st.cats.length||st.diff?0:G.extraQ||0),"q")}<div class="cg"><button data-c="cat" data-v="" data-all class="${st.cats.length?"":"on"}"><span>الكل</span></button>${cats.map(c=>`<button data-c="cat" data-v="${c[0]}" class="${st.cats.includes(c[0])?"on":""}" aria-pressed="${st.cats.includes(c[0])}">${Cats.in(c[2])}</button>`).join("")}</div>`;
+      const chips=()=>!ready?`<p class="mute">${WB}</p>`:`${Cats.sum(st.cats.length,pool(s).length+(st.cats.length||st.diff?0:G.extraQ||0),"q")}<div class="cg"><button data-c="cat" data-v="" data-all class="${st.cats.length?"":"on"}"><span>الكل</span></button>${cats.map(c=>`<button data-c="cat" data-v="${c[0]}" class="${st.cats.includes(c[0])?"on":""}" aria-pressed="${st.cats.includes(c[0])}">${Cats.in(c[2])}</button>`).join("")}</div>`;
       if(X.settings)return X.settings(s,R,{chips,nDef,dDef,catN:st.cats.length?cnt(st.cats.length,["فئة وحدة","فئتين","فئات","فئة"]):"كلها"});
       return`<label>طريقة اللعب</label>${R.seg("mode",[["solo","كل واحد لحاله"],["teams","فريقين"]])}${G.extra?G.extra(s,R):""}
 ${G.noN&&G.noN(s)?"":`<label>عدد الأسئلة</label>${R.seg("n",nDef[1].map(v=>[v,v]))}`}
@@ -125,7 +139,7 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
 <details class="more"><summary>الفئات: ${st.cats.length?cnt(st.cats.length,["فئة وحدة","فئتين","فئات","فئة"]):"كلها"} ▾</summary>${chips()}</details>`:""}
 <label>سؤال الذهب ⭐ نقاطه دبل</label>${R.seg("gold",[[1,"مرة وحدة"],[0,"بدون"]])}`},
     cfg(H,k,v,R){if(k==="mode"&&v==="teams"&&[0,1].some(t=>!mem(H,t).length))deal(H,R);return G.cfg&&G.cfg(H,k,v,R)},
-    block(s){const m=G.minTeam||1;if(teams(s)&&[0,1].some(t=>mem(s,t).filter(p=>!s.set.vsHost||p!==s.host).length<m))return m>1?`كل فريق يحتاج ${cnt(m,["لاعب","لاعبين","لاعبين"])} على الأقل`:"كل فريق يحتاج لاعب على الأقل";return G.block?G.block(s):""},
+    block(s){const m=G.minTeam||1;if(teams(s)&&[0,1].some(t=>mem(s,t).filter(p=>!s.set.vsHost||p!==s.host).length<m))return m>1?`كل فريق يحتاج ${cnt(m,["لاعب","لاعبين","لاعبين"])} على الأقل`:"كل فريق يحتاج لاعب على الأقل";return G.block&&G.block(s)||(ready||!RR.isHost?"":WB)},
     lobby:(s,R)=>X.lobby?X.lobby(s,R):teams(s)?UI.split(s,R):"",
     begin(H,R){H.ts=[0,0];H.td=[0,0];H.ps={};H.tb=0;H.who=null;H.mid=G.mid||"";H.ci=R.rnd(9);H.total=H.set.n;H.pr=null;G.begin&&G.begin(H,R);
       H.gr=H.set.gold&&H.total>=4?2+R.rnd(H.total-1):0;H.round=1;ask(H,R)},
@@ -133,6 +147,7 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
     every(H,R){
       // القائد انقطع وما أرسل: واحد متصل من فريقه يصير القائد
       if(G.cap&&teams(H)&&H.phase==="play"&&H.cap){let ch=0;H.cap.forEach((c,t)=>{if(!c||H.done[c]||!(H.off||[]).includes(c))return;const m=mem(H,t).find(p=>!(H.off||[]).includes(p));if(m){H.cap[t]=m;H.inr=H.inr.map(p=>p===c?m:p);ch=1}});if(ch)return true}
+      if(H.phase==="cd"&&H.nb&&H.nb.t===H.goAt){if(!ready)return;ask(H,R,H.nb.k);return true}
       if(H.phase==="cd"&&Date.now()>=H.goAt){if(!(G.before&&G.before(H,R)))open(H,R);return true}
       if(H.midAt&&H.phase===H.mid&&Date.now()>=H.midAt){H.midAt=0;open(H,R);return true}},
     sub(H,p,v,R){if(H.phase==="play"||H.phase===H.mid)return G.valid(H,p,v,R)},
@@ -158,11 +173,11 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
         const did=R.sent!==undefined||s.done[me],n=s.inr.filter(p=>s.done[p]).length,cap=G.cap&&tm;
         const wait=s.pr===me?"أنت تقدّم":cap&&t!=null&&s.cap[t]!==me&&!s.done[s.cap[t]]?`تشاوروا، و${e(R.nameOf(s.cap[t]))} يرسل جوابكم`:s.who&&!tm&&!s.who.includes(me)?"جولة حسم بين المتعادلين، تفرّج 🍿":!R.inRound?G.sit&&G.sit(s,R)||(cap?"وصل جواب فريقكم ✓":"بتدخل معهم السؤال الجاي"):"";
         const inp=G.in(s,R,{did,can:R.inRound&&!did});
-        return hud()+G.q(s,R)+(X.timer||UI.timer)(s,R)+inp+`<div class="sent">${did&&R.inRound?`${G.sentT||"وصل جوابك ✓"} `:wait?wait+" ":""}<span class="mute">أرسل ${n} من ${s.inr.length}</span></div>${s.inr.length<=10?`<div class="done8">${s.inr.map(p=>`<span class="${s.done[p]?"y":""}">${s.done[p]?"✓ ":""}${e(R.nameOf(p))}</span>`).join("")}</div>`:""}`+tools({force:s.pr===me?"اكشف الجواب الحين":late(s,R)?"كمّلوا بدون الباقين":""})}
+        return hud()+G.q(s,R)+(X.timer||UI.timer)(s,R)+inp+`<div class="sent">${did&&R.inRound?`${G.sentT||"وصل جوابك ✓"} `:wait?wait+" ":""}<span class="mute">أرسل ${n} من ${s.inr.filter(p=>s.done[p]||!(s.off||[]).includes(p)).length}</span></div>${s.inr.length<=10?`<div class="done8">${s.inr.map(p=>`<span class="${s.done[p]?"y":""}">${s.done[p]?"✓ ":window.Live?Live.mark(s,p):""}${e(R.nameOf(p))}</span>`).join("")}</div>`:""}`+tools({force:s.pr===me?"اكشف الجواب الحين":late(s,R)?"كمّلوا بدون الباقين":""})}
       if(s.phase==="reveal"){
         const last=s.tb||s.round>=s.total,d=s.delta[me],v=tm&&t!=null?s.td[t]:d,played=s.inr.includes(me)||d!==undefined||tm&&t!=null&&!s.pr;
         const rb=!played?"":bst("rb "+(v>0?"ok":"no"),G.result&&G.result(s,R,v)||`<div class="big out">${v>0?plus(v):tm?"0":s.miss&&s.miss[me]?"ما جاوبت ⏰":"غلط"}</div>${tm?`<p>${v>0?"لفريقك":"فريقك ما أخذ نقاط"}</p>`:""}`);
-        return hud()+G.q(s,R)+rb+G.rev(s,R)+R.next(last?"النتيجة":"السؤال الجاي")+(tm?`<details class="more"><summary>نقاط اللاعبين ▾</summary>${UI.board(s,R)}</details>`:R.scores())}
+        return hud()+G.q(s,R)+rb+G.rev(s,R)+rpt(s,R)+R.next(last?"النتيجة":"السؤال الجاي")+(tm?`<details class="more"><summary>نقاط اللاعبين ▾</summary>${UI.board(s,R)}</details>`:R.scores())}
       if(s.phase==="tie")return X.tie?X.tie(s,R)+R.next("ابدأ جولة الحسم","يبدأ جولة الحسم"):bst("dk",`<div class="cdw">${art(G.art,150,"sm")}<div class="big out g">تعادل! ⚔️</div><p>${tm?"الفريقين متساوين، وسؤال واحد يحسمها":s.who.map(p=>e(R.nameOf(p))).join(" و")+" متساوين، وسؤال يحسمها"}</p></div>`)+R.next("ابدأ جولة الحسم","يبدأ جولة الحسم");
       return(X.finale||UI.finale)(s,R,G)+(G.awards?R.awards(G.awards(s,R)):"")+R.again()+(tm?UI.board(s,R):R.scores("النتيجة النهائية"))},
     after(s,R){
@@ -177,15 +192,15 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
     // شاشة العرض. نعطيها أشياء محددة بالاسم، ولا شي من R.S
     tv(s,R){
       const tm=teams(s),g=isGold(s),ids=pr(s).map(x=>x.pid),inr=s.inr||[],f=p=>(s.phase==="play"||s.phase===s.mid)&&inr.includes(p)?{s:s.done[p]?1:0}:{};
-      const v={k:[s.phase,s.key,s.round,s.tb||0,s.phase==="cd"?s.goAt:""].join(),tag:s.tb?"جولة حسم":`السؤال ${s.round} من ${s.total}`,bg:G.id+"/art/stage"};
+      const v={k:[s.phase,s.key,s.round,s.tb||0,s.phase==="cd"?s.goAt:""].join(),tag:s.tb?"جولة حسم":`${G.tvQ||"السؤال"} ${s.round} من ${s.total}`,bg:G.id+"/art/stage"};
       if(tm)v.teams=UI.tvTeams(s,{f,not:p=>p===s.pr,x:t=>s.phase==="reveal"&&s.td[t]?"+"+fmt(s.td[t])+" هالسؤال":""});else v.ppl=TV.ppl(s,ids,f);
       if(s.phase==="lobby")return tm?{teams:v.teams.map(t=>Object.assign(t,{v:null}))}:{};
-      if(s.phase==="cd")return Object.assign(v,{dark:1,cd:1,ms:Math.max(1,s.goAt-Date.now()),kick:g?"سؤال الذهب ⭐":s.tb?"جولة حسم ⚔️":v.tag,big:g?"النقاط دبل ×2":"استعدوا!",sub:s.tb&&s.who&&!tm?s.who.map(R.nameOf).join(" ضد "):G.cap&&tm&&s.cap?"القائد يرسل عن فريقه: "+TV.names(s,s.cap.filter(Boolean)):"",art:G.tvArt},G.tvPre?{pre:G.tvPre(s)}:{});
+      if(s.phase==="cd")return Object.assign(v,{dark:1,cd:1,ms:Math.max(1,s.goAt-Date.now()),kick:g?(G.tvQ?"صورة الذهب ⭐":"سؤال الذهب ⭐"):s.tb?"جولة حسم ⚔️":v.tag,big:g?"النقاط دبل ×2":"استعدوا!",sub:s.tb&&s.who&&!tm?s.who.map(R.nameOf).join(" ضد "):G.cap&&tm&&s.cap?"القائد يرسل عن فريقه: "+TV.names(s,s.cap.filter(Boolean)):"",art:G.tvArt},G.tvPre?{pre:G.tvPre(s)}:{});
       if(s.phase==="tie")return Object.assign(v,{dark:1,tag:"جولة حسم",art:G.tvArt,big:"تعادل! ⚔️",sub:tm?"الفريقين متساوين، وسؤال واحد يحسمها":TV.names(s,s.who)+" متساوين، وسؤال يحسمها"});
       if(s.phase==="done"){return tm?UI.tvEnd(s,v.bg):TV.win(s,s.scores)}
       if(s.phase==="play"||s.phase===s.mid){if(s.end)v.ms=Math.max(1,s.end-Date.now()),v.dur=s.dur*1000;if(s.phase==="play")v.cnt=[inr.filter(p=>s.done[p]).length,inr.length,"جاوب"]}
       if(s.phase==="reveal"&&!tm){v.rows=TV.rank(s,Object.fromEntries(ids.map(p=>[p,s.scores[p]||0])),s.delta);delete v.ppl}
-      const o=G.tv?G.tv(s,R):{};if(g)o.kick="سؤال الذهب ×2"+(o.kick?" · "+o.kick:"");return Object.assign(v,o)},
+      const o=G.tv?G.tv(s,R):{};if(g)o.kick=(G.tvQ?"صورة":"سؤال")+" الذهب ×2"+(o.kick?" · "+o.kick:"");return Object.assign(v,o)},
     click(d,b,R){
       if(UI.teamClick(d,R))return;
       if(d.c==="cat"&&R.isHost&&R.H.phase==="lobby"){const c=R.H.set.cats;R.H.set.cats=!d.v?[]:c.includes(d.v)?c.filter(x=>x!==d.v):[...c,d.v];return R.commit()}
@@ -194,8 +209,8 @@ ${D&&!(G.noCats&&G.noCats(s))?`${G.noDiff?"":`<label>الصعوبة</label>${R.s
       G.click&&G.click(d,b,R)},
     mute
   });
-  let cd="";
-  setInterval(()=>{const el=document.querySelector("[data-cd]"),s=RR&&RR.st;
+  let cd="";queueMicrotask(bank);
+  setInterval(()=>{bank();const el=document.querySelector("[data-cd]"),s=RR&&RR.st;
     if(el&&s){const n=String(Math.min(3,Math.max(1,Math.ceil((s.goAt-(Date.now()+(RR.isHost?0:RR.L.off)))/1000)))),k=s.goAt+n;if(el.textContent!==n)el.textContent=n;if(cd!==k){cd=k;window.FX&&FX.sound("tap");if(A.on)A.G.fromTo(el,{scale:1.7},{scale:1,duration:.45,ease:"back.out(2)",clearProps:"transform"})}}
     const b=document.querySelector(".tbar");if(b&&RR)b.classList.toggle("hot",RR.left()<5500);
     if(s&&G.late&&s.phase==="play"&&late(s,RR)&&!document.querySelector('[data-h="force"]'))RR.render();

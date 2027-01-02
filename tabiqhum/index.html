@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="../shared/report.js?v=61eb79b0"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#ff6b1a">
 <title>طابق أو اختلف: لعبة أسئلة للأصحاب | ألعاب الاستراحة</title>
@@ -19,6 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>setTimeout(function(){var l=document.querySelector('link[href*="googleapis.com/css"]');if(l&&!l.sheet){l.onload=function(){l.media="all"};l.media="print"}},3000)</script>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#5fd068,#0f1a12);--card:light-dark(#fff,#1c2a20);--ink:light-dark(#10231a,#e6f8e9);--mute:light-dark(#2f5a3d,#9cc3a6);--red:#ff4d6d;--line:light-dark(#10231a,#e6f8e9);--soft:light-dark(#e3fbe6,#26392b)}
@@ -70,8 +72,8 @@ label{font-weight:700;display:block;margin-top:8px}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
 .seg button{flex:1;min-height:46px;padding:4px 10px;font-size:17px;box-shadow:none;border-width:2px}
 .seg button.on{background:var(--ink);color:var(--bg)}
-.tmr{height:12px;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin:6px 0}
-.tmr i{display:block;height:100%;background:var(--red);transition:width .25s linear}
+.tmr{height:12px;border:2px solid var(--line);border-radius:999px;overflow:hidden;isolation:isolate;background:var(--card);margin:6px 0}
+.tmr i{display:block;height:100%;background:var(--red);transition:transform .25s linear}
 .tmrt{font-family:Lalezar,sans-serif;font-size:28px;direction:ltr}
 .mine{text-align:center}
 .mine .big{font-size:40px;margin:6px 0;word-break:break-word}
@@ -102,20 +104,21 @@ label{font-weight:700;display:block;margin-top:8px}
 .winner .big{font-size:clamp(44px,13vw,64px)}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=20baee37">
+<link rel="stylesheet" href="../shared/look.css?v=7fe2990a">
 <link rel="stylesheet" href="theme.css?v=61dac2db">
-<script src="../shared/fx.js?v=0b1af0df"></script>
+<script src="../shared/fx.js?v=96c7cbda"></script>
+<script src="../shared/saw.js?v=0574e1e0"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="tabiqhum"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>طابق أو اختلف</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="mqtt.min.js?v=eb38fa97"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=e99489b0"></script>
-<script src="../shared/tv.js?v=f9fd567c"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../rooms/client.js?v=bf6432c4"></script>
+<script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
+<script src="../shared/party.js?v=15ae414f"></script>
+<script src="../shared/tv.js?v=1acdd26e"></script>
+<script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
 <script>
@@ -443,6 +446,8 @@ const QS=[
 "وش يخليك تصحى من القيلولة معصب؟","وش أغرب شي ممكن تسويه وانت نعسان؟","قمت من النوم ولقيت 20 مكالمة، وش السالفة؟","مادة ما تتحملها في آخر حصة","وش كان يخليك بطل قدام عيال الحارة؟",
 "تتابع كرتونك وانت صغير، وش دايم يخرب عليك؟","مين آخر واحد يدري عن طلعة الشلة؟","انلغت الطلعة آخر لحظة، وش تسوي؟","خويك قال نكتة بايخة، وش ترد؟"
 ];
+// أسئلة ملغية بلّغوا عنها: ما تطلع، وتبقى في القائمة عشان أرقام باقي الأسئلة ما تتغير
+const OFF=new Set(["وش يقول اللي يرسل لوكيشن غلط؟", "وش أول شي تسويه بعد ما تسدد كل الأقساط؟", "وش علاج جدتك لأي وجع؟"]);
 const NS="mawja/v1/";
 const Q=new URLSearchParams(location.search);
 const BROKERS=Q.get("broker")?[Q.get("broker")]:["route:hosted","wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
@@ -477,7 +482,8 @@ let code=null,isHost=false;
 let H=null;            // حالة المضيف (المرجع)
 let st=null;           // آخر حالة وصلت
 let A={};              // إجابات الجولة الحالية، عند المضيف بس لين تنكشف
-let used=ls.get("mw_used",[]);
+let used=ls.get("mw_used",[]);window.FX&&FX.keep("mw_used",()=>used=ls.get("mw_used",[]));
+const SAW=Saw({key:"mw",me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>({q:used})});
 const L={ansSent:{},edit:{},draft:{},sel:-1,err:"",joinT:null,off:0,note:null};
 
 // ===== الشبكة =====
@@ -500,7 +506,7 @@ function onNet(){
   clearTimeout(netT);
   const up=netUp();
   if(up){if(isHost&&H){H.now=Date.now();pub("state",H,true)}else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room")send({k:"hello",name:me.name,j:L.back?1:0})}
@@ -519,6 +525,8 @@ function onMsg(sub,m){
     if(m.note&&m.note.id!==L.note){if(st)toast(m.note.t);L.note=m.note.id}
     if(m.gid!==L.gid){L.gid=m.gid;L.ansSent={};L.edit={};L.draft={}} // لعبة جديدة تبدأ الجولات من 1 من جديد
     st=m;L.recv=performance.now();clearTimeout(L.joinT);
+      // الضيف كمان يتذكر اللي مر عليه، عشان لو سوى غرفة بعدين ما يتكرر عليه
+      if(m.round&&QS[m.q]&&used[used.length-1]!==m.q){used=Saw.add(used,m.q);ls.set("mw_used",used)}
     // المضيف طلّعني: أطلع للرئيسية وما أرجع لحالي، إلا لو كتبت الكود من جديد
     if((m.ko||[]).includes(me.pid)&&!m.players.some(x=>x.pid===me.pid)){
       if(view==="join"&&(ls.get("mw_last",null)||{}).code!==code)L.back=1;
@@ -526,7 +534,7 @@ function onMsg(sub,m){
     }else L.back=0;
     if(view==="join"){view="room";ls.set("mw_last",{code,host:false,t:Date.now()})}
     resync();render();
-  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
   else if(sub==="hb")mmOnHb(m);
 }
@@ -584,9 +592,8 @@ function removeP(p){
   if(H.phase==="answer"&&inR(p)){H.inRound=H.inRound.filter(x=>x!==p);delete H.done[p];delete A[p];if(allDone())toJudge()}
 }
 function pickQ(){
-  const u=new Set(used);let pool=QS.map((_,i)=>i).filter(i=>!u.has(i)&&i!==H.q);
-  if(!pool.length){used=[];pool=QS.map((_,i)=>i).filter(i=>i!==H.q);toast("خلصت الأسئلة كلها، بدينا من جديد")}
-  const q=pool[rnd(pool.length)];used.push(q);ls.set("mw_used",used);return q;
+  const q=SAW.sort("q",QS.map((_,i)=>i).filter(i=>i!==H.q&&!OFF.has(QS[i])))[0];
+  if(SAW.old("q",q))toast(Saw.OLD);used=Saw.add(used,q);ls.set("mw_used",used);return q;
 }
 function startGame(){window.FX&&FX.track&&FX.track("طابق أو اختلف · بدأ اللعب",H.code);H.scores={};H.tscores={};H.round=0;H.gid=uid();L.ansSent={};L.edit={};L.draft={};nextQ()}
 function nextQ(){
@@ -605,6 +612,8 @@ function toJudge(){
   H.orig=JSON.parse(JSON.stringify(H.groups));H.end=0;H.phase="judge";L.sel=-1;
   // باللعب العشوائي ما فيه مضيف يرتّب: ندمج الإجابات القريبة بالكتابة ونحسب على طول
   if(H.mm){mmFuzz();score()}
+  // محد جاوب أو كلهم جواب واحد من شخص واحد: ما فيه شي يترتب
+  else if(H.groups.length<2&&(!H.groups[0]||H.groups[0].p.length<2))score()
 }
 // «ماكدونالدز» و«ماكدونلدز»: غلطة حرف وحدة، أو وحدة داخل الثانية، تنحسب نفس الجواب
 function mmLev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
@@ -723,7 +732,7 @@ function tick(){
   const sec=Math.ceil(ms/1000);if(el.textContent!==ar(sec)){el.textContent=ar(sec);if(sec<=5&&sec>0&&!(L.ansSent[st.round]&&!L.edit[st.round]))window.FX&&FX.sound("tap")}
   // كتب جواب وما أرسله: نرسله عنه قبل يخلص الوقت بلحظة
   if(ms<900&&ms>0&&st.phase==="answer"&&L.autoR!==st.round+"."+st.q){const f=$("fAns"),i=$("inAns");if(f&&i&&i.value.trim()){L.autoR=st.round+"."+st.q;f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}));return}}
-  const b=$("tmrb");if(b)b.style.width=(ms/(st.dur*1000)*100)+"%";
+  const b=$("tmrb");if(b)b.style.transform=`translateX(${Math.max(0,100-ms/(st.dur*10))}%)`;
 }
 
 // ===== الواجهة =====
@@ -796,16 +805,15 @@ ${s.mode==="teams"?`<label>عدد الفرق</label><div class="seg">${[2,3,4].m
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,ok=s.players.length>=minP(s),tok=teamsOk(s);return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
-<div class="card"><h2>الإعدادات</h2>${settings()}
-${!ok?`<p class="err">${Live.need(s.players.length,minP(s))}${isTeams()?"، اثنين بكل فريق":""}</p>`:!tok?`<p class="err">كل فريق لازم يكون فيه لاعبين اثنين على الأقل</p>`:""}<button class="go" id="bStart" ${ok&&tok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
+<div class="card"><h2>الإعدادات</h2>${settings()}</div>`
 :`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${isTeams()?`<p>أنت في <b style="color:${TEAMS[tOf(me.pid)].c}">${tName(tOf(me.pid))}</b></p>`:""}${!ok?`<p>${Live.need(s.players.length,minP(s))}${isTeams()?"، اثنين بكل فريق":""}</p>`:!tok?`<p>كل فريق لازم يكون فيه اثنين على الأقل</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
-${window.TV?TV.card():""}<div class="top"><h2>اللعيبة (${ar(s.players.length)})</h2>${isHost&&isTeams()?`<button class="x" id="bShuf">🔀 وزّع الفرق</button>`:""}</div>${isHost&&isTeams()?`<p class="mute" style="margin:0">اضغط على اسم الفريق عشان تنقل اللاعب.</p>`:""}${playersCard()}${hostEnd()}`}
+${window.TV?TV.card():""}<div class="top"><h2>اللعيبة (${ar(s.players.length)})</h2>${isHost&&isTeams()?`<button class="x" id="bShuf">🔀 وزّع الفرق</button>`:""}</div>${isHost&&isTeams()?`<p class="mute" style="margin:0">اضغط على اسم الفريق عشان تنقل اللاعب.</p>`:""}${playersCard()}${isHost?`${!ok?`<p class="err" style="text-align:center">${Live.need(s.players.length,minP(s))}${isTeams()?"، اثنين بكل فريق":""}</p>`:!tok?`<p class="err" style="text-align:center">كل فريق لازم يكون فيه لاعبين اثنين على الأقل</p>`:""}<button class="go" id="bStart" ${ok&&tok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button>`:""}${hostEnd()}`}
 
 function rtHint(){const s=st,d=s.rt==="diff";return isTeams()
   ?(d?"لا تطابق أحد، وأهم شي لا تطابق زميلك في الفريق":"حاول تكتب نفس جواب زملائك في الفريق")
   :(d?"اكتب جواب محد بيفكر فيه":"اكتب الجواب اللي بيكتبونه الأغلبية")}
 function qCard(body=""){const s=st,d=s.rt==="diff";return machine(d?"اختلف":"طابق",`<div class="ask"><div class="big">${esc(QS[s.q])}</div><p>${rtHint()}</p></div>${body}`,(d?"diff ":"")+"pop")}
-function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tmr"><i id="tmrb" style="width:${ms/(s.dur*1000)*100}%"></i></div>`}
+function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tmr"><i id="tmrb" style="transform:translateX(${Math.max(0,100-ms/(s.dur*10))}%)"></i></div>`}
 function myTeam(){if(!isTeams())return"";const t=tOf(me.pid);return`<p class="mute" style="text-align:center;margin:0">${dot(me.pid)}${tName(t)}: ${st.players.filter(x=>tOf(x.pid)===t).map(x=>esc(x.name)).join("، ")}</p>`}
 
 const kicks=()=>isHost&&!st.mm?`<details class="kicks"${L.kOpen?" open":""} data-kopen="1"><summary>مين جاوب</summary>${playersCard(p=>st.done[p])}</details>`:"";
@@ -836,14 +844,14 @@ ${isHost?`<button class="go" id="bScore">احسب النقاط</button><button c
 function resCard(){const s=st,inr=s.inRound.includes(me.pid),diff=s.rt==="diff";
   if(isTeams()){const t=tOf(me.pid);if(!s.players.some(x=>x.pid===me.pid))return"";const v=s.tdelta?.[t]||0;
     const ms=s.inRound.filter(p=>tOf(p)===t);
-    const msg=diff?(s.bust?.[t]?"تطابق اثنين من فريقكم، الفريق ياخذ 0 💥":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم جوابهم ما طابق أحد`:s.groups.some(g=>g.x&&g.p.length===1&&ms.includes(g.p[0]))?"جواباتكم طابقت غيركم أو ما انحسبت":"كل جواباتكم طابقت أحد من الفرق الثانية")
+    const msg=diff?(s.bust?.[t]?"تطابق اثنين من فريقكم، الفريق ياخذ 0 💥":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم جوابهم ما طابق أحد`:!ms.some(p=>s.ans[p])?"ما جاوب أحد من فريقكم":s.groups.some(g=>g.x&&g.p.length===1&&ms.includes(g.p[0]))?"جواباتكم طابقت غيركم أو ما انحسبت":"كل جواباتكم طابقت أحد من الفرق الثانية")
       :(s.bonus?.[t]?"الفريق كله جاوب نفس الجواب! وعليها +1 زيادة":v?`${ar(ms.filter(p=>s.delta[p]).length)} من فريقكم طابقوا بعض`:"محد طابق زميله في الفريق");
     return`<div class="card res pop ${v>0?"jack":""}" style="border-color:${TEAMS[t].c}">${v>0?COINS:""}<p class="mute" style="margin:0">${tName(t)}</p><div class="big">${plus(v)}</div><p style="margin:0">${msg}</p></div>`}
   if(!inr)return"";const d=s.delta[me.pid]||0,g=s.groups.find(g=>g.p.includes(me.pid)),o=g?g.p.length-1:0;
   const msg=!g?"ما جاوبت":diff&&g.x&&!o?"المضيف ما حسب جوابك":diff?(o?`${o===1?"طابقت لاعب واحد":o===2?"طابقت لاعبين":`طابقت ${ar(o)} ${o<11?"لاعبين":"لاعب"}`}، خسرتها`:"محد جاوب مثلك، أحسنت!"):(o?o===1?"وافقك لاعب واحد":o===2?"وافقك لاعبين":`وافقك ${ar(o)} ${o<11?"لاعبين":"لاعب"}`:"محد جاوب مثلك");
   return`<div class="card res pop ${d>0?"jack":""}">${d>0?COINS:""}<h2>${d>0?(diff?"اختلفت!":"تطابق!"):"ما ضبطت"}</h2><div class="big">${plus(d)}</div><p>${msg}</p></div>`}
 
-function vReveal(){const s=st,last=s.round>=s.total;return`${header()}${qCard()}
+function vReveal(){const s=st,last=s.round>=s.total;return`${header()}${qCard()}${window.Report?Report.btn({g:"tabiqhum",q:QS[s.q],no:["wrong"]}):""}
 ${resCard()}
 ${groupsHtml("reveal")}
 ${scoreCard()}
@@ -870,7 +878,7 @@ let lastKey="";
 document.addEventListener("toggle",e=>{if(e.target.dataset&&e.target.dataset.kopen)L.kOpen=e.target.open},true);
 // بعد تحديث الصفحة يرجع يبان جوابي اللي أرسلته
 function unsent(){if(!st||st.phase!=="answer"||L.ansSent[st.round]!=null||L.edit[st.round])return;const z=ls.get("mw_sent",null);if(z&&z.s===st.sid&&z.r===st.round&&z.q===st.q&&(st.done||{})[me.pid])L.ansSent[st.round]=z.t}
-function render(){unsent();
+function render(){if(window.FX&&FX.hold&&FX.hold(render,view+(st?st.phase+st.round+"/"+st.q:"")))return;unsent();
   // نحافظ على اللي ينكتب في خانة الجواب لو وصلت حالة جديدة وانت تكتب
   const ae=document.activeElement,keep=ae&&ae.tagName==="INPUT"&&ae.id?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
   const k=view+"|"+(st?st.phase+st.round:"");document.body.dataset.ph=view==="room"&&st?st.phase:view;app.innerHTML=VIEWS[view]();
@@ -885,7 +893,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function enterAsHost(){fixH();view="room";connect();commit();wake()}
 function enterAsPlayer(c){window.FX&&FX.track&&FX.track("طابق أو اختلف · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
-  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
+  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…";window.FX&&FX.look&&FX.look(b,netUp,()=>{clearTimeout(L.joinT);disconnect()})}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("mw_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);
   wake();
 }
@@ -894,7 +902,7 @@ app.addEventListener("input",e=>{if(e.target.id==="inAns"&&st)L.draft[st.round]=
 app.addEventListener("submit",e=>{e.preventDefault();
   if(e.target.id==="fCreate"){const n=$("inName").value.trim().slice(0,18);if(!n)return;me.name=n;ls.set("mw_me",me);newHost(n);enterAsHost()}
   if(e.target.id==="fJoin"){const c=$("inCode").value.replace(/\D/g,""),n=$("inName").value.trim().slice(0,18);if(c.length!==5){L.err="الكود 5 أرقام";return render()}if(!n)return;me.name=n;ls.set("mw_me",me);enterAsPlayer(c)}
-  if(e.target.id==="fAns"){const r=st.round,t=$("inAns").value.replace(/\s+/g," ").trim().slice(0,40);if(!t){$("inAns").focus();return}
+  if(e.target.id==="fAns"){const r=st.round,t=$("inAns").value.replace(/\s+/g," ").trim().slice(0,40);if(!t){$("inAns").focus();return toast("اكتب جواب أول")}
     L.ansSent[r]=t;ls.set("mw_sent",{s:st.sid,r,q:st.q,t});L.edit[r]=false;delete L.draft[r];document.activeElement&&document.activeElement.blur();send({k:"ans",r,t});window.FX&&FX.sound("good");render()}
 });
 app.addEventListener("click",e=>{

@@ -2,6 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script src="../shared/report.js?v=61eb79b0"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f4d38">
 <title>خمّن السعر: لعبة أسعار السوق السعودي | ألعاب الاستراحة</title>
@@ -19,6 +20,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>setTimeout(function(){var l=document.querySelector('link[href*="googleapis.com/css"]');if(l&&!l.sheet){l.onload=function(){l.media="all"};l.media="print"}},3000)</script>
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
 :root{--hc:#148a5b;color-scheme:light dark;--bg:light-dark(#e2f5ea,#0a2a1f);--card:light-dark(#fff,#15382b);--ink:light-dark(#0a2219,#ecfff5);--mute:light-dark(#44685a,#9cc9b4);--red:#e2462f;--line:light-dark(#0a2219,#ecfff5);--soft:light-dark(#e6f7ef,#1d4636);--gold:#ffcf3c;--goldi:#2a1c02;--sh:light-dark(#04140e,#ecfff5);--dk:#04140e;--ok:#1f9d55}
@@ -88,8 +90,8 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 .qdesc{font-size:15px;margin:10px auto 0;max-width:440px;line-height:1.6;color:#d3f3e2}
 .turn{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800}
 .timer{font-family:Lalezar,sans-serif;font-size:32px;direction:ltr;line-height:1.1}
-.tbar{height:12px;border:2px solid var(--sh);border-radius:999px;overflow:hidden;background:var(--card);margin-top:6px}
-.tbar i{display:block;height:100%;background:var(--red);transition:width .25s linear}
+.tbar{height:12px;border:2px solid var(--sh);border-radius:999px;overflow:hidden;isolation:isolate;background:var(--card);margin-top:6px}
+.tbar i{display:block;height:100%;background:var(--red);transition:transform .25s linear}
 .guess{display:flex;align-items:center;background:var(--card);border:3px solid var(--sh);border-radius:16px;padding:0 16px;margin:8px 0 2px;box-shadow:inset 0 3px 0 color-mix(in srgb,var(--sh) 12%,transparent)}
 .guess:focus-within{outline:3px solid var(--gold);outline-offset:2px}
 .guess input{flex:1;border:0;background:transparent;margin:0;padding:8px 0;min-height:76px;font:400 44px/1 Lalezar,Tajawal,sans-serif;text-align:center;direction:ltr;outline:none}
@@ -185,7 +187,7 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 .nq{width:46px;height:46px;display:grid;place-items:center;font:30px/1 Lalezar,sans-serif;top:6px;animation:qout .2s linear both}
 .labels{position:relative;margin:8px 6px 0}
 .lbl{position:absolute;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;min-width:64px;max-width:96px;padding:3px 8px;border-radius:10px;background:var(--card);border:2px solid var(--sh);border-top:6px solid var(--c);font-size:12px;line-height:1.25;text-align:center}
-.lbl b{font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lbl b{direction:rtl;font-weight:800;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lbl i{display:none}
 .after{animation:after .45s ease-out both}
 @keyframes gapin{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
@@ -194,25 +196,26 @@ ol,ul{padding-inline-start:20px}ol li,ul li{margin:4px 0}
 @keyframes after{0%{opacity:0;transform:translateY(10px)}100%{opacity:1;transform:none}}
 </style>
 <link rel="stylesheet" href="../shared/fx.css?v=979b3345">
-<link rel="stylesheet" href="../shared/look.css?v=20baee37">
+<link rel="stylesheet" href="../shared/look.css?v=7fe2990a">
 <link rel="stylesheet" href="../shared/cats.css?v=60884bd6">
-<script src="../shared/fx.js?v=0b1af0df"></script>
-<script src="../shared/cats.js?v=01f41fc8"></script>
+<script src="../shared/fx.js?v=96c7cbda"></script>
+<script src="../shared/saw.js?v=0574e1e0"></script>
+<script src="../shared/cats.js?v=3814e90e"></script>
 <script src="../shared/gsap.min.js?v=ff86cb55"></script>
 <script src="../shared/look.js?v=ea6886f6" data-g="saar"></script>
 </head>
 <body>
 <main id="app"><div class="hero"><h1>خمّن السعر</h1><p class="mute">جاري التحميل…</p></div></main>
-<script src="pics.js?v=d9d6cdaf"></script>
-<script src="mqtt.min.js?v=eb38fa97"></script>
+<script src="pics.js?v=90a62cce"></script>
 <script>window.ROOMS_URL="wss://rooms.playestraha.com"</script>
-<script src="../rooms/client.js?v=f3553426"></script>
-<script src="../shared/party.js?v=e99489b0"></script>
-<script src="../shared/live.js?v=726ddb6d"></script>
+<script src="../rooms/client.js?v=bf6432c4"></script>
+<script>window.mqtt||document.write('<script src="../1v1/mqtt.min.js?v=eb38fa97"><\/script>')</script>
+<script src="../shared/party.js?v=15ae414f"></script>
+<script src="../shared/live.js?v=b7ab5bef"></script>
 <script src="../shared/match.js?v=aa8a7d00"></script>
-<script src="../shared/duel.js?v=d79b4787"></script>
+<script src="../shared/duel.js?v=601a0ded"></script>
 <script src="../shared/chat.js?v=83ad7e6e"></script>
-<script src="../shared/tv.js?v=f9fd567c"></script>
+<script src="../shared/tv.js?v=1acdd26e"></script>
 <script>
 {
 const CATS=["بقالة وتموينات", "حلويات وسناكات ومشروبات", "مطاعم ووجبات", "قهوة ومقاهي", "سيارات", "جوالات وإلكترونيات", "ألعاب فيديو واشتراكات", "عطور وتجميل", "ملابس وأحذية وساعات", "أثاث وأجهزة منزلية", "ذهب وفخامة", "سفر وطيران وترفيه", "خدمات ورسوم وفواتير", "رياضة", "أطفال ومدرسة", "حيوانات أليفة"];
@@ -355,7 +358,7 @@ const QS=[
 ["صحن بطاطس مقلية في فورسيزونز الرياض", "طبق جانبي French Fries في مطعم كافيه بولود بفندق فورسيزونز الرياض (شامل الضريبة)", 45, 2],
 ["صينية العزيمة من شاورمر (30 قطعة)", "Al Azeima: 30 قطعة شاورما دجاج مع 6 صوصات من شاورمر، سعر هنقرستيشن بالرياض", 121, 2],
 ["بيتزا البيانو من مايسترو (متر كامل)", "Piano Pizza: بيتزا بطول متر فيها 36 شريحة و3 نكهات مع صوص رانش وديناميت من مايسترو بيتزا، سعر هنقرستيشن بالرياض", 124, 2],
-["بوكس دجاج كودو مع 12 قطعة ناجتس", "صندوق Kudu Chicken Box (4 ساندويتشات دجاج مع بطاطس وصوصات) مضاف له 12 قطعة ناجتس، سعر هنقرستيشن بالرياض", 130, 2],
+["بوكس دجاج كودو مع 12 قطعة ناجتس", "صندوق Kudu Chicken Box (4 ساندويتشات دجاج مع بطاطس وصوصات) مضاف له 12 قطعة ناجتس، سعر هنقرستيشن بالرياض", 130, 2, 1],
 ["برجر دجاج في مطعم كافيه بولود", "Chicken Burger (دجاج مقلي مع مايونيز شيبوتلي وشيدر) في مطعم كافيه بولود بفورسيزونز الرياض (شامل الضريبة)", 130, 2],
 ["بيتزا ليمو من بيتزا هت (36 شريحة)", "Limo Pizza: بيتزا طويلة فيها 36 شريحة مع 3 صوصات من بيتزا هت السعودية، سعر هنقرستيشن بالرياض", 135.29, 2],
 ["بوكس ميكس آند ماتش لـ 4 أشخاص من هارديز", "Mix N Match Box For 4: أربعة دبل هارديز وأربعة كيرلي برجر مع بطاطس عائلي ومشروب لتر من هارديز السعودية، سعر هنقرستيشن", 138.57, 2],
@@ -396,7 +399,7 @@ const QS=[
 ["هيونداي أكسنت 2026", "هيونداي أكسنت موديل 2026 الفئة الأساسية 1.5 Fleet، السعر المعلن في السعودية", 68885, 4],
 ["تويوتا كورولا 2027", "تويوتا كورولا موديل 2027 الفئة الأساسية XLI، السعر المعلن في السعودية", 79350, 4],
 ["هيونداي إلنترا 2027", "هيونداي إلنترا موديل 2027 الفئة الأساسية 1.6L Fleet، السعر المعلن في السعودية", 89725, 4],
-["تويوتا هايلكس غمارة", "تويوتا هايلكس موديل 2026 فئة GLX 2.7L بنزين يدوي دفع ثنائي غمارة واحدة، السعر المعلن في السعودية", 99877, 4],
+["تويوتا هايلكس غمارة", "تويوتا هايلكس موديل 2026 فئة GLX 2.7L بنزين يدوي دفع ثنائي غمارة واحدة، السعر المعلن في السعودية", 99877, 4, 1],
 ["تويوتا كامري 2027", "تويوتا كامري موديل 2027 الفئة الأساسية 2.5L E، السعر المعلن في السعودية", 105340, 4],
 ["هيونداي توسان 2027", "هيونداي توسان موديل 2027 الفئة الأساسية Smart، السعر المعلن في السعودية", 114600, 4],
 ["شفروليه تاهو 2026", "شفروليه تاهو موديل 2026 الفئة الأساسية 5.3 LS دفع ثنائي، السعر المعلن في السعودية", 254500, 4],
@@ -613,7 +616,7 @@ const QS=[
 ["شنطة قوتشي مارمونت ميني", "حقيبة Gucci Mini GG Marmont Shoulder Bag من جلد ماتيلاسيه، السعر في أُناس السعودية", 6900, 10],
 ["ساعة رولكس أويستر بربتشوال 36", "رولكس أويستر بربتشوال 36 مم فولاذ، مرجع 126000، أرخص رولكس تقريبا، السعر الرسمي في موقع رولكس السعودية", 29750, 10],
 ["سوار كارتييه لوف", "سوار كارتييه LOVE الكلاسيكي من الذهب الأبيض عيار 18، السعر في موقع كارتييه السعودية", 36200, 10],
-["ساعة رولكس صبمارينر ديت", "رولكس صبمارينر ديت 41 مم فولاذ، مرجع 126610LN، السعر الرسمي في موقع رولكس السعودية", 50300, 10],
+["ساعة رولكس صبمارينر ديت", "رولكس صبمارينر ديت 41 مم فولاذ، مرجع 126610LN، السعر الرسمي في موقع رولكس السعودية", 50300, 10, 1],
 ["بخاخة عطر فاضية من كريد", "Creed Refillable Travel Perfume Atomiser حجم 5 مل (عبوة سفر قابلة للتعبئة)، السعر في أُناس السعودية", 330, 10],
 ["خاتم فالنتينو معدن بكريستال", "خاتم Valentino VLogo Signature Crystal Ring من معدن بلون ذهبي (ليس ذهب)، السعر في أُناس السعودية", 1900, 10],
 ["فانيلة بالنسياغا بدون أكمام", "Balenciaga Knotted Tank Top من قماش جيرسي خفيف، السعر في أُناس السعودية", 2230, 10],
@@ -995,7 +998,7 @@ const QS=[
 ["شحن طرد سريع إكسبرس بلس داخلي من سبل", "خدمة إكسبرس بلس المحلية من البريد السعودي سبل لشحنة حتى 30 كجم من الرياض أو جدة أو الدمام وتوصيل خلال يوم أو يومين", 141, 12],
 ["رخصة قيادة دراجة نارية لمدة 10 سنوات", "رسوم إصدار رخصة قيادة دراجة نارية بصلاحية 10 سنوات تُدفع عبر سداد", 200, 12],
 ["إنترنت لا محدود لمدة شهر من فرندي", "باقة بيانات لا محدودة لمدة 30 يوم من FRiENDi (فيرجن موبايل السعودية)، شاملة الضريبة", 373.75, 12],
-["300 جيجا لمدة 3 أشهر من فرندي", "باقة بيانات 300 جيجا صالحة 90 يوم من FRiENDi (فيرجن موبايل السعودية)، شاملة الضريبة", 517.5, 12],
+["300 جيجا لمدة 3 أشهر من فرندي", "باقة بيانات 300 جيجا صالحة 90 يوم من FRiENDi (فيرجن موبايل السعودية)، شاملة الضريبة", 517.5, 12, 1],
 ["باقة مفوتر ماكس من STC", "باقة STC المفوترة مفوتر ماكس شهرياً: إنترنت وتواصل اجتماعي وتجوال إنترنت لا محدود مع شريحتين إضافيتين، شاملة الضريبة", 920, 12],
 ["غرامة انتهاء تأشيرة الخروج والعودة دون سفر (أول مرة)", "غرامة عدم إلغاء تأشيرة خروج وعودة انتهت قبل السفر، المخالفة الأولى", 1000, 12],
 ["مخالفة تجاوز السرعة بـ20-30 كم/س على طريق 140", "الحد الأدنى لغرامة تجاوز السرعة بين 20 و30 كم/س على طريق سرعته القصوى 140 كم/س", 1200, 12],
@@ -1172,7 +1175,7 @@ const QS=[
 ["عطر للكلاب 125 مل", "عطر للكلاب بتس ريبابلك أو دو بارفان لا دولتشي فيتا 125 مل، السعر في بت زون السعودية", 32, 15],
 ["نافورة ماء لاسلكية للقطط 1.8 لتر", "نافورة ماء أوتوماتيكية لاسلكية للحيوانات الأليفة بتكيت 1.8 لتر، السعر في صيدليات النهدي", 375, 15],
 ["بيت قطط من الراتان على أرجل من ايكيا", "بيت قطط أوتسود (UTSÅDD) من الراتان المنسوج يدويا على أرجل، السعر في ايكيا السعودية", 389, 15],
-["مخدش قطط بطابقين مع بيت من زولكس", "مخدش قطط زولكس وندرفل بطابقين مع بيت رمادي (114 سم ارتفاع)، السعر في بت زون السعودية", 506, 15],
+["مخدش قطط بطابقين مع بيت من زولكس", "مخدش قطط زولكس وندرفل بطابقين مع بيت رمادي (114 سم ارتفاع)، السعر في بت زون السعودية", 506, 15, 1],
 ["أكل قطط رويال كانين للقطط الشيرازي 10 كيلو", "طعام قطط جاف رويال كانين للقطط الشيرازي البالغة كيس 10 كيلو، السعر في صيدليات النهدي", 529.94, 15],
 ["طقم ماكينة حلاقة وتجفيف للحيوانات بتكيت 5 في 1", "طقم العناية بشعر الحيوانات بتكيت إير كليبر 5 في 1 (حلاقة وشفط شعر)، السعر في صيدليات النهدي", 565, 15],
 ["صندوق تجفيف أوتوماتيكي للحيوانات", "صندوق تجفيف أوتوماتيكي للقطط والكلاب بعد الاستحمام من بت زون، السعر في بت زون السعودية", 1500.18, 15],
@@ -1812,7 +1815,8 @@ let code=null,isHost=false;
 let H=null;            // حالة المضيف (المرجع)
 let st=null;           // آخر حالة وصلت
 let A={};              // إجابات الجولة الحالية، عند المضيف بس لين تنكشف
-let used=ls.get("pr_used",[]);
+let used=ls.get("pr_used",[]);window.FX&&FX.keep("pr_used",()=>used=ls.get("pr_used",[]));
+const SAW=Saw({key:"pr",me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>({q:used})});
 const L={ansSent:{},edit:{},draft:{},err:"",joinT:null,off:0,bad:0,big:false};
 
 // ===== الشبكة =====
@@ -1835,7 +1839,7 @@ function onNet(){
   clearTimeout(netT);
   const up=netUp();
   if(up){if(isHost&&H){H.now=Date.now();pub("state",H,true)}else hello()}
-  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
+  netT=setTimeout(()=>{const el=document.querySelector(".net");const bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000);
 }
 function send(a){a.pid=me.pid;if(isHost)hostAct(a);else pub("act",a)}
 function hello(){if(view==="room")send({k:"hello",name:me.name,j:L.back?1:0})}
@@ -1857,9 +1861,9 @@ function onMsg(sub,m){
     }else L.back=0;
     if(view==="join"){view="room";ls.set("pr_last",{code,host:false,t:Date.now()})}
     // الضيف كمان يتذكر الأسئلة اللي مرت عليه، عشان لو سوى غرفة بعدين ما تتكرر عليه
-    if(st.round&&QS[st.q]&&!used.includes(st.q)){used.push(st.q);ls.set("pr_used",used)}
+    if(st.round&&QS[st.q]&&used[used.length-1]!==st.q){used=Saw.add(used,st.q);ls.set("pr_used",used)}
     resync();render();
-  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")hostAct(m);
+  }else if(sub==="act"&&isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m);
   else if(sub==="chat"&&m&&window.Chat)Chat.recv(m);
   else if(sub==="hb")mmOnHb(m);
 }
@@ -1939,9 +1943,8 @@ function removeP(p){
 }
 function pickQ(){
   const ok=i=>!H.cats.length||H.cats.includes(QS[i][3]);
-  const u=new Set(used);let pool=QS.map((_,i)=>i).filter(i=>ok(i)&&!u.has(i)&&i!==H.q);
-  if(!pool.length){used=used.filter(i=>!ok(i));pool=QS.map((_,i)=>i).filter(i=>ok(i)&&i!==H.q);toast("خلصت أسئلة الفئات اللي اخترتوها، بدينا فيها من جديد")}
-  const q=pool[rnd(pool.length)];used.push(q);ls.set("pr_used",used);return q;
+  const q=SAW.sort("q",QS.map((_,i)=>i).filter(i=>ok(i)&&!QS[i][4]&&i!==H.q))[0];
+  if(SAW.old("q",q))toast(Saw.OLD);used=Saw.add(used,q);ls.set("pr_used",used);return q;
 }
 function startGame(){window.FX&&FX.track&&FX.track("خمّن السعر · بدأ اللعب",H.code);H.scores={};H.ts=[0,0];H.td=[0,0];H.lt={};H.round=0;nextQ()}
 function nextQ(){
@@ -2043,7 +2046,7 @@ function left(){const s=st;if(!s||s.phase!=="answer"||!s.end)return -1;const now
 function tick(){
   const el=$("tmrt");if(!el)return;const ms=left();if(ms<0)return;
   const sec=Math.ceil(ms/1000);if(el.textContent!==ar(sec)){el.textContent=ar(sec);if(sec<=5&&sec>0&&!(L.ansSent[st.round]&&!L.edit[st.round]))window.FX&&FX.sound("tap")}
-  const b=$("tmrb");if(b)b.style.width=(ms/(st.dur*1000)*100)+"%";
+  const b=$("tmrb");if(b)b.style.transform=`translateX(${Math.max(0,100-ms/(st.dur*10))}%)`;
 }
 
 // ===== الواجهة =====
@@ -2107,23 +2110,22 @@ function settings(){const s=st,b=(k,v,t)=>`<button data-cfg="${k}" data-v="${v}"
 <label>عدد الأسئلة</label><div class="seg">${[5,10,15,20].map(n=>b("total",n,ar(n))).join("")}</div>
 <label>وقت الجواب</label><div class="seg">${b("dur",20,"20 ث")}${b("dur",30,"30 ث")}${b("dur",45,"45 ث")}${b("dur",0,"بدون")}</div>
 <label>مين يفوز؟</label><div class="rules">${Object.entries(RULES).map(([k,t])=>`<button data-rule="${k}" class="rc ${s.rule===k?"on":""}" aria-pressed="${s.rule===k}">${s.rule===k?'<span class="ck">✓</span>':""}<span class="rt">${t}</span><span class="rs">${RULE_WHY[k]}</span>${ruleArt(k)}</button>`).join("")}</div>
-<label>الفئات</label>${Cats.sum(s.cats.length,QS.filter(q=>!s.cats.length||s.cats.includes(q[3])).length,"p")}<div class="cg"><button data-cat="all" data-all class="${s.cats.length?"":"on"}"><span>كل الفئات</span></button>${CATS.map((c,i)=>`<button data-cat="${i}" class="${s.cats.includes(i)?"on":""}" aria-pressed="${s.cats.includes(i)}">${Cats.in(c)}</button>`).join("")}</div>`}
+<label>الفئات</label>${Cats.sum(s.cats.length,QS.filter(q=>!q[4]&&(!s.cats.length||s.cats.includes(q[3]))).length,"p")}<div class="cg"><button data-cat="all" data-all class="${s.cats.length?"":"on"}"><span>كل الفئات</span></button>${CATS.map((c,i)=>`<button data-cat="${i}" class="${s.cats.includes(i)?"on":""}" aria-pressed="${s.cats.includes(i)}">${Cats.in(c)}</button>`).join("")}</div>`}
 
 function vLobby(){if(st.mm&&window.Match)return`${header()}${Match.lobbyHtml({s:st,me:me.pid,isHost,nameOf,ms:mmLeft()})}${hostEnd()}`;const s=st,need=needMsg(s),ok=!need;return`${header()}
 ${isHost?`<div class="card" style="text-align:center"><p class="mute">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(location.origin+location.pathname+"#"+s.code)}</div><div class="sharerow"><button id="bShare">📋 انسخ رابط الغرفة</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend">أرسل</button>`:""}</div></div>
 ${window.TV?TV.card():""}
-<div class="card"><h2>الإعدادات</h2>${settings()}
-${ok?"":`<p class="err">${need}</p>`}<button class="go" id="bStart" ${ok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
+<div class="card"><h2>الإعدادات</h2>${settings()}</div>`
 :`<div class="card wait">${Look.say()}<div class="big" style="font-size:34px">داخل الغرفة</div>${needMsg(s)?`<p>${needMsg(s)}</p>`:`<p class="mute dots">ننتظر ${esc(nameOf(s.host))} يبدأ اللعب</p>`}</div>`}
 ${splitCard()}
-<h2>اللعيبة (${ar(s.players.length)})</h2>${playersCard()}${hostEnd()}`}
+<h2>اللعيبة (${ar(s.players.length)})</h2>${playersCard()}${isHost?`${ok?"":`<p class="err" style="text-align:center">${need}</p>`}<button class="go" id="bStart" ${ok?"":"disabled"}>${s.round?"لعبة جديدة":"ابدأ اللعب"}</button>`:""}${hostEnd()}`}
 
 function noteHtml(){const n=st.note,now=isHost?Date.now():Date.now()+L.off;return n&&now-n.at<8000?`<div class="card pop" style="padding:10px 14px;text-align:center;font-weight:800;background:var(--gold);color:var(--goldi)">${esc(n.t)}</div>`:""}
 // صورة المنتج من pics.js باسم المنتج، والمنتج اللي ما له صورة يطلع بدونها. «تقريبية» لو الصورة لنفس النوع مو لنفس المنتج بالضبط
 const picOf=q=>{const p=(window.SAAR_PICS||{})[q[0]];return p?{f:p.slice(0,8),a:p.length>8}:null};
 const picHtml=(q,c="")=>{const p=picOf(q);return p?`<div class="pic ${c}"><img class="bl" src="i/${p.f}.webp" alt="" decoding="sync"><img src="i/${p.f}.webp" alt="" decoding="sync" onerror="this.parentNode.remove()">${p.a?"<small>صورة تقريبية</small>":""}</div>`:""};
 function qCard(){const s=st,q=QS[s.q];return`<div class="qcard pop"><span class="badge">${esc(CATS[q[3]])}</span>${picHtml(q)}<div class="qname">${esc(q[0])}</div>${q[1]?`<p class="qdesc">${esc(q[1])}</p>`:""}</div>`}
-function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="card tcard" style="padding:12px 16px"><div class="turn"><span>الوقت</span><span class="timer" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tbar"><i id="tmrb" style="width:${ms/(s.dur*1000)*100}%"></i></div></div>`}
+function timer(){const s=st;if(!s.end)return"";const ms=left();return`<div class="card tcard" style="padding:12px 16px"><div class="turn"><span>الوقت</span><span class="timer" id="tmrt">${ar(Math.ceil(ms/1000))}</span></div><div class="tbar"><i id="tmrb" style="transform:translateX(${Math.max(0,100-ms/(s.dur*10))}%)"></i></div></div>`}
 
 // الهوست يلعب معهم، فما يقدر يقفل السؤال على غيره: الكشف يدوي بس لو ما فيه وقت وأغلبهم خمّنوا
 // ولو تأخر أحد 45 ثانية يقدر يكمّل بدونه
@@ -2189,6 +2191,7 @@ const age=revealAge(),aft=(x=0)=>`style="animation-delay:${SW-age+x}ms"`;
 const msg=!inr?"":!mine?"ما خمّنت":mine.pl<0?"كتبت أعلى من السعر، فما لك نقاط":mine.far?(mine.pl===0?"أنت الأقرب، بس بعيد مرة عن السعر":"تخمينك بعيد مرة عن السعر"):mine.pl===0?"أنت الأقرب! 🎯":`ترتيبك ${ar(mine.pl+1)}`;return`${header()}
 <div class="qcard"><span class="badge">${esc(CATS[q[3]])}</span>${picHtml(q,"sm")}<div class="qname" style="font-size:clamp(24px,7vw,32px)">${esc(q[0])}</div><p class="qdesc">كم سعره؟ المؤشر بيوقف على السعر الحقيقي…</p></div>
 ${lineHtml(age)}
+${window.Report?Report.btn({g:"saar",q:q[0]+" · "+q[1],a:q[2]+" ريال",c:CATS[q[3]]}):""}
 <div class="after" ${aft()}>
 ${inr?`<div class="card res ${d?"":"zero"}"><p class="mute" style="margin:0">${msg}</p><div class="big">${plus(d||0)}</div>${isT(s)&&d&&teamOf(s,me.pid)!=null?`<p class="mute" style="margin:0">انضافت لفريقك</p>`:""}</div>`:""}
 ${teamBar(1)}
@@ -2215,7 +2218,7 @@ const VIEWS={home:vHome,create:vCreate,join:vJoin,room:vRoom};
 let lastKey="";
 // بعد تحديث الصفحة يرجع يبان جوابي اللي أرسلته
 function unsent(){if(!st||st.phase!=="answer"||L.ansSent[st.round]!=null||L.edit[st.round])return;const z=ls.get("sr_sent",null);if(z&&z.s===st.sid&&z.r===st.round&&z.q===st.q&&(st.done||{})[me.pid])L.ansSent[st.round]=z.t}
-function render(){unsent();syncQ();
+function render(){if(window.FX&&FX.hold&&FX.hold(render,view+(st?st.phase+st.round+"/"+st.q:"")))return;unsent();syncQ();
   // نحافظ على اللي ينكتب في خانة الجواب لو وصلت حالة جديدة وانت تكتب
   const ae=document.activeElement,keep=ae&&ae.tagName==="INPUT"&&ae.id?{id:ae.id,s:ae.selectionStart,e:ae.selectionEnd}:null;
   const k=view+"|"+(st?st.phase+st.round:"");app.innerHTML=VIEWS[view]();app.classList.toggle("ask",view==="room"&&!!st&&st.phase==="answer");
@@ -2230,7 +2233,7 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState===
 function enterAsHost(){view="room";connect();commit();wake()}
 function enterAsPlayer(c){window.FX&&FX.track&&FX.track("خمّن السعر · لاعب دخل غرفة",c);
   code=c;isHost=false;st=null;view="join";L.err="";connect();render();
-  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}
+  const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…";window.FX&&FX.look&&FX.look(b,netUp,()=>{clearTimeout(L.joinT);disconnect()})}
   clearTimeout(L.joinT);L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del("pr_last");L.err="ما لقينا الغرفة. تأكد من الكود وإن المضيف فاتح الموقع.";render()}},9000);
   wake();
 }

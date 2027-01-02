@@ -13,7 +13,7 @@ const ls=box(localStorage),ss=box(sessionStorage);
 const fmt=n=>(+n).toLocaleString("en-US",{maximumFractionDigits:2});
 const plus=n=>`<bdi dir="ltr">+${n}</bdi>`;
 const fx=n=>window.FX&&FX.sound(n);
-const NEXT_MS=9000,BID_MS=25000,MAX_BID=50,MAX_REJ=24;
+const NEXT_MS=9000,BID_MS=25000,MAX_BID=50,NEAR_MS=15000,MAX_REJ=40;
 
 const GAMES={
   mazad:{i:"🔨",n:"المزاد",d:"واحد ضد واحد: مين يقدر يجيب كلمات أكثر؟",c:"#ff5a4d",t:"#fff"},
@@ -22,9 +22,13 @@ const GAMES={
   jaras:{i:"🔔",n:"الجرس",d:"أول جواب صح في الشات ياخذها",c:"#4b7bff",t:"#fff",dur:45,durs:[30,45,60]},
 };
 let set=Object.assign({tw:"",kk:"",rounds:10,auto:1,dur:{},off:{},prove:60,ko:1},ls.get("sc_set",{}));
+window.FX&&FX.keep("sc_used",()=>used=ls.get("sc_used",{}));
 let used=ls.get("sc_used",{}),S=null,view="setup",err="",net={twitch:"",kick:""},demo=false,seen=[],loading=false;
 const D={}; // بيانات الألعاب بعد التحميل
-const save=()=>{ls.set("sc_set",set);ls.set("sc_used",used);S?ss.set("sc_live",{S,demo,t:Date.now()}):ss.del("sc_live")};
+// الحفظ يكتب كل المشاهدين من جديد. فكل ما زادوا تباعدت مرات الحفظ مع التخمينات: 100 مشاهد كل 0.2 ثانية، و1500 وفوق كل 3 ثواني
+let dirty=false,savedAt=0,gap=0;
+const keep=()=>{dirty=false;savedAt=performance.now();gap=S?Math.min(3000,Object.keys(S.names).length*2):0;S?ss.set("sc_live",{S,demo,t:Date.now()}):ss.del("sc_live")};
+const save=()=>{ls.set("sc_set",set);ls.set("sc_used",used);keep()};
 
 // ===== الأسئلة من صفحات الألعاب =====
 async function load(g){
@@ -46,10 +50,10 @@ function pool(g){const off=set.off[g]||[],ok=c=>!off.includes(String(c));
 // ما يتكرر سؤال لين تخلص كلها، ومحفوظ في جهاز الستريمر
 function pick(g){
   const all=pool(g),u=new Set(used[g]||[]);let p=all.filter(x=>!u.has(x));
-  if(!p.length){used[g]=(used[g]||[]).filter(x=>!all.includes(x));p=all.filter(x=>!S||x!==S.q);if(!p.length)p=all;toast("خلصت الأسئلة كلها، بدينا من جديد")}
+  if(!p.length){const old=(used[g]||[]).filter(x=>all.includes(x));toast("خلص الجديد، فنرجع للي مر من زمان");p=[old[0]]}
   // الجرس: 30% سهل و70% متوسط، مثل اللعبة نفسها
   if(g==="jaras"){const lv=Math.random()<.3?1:2,z=p.filter(x=>D.jaras.qb[x].lv===lv);if(z.length)p=z}
-  const q=p[rnd(p.length)];(used[g]=used[g]||[]).push(q);return q;
+  const q=p[rnd(p.length)];used[g]=[...(used[g]||[]).filter(x=>x!==q),q];return q;
 }
 const qSaar=()=>D.saar.qs.find(q=>q[0]===S.q),qTop=()=>D.top10.lists.findIndex(l=>l.q===S.q),qMz=()=>MAZAD.find(c=>c.n===S.q);
 
@@ -78,14 +82,14 @@ function nextQ(){
   S.round++;ask();fx("go");
 }
 function ask(){
-  S.q=pick(S.g);S.ph="q";S.nx=0;S.gs={};S.found={};S.win=null;S.rank=[];S.cnt=0;
+  S.q=pick(S.g);S.ph="q";S.nx=0;S.gs={};S.found={};S.win=null;S.rank=[];S.cnt=0;S.near=[];S.pickd=null;S.all=0;
   S.end=Date.now()+(set.dur[S.g]||GAMES[S.g].dur)*1000;paint();
 }
 function finish(){S.ph="end";S.end=S.nx=0;paint();fx("win");if(window.FX&&(Object.values(S.sc).some(v=>v>0)||S.g==="mazad"&&set.ko&&alive().length===1))setTimeout(()=>FX.confetti(),250)}
 function reveal(){
   if(S.ph!=="q")return;S.ph="show";S.end=0;
   if(S.g==="saar")scoreSaar();
-  S.nx=set.auto?Date.now()+NEXT_MS:0;fx(S.g==="jaras"&&!S.win?"bad":"drum");paint();
+  S.nx=set.auto?Date.now()+(S.g==="jaras"&&nearL().length?NEAR_MS:NEXT_MS):0;fx(S.g==="jaras"&&!S.win?"bad":"drum");paint();
 }
 
 // ===== خمّن السعر =====
@@ -99,6 +103,28 @@ function scoreSaar(){
   rows.forEach(r=>{const pl=ds.indexOf(r.d);let n=r.v>=p/2&&r.v<=p*2?[3,2,1][pl]||0:0;if(r.d===0)n+=3;else if(r.d/p<=.05)n+=2;r.pts=n;if(n)give(r.u,n)});
   S.cnt=rows.length;S.rank=rows.slice(0,6);S.gs={};
 }
+
+// ===== الجرس: الأجوبة اللي ما انحسبت =====
+// نحفظها مع قربها من الجواب، وتطلع بعد الكشف بس (قبله تفضح الجواب)، والستريمر يحسب اللي يشوفه صح
+function closeness(x,a){
+  const g=nrm(x),o=nrm(a);if(!g||!o)return 0;let s=1-lev(g,o)/Math.max(g.length,o.length);
+  const W=t=>t.split(/\s+/).map(nrm).filter(w=>w.length>2),A=W(a);
+  if(W(x).some(w=>A.some(y=>w===y||w.length>4&&y.length>4&&lev(w,y)<2)))s=Math.max(s,.75);return s}
+function nearAdd(m,a){
+  const x=m.x.slice(0,60),k=nrm(x);if(!k||m.x.length>60||!S.near||S.near.some(r=>r.k===k))return;
+  S.near.push({u:m.u,x,k,s:+Math.max(...[a,a.replace(/\(.*?\)/g," ")].map(v=>closeness(x,v))).toFixed(2)});dirty=true;
+  if(S.near.length>60){let w=0;S.near.forEach((r,i)=>{if(r.s<S.near[w].s)w=i});S.near.splice(w,1)}
+}
+const nearL=()=>(S.near||[]).map((r,i)=>({...r,i})).filter(r=>r.s>=.5||r.i===S.pickd).sort((a,b)=>b.s-a.s||a.i-b.i).slice(0,12);
+// يحسبها للمشاهد بدل اللي انحسبت له. وضغطة ثانية على نفس الجواب ترجّعها
+function giveNear(i){
+  const r=S.near[i];if(!r||S.ph!=="show")return;const lv=D.jaras.qb[S.q].lv;if(S.pickd==null)S.win0=S.win;
+  if(S.win)S.sc[S.win]-=S.pts;S.pickd=S.pickd===i?null:i;S.win=S.pickd==null?S.win0:r.u;
+  if(S.win){S.pts=lv;give(S.win,lv)}if(S.nx)S.nx=Date.now()+NEXT_MS;fx(S.pickd==null?"tap":"good");paint();
+}
+function nearHtml(){
+  const l=S.all?S.near.map((r,i)=>({...r,i})):nearL(),n=(S.near||[]).length;if(!n)return"";
+  return`<div class="card" style="margin:10px 0"><b>${l.length?S.win?"كتبوا قبله وما انحسبت. إذا فيه جواب صح، اضغط عليه وتروح النقطة له:":"أجوبة ما انحسبت. إذا فيه جواب صح، اضغط عليه وينحسب:":"ما فيه جواب قريب"}</b>${l.length?`<div class="rej">${l.map(r=>`<button data-near="${r.i}" class="${r.i===S.pickd?"on":""}" aria-pressed="${r.i===S.pickd}">${N(r.u)}: ${esc(okTxt(r.x))} ✓</button>`).join("")}</div>`:""}${S.all||n>l.length?`<button class="link" id="bAllAns">${S.all?"القريبة بس":`كل اللي كتبه الشات (${n})`}</button>`:""}</div>`}
 
 // ===== المزاد =====
 const nrm=s=>EN(s).toLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[أإآٱ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/ڤ/g,"ف").replace(/[گڨ]/g,"ق").replace(/[^\p{L}\p{N}&\s]/gu," ").split(/\s+/).filter(Boolean).map(w=>w.length>3&&w.startsWith("ال")?w.slice(2):w).join("");
@@ -116,12 +142,13 @@ function answers(c,x){
   const got=[],miss=[];
   x.split(/[,،؛;\/\n|+]|\s[-–]\s|\s+و\s+/).map(s=>s.trim()).filter(Boolean).forEach(part=>{
     let i=hit(c,part,true);if(i>=0)return got.push(i);
-    const w=part.split(/\s+/);let a=0,left=[],any=false;
+    const w=part.split(/\s+/);let a=0,left=[[]],any=false;
     while(a<w.length){let ok=-1,n=Math.min(4,w.length-a);
       for(;n>0;n--){const t=w.slice(a,a+n).join(" ");ok=hit(c,t,false);if(ok<0&&n===1&&/^و../.test(t))ok=hit(c,t.slice(1),false);if(ok>=0)break}
-      if(ok>=0){got.push(ok);any=true;a+=n}else left.push(w[a++])}
-    if(left.length&&!any)miss.push(part);
-    else left.forEach(t=>{const j=hit(c,t,true);if(j>=0)got.push(j)});
+      if(ok>=0){got.push(ok);any=true;a+=n;left.push([])}else left[left.length-1].push(w[a++])}
+    if(!any)return miss.push(part);
+    // الكلام اللي بين الأجوبة وما عرفناه يروح للستريمر يحكم عليه، ما يضيع
+    left.forEach(run=>{const no=run.filter(t=>{const j=hit(c,t,true);if(j>=0)got.push(j);return j<0});if(no.length)miss.push(no.join(" "))});
   });
   return{got:[...new Set(got)],miss};
 }
@@ -141,10 +168,17 @@ function target(t,me){
 function duel(a,b){S.started=1;S.duel={a,b,bid:0,by:null};S.q=pick("mazad");S.ph="bid";S.round++;S.nx=0;S.got=[];S.rej=[];S.end=Date.now()+BID_MS;fx("alert");paint()}
 const other=u=>S.duel.a===u?S.duel.b:S.duel.a;
 const maxBid=()=>Math.min(MAX_BID,qMz().items.length);
-function prove(){S.ph="prove";S.got=[];S.rej=[];S.end=Date.now()+set.prove*1000;fx("go");paint()}
+function prove(){S.ph="prove";S.got=[];S.rej=[];S.adds=[];S.end=Date.now()+set.prove*1000;fx("go");paint()}
 const got=()=>S.got.length;
-function addGot(w){S.got.push(w);if(got()>=S.duel.bid)return settle();fx("tap");paint()}
-function timeUp(){if(S.rej.length&&got()+S.rej.length>=S.duel.bid){S.ph="review";S.end=0;fx("alert");return paint()}settle()}
+// t من «مو في القائمة»، وبدونه جواب يحسبه الستريمر من عنده. وقت المراجعة ما تنقفل النتيجة إلا لما يعتمدها
+function addGot(t){
+  if(got()>=S.duel.bid)return;S.got.push(t||"✓");(S.adds=S.adds||[]).push(t||"");
+  if(got()>=S.duel.bid&&S.ph==="prove"){if(t)return settle();return review()}
+  fx("tap");paint()}
+function undoGot(){if(!S.adds||!S.adds.length)return;const t=S.adds.pop(),i=S.got.lastIndexOf(t||"✓");if(i>=0)S.got.splice(i,1);if(t)S.rej.push(t);paint()}
+function review(){S.ph="review";S.end=0;fx("alert");paint()}
+// خلص الوقت وما كمّل: الستريمر يراجع دايم قبل ما يطلع أحد
+function timeUp(){got()>=S.duel.bid?settle():review()}
 function settle(){
   const d=S.duel,ok=got()>=d.bid,w=ok?d.by:other(d.by),l=other(w);d.ok=ok;d.w=w;S.end=0;S.ph="res";
   const p=isP(w);if(p)p.w++;give(w,3);if(set.ko){const q=isP(l);if(q)q.out=1}
@@ -163,7 +197,7 @@ function randomDuel(){
 }
 function mazad(m){
   const x=EN(m.x).trim(),u=m.u;
-  if((S.ph==="join"||S.ph==="call"||!set.ko)&&/^!?(دخول|دخلني|ادخل|join)\b|^!?(دخول|دخلني|ادخل)([\s!.]|$)/i.test(x)){if(!isP(u)&&joinP(m))paint();return}
+  if((S.ph==="join"||S.ph==="call"||!set.ko)&&/^!?(دخول|دخلني|ادخل|join)\b|^!?(دخول|دخلني|ادخل)([\s!.]|$)/i.test(x)){if(!isP(u)&&joinP(m))paintSoon();return}
   if(S.ph==="call"){
     const c=x.match(/^!?(?:[اأ]?تحد[ىيا]|challenge)\s+(.+)$/i);if(!c||!joinP(m))return;const t=target(c[1],u);if(t)duel(u,t.u);return;
   }
@@ -192,14 +226,13 @@ function onMsg(m){
   if(S.g==="mazad")return mazad(m);
   if(S.ph!=="q"||Date.now()>S.end+400)return;
   if(S.g==="saar"){const v=parsePrice(m.x);if(v==null||v<=0)return;const first=S.gs[m.u]==null;S.gs[m.u]=v;if(first){S.cnt++;const e=$("cnt");if(e)e.textContent=S.cnt;dirty=true}return}
-  if(S.g==="jaras"){const q=D.jaras.qb[S.q];if(!D.jaras.ok(m.x,q.a))return;S.win=m.u;S.pts=q.lv;give(m.u,q.lv);reveal();fx("good");return}
+  if(S.g==="jaras"){const q=D.jaras.qb[S.q];if(!D.jaras.ok(m.x,q.a))return nearAdd(m,q.a);S.win=m.u;S.pts=q.lv;give(m.u,q.lv);reveal();fx("good");return}
   if(S.g==="top10"){
     const li=qTop();let ch=false;
     for(const t of m.x.split(/[,،\/\n]/).slice(0,10)){const r=D.top10.find(t,li,S.found);if(!r||!r.avail)continue;S.found[r.i]={u:m.u,c:r.c};give(m.u,r.i+1);ch=true;S.fl=r.i}
     if(ch){fx("good");if(Object.keys(S.found).length>=D.top10.lists[li].items.length)return reveal();paint()}
   }
 }
-let dirty=false;
 function chatSeen(){const e=$("seen");if(e)e.innerHTML=seenHtml()}
 const seenHtml=()=>seen.length?seen.map(m=>`<div>${m.p==="kick"?"🟩":m.p==="twitch"?"🟪":"🧪"} <b>${esc(Match.clean(String(m.n).slice(0,25),"name")||"مشاهد")}:</b> ${esc(okTxt(m.x).slice(0,80))}</div>`).join(""):`<span class="mute">اكتبوا أي شي في الشات، ويطلع هنا.</span>`;
 
@@ -210,10 +243,12 @@ setInterval(()=>{
     if(S.ph==="bid"){if(S.duel.by)return prove();toast("محد زايد، نرجع للتحدي");return callPh()}
     if(S.ph==="prove")return timeUp()}
   if(S.nx&&now>=S.nx){S.nx=0;return nextQ()}
-  const t=$("tm");if(t&&S.end){const ms=Math.max(0,S.end-now),s=String(Math.ceil(ms/1000));if(t.firstChild.textContent!==s){t.firstChild.textContent=s;t.classList.toggle("low",ms<=10000)}t.querySelector("i").style.width=ms/S.tot*100+"%"}
+  const t=$("tm");if(t&&S.end){const ms=Math.max(0,S.end-now),s=String(Math.ceil(ms/1000));if(t.firstChild.textContent!==s){t.firstChild.textContent=s;t.classList.toggle("low",ms<=10000)}t.querySelector("i").style.transform=`translateX(${Math.max(0,100-ms/S.tot*100)}%)`}
   const c=$("nx");if(c&&S.nx)c.textContent=Math.ceil((S.nx-now)/1000);
-  if(dirty){dirty=false;save()}
+  if(dirty&&performance.now()-savedAt>=gap)keep();
 },200);
+// تحديث الصفحة أو تسكيرها ما يضيّع اللي ما انحفظ
+for(const e of["pagehide","visibilitychange"])addEventListener(e,()=>{if(dirty)keep()});
 
 // ===== الواجهة =====
 let toastT;function toast(t){let e=document.querySelector(".toast");if(!e){e=document.createElement("div");e.className="toast";e.setAttribute("role","status");document.body.append(e)}e.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>e.remove(),3000)}
@@ -221,7 +256,7 @@ const NET={wait:"يتصل…",on:"متصل",no_channel:"ما لقينا القن
 const chips=()=>[["twitch","Twitch",set.tw],["kick","Kick",set.kk]].filter(x=>net[x[0]]).map(([k,n,c])=>`<span class="st ${net[k]==="on"?"on":net[k]==="wait"?"":"bad"}"><i></i><bdi>${n}: ${esc(StreamChat.slug(c))}</bdi> · ${NET[net[k]]}</span>`).join(" ")+(demo?`<span class="st on"><i></i>تجربة بدون بث</span>`:"");
 const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,t])=>`<button data-set="${k}" data-v="${v}" class="${String(cur)===String(v)?"on":""}" aria-pressed="${String(cur)===String(v)}">${t}</button>`).join("")}</div>`;
 const secs=n=>n===60?"دقيقة":n===120?"دقيقتين":n===180?"3 دقايق":n+" ث";
-const timer=tot=>{S.tot=tot;const ms=Math.max(0,S.end-Date.now());return`<div class="tm ${ms<=10000?"low":""}" id="tm"><b>${Math.ceil(ms/1000)}</b><div><i style="width:${ms/tot*100}%"></i></div></div>`};
+const timer=tot=>{S.tot=tot;const ms=Math.max(0,S.end-Date.now());return`<div class="tm ${ms<=10000?"low":""}" id="tm"><b>${Math.ceil(ms/1000)}</b><div><i style="transform:translateX(${Math.max(0,100-ms/tot*100)}%)"></i></div></div>`};
 const tryBox=()=>demo?`<form class="card try" id="fTry"><p class="mute">🧪 جرّب كأنك الشات: غيّر الاسم عشان تصير مشاهد ثاني</p><input id="tN" maxlength="20" aria-label="اسم المشاهد" value="${esc(tn)}" autocomplete="off"><input id="tX" maxlength="200" aria-label="الرسالة" placeholder="اكتب رسالة الشات" autocomplete="off"><button type="submit">أرسل</button></form>`:"";
 let tn="تركي";
 
@@ -240,11 +275,13 @@ ${g==="mazad"?`<ol style="padding-inline-start:22px;margin:8px 0"><li>المشا
 ${cs.length?`<div class="row sp"><label>الفئات</label><button class="link" id="bAll">${off.length?"اختر الكل":"شيل الكل"}</button></div><div class="cg cats">${cs.map(c=>`<button data-cat="${esc(c.id)}" class="${off.includes(c.id)?"":"on"}" aria-pressed="${!off.includes(c.id)}">${Cats.in(c.n)}</button>`).join("")}</div>`:""}
 ${err?`<p class="err" role="alert">${esc(err)}</p>`:""}<button class="go wide" id="bGo" style="margin-top:12px">ابدأ</button></div></div>`}
 
-function board(){const r=Object.entries(S.sc).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);return`<aside class="card" style="margin:10px 0"><h2>الترتيب</h2>${r.length?`<ol class="lb">${r.slice(0,10).map(([u,v])=>`<li><span class="k">${r.findIndex(y=>y[1]===v)+1}</span><span class="n"><bdi>${esc(nameOf(u))}</bdi></span><span class="v">${v}</span></li>`).join("")}</ol>`:`<p class="mute">أول نقطة لسا ما راحت لأحد.</p>`}</aside>`}
+function board(){const r=Object.entries(S.sc).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);return`<aside class="card" style="margin:10px 0"><h2>الترتيب</h2>${r.length?`<ol class="lb">${r.slice(0,10).map(([u,v])=>`<li><span class="k">${r.findIndex(y=>y[1]===v)+1}</span><span class="n"><bdi>${esc(nameOf(u))}</bdi></span><span class="v">${v}</span></li>`).join("")}</ol>${(t=>t.length?`<p class="mute lbx">ومعهم بنفس النقاط (${r[9][1]}): ${namesOf(t)}</p>`:"")(r.slice(10).filter(x=>x[1]===r[9][1]))}`:`<p class="mute">أول نقطة لسا ما راحت لأحد.</p>`}</aside>`}
 const last=()=>set.rounds&&S.round>=set.rounds;
 const nextBtn=()=>`<button class="go" id="bNext">${last()?"النتيجة النهائية":"السؤال الجاي"}</button>${S.nx?`<span class="cd">بعد <b id="nx">${Math.max(0,Math.ceil((S.nx-Date.now())/1000))}</b> ث</span><button id="bHold">وقّف العد</button>`:""}`;
 const swapBtn=`<button id="bSwap">🔄 غيّر السؤال لأنه مكرر</button>`;
 const N=u=>`<bdi>${esc(nameOf(u))}</bdi>`;
+// كل المتعادلين بأساميهم. مع شات كبير نوقف عند 30 ونقول كم باقي
+const namesOf=l=>l.slice(0,30).map(x=>N(x[0])).join("، ")+(l.length>30?` و${l.length-30} غيرهم`:"");
 
 const saarPic=q=>{const p=D.saar.pics[q[0]];return p?`<div class="spic"><img src="../saar/i/${p.slice(0,8)}.webp" alt="" decoding="sync" onerror="this.parentNode.remove()">${p.length>8?"<small>صورة تقريبية</small>":""}</div>`:""};
 function pSaar(){const q=qSaar();if(S.ph==="q")return`${saarPic(q)}<div class="q">${esc(q[0])}</div><p class="how">${esc(q[1])}</p><p class="how">اكتبوا السعر بالشات، مثل <mark>25</mark></p><p class="c mute">خمّنوا: <b id="cnt">${S.cnt}</b></p>${timer((set.dur.saar||45)*1000)}`;
@@ -264,12 +301,12 @@ function pMazad(){const c=S.q&&qMz(),d=S.duel,cat=c?`<div class="q">${Cats.img(c
   if(S.ph==="bid")return`${cat}${vs()}<p class="how">${d.by?`${N(other(d.by))}: زايد برقم أعلى، أو اكتب <mark>ثبتها</mark>`:"كم كلمة تقدرون تجيبون؟ اكتبوا رقم"}</p><p class="c mute">أعلى رقم في هالفئة ${maxBid()}</p>${timer(BID_MS)}`;
   const cells=`<div class="cells">${Array.from({length:d.bid},(_,i)=>`<div class="${S.got[i]?"f":""} ${i===got()-1&&S.ph==="prove"?"new":""}">${esc(S.got[i]||"")}</div>`).join("")}</div>`;
   if(S.ph==="prove")return`${cat}<p class="how">${N(d.by)} يثبت: <span class="gold">${got()}</span> من ${d.bid}</p>${cells}<p class="c mute">اكتب الكلمات بالشات، وتقدر تكتب أكثر من وحدة وبينها فاصلة</p>${timer(set.prove*1000)}`;
-  if(S.ph==="review")return`${cat}<p class="how">خلص الوقت: <span class="gold">${got()}</span> من ${d.bid}. الستريمر يراجع الباقي</p>${cells}`;
+  if(S.ph==="review")return`${cat}<p class="how">خلص الوقت: <span class="gold">${got()}</span> من ${d.bid}. الستريمر يراجع قبل النتيجة</p>${cells}`;
   const rest=c.items.map(a=>a[0]).filter(a=>!S.got.includes(a)).slice(0,14);
   return`${cat}<div class="huge new" style="font-size:clamp(44px,8vw,92px)">${d.ok?"ثبّتها! 🎉":"ما ثبّتها 💥"}</div><p class="how">${N(d.by)} جاب ${got()} من ${d.bid}</p><p class="how">الفايز <mark>${N(d.w)}</mark>${set.ko?` · طلع ${N(other(d.w))}`:""}</p>${cells}${rest.length?`<p class="c mute" style="margin-top:12px">كان ينفع بعد: ${rest.map(esc).join("، ")}</p>`:""}`}
 function pEnd(){const r=Object.entries(S.sc).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]);
   if(S.g==="mazad"&&set.ko&&alive().length===1)return Look.win({t:N(alive()[0].u),s:"بطل المزاد"});
-  const w=r.filter(x=>x[1]===r[0][1]);return Look.win({t:!w.length?"محد سجّل":w.length>1?"تعادل!":"فاز "+N(w[0][0]),s:w.length>1?w.slice(0,3).map(x=>N(x[0])).join(" و"):"",pod:r.length?r.map(([u,v])=>({n:nameOf(u),v})):0,art:w.length?"":"stream"})}
+  const w=r.filter(x=>x[1]===r[0][1]);return Look.win({t:!w.length?"محد سجّل":w.length>1?"تعادل!":"فاز "+N(w[0][0]),s:w.length>1?namesOf(w):"",pod:r.length?r.map(([u,v])=>({n:nameOf(u),v})):0,art:w.length?"":"stream"})}
 function ctl(){const p=S.ph,g=S.g;
   if(p==="end")return`<button class="go" id="bAgain">لعبة جديدة</button><button id="bGames">كل الألعاب</button>`;
   let h="";
@@ -278,12 +315,13 @@ function ctl(){const p=S.ph,g=S.g;
   if(p==="join")h=`<button class="go" id="bCall" ${S.pl.length<2?"disabled":""}>ابدأ التحدي</button>`;
   if(p==="call")h=`<button class="go" id="bRand" ${alive().length<2?"disabled":""}>🎲 اختر اثنين</button>`;
   if(p==="bid")h=`${S.duel.by?`<button class="go" id="bProve">خلّه يثبتها</button>`:""}${swapBtn}<button id="bCancel">الغِ التحدي</button>`;
-  if(p==="prove")h=`<button id="bStop">خلص الوقت</button>${swapBtn}`;
-  if(p==="review")h=`<button class="go" id="bSettle">اعتمد النتيجة</button>`;
+  const add=p==="prove"||p==="review"?`${got()<S.duel.bid?`<button id="bPlus">+1 احسب له جواب</button>`:""}${S.adds&&S.adds.length?`<button id="bMinus">رجّع آخر وحدة حسبتها</button>`:""}`:"";
+  if(p==="prove")h=`<button id="bStop">خلص الوقت</button>${add}${swapBtn}`;
+  if(p==="review")h=`<button class="go" id="bSettle">اعتمد: ${got()>=S.duel.bid?"ثبّتها 🎉":"ما ثبّتها 💥"}</button>${add}`;
   if(p==="res")h=`<button class="go" id="bCall">${set.ko&&alive().length<2?"توّج البطل":"التحدي الجاي"}</button>`;
   return h+`<button class="link" id="bEnd">أنهِ اللعبة</button>`}
 function vGame(){const G=GAMES[S.g],body=S.ph==="end"?pEnd():{saar:pSaar,jaras:pJaras,top10:pTop,mazad:pMazad}[S.g]();return`<div class="row sp"><h3>${G.i} ${G.n}${S.round&&S.g!=="mazad"&&S.ph!=="end"?` · ${S.round}${set.rounds?" من "+set.rounds:""}`:""}</h3><div class="row">${chips()}</div></div>
-<div class="stage"><section><div class="card play">${body}</div>${S.ph==="prove"||S.ph==="review"?rejHtml():""}<div class="row ctl">${ctl()}</div></section>${board()}</div>${tryBox()}`}
+<div class="stage"><section><div class="card play">${body}</div>${S.ph==="prove"||S.ph==="review"?rejHtml():""}<div class="row ctl">${ctl()}</div>${S.g==="jaras"&&S.ph==="show"?nearHtml():""}</section>${board()}</div>${tryBox()}`}
 
 let key="";
 function render(){
@@ -295,7 +333,10 @@ function render(){
   if(k){const e=$(k.id);if(e){e.focus({preventScroll:true});try{e.setSelectionRange(k.s,k.e)}catch(_){}}}
   const nk=view+(S?S.ph:"");if(nk!==key){key=nk;Look.enter(app);if(!demo)scrollTo(0,0)}
 }
-function paint(){save();render()}
+let soon=0,drawn=-1e3;
+function paint(){clearTimeout(soon);soon=0;drawn=performance.now();save();render()}
+// لو دخلوا كثير مع بعض نرسم مرتين بالثانية بس، عشان الشاشة ما تتبدل والستريمر يضغط زر
+function paintSoon(){const ms=drawn+500-performance.now();if(ms<=0)return paint();dirty=true;soon=soon||setTimeout(paint,ms)}
 
 // ===== الأزرار =====
 function link(){
@@ -331,6 +372,10 @@ app.addEventListener("click",e=>{
   if(id==="bCancel")return callPh();
   if(id==="bStop")return timeUp();
   if(id==="bSettle")return settle();
+  if(id==="bPlus")return addGot();
+  if(id==="bMinus")return undoGot();
+  if(id==="bAllAns"){S.all=S.all?0:1;S.nx=0;return paint()}
+  if(d.near!=null)return giveNear(+d.near);
   if(d.ok!=null){const t=S.rej.splice(+d.ok,1)[0];if(t)addGot(t);return}
   if(id==="bAgain"){L_g=S.g;S=null;view="opts";return paint()}
   if(id==="bEnd"){if(!d.sure){d.sure=1;b.textContent="متأكد؟ اضغط مرة ثانية";return}return finish()}

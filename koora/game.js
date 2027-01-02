@@ -100,7 +100,8 @@ career:{n:"مسيرة لاعب",one:"اللاعب",d:"أنديته تطلع وح
 
 lineup:{n:"كمّل التشكيلة",one:"التشكيلة",f:1,d:"تشكيلة مباراة مشهورة ناقصها 4 لاعبين. كل لاعب تكتبه قبل خصمك بـ10 نقاط.",c:[1,2,3,5],def:2,ask:60,show:7,
   prep(H,R){const i=R.pick("lineup",all(LU)),n=LU[i].r.flat().length;return{i,h:R.shuffle([...Array(n).keys()]).slice(0,4),g:{}}},
-  type:{ph:"اكتب لاعب ناقص",many:1,check(t,s){const f=LU[s.q.i].r.flat(),l=s.q.h.filter(i=>!s.q.g[i]),m=find(t,l.map(i=>f[i]));return m.length?{k:"ln",i:l[m[0]],t}:undefined}},
+  type:{ph:"اكتب لاعب ناقص",many:1,check(t,s){const f=LU[s.q.i].r.flat(),l=s.q.h.filter(i=>!s.q.g[i]),m=find(t,l.map(i=>f[i]));if(m.length)return{k:"ln",i:l[m[0]],t};
+    const d=s.q.h.filter(i=>s.q.g[i]);return find(t,d.map(i=>f[i])).length?"هذا انكتب قبل، جرّب غيره":undefined}},
   act(H,a,R){if(a.k!=="ln"||H.phase!=="play")return false;const t=tOf(H,a.pid),q=H.q,f=LU[q.i].r.flat();if(t==null||!q.h.includes(a.i)||q.g[a.i]||!find(a.t,[f[a.i]]).length)return false;
     q.g[a.i]={t,p:a.pid};if(q.h.every(i=>q.g[i]))finish(H,R);return true},
   score(H){const t=[0,0],p={};Object.values(H.q.g).forEach(x=>{t[x.t]+=10;p[x.p]=(p[x.p]||0)+10});return{t,p,a:{}}},
@@ -236,10 +237,10 @@ const gain=(s,R)=>`<div class="gain">${[0,1].map(t=>`<div class="${s.rv.t[t]?"":
 const status=(s,R)=>{const m=mode(s);if(m.turns||m.type&&m.type.many||s.rv)return"";const n=s.inr.filter(p=>s.done[p]).length;if(m.race)return n?`<p class="sent">فيه أحد عرفها، نشوف مين الأسرع</p>`:"";return`<p class="sent">${R.sent?"وصل جوابك ✓ ":!R.inRound?"بتدخل معهم السؤال الجاي ":""}<span class="mute">جاوب ${n} من ${s.inr.length}</span></p>`};
 const slots=s=>`<div class="lst">${s.set.m.map((k,i)=>`<div><i class="num">${i+1}</i>${icon(k)}<b>${M[k].n}<small>${LOOK[k][0]}</small></b><span><bdi dir="ltr">×${s.set.n[k]}</bdi></span></div>`).join("")}</div>`;
 
-function end(s,R){const e=R.esc,[x,y]=s.ts,w=x===y?-1:x>y?0:1,top=Math.max(x,y,1),h=v=>Math.round(92+v/top*86)+"px",best=Object.entries(s.ps).filter(([p])=>R.nameOf(p)).sort((a,b)=>b[1]-a[1])[0];
+function end(s,R){const e=R.esc,[x,y]=s.ts,w=x===y?-1:x>y?0:1,top=Math.max(x,y,1),h=v=>Math.round(92+v/top*86)+"px",best=R.tops(s.ps);
   return`<div class="end">${A.stage(`<h1 class="out g" id="ttl">${w<0?"تعادلتوا!":`فاز ${side(s,w,e)}!`}</h1><div class="cols">${[0,1].map(t=>`<div>${w===t?icon("cup","cp"):`<img class="ic cp ${w<0?"":"sad"}" src="art/m_${t?"blue":"red"}.webp?v=${V}" alt="">`}<div class="bar" style="--c:var(--${t?"op":"me"}2);--h:${h(s.ts[t])}"><b class="num" data-t="${s.ts[t]}">${s.ts[t]}</b><span>${side(s,t,e)}</span></div></div>`).join("")}</div>`,"auto")}
 <div class="card res"><h2>الجولات</h2>${s.pl.map((p,i)=>{const r=s.rs[i];return`<div><b class="num ${r[0]>r[1]?"w":""}" style="--c:var(--me)">${r[0]}</b><span>${icon(p.m)}${M[p.m].n}</span><b class="num ${r[1]>r[0]?"w":""}" style="--c:var(--op)">${r[1]}</b></div>`}).join("")}</div>
-${!duo(s)&&best&&best[1]?`<div class="card mvp">${icon("cup")}<p><small>نجم المباراة</small><b>${e(R.nameOf(best[0]))}</b><span>${best[1]} نقطة</span></p></div>`:""}${R.again()}</div>`}
+${!duo(s)&&best?`<div class="card mvp">${icon("cup")}<p><small>${best.l.length>1?"نجوم المباراة":"نجم المباراة"}</small><b>${e(best.n)}</b><span>${best.v} نقطة</span></p></div>`:""}${R.again()}</div>`}
 
 /* ---------- شاشة التلفزيون (shared/tv.js) ---------- */
 const HX=["#e2462f","#2f6fe2"],nmT=(s,t)=>side(s,t,x=>x);
@@ -265,8 +266,8 @@ bid(s){const q=s.q,b=BD[q.i],got=q.g.map(i=>({t:b.a[i][0],g:1}));
 const tvTeams=(s,o)=>{const l=U.tvTeams(s,o);return duo(s)?l.map((t,i)=>Object.assign(t,{n:nmT(s,i)})):l};
 function tvView(s){
   if(s.phase==="lobby")return duo(s)?{}:{teams:tvTeams(s).map(t=>Object.assign(t,{v:null}))};
-  if(s.phase==="done"){const[a,b]=s.ts,w=a===b?-1:a>b?0:1,best=duo(s)?null:Object.entries(s.ps).filter(([p])=>s.players.some(x=>x.pid===p)).sort((x,y)=>y[1]-x[1])[0];
-    return{tag:"النتيجة",bg:"koora/art/stage",win:{t:w<0?"تعادل!":`فاز ${nmT(s,w)}!`,s:best&&best[1]?`نجم المباراة ${TV.names(s,[best[0]])} بـ${best[1]} نقطة`:"",pod:[0,1].sort((x,y)=>s.ts[y]-s.ts[x]).map(t=>({n:nmT(s,t),c:HX[t],v:s.ts[t]}))},rows:duo(s)?null:TV.rank(s,s.ps),teams:tvTeams(s,{x:t=>s.pl.map((p,i)=>`${M[p.m].n} ${s.rs[i][t]}`).join(" · ")})}}
+  if(s.phase==="done"){const[a,b]=s.ts,w=a===b?-1:a>b?0:1,ps=duo(s)?[]:Object.entries(s.ps).filter(([p,v])=>v>0&&s.players.some(x=>x.pid===p)),mx=Math.max(...ps.map(x=>x[1])),best=ps.filter(x=>x[1]===mx).map(x=>x[0]);
+    return{tag:"النتيجة",bg:"koora/art/stage",win:{t:w<0?"تعادل!":`فاز ${nmT(s,w)}!`,s:best.length?`${best.length>1?"نجوم":"نجم"} المباراة ${TV.names(s,best)} بـ${mx} نقطة`:"",pod:[0,1].sort((x,y)=>s.ts[y]-s.ts[x]).map(t=>({n:nmT(s,t),c:HX[t],v:s.ts[t]}))},rows:duo(s)?null:TV.rank(s,s.ps),teams:tvTeams(s,{x:t=>s.pl.map((p,i)=>`${M[p.m].n} ${s.rs[i][t]}`).join(" · ")})}}
   const P=s.pl[s.rd],m=M[P.m],one=m.turns||m.type&&m.type.many,v={bg:"koora/art/stage"};
   if(s.phase==="intro")return Object.assign(v,{k:"intro"+s.rd,dark:1,tag:`الجولة ${s.rd+1} من ${s.pl.length}`,art:"koora/art/"+P.m,big:m.n,sub:m.d,ms:Math.max(1,s.nextAt-Date.now()),dur:6000,teams:tvTeams(s)});
   Object.assign(v,{k:[s.rv?"r":"p",s.gid,s.rd,s.q.id].join(),tag:`${m.n} · ${m.one} ${s.qn+1} من ${P.n}`,

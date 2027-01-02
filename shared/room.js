@@ -77,19 +77,24 @@ function start(G){
     get isPlayer(){return !!st&&st.players.some(x=>x.pid===me.pid)},
     left(){if(!st||!st.end)return -1;return Math.max(0,st.end-(Date.now()+(isHost?0:L.off)))},
     add(pts){H.delta=pts;for(const p in pts)H.scores[p]=(H.scores[p]||0)+pts[p]},
-    // ينتقي شي ما طلع قبل على هالجهاز، ولو خلصوا يبدأ من جديد
-    pick(name,all){let u=ls.get(K("u_"+name),[]);const on=(H&&H.seen&&H.seen[name])||[];let pool=all.filter(i=>!u.includes(i)&&!on.includes(i));
-      if(!pool.length){u=u.filter(i=>!all.includes(i));pool=all.filter(i=>!on.includes(i));if(!pool.length)pool=all}
-      const q=pool[rnd(pool.length)];u.push(q);ls.set(K("u_"+name),u);if(H){H.seen=H.seen||{};H.seen[name]=[...on,q].slice(-200)}return q},
-    timer(){if(!st.end)return"";const ms=R.left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" data-tm>${Math.ceil(ms/1000)}</span></div><div class="tmr"><i data-tb style="width:${ms/(st.dur*1000)*100}%"></i></div>`},
+    // ينتقي شي ما مر على أحد في الغرفة (shared/saw.js)، ولو خلصوا: الأقل شوفة والأقدم
+    pick(name,all){const q=R.best(name,all);R.mark(name,q);return q},
+    // للي يجهّز أسئلة قبل وقتها: best يختار بدون تسجيل، وmark يسجّل السؤال أول ما يطلع لهم
+    best(name,all){const on=(H&&H.seen&&H.seen[name])||[],pool=all.filter(i=>!on.includes(i));return SAW.sort(name,pool.length?pool:all)[0]},
+    mark(name,q){const on=(H&&H.seen&&H.seen[name])||[];
+      if(H&&SAW.old(name,q))toast(Saw.OLD);ls.set(K("u_"+name),Saw.add(ls.get(K("u_"+name),[]),q));if(H){H.seen=H.seen||{};H.seen[name]=[...on,q].slice(-200)}},
+    timer(){if(!st.end)return"";const ms=R.left();return`<div class="top"><span class="mute">الوقت</span><span class="tmrt" data-tm>${Math.ceil(ms/1000)}</span></div><div class="tmr"><i data-tb style="transform:translateX(${Math.max(0,100-ms/(st.dur*10))}%)"></i></div>`},
     // مين أرسل ومين باقي
-    prog(){return`<div class="prog">${st.inr.map(p=>`<span class="${st.done[p]?"ok":""}">${st.done[p]?"✓ ":""}${esc(nameOf(p))}</span>`).join("")}</div>`},
+    prog(){return`<div class="prog">${st.inr.map(p=>`<span class="${st.done[p]?"ok":""}">${st.done[p]?"✓ ":window.Live?Live.mark(st,p):""}${esc(nameOf(p))}</span>`).join("")}</div>`},
     scores(title){const s=st,ids=[...new Set([...s.players.map(x=>x.pid),...Object.keys(s.scores||{})])].filter(p=>p!==s.pr||s.scores&&s.scores[p]),rows=ids.map(p=>[p,(s.scores||{})[p]||0]).sort((a,b)=>b[1]-a[1]);
       return`<div class="card"><h2>${title||"الترتيب"}</h2><ul class="list">${rows.map(([p,v])=>`<li><span class="av">${rows.findIndex(r=>r[1]===v)+1}</span><span class="nm">${esc(nameOf(p))}${p===me.pid?'<span class="you">أنت</span>':""}</span>${s.phase!=="done"&&s.delta&&s.delta[p]?R.plus(s.delta[p]):""}<span class="pts">${v}</span></li>`).join("")}</ul></div>`},
     winners(){const s=st,rows=Object.entries(s.scores||{}).filter(([p])=>nameOf(p)).sort((a,b)=>b[1]-a[1]),top=rows.length?rows[0][1]:0;return{top,w:top>0?rows.filter(r=>r[1]===top).map(r=>nameOf(r[0])):[]}},
     winCard(){const{top,w}=R.winners(),s=st,j=w.length>1?w.slice(0,-1).map(esc).join("، ")+" و"+esc(w[w.length-1]):esc(w[0]||"");
       if(window.Look)return Look.win(w.length?{t:w.length>1?"تعادل!":"فاز "+j,s:w.length>1?j:"",pod:Object.entries(s.scores).filter(([p])=>nameOf(p)).map(([p,v])=>({n:nameOf(p),v}))}:{t:"محد جاب نقاط",art:G.id});
       return w.length?`<div class="card winner pop"><p style="margin:0">${w.length>1?"تعادل! الفايزين":"الفايز"}</p><div class="big">${j}</div><p style="margin:6px 0 0">${top} نقطة 🏆</p></div>`:`<div class="card winner pop"><div class="big">محد جاب نقاط 🤷</div></div>`},
+    // أعلى رقم في إحصائية {لاعب: رقم} وكل اللي متعادلين عليه: {v الرقم, n أساميهم, l أرقامهم}. min أقل رقم يستاهل الجائزة
+    tops(o,min){const e=Object.entries(o||{}).filter(([p,v])=>v>0&&v>=(min||0)&&((st||H).names||{})[p]),v=Math.max(...e.map(x=>x[1])),l=e.filter(x=>x[1]===v).map(x=>x[0]);return l.length?{v,l,n:R.names(l)}:null},
+    names:l=>{const n=l.map(nameOf);return n.length>1?n.slice(0,-1).join("، ")+" و"+n[n.length-1]:n[0]||""},
     awards(a){a=a.filter(Boolean);return a.length?`<div class="aw">${a.map(x=>`<div class="pop"><span>${x.i}</span><small>${x.t}</small><b>${esc(x.n)}</b>${x.d?`<small>${esc(x.d)}</small>`:""}</div>`).join("")}</div>`:""},
     again(){return isHost?`<button class="go" data-h="again">لعبة جديدة بنفس اللعيبة</button>`:`<p class="mute dots mid">ننتظر ${esc(nameOf(st.host))} يبدأ لعبة جديدة</p>`},
     next(label,wait){return isHost?`<button class="go" data-h="next">${label}</button>`:`<p class="mute dots mid">ننتظر ${esc(nameOf(st.host))} ${wait||"يكمّل"}</p>`},
@@ -122,7 +127,7 @@ function start(G){
     if(up&&fresh){if(isHost&&H){
       // رجعنا بعد غياب: نسمع قبل ما ننشر، يمكن فيه مضيف جديد
       hold=Date.now()+(resumed?1500:0);clearTimeout(pubT);pubT=setTimeout(()=>{resumed=false;hold=0;if(isHost)pubState()},resumed?1550:60)}else hello()}
-    netT=setTimeout(()=>{const el=document.querySelector(".net"),bad=view==="room"&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000)}
+    netT=setTimeout(()=>{const el=document.querySelector(".net"),bad=view==="room"&&!(st&&st.phase==="ended")&&!netUp();if(bad&&!el){const d=document.createElement("div");d.className="net";d.textContent="يعيد الاتصال…";document.body.append(d)}if(!bad&&el)el.remove()},up?0:2000)}
   // حركة لازم توصل (جرس، جواب): تنعاد لين تتغير المرحلة، لأن المضيف ممكن جواله مقفول. اللعبة لازم تتجاهل المكرر
   let kept=null;const stage=()=>[st.sid,st.phase,st.key,st.round,st.n].join();
   function keep(a){send(a);kept=isHost?null:{a,t:Date.now(),n:1,k:stage()}}
@@ -146,6 +151,7 @@ function start(G){
       if(!st||m.host!==st.host){L.hb=Date.now();L.bye=0}
       if(m.now)L.off=m.now-Date.now();
       if(m.note&&m.note.id!==L.note){if(st)toast(m.note.t);L.note=m.note.id}
+      sawIt(st&&st.sid===m.sid&&st.seen,m.seen);
       st=m;clearTimeout(L.joinT);const inn=m.players.some(x=>x.pid===me.pid);
       if((m.ko||[]).includes(me.pid)&&!inn){
         if(view==="join"&&(ls.get(K("last"),null)||{}).code!==code)L.back=1;
@@ -155,7 +161,7 @@ function start(G){
       // المضيف سلّمني الغرفة
       if(m.hand===me.pid&&m.host===me.pid&&inn)return adopt(true);
       unsent();resync(true);render();
-    }else if(sub==="act"){if(isHost&&m&&typeof m.pid==="string")hostAct(m)}
+    }else if(sub==="act"){if(isHost&&m&&typeof m.pid==="string")SAW.got(m)||hostAct(m)}
     else if(sub==="chat"){if(m&&window.Chat)Chat.recv(m)}
     else if(sub==="hb"&&m&&st&&!isHost&&m.sid===st.sid&&m.h===st.host){if(m.bye)L.bye=Date.now();else{L.hb=Date.now();L.bye=0}}
   }
@@ -174,6 +180,9 @@ function start(G){
     H={sid:uid(),gid:uid(),seq:0,code,host:me.pid,phase:"lobby",key:"",round:0,set:{},players:[{pid:me.pid,name}],names:{[me.pid]:name},inr:[],done:{},scores:{},delta:{},ko:[],end:0,dur:0,played:0};
     G.init(H,R)}
   function commit(){if(!H)return;if(H.phase==="done")track("خلصت");window.Party&&Party.fix(H,G.id);H.seq++;H.now=Date.now();H.sx=seal(R.S,H.sid);st=H;pubState();window.TV&&TV.push();ls.set(K("host"),H);ls.set(K("last"),{code,host:true,t:Date.now()});render()}
+  const SAW=Saw({key:G.key,me:me.pid,st:()=>st,host:()=>isHost,up:()=>netUp(),send:a=>send(a),lists:()=>{const r={},p=K("u_");for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith(p))r[k.slice(p.length)]=ls.get(k,[])}return r}});
+  // اللاعب كمان يتذكر اللي مر عليه في غرف غيره. وأول ما يدخل ياخذ آخر سؤال بس، لأن اللي قبله ما شافه
+  function sawIt(was,now){for(const n in now||{}){const l=now[n];if(!Array.isArray(l))continue;const add=was?l.filter(x=>!(was[n]||[]).includes(x)):l.slice(-1);if(add.length)ls.set(K("u_"+n),add.reduce(Saw.add,ls.get(K("u_"+n),[])))}}
   function hostAct(a){if(!H)return;const p=a.pid;
     if(a.k==="hello"){
       if(H.ko.includes(p)){if(!a.j)return;H.ko=H.ko.filter(x=>x!==p)}
@@ -213,7 +222,7 @@ function start(G){
     tick()},250);
   function tick(){const el=app.querySelector("[data-tm]");if(!el)return;const ms=R.left();if(ms<0)return;
     const s=String(Math.ceil(ms/1000));if(el.textContent!==s){el.textContent=s;if(+s<=5&&+s>0&&R.inRound&&R.sent===undefined)window.FX&&FX.sound("tap")}
-    const b=app.querySelector("[data-tb]");if(b)b.style.width=ms/(st.dur*1000)*100+"%";
+    const b=app.querySelector("[data-tb]");if(b)b.style.transform=`translateX(${Math.max(0,100-ms/(st.dur*10))}%)`;
     // كتب وما أرسل: نرسله عنه قبل يخلص الوقت بلحظة
     if(ms<900&&ms>0&&L.auto!==st.end){L.auto=st.end;const f=app.querySelector("form[data-auto]"),i=f&&f.querySelector("input");if(i&&i.value.trim())f.requestSubmit?f.requestSubmit():f.dispatchEvent(new Event("submit",{bubbles:true,cancelable:true}))}}
 
@@ -246,7 +255,7 @@ function start(G){
   let toastT;
   function toast(t){let el=document.querySelector(".toast");if(!el){el=document.createElement("div");el.className="toast";el.setAttribute("role","status");document.body.append(el)}el.textContent=EN(t);clearTimeout(toastT);toastT=setTimeout(()=>el.remove(),3200)}
   function nameOf(p){const s=st||H;return s&&((s.names||{})[p]||(s.players.find(x=>x.pid===p)||{}).name)||"لاعب"}
-  const header=()=>`<div class="top"><span class="tag">غرفة ${esc(st.code)}</span>${G.head&&st.phase!=="lobby"?`<span class="tag">${G.head(st,R)}</span>`:""}${isHost&&window.Live&&!["lobby","ended"].includes(st.phase)&&st.players.length>1?Live.kickHtml:""}${window.Live&&!["lobby","ended"].includes(st.phase)&&st.players.length>1&&R.isPlayer?Live.awayHtml:""}</div>`;
+  const header=()=>`<div class="top"><span class="tag">غرفة ${esc(st.code)}</span>${G.head&&st.phase!=="lobby"?`<span class="tag">${G.head(st,R)}</span>`:""}${isHost&&window.Live&&!["lobby","ended"].includes(st.phase)&&st.players.length>1?Live.kickHtml:""}${window.Live&&!["lobby","ended","done"].includes(st.phase)&&st.players.length>1&&R.isPlayer?Live.awayHtml:""}</div>`;
   const foot=()=>isHost?`${window.TV&&st.phase!=="lobby"?TV.card():""}<div class="mid"><button class="link" data-h="out">اطلع وسلّم الغرفة لغيرك</button> · <button class="link" data-h="end">إنهاء الغرفة</button></div>`:`<div class="mid"><button class="link" data-h="leave">اطلع من الغرفة</button></div>`;
   function players(){const s=st;if(G.grid)return G.grid(s,R);return`<div class="card"><h2>اللعيبة (${s.players.length})</h2><ul class="list">${s.players.map((x,i)=>`<li><span class="av">${x.pid===s.host?"👑":i+1}</span><span class="nm">${esc(x.name)}${x.pid===me.pid?'<span class="you">أنت</span>':""}</span>${isHost&&x.pid!==me.pid?`<button class="x" data-give="${esc(x.pid)}" aria-label="سلّم الغرفة لـ${esc(x.name)}">👑 سلّمه</button><button class="x" data-kick="${esc(x.pid)}" aria-label="طلّع ${esc(x.name)}">طلّع</button>`:""}</li>`).join("")}</ul></div>`}
   // فريق نقص والثاني فيه زيادة: المضيف ينقل واحد من نفس شاشة التوقف وتكمل اللعبة
@@ -270,8 +279,8 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
       if(s.phase!=="lobby")return header()+(s.phase==="done"&&s.few?`<div class="card mid"><b>وقفت اللعبة لأن ما بقى لاعبين كفاية 🚪</b></div>`:"")+G.view(s,R)+foot();
       const link=location.origin+location.pathname+"#"+s.code,why=whyNot(s);
       return`${header()}${isHost?`<div class="card mid"><p class="mute" style="margin:0">كود الغرفة</p><div class="code">${esc(s.code)}</div><p class="mute">خلهم يفتحون الموقع ويكتبون الكود، أو أرسل لهم الرابط</p><div class="roomlink" dir="ltr">${esc(link)}</div><div class="sharerow"><button id="bShare" data-h="copy">📋 انسخ الرابط</button>${navigator.share&&matchMedia("(pointer:coarse)").matches?`<button id="bSend" data-h="share">أرسل</button>`:""}</div></div>
-<div class="card"><h2>الإعدادات</h2>${G.settings(s,R)}${why?`<p class="err">${why}</p>`:""}<button class="go" data-h="start" ${why?"disabled":""}>${s.played?"لعبة جديدة":"ابدأ اللعب"}</button></div>`
-      :G.waiting?G.waiting(s,R):`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute">${R.waitT()}</p></div>`}${G.lobby?G.lobby(s,R):""}${window.TV?TV.card():""}${players()}${foot()}`}
+<div class="card"><h2>الإعدادات</h2>${G.settings(s,R)}</div>`
+      :G.waiting?G.waiting(s,R):`<div class="card wait">${window.Look?Look.say():""}<div class="big" style="font-size:34px">داخل الغرفة</div><p class="mute">${R.waitT()}</p></div>`}${G.lobby?G.lobby(s,R):""}${window.TV?TV.card():""}${players()}${isHost?`${why?`<p class="err mid">${why}</p>`:""}<button class="go" data-h="start" ${why?"disabled":""}>ابدأ اللعب</button>`:""}${foot()}`}
   };
   // نفس الشاشة وتغيّر فيها شي بسيط: نعدّل اللي تغيّر بس، عشان الحركة والأزرار ما تنرسم من جديد (G.morph)
   function morph(a,b){
@@ -302,7 +311,7 @@ ${l?`<button class="wide link" data-h="resume">ارجع لغرفة ${esc(l.code)
     // لو ما فيه نت أبد، ما نوقف اللعبة عند المضيف
     setTimeout(()=>{if(hold&&resumed){hold=0;resumed=false}},9000)}
   function enterPlayer(c,soft){track("لاعب دخل غرفة");code=c;isHost=false;H=null;st=null;view="join";L.err="";L.sent={};connect();render();
-    const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…"}clearTimeout(L.joinT);
+    const b=$("bGo");if(b){b.disabled=true;b.textContent="ندوّر على الغرفة…";window.FX&&FX.look&&FX.look(b,netUp,()=>{clearTimeout(L.joinT);disconnect()})}clearTimeout(L.joinT);
     if(!soft)L.joinT=setTimeout(()=>{if(!st){disconnect();ls.del(K("last"));L.err="ما لقينا الغرفة. تأكد من الكود.";render()}},9000);wake()}
 
   app.addEventListener("submit",e=>{e.preventDefault();const f=e.target,k=f.dataset.f;

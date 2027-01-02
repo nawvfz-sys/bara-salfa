@@ -1,6 +1,6 @@
 /* طور الكورة: عشب الملعب وأحمر ضد أزرق. الشكل المشترك في shared/arena.css وshared/stage.css */
 :root{--vio:#157a43;--viod:#0b5029;--ol:#062815;--sb:#0b3a20;--vt:#c9f5d9;--rgb:21,122,67;--bg:#0a1410;--card:#14231b;--soft:#1f3328;--mute:#a9c2b3;--ink:#f7efe2}
-body{isolation:isolate}body::before{content:"";opacity:1;position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(8,14,20,.66),rgba(8,20,13,.84)),url(art/stage.webp) 50% 40%/cover}
+body{isolation:isolate}body::before{content:"";opacity:1;position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(8,14,20,.66),rgba(8,20,13,.84)),url(art/stage.webp?v=176bd426) 50% 40%/cover}
 main{display:flex;flex-direction:column}#app{display:contents}#app>*{width:auto;flex:none}
 /* خانة الكتابة بين السؤال وأزرار الغرفة */
 #kf{order:1}#app>.ho,#app>.mid:last-child{order:2}#app>.link{align-self:center}
@@ -84,4 +84,4 @@ button{min-width:0}.hz h1{font-size:clamp(58px,17vw,92px)}
 .op.two .k0{padding-left:28px}.op.two .k1{padding-right:28px}
 @media(max-width:350px){.op.two::after{width:46px;height:46px;margin:-23px;font-size:19px}}
 html{overflow-x:clip}
-#app>[data-tv],#app>.tvc{order:2}.kb #app>[data-tv],.kb #app>.tvc{display:none!important}
+#app>[data-tv],#app>.tvc{order:2}#app>[data-tv]:has(~.vs),#app>.tvc:has(~.vs){order:0;margin-bottom:16px}.kb #app>[data-tv],.kb #app>.tvc{display:none!important}

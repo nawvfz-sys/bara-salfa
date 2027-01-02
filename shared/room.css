@@ -44,8 +44,8 @@ label{font-weight:700;display:block;margin-top:10px}
 .seg{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}
 .seg button{flex:1 1 60px;min-height:46px;padding:4px 10px;font-size:17px;box-shadow:none;border-width:2px}
 .seg button.on{background:var(--ink);color:var(--card)}
-.tmr{height:12px;border:2px solid var(--line);border-radius:999px;overflow:hidden;background:var(--card);margin:6px 0 10px}
-.tmr i{display:block;height:100%;background:var(--acc);transition:width .25s linear}
+.tmr{height:12px;border:2px solid var(--line);border-radius:999px;overflow:hidden;isolation:isolate;background:var(--card);margin:6px 0 10px}
+.tmr i{display:block;height:100%;background:var(--acc);transition:transform .25s linear}
 .tmrt{font-family:Lalezar,sans-serif;font-size:30px;direction:ltr}
 .roomlink{font-size:14px;color:var(--mute);word-break:break-all;margin:6px 0}
 .sharerow{display:flex;gap:8px}.sharerow button{flex:1;margin-top:6px}

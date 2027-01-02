@@ -6,9 +6,9 @@
 .g.gx h2{margin:0;font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:var(--fs,46px);line-height:1;white-space:nowrap;color:var(--tc,#ffd23f);transform:skewX(-6deg);text-shadow:0 4px 0 var(--ts,#1d1a16),2.5px 0 0 var(--ts,#1d1a16),-2.5px 0 0 var(--ts,#1d1a16),0 -2.5px 0 var(--ts,#1d1a16),2px 2px 0 var(--ts,#1d1a16),-2px 2px 0 var(--ts,#1d1a16),2px -2px 0 var(--ts,#1d1a16),-2px -2px 0 var(--ts,#1d1a16)}
 .g.gx p{margin:0;font-weight:700;font-size:15px;line-height:1.35;opacity:1;text-shadow:0 1px 3px rgba(0,0,0,.45);text-wrap:balance}
 /* لوحة اللمبات (مرسومة بـ FLUX.2 klein من هاجن فيس): طريقة اللعب */
-.g.gx .md{display:inline-flex;align-items:center;gap:5px;margin-top:2px;border:11px solid transparent;border-image:url(card-art/plate.webp) 44 fill/11px round;font:400 16px/1 Lalezar,sans-serif;color:#ffe9a8;white-space:nowrap;margin-inline-start:-4px}
+.g.gx .md{display:inline-flex;align-items:center;gap:5px;margin-top:2px;border:11px solid transparent;border-image:url(card-art/plate.webp?v=d0eb2ef4) 44 fill/11px round;font:400 16px/1 Lalezar,sans-serif;color:#ffe9a8;white-space:nowrap;margin-inline-start:-4px}
 .g.gx .md img{width:auto;height:21px;margin-block:-2px}
-.g.gx .nw{position:absolute;left:5px;top:5px;width:62px;height:60px;display:grid;place-items:center;font:400 19px/1 Lalezar,sans-serif;color:#fff;text-shadow:0 2px 0 #6e0a3c,1px 0 0 #6e0a3c,-1px 0 0 #6e0a3c,0 -1px 0 #6e0a3c;background:url(card-art/burst.webp) center/contain no-repeat;transform:rotate(-12deg)}
+.g.gx .nw{position:absolute;left:5px;top:5px;width:62px;height:60px;display:grid;place-items:center;font:400 19px/1 Lalezar,sans-serif;color:#fff;text-shadow:0 2px 0 #6e0a3c,1px 0 0 #6e0a3c,-1px 0 0 #6e0a3c,0 -1px 0 #6e0a3c;background:url(card-art/burst.webp?v=a828c6f6) center/contain no-repeat;transform:rotate(-12deg)}
 .g.gx .play{display:none}
 .g.gx .live,.g.gx .lastp{z-index:2;inset:auto auto 9px 9px}
 @media(max-width:350px){.g.gx{--h:138px}.g.gx h2{font-size:calc(var(--fs,46px)*.84)}.g.gx p{font-size:14px}.g.gx .md{font-size:14.5px;border-width:9px}}
@@ -38,5 +38,26 @@
 .g.kilma{--fs:38px;--c:#23834a;--ts:#06290f}
 .g.koora{--fs:42px;--c:#157a35;--ts:#03290f}
 .g.bain{--fs:46px;--c:#9a1f8f;--ts:#2e0530}
+.g.feud{--fs:42px;--c:#0b7285;--ts:#03262e}
+.g.ardi{--fs:42px;--c:#0e7c86;--ts:#03282e}
+.g.kaddab{--fs:33px;--c:#9c3d12;--ts:#2c0d02}
+.g.ihsibha{--fs:46px;--c:#c5261c;--ts:#3a0503}
 .g.wazzi3{--fs:36px;--c:#0a6b45;--ts:#01281a}
 .g.gx .nw:has(br){width:82px;height:80px;font-size:17px;line-height:.95;text-align:center}
+/* الجوال في الصفحة الرئيسية (class="grid two"): لعبتين جنب بعض، الصورة فوق والاسم تحتها. الدعم والإعلان ياخذون الصف كله، واللعبة اللي بعدهم تسد الفراغ */
+@media(max-width:559px){
+.two{grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-flow:dense;gap:14px 12px}
+.two .sup{grid-column:1/-1;box-shadow:4px 4px 0 var(--line)}
+.two .g.gx{display:flex;flex-direction:column;height:auto;border-radius:22px;box-shadow:4px 4px 0 var(--line)}
+.two .g.gx .sc{position:static;width:100%;height:auto;aspect-ratio:3/2;object-position:50% 50%;-webkit-mask:linear-gradient(#000 72%,transparent);mask:linear-gradient(#000 72%,transparent)}
+.two .g.gx .tx{position:static;width:auto;flex:1;align-items:center;justify-content:flex-start;text-align:center;margin-top:-14px;padding:0 6px 8px;gap:5px}
+.two .g.gx h2{font-size:calc(var(--fs,46px)*.8)}
+.two .g.gx p{font-size:14.5px;line-height:1.3}
+.two .g.gx .md{margin:auto 0 0;font-size:15px;border-width:10px}
+.two .g.gx .md img{display:none}
+.two .g.gx .nw{width:54px;height:52px;font-size:16px}
+.two .g.gx .nw:has(br){width:66px;height:64px;font-size:14px}
+.two .g.gx .live,.two .g.gx .lastp{inset:8px 8px auto auto}
+.two .g.gx .live~.nw{display:none}
+}
+@media(max-width:350px){.two .g.gx h2{font-size:calc(var(--fs,46px)*.66)}.two .g.gx p{font-size:14px}.two .g.gx .md{font-size:14px;border-width:9px}}

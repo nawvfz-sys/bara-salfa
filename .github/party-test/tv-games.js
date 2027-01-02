@@ -9,6 +9,7 @@ const NAMES=["نواف","سعد","ريم","فهد","عبدالرحمن","نور�
 const sub=(H,p,v)=>v===undefined?null:{k:"sub",key:H.key,pid:p,v};
 const i4=(H,p)=>sub(H,p,{i:p.charCodeAt(0)%2*(H.qq&&H.qq.tf?1:2),ms:2500});
 const noG=v=>(v.opts||[]).concat(v.cards||[]).every(o=>o.g===undefined&&!o.p),has=(v,t)=>!!t&&JSON.stringify(v).includes(t);
+const __ar=H=>H.cells.map((_,i)=>i);
 const T=H=>H.set&&H.set.mode==="teams",tm=(H,p)=>H.players.find(x=>x.pid===p).team;
 /* لكل لعبة: key مفتاح التخزين، n عدد اللعيبة، set إعدادات، bot وش يرسل اللاعب، host وش يسوي المضيف بعد التصوير، leak يرجع وصف السر لو تسرّب */
 const tap=async(h,q)=>{const b=q&&await h.$(q);if(b){await b.click().catch(()=>{});}};
@@ -31,9 +32,23 @@ const G={
     leak:(s,S,v)=>s.set.kind==="mate"&&["cd","bid","go","pick"].includes(s.phase)&&has(v,S.x)},
   kilma:{key:"kw",set:{loops:1},max:3,bot(H,p,S,i){if(H.phase==="clue")return sub(H,p,H.per>1?["تلميح","شبيه"]:[["زرافه","زرافه","طاوله","كرسي","مروحه","سجاده"][i]||"كلمه"+i]);if(H.phase==="check")return sub(H,p,1);return sub(H,p,H.round%2?"برتقال":0)},
     leak:(s,S,v)=>["clue","check"].includes(s.phase)&&["زرافه","طاوله","كرسي","مروحه","سجاده"].some(x=>has(v,x))||["clue","check","guess"].includes(s.phase)&&(v.ans||has(v,'"w"'))},
+  ardi:{key:"ar",set:{dur:10,rounds:3,kind:"sq"},time:110000,bot(H,p,S,i){const D=H.du,r=H.round;if(H.phase==="own")return{k:"own",pid:p,g:H.gid,l:Array.from({length:H.need[p]||0},(_,j)=>(i+j)%18)};if(H.phase==="pick"&&p===H.at){const l=__ar(H).filter(c=>H.cells[c].o!==p);return l.map(c=>({k:"atk",pid:p,r,c}))}
+      if(H.phase==="vs")return D.p.includes(p)?{k:"rdy",pid:p,r}:{k:"vt",pid:p,r,v:i%2};if(H.phase==="duel"&&p===D.p[D.w])return D.n<3?{k:"ans",pid:p,r,n:D.n,ms:900,g:S}:D.n<4?{k:"pass",pid:p,r,n:D.n,ms:900}:null;if(H.phase==="res"&&D.ask===p)return{k:"go",pid:p,r,v:1};return null},
+    host:(h,H)=>H.phase==="own"?h.evaluate(()=>{for(let j=0;j<9;j++){const b=document.querySelector("[data-c=own]:not(.on)");if(b&&!document.querySelector(".ow0~.b"))b.click()}}):H.phase==="pick"&&H.at===H.host?h.evaluate(()=>{const c=document.querySelector('[data-c=cell]');c&&c.click();const b=document.querySelector('[data-c=atk]');b&&b.click()}):H.phase==="vs"?tap(h,"[data-c=rdy]"):H.phase==="duel"&&H.du.p.includes(H.host)?tap(h,"#kp"):H.phase==="res"?tap(h,"[data-h=next]"):0,
+    leak:(s,S,v)=>s.phase==="duel"&&!s.du.pu&&!!v.ans,sec:"s=>s.du&&s.du.q.length?Ardi.TP[s.du.t].q[s.du.q[0]][1]:0"},
   bain:{key:"bn",set:{loops:1,goal:1},max:3,bot(H,p,S,i){if(H.phase==="clue")return sub(H,p,"بيت جدتي");if(H.phase==="side")return sub(H,p,i%2?"l":"r");if(!T(H))return sub(H,p,Math.max(0,Math.min(180,S.x+(i-2)*11)));if(p===H.g||tm(H,p)!==H.tt)return null;return H.pv?{k:"ok",key:H.key,pid:p,v:H.pos}:{k:"mv",key:H.key,pid:p,v:100}},k:H=>[H.phase,H.key,H.round,H.pv], // الموافقة بعد ما يوصل المؤشر، وإلا تضيع لو سبقته
     
     leak:(s,S,v)=>["clue","dial","side"].includes(s.phase)&&(v.dial.x!==undefined||!T(s)&&v.dial.nd.length)},
+  // الأجوبة من بنك اللعبة نفسها: واحد من كل 3 غلط، عشان نمر على السرقة والغلطات
+  feud:{key:"ln",set:{n:3},shots:3,time:150000,k:H=>[H.phase,H.key,H.n,H.round].join(),host:(h,H)=>["fintro","fmid","frev"].includes(H.phase)?tap(h,"[data-h=next]"):0,sec:"s=>{const B=FeudBank;return{b:s.q==null?[]:B.QQ[s.q].a.map((a,i)=>s.f[i]?0:a.t),f:s.fs&&s.fs.q.map(q=>[B.QQ[q].q,B.QQ[q].a[0].t,B.QQ[q].a[1].t])}}",
+    bot(H,p,S,i){if(!(H.inr||[]).includes(p)||H.done[p])return null;if(H.phase==="pick")return sub(H,p,H.round%2?"play":"pass");if(H.phase==="fast")return sub(H,p,S.f.map(x=>x[1+H.fs.i]));if(!["face","play","steal"].includes(H.phase))return null;
+      const l=S.b.filter(Boolean),bad=H.phase==="steal"?H.round===2:H.phase==="play"&&(H.round===1?H.n%2:H.round===2);return{k:"g",pid:p,key:H.key,n:H.n,t:bad?"سلحفاة":l[l.length-1]}},
+    leak:(s,S,v)=>["face","pick","play","steal"].includes(s.phase)&&(v.fam.l.filter(x=>x).length!==s.f.filter(Boolean).length||v.fam.l.some(x=>x&&S.b.includes(x.t)))||["fintro","fast","fmid"].includes(s.phase)&&(v.clu||S.f.some(f=>has(v,f[0])))},
+  // محد يعرف مين وقّف ولا وقته قبل الكشف
+  ihsibha:{key:"ih",set:{n:2},slow:4600,bot:(H,p,S,i)=>H.phase==="play"&&Date.now()>H.goAt?sub(H,p,H.tg+[0,-13,42,-90,155,6][i%6]):null,k:H=>[H.phase,H.key,H.round,H.phase==="play"&&Date.now()>H.goAt],
+    leak:(s,S,v)=>s.phase==="play"&&(v.line||v.rows||v.cnt||v.dur||v.ppl.some(p=>p.s!==undefined))},
+  kaddab:{key:"kd",n:4,set:{cups:3,t:0},time:110000,shots:2,host:h=>h.evaluate(()=>{const H=__o.H();if(H.nextAt)H.nextAt=1}),k:H=>[H.phase,H.key,H.round],bot(H,p,S,i){if(p!==H.cur)return null;if(H.phase==="cup")return sub(H,p,{u:[0,1,2].find(u=>!H.cl[p].includes(u))});if(H.phase!=="turn")return null;return H.last&&(H.fc||H.pile>2)?sub(H,p,{l:1}):sub(H,p,{c:S.h[p].slice(0,2)})},
+    leak:(s,S,v)=>v.kd&&(v.kd.c&&s.phase!=="reveal"||v.kd.b!=null&&s.phase!=="sipped")||["deal","turn"].includes(s.phase)&&/كذب ب|جوكر/.test(JSON.stringify(v))},
   // طور الكورة: كل 3 ألعاب في غرفة (k1 لين k4)، والإجابات من داخل صفحتها
   koora:{key:"kr",shots:3,whole:1,time:200000,max:0,k:H=>[H.phase,H.key,H.rd,H.qn,H.q&&H.q.st].join(),sec:"s=>{const m=s.pl&&s.pl[s.rd]&&s.pl[s.rd].m,q=s.q;if(!q||s.rv)return null;const K=Koora;return{m,x:m==='zoom'?[K.PL.find(p=>p.k===K.PIC(q.i)).n]:m==='career'?[K.PL.find(p=>p.k===q.k).n]:m==='whoami'?[K.PL.find(p=>p.k===K.WH[q.i][0]).n]:m==='lineup'?q.h.filter(i=>!q.g[i]).map(i=>K.LU[q.i].r.flat()[i][0]):m==='bid'?K.BD[q.i].a.filter((_,i)=>!q.g.includes(i)).map(a=>a[0]):[],a:m==='lineup'?q.h.map(i=>[i,K.LU[q.i].r.flat()[i][0]]):m==='bid'?K.BD[q.i].a.map((a,i)=>[i,a[0]]):0,h:m==='whoami'?K.WH[q.i].slice(1):0,xo:m==='xo'?q.b.map((v,i)=>v?0:(K.PL.find(p=>[q.r[i/3|0],q.c[i%3]].every(x=>p.b.includes(x)||p.c===x)&&!q.u.includes(p.k))||{}).n):0}}",
     bot(H,p,S,i){if(H.phase==="judge")return tm(H,p)!==H.q.pd.t?{k:"jd",pid:p,v:1,key:H.key}:null;if(H.phase!=="play"||!S)return null;const q=H.q,m=S.m,my=tm(H,p)===q.turn;
@@ -58,8 +73,10 @@ const G={
   qool:{own:1,ns:"qoolbas",set:{target:2,t:30},shots:2,k:H=>[H.phase,H.turn,H.cn],bot(H,p,S,i){if(H.phase==="ready")return p===H.desc?{k:"go",pid:p}:null;if(H.phase!=="play"||H.res.length>=3)return null;const a=H.team?["ok","skip","flag"][H.res.length]:H.res.length===1?"skip":"ok";return p===H.desc?{k:a,pid:p,cn:H.cn}:null},
     host:(h,H)=>H.phase==="play"&&H.res.length>=3?tap(h,"#bStop"):H.phase==="done"?tap(h,"#bStart"):0,fin:H=>H.phase==="done"&&H.turn%2===0&&H.scores[0]!==H.scores[1],
     sec:"s=>s.card>=0&&CARDS[s.card]?[CARDS[s.card].w,...(CARDS[s.card].f||[]),...s.res.map(r=>CARDS[r.i].w)]:[]",leak:(s,S,v)=>["ready","play"].includes(s.phase)&&S.some(x=>x.length>2&&has({...v,teams:0,kick:0},x))},
-  bara:{own:1,ns:"barasalfa",start:'#bRound',half:1,k:H=>[H.phase,H.round],bot(H,p,S,i){if(H.phase==="roles")return{k:"ready",pid:p,r:H.round};if(H.phase==="vote")return{k:"vote",pid:p,r:H.round,t:p===H.out||i===1?H.inRound.find(x=>x!==p&&x!==H.out):H.out};return null},
-    host:async(h,H)=>{if(H.phase!=="reveal")return;await h.evaluate(([t,m])=>__b.publish(t,JSON.stringify(m)),["barasalfa/v2/"+H.code+"/act",{k:"guess",pid:H.out,r:H.round,i:H.word}]);if(H.out===H.players[0].pid)await tap(h,`[data-guess="${H.word}"]`)},
+  // bara:2 وbara:3 دخيلين و3 دخلاء: كل واحد يصوّت على عددهم، وكل دخيل يخمّن بروحه
+  bara:{own:1,n:7,ns:"barasalfa",start:'#bRound',pre:(h,v)=>v&&h.click(`[data-no="${v}"]`),half:1,k:H=>[H.phase,H.round,Object.keys(H.gu||{}).length],bot(H,p,S,i){if(H.phase==="roles")return{k:"ready",pid:p,r:H.round};
+      if(H.phase==="vote"){const o=H.inRound.filter(x=>x!==p),n=H.ds.length;return{k:"vote",pid:p,r:H.round,t:[...o.filter(x=>H.ds.includes(x)===(i!==1)),...o.filter(x=>H.ds.includes(x)===(i===1))].slice(0,n)}}return null},
+    host:async(h,H)=>{if(H.phase!=="reveal")return;await h.evaluate(([t,m])=>m.forEach(x=>__b.publish(t,JSON.stringify(x))),["barasalfa/v2/"+H.code+"/act",H.ds.map((p,j)=>({k:"guess",pid:p,r:H.round,i:j?H.options.find(x=>x!==H.word):H.word}))]);if(H.ds.includes(H.players[0].pid))await tap(h,`[data-guess="${H.word}"]`)},
     fin:H=>H.phase==="reveal"&&H.guess!=null,late:1500,sec:"s=>s.word==null?null:[CATS[s.cat].w[s.word],s.out]",leak:(s,S,v)=>(["roles","vote"].includes(s.phase)||s.phase==="reveal"&&s.guess==null)&&(has(v,S[0])||s.phase!=="reveal"&&(v.bars||v.ans||has(v,"كان")))},
   ghadr:{own:1,ns:"ghadr",n:6,half:1,shots:3,init:H=>{H.cfg.counts={traitor:1,chief:0,guard:1,seer:1,avenger:1}},k:H=>[H.phase,H.night,H.vk,H.rev&&H.rev.k],bot(H,p,S,i){const s=H._s,al=H.inGame.filter(x=>H.alive[x]&&x!==p),R=s&&s.roles,tr=R&&H.inGame.filter(x=>R[x]==="traitor");
       if(H.phase==="roles")return{k:"ready",pid:p,g:H.game};if(H.phase==="night"){const t=al.filter(x=>!tr.includes(x));return{k:"night",pid:p,g:H.game,n:H.night,a:{kill:t.find(x=>R[x]==="avenger")&&H.night===1?t.find(x=>R[x]!=="avenger"):t[0],save:H.night%2?p:al[0],check:al[0]}}}
@@ -70,8 +87,8 @@ const G={
 // مثّلها: البطاقة تطلع والوقت واقف لين الممثل يقول جاهز
 G.wala={...G.qool,ns:"walakalma",set:{target:2,t:30},k:H=>[H.phase,H.turn,H.cn,!!H.deadline],bot:(H,p,S,i)=>H.phase==="play"&&!H.deadline?(p===H.desc?{k:"rdy",pid:p,cn:H.cn}:null):G.qool.bot(H,p,S,i)};
 const kset=l=>({m:l,n:{quiz:1,zoom:1,career:1,lineup:1,more:1,whoami:1,xo:1,link:1,fee:1,score:1,rank:1,bid:1}});
-const VAR={k1:kset(["quiz","zoom","career"]),k2:kset(["lineup","more","whoami"]),k3:kset(["xo","link","fee"]),k4:kset(["score","rank","bid"]),t:{mode:"teams"},s:{mode:"solo"},team:{kind:"team"},pick:{pm:"pick"},ph:{src:"ph"},sq:{src:"sq"},race:{mode:"race",teams:0}};
-const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","qaddir:t","wazzi3","daqqiq:ph","daqqiq:t","laffiq","darb","mazad","mazad:team","kilma:s","kilma:t","bain:s","bain:t","koora:k1","koora:k2","koora:k3","koora:k4","jaras","sitmiya","top10","top10:race","talmiha","tabiqhum","tabiqhum:t","qool","wala","bara","ghadr"];
+const VAR={show:{mode:"show"},k1:kset(["quiz","zoom","career"]),k2:kset(["lineup","more","whoami"]),k3:kset(["xo","link","fee"]),k4:kset(["score","rank","bid"]),t:{mode:"teams"},out:{kind:"out",dur:8},big:{per:4},s:{mode:"solo"},team:{kind:"team"},pick:{pm:"pick"},ph:{src:"ph"},sq:{src:"sq"},race:{mode:"race",teams:0}};
+const ALL=["sabbaq","sabbaq:t","talmih","talmih:t","jawib","jawib:t","qaddir","qaddir:t","wazzi3","daqqiq:ph","daqqiq:t","laffiq","darb","mazad","mazad:team","kilma:s","kilma:t","ardi","ardi:big","ardi:out","bain:s","bain:t","kaddab","ihsibha","ihsibha:show","koora:k1","koora:k2","koora:k3","koora:k4","feud","jaras","sitmiya","top10","top10:race","talmiha","tabiqhum","tabiqhum:t","qool","wala","bara","bara:2","bara:3","ghadr"];
 
 async function play(br,name){
   const log=[],ok=(c,m)=>{if(!c){fails++;log.push("  ✗ "+m)}};
@@ -102,7 +119,7 @@ async function play(br,name){
   // يطرد من الزر نفسه، ويتأكد إن اللاعب طلع وما قدر يرجع لحاله
   const kicked={},kick=async()=>{const H=(await get())[0],ph=H.phase;if(kicked[ph]||["lobby","ended","wait"].includes(ph))return;
     const b=await h.$("[data-lv-kick]");if(!b)return ok(0,"ما فيه زر طرد في "+ph);
-    const ps=H.players,on=[H.cur&&H.cur.buzz&&H.cur.buzz.p,H.cur&&H.cur.by,H.out,H.desc,H.rev&&H.rev.pid,H.perf,H.g,H.qq&&H.qq.p,H.cap&&H.cap[H.turn],H.order&&H.order[H.cur]].find(p=>ps.some((x,i)=>i&&x.pid===p)),
+    const ps=H.players,on=[id==="feud"&&(H.phase==="play"?H.tn:H.phase==="steal"?H.sp:H.inr[1]||H.inr[0]),H.cur&&H.cur.buzz&&H.cur.buzz.p,H.cur&&H.cur.by,H.out,H.desc,H.rev&&H.rev.pid,H.perf,H.g,H.qq&&H.qq.p,H.cap&&H.cap[H.turn],H.order&&H.order[H.cur]].find(p=>ps.some((x,i)=>i&&x.pid===p)),
       big=x=>ps.filter(y=>y.team===x.team).length,q=on||ps.slice(1).sort((a,b)=>big(b)-big(a))[0].pid;
     if(ps.length<=(g.n||6)-1||ps[0].team!=null&&(T(H)||H.cap||id==="mazad")&&big(ps.find(x=>x.pid===q))<3)return;kicked[ph]=1; // نخلي عدد يكفي للعب
     const go=()=>h.evaluate(p=>{const b=document.querySelector(`[role=dialog] [data-p="${p}"]`);if(!b)return 0;b.click();return 1},q);
