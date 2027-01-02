@@ -1,0 +1,41 @@
+/* قطع مشتركة لأشكال صفحة الاشتراك: أزرار مجسمة، لوحة الكلام، زر الاشتراك الثابت تحت */
+@font-face{font-family:Lalezar;src:url(../shared/digits-p.woff2) format("woff2");font-weight:400;font-display:block;unicode-range:U+25,U+2B-2E,U+30-3A,U+D7;ascent-override:82%;descent-override:20%;line-gap-override:0%}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--b2);color-scheme:light;overflow-x:hidden}
+body{position:relative;margin:0;min-height:100dvh;color:#fff;font:500 16px/1.55 Tajawal,system-ui,sans-serif;background:linear-gradient(var(--b1),var(--b2)) fixed;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{position:relative;isolation:isolate;max-width:480px;margin:0 auto;padding:max(12px,env(safe-area-inset-top)) 16px 132px}
+button,a{font:inherit;color:inherit;touch-action:manipulation}
+button{padding:0;border:0;background:none;cursor:pointer}
+img{display:block;max-width:100%}
+h1{margin:0;text-align:center;font:400 clamp(44px,13.4vw,60px)/1.05 Lalezar,Tajawal,sans-serif;color:#fff;
+  text-shadow:0 2px 0 var(--o),0 -2px 0 var(--o),2px 0 0 var(--o),-2px 0 0 var(--o),2px 2px 0 var(--o),-2px 2px 0 var(--o),2px -2px 0 var(--o),-2px -2px 0 var(--o),0 4px 0 var(--o),0 6px 0 var(--o),0 8px 0 var(--o),2px 7px 0 var(--o),-2px 7px 0 var(--o)}
+:focus-visible{outline:4px solid #fff;outline-offset:3px;border-radius:18px}
+/* زر الإغلاق */
+.x{position:relative;z-index:5;display:grid;place-items:center;width:46px;height:50px;border-radius:16px;background:#ff3b4e;color:#fff;text-decoration:none;box-shadow:inset 0 -6px 0 #b8102a,inset 0 3px 0 #ff8f98,0 0 0 3px var(--o)}
+.x:active{translate:0 3px;box-shadow:inset 0 -3px 0 #b8102a,inset 0 3px 0 #ff8f98,0 0 0 3px var(--o)}
+.x svg{width:22px;height:22px;margin-top:-4px}
+/* الأشعة ورا العنصر */
+.rays{position:absolute;z-index:-1;left:50%;top:50%;width:1100px;height:1100px;margin:-550px;border-radius:50%;background:repeating-conic-gradient(rgba(255,255,255,var(--ra,.2)) 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(#000 20%,transparent 68%);mask:radial-gradient(#000 20%,transparent 68%);pointer-events:none}
+/* الكلام */
+.why p{margin:0 0 7px;text-wrap:pretty}
+.why h2{margin:0 0 4px;font:400 25px/1.2 Lalezar,Tajawal,sans-serif}
+.joke{display:flex;align-items:center;gap:8px;font:400 20px/1.2 Lalezar,Tajawal,sans-serif}
+.joke img{width:46px;height:46px;flex:none}
+/* بطاقة سعر التوفير */
+.sv{display:inline-block;padding:5px 11px 2px;border-radius:12px;background:#ff2d55;color:#fff;font:400 18px/1.2 Lalezar,Tajawal,sans-serif;white-space:nowrap;box-shadow:inset 0 -3px 0 #b3082c,0 0 0 3px var(--o)}
+/* زر الاشتراك: ثابت تحت ومجسم */
+.dock{position:fixed;z-index:20;inset:auto 0 0;padding:26px 16px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--dk,var(--b2)) 30%);pointer-events:none}
+.cta{--g1:#8cf03a;--g2:#46c800;--g3:#2b8600;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;max-width:448px;min-height:74px;margin:0 auto;padding:4px 16px 12px;border-radius:24px;pointer-events:auto;color:#fff;background:linear-gradient(var(--g1),var(--g2) 62%);
+  box-shadow:inset 0 -10px 0 var(--g3),inset 0 4px 0 rgba(255,255,255,.55),0 0 0 4px var(--o),0 10px 22px rgba(0,0,0,.35);font:400 31px/1 Lalezar,Tajawal,sans-serif;text-shadow:0 3px 0 var(--g3),0 0 3px var(--g3);transition:translate .07s}
+.cta:active{translate:0 6px;box-shadow:inset 0 -4px 0 var(--g3),inset 0 4px 0 rgba(255,255,255,.55),0 0 0 4px var(--o)}
+.cta::after{content:"";position:absolute;inset:0 auto 0 0;width:70px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-120px) skewX(-20deg)}
+.cta b{font-weight:400}.cta i{font-style:normal;padding:7px 12px 4px;border-radius:13px;background:rgba(0,40,0,.28);font-size:24px;text-shadow:none}
+.terms{display:block;width:max-content;margin:16px auto 0;padding:8px;color:#fff;font-weight:700;font-size:15px}
+.toast{position:fixed;z-index:30;inset:auto 16px 112px;max-width:420px;margin:auto;padding:12px 16px;border-radius:18px;background:#14102b;color:#fff;text-align:center;font-weight:800;box-shadow:0 0 0 3px #fff}
+.bit{position:fixed;z-index:25;width:34px;height:34px;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+main{animation:up .5s cubic-bezier(.2,.9,.3,1.15) backwards}@keyframes up{from{transform:translateY(60vh)}}
+.rays{animation:spin 50s linear infinite}@keyframes spin{to{transform:rotate(1turn)}}
+.cta::after{animation:shine 3.2s ease-in-out infinite}@keyframes shine{0%,55%{transform:translateX(-120px) skewX(-20deg)}100%{transform:translateX(560px) skewX(-20deg)}}
+.pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.5)}@keyframes pop{0%{scale:.55 .4}55%{scale:1.1 1.14}100%{scale:1}}}
+@media(max-width:359px){.cta{font-size:26px}.cta i{font-size:21px}}
